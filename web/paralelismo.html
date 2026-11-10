@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paralelismo y ejecución avanzada | Computer Architecture Lab</title>
+<meta
+  name="description"
+  content="Cómo aprovechar trabajo independiente: planificación estática y dinámica, Tomasulo, especulación con ROB, lanzamiento múltiple, multithreading y paralelismo de datos. Cada mecanismo se acompaña con ejemplos y simuladores."
+/>
+<script>
+  // Aplica el tema guardado/del sistema antes del render para evitar parpadeo.
+  (function () {
+    try {
+      var t = localStorage.getItem('tw-theme');
+      if (!t) {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<style>
+  /* ==== STD:TOKENS v1 ==== (no editar a mano: se sincroniza desde el template de la skill guia-arquitectura) */
+  :root{
+    --bg: #f4f6fb;
+    --bg-grad: radial-gradient(1200px 520px at 50% -160px, #e9eefb 0%, var(--bg) 70%);
+    --bg-panel: #ffffff;
+    --bg-panel-2: #eef2f7;
+    --line: #d8dee6;
+    --line-soft: #e4e9f0;
+    --text: #1d2433;
+    --muted: #4a5568;
+    --accent: #1a62d6;
+    --accent-ink: #ffffff;
+    --focus: #0a4bce;
+    --shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06);
+    --shadow-sm: 0 1px 2px rgba(16,24,40,0.05);
+    --highlight: #a84d08;
+    --ok: #0f766e;
+    --ok-soft: #e6f4f2;
+    --err: #c0392b;
+    --err-soft: #fbeae7;
+    --warn: #a84d08;
+    --warn-soft: #fdf2e3;
+  }
+  html[data-theme='dark']{
+    --bg: #0d1524;
+    --bg-grad: radial-gradient(1200px 560px at 50% -160px, #172236 0%, var(--bg) 68%);
+    --bg-panel: #131d2e;
+    --bg-panel-2: #1a2942;
+    --line: #2a3a52;
+    --line-soft: #223047;
+    --text: #e7edf3;
+    --muted: #9fb0c8;
+    --accent: #4d9fff;
+    --accent-ink: #06121f;
+    --focus: #7bb8ff;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+    --highlight: #e2a640;
+    --ok: #4fc9b8;
+    --ok-soft: #163431;
+    --err: #e2664f;
+    --err-soft: #3a2019;
+    --warn: #e2a640;
+    --warn-soft: #3a2c17;
+  }
+  /* ==== /STD:TOKENS ==== */
+
+  /* ==== STD:SHELL v1 ==== (header, nav lateral, secciones, footer) */
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    background:var(--bg-grad);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height:1.55;
+    transition:background-color .2s ease, color .2s ease;
+  }
+  code, .mono{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a{ color:var(--accent); }
+  :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+  .skip-link{
+    position:absolute; left:-999px; top:0;
+    background:var(--accent); color:var(--accent-ink); padding:8px 12px; z-index:20;
+    border-radius:0 0 6px 0;
+  }
+  .skip-link:focus{ left:8px; top:8px; }
+
+  header.site{
+    padding:20px 24px;
+    background:var(--bg-panel);
+    border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+  }
+  .site-top{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+    margin-bottom:6px;
+  }
+  .backlink{
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:600;
+  }
+  .backlink:hover{ text-decoration:underline; }
+  header.site .kicker{ color:var(--muted); font-size:.9rem; margin:0; }
+  header.site h1{ margin:10px 0 0; font-size:clamp(24px,3vw,34px); letter-spacing:-.01em; max-width:24ch; }
+  header.site .lede{ color:var(--muted); font-size:1rem; max-width:72ch; margin:10px 0 22px; }
+  header.site .lede b{ color:var(--text); }
+  header.site .hero{ max-width:760px; overflow-x:auto; }
+
+  .theme-toggle{
+    flex:0 0 auto;
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 12px; border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text);
+    border-radius:999px; font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer;
+    transition:border-color .15s ease, background-color .2s ease;
+  }
+  .theme-toggle:hover{ border-color:var(--muted); }
+  .theme-toggle .icon{ font-size:1rem; line-height:1; }
+  .theme-toggle .theme-label-dark{ display:none; }
+  html[data-theme='dark'] .theme-toggle .theme-label-light{ display:none; }
+  html[data-theme='dark'] .theme-toggle .theme-label-dark{ display:inline; }
+
+  .shell{ display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+  nav.side{
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:var(--bg-panel);
+    border-right:1px solid var(--line);
+    padding:22px 16px 40px;
+  }
+  nav.side .brand{ font-weight:700; font-size:15px; letter-spacing:.2px; margin-bottom:2px; }
+  nav.side .brand small{ display:block; color:var(--muted); font-weight:400; font-size:12px; margin-top:3px; }
+  nav.side ol{ list-style:none; margin:22px 0 0; padding:0; }
+  nav.side .grp{ margin-bottom:18px; }
+  nav.side .grp-title{
+    color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+    margin:0 0 6px 2px; font-weight:600;
+  }
+  nav.side a{
+    display:block; color:var(--text); text-decoration:none; font-size:13.5px;
+    padding:5px 8px; border-radius:6px; opacity:.82;
+  }
+  nav.side a:hover{ background:var(--bg-panel-2); opacity:1; }
+  nav.side a.active{ background:var(--bg-panel-2); color:var(--accent); opacity:1; }
+
+  main{ padding:0 0 100px; min-width:0; }
+  section.block{
+    padding:40px 48px;
+    border-bottom:1px solid var(--line);
+    max-width:1080px;
+    scroll-margin-top:12px;
+  }
+  section.block h2{ font-size:22px; margin:0 0 6px; display:flex; align-items:baseline; gap:10px; }
+  section.block h2 .num{ color:var(--highlight); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:15px; font-weight:600; flex:0 0 auto; }
+  section.block .sub{ color:var(--muted); font-size:14px; margin:0 0 22px; max-width:66ch; }
+  section.block h3{ font-size:17px; margin:30px 0 6px; scroll-margin-top:12px; }
+  section.block p{ max-width:72ch; }
+
+  footer.pagefoot{ padding:30px 48px; color:var(--muted); font-size:12.5px; }
+
+  @media (max-width:860px){
+    .shell{ grid-template-columns:minmax(0,1fr); }
+    nav.side{ position:relative; height:auto; border-right:none; border-bottom:1px solid var(--line); }
+    section.block{ padding:28px 20px; }
+    footer.pagefoot{ padding:24px 20px; }
+  }
+  @media (max-width:640px){
+    header.site{ padding:16px; }
+    header.site .site-top{ flex-direction:column; }
+  }
+  /* ==== /STD:SHELL ==== */
+
+  /* ==== STD:COMPONENTS v1 ==== (piezas reutilizables dentro de las secciones) */
+  /* Tarjeta desplegable de teoría */
+  details.card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    margin-bottom:10px; overflow:hidden;
+  }
+  details.card summary{
+    cursor:pointer; padding:14px 18px; font-weight:600; font-size:14.5px;
+    display:flex; align-items:center; gap:10px; list-style:none;
+  }
+  details.card summary::-webkit-details-marker{ display:none; }
+  details.card summary::before{
+    content:"+"; color:var(--highlight); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700; width:14px;
+  }
+  details.card[open] summary::before{ content:"–"; }
+  details.card .body{ padding:0 18px 18px; font-size:14.5px; }
+  details.card .body p{ margin:0 0 12px; }
+  details.card .body ul{ margin:0 0 12px; padding-left:20px; }
+  details.card .body li{ margin-bottom:6px; }
+  details.card .body strong{ color:var(--highlight); }
+
+  /* Caja de contenido fija (texto + diagrama, sin desplegar) */
+  .panel{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    padding:20px 22px; margin:14px 0; box-shadow:var(--shadow-sm);
+  }
+  .panel > h3:first-child{ margin-top:0; }
+
+  /* Tabla comparativa */
+  .table-scroll{ overflow-x:auto; }
+  table.cmp{ width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:13.5px; }
+  table.cmp th, table.cmp td{ border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  table.cmp th{ background:var(--bg-panel-2); color:var(--muted); font-weight:600; }
+  table.cmp td.hi{ color:var(--ok); }
+
+  /* Fórmula / regla destacada */
+  .formula{
+    background:var(--bg-panel-2); border:1px solid var(--line);
+    padding:12px 16px; border-radius:8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; margin:10px 0 14px;
+  }
+
+  /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
+  .note{
+    --note-c: var(--warn); --note-bg: var(--warn-soft);
+    border:1px solid color-mix(in srgb, var(--note-c) 32%, transparent); border-radius:10px;
+    padding:12px 16px; background:var(--note-bg);
+    font-size:13.5px; margin:14px 0; color:var(--text); max-width:80ch;
+  }
+  .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
+  .note.info{ --note-c: var(--ok); --note-bg: var(--ok-soft); }
+
+  /* Etiquetas */
+  .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px; }
+  .pill{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:12.5px; color:var(--muted); }
+  .pill b{ color:var(--text); }
+
+  /* Panel de simulador / widget interactivo */
+  .sim{ background:var(--bg-panel); border:1px solid var(--line); border-radius:14px; padding:24px; margin:10px 0 16px; }
+  .sim .cfg{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:20px; }
+  .sim .cfg label{ display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+  .sim select, .sim input[type=text], .sim input[type=number]{
+    width:100%; background:var(--bg-panel); border:1px solid var(--line); color:var(--text);
+    padding:9px 10px; border-radius:8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px;
+  }
+  .sim .actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .sim .msg{ padding:11px 14px; border-radius:8px; font-size:13.5px; margin:12px 0; background:var(--bg-panel-2); border:1px solid var(--line); }
+  .sim .msg.ok{ background:var(--ok-soft); border-color:var(--ok); color:var(--ok); }
+  .sim .msg.err{ background:var(--err-soft); border-color:var(--err); color:var(--err); }
+  button.btn{
+    background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent); font-weight:600; font-size:13.5px;
+    padding:9px 16px; border-radius:8px; cursor:pointer; font-family:inherit;
+  }
+  button.btn:hover{ filter:brightness(1.08); }
+  button.btn.ghost{ background:transparent; color:var(--text); border-color:var(--line); }
+  button.btn.ghost:hover{ background:var(--bg-panel-2); filter:none; }
+  button.btn.ghost.sel{ border-color:var(--accent); color:var(--accent); background:var(--bg-panel-2); }
+  button.btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  /* Contadores */
+  .stat-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+  .stat{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:12px 18px; min-width:110px; }
+  .stat .n{ font-size:22px; font-weight:700; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .stat.ok .n{ color:var(--ok); }
+  .stat.err .n{ color:var(--err); }
+
+  /* Quiz de repaso (lo arma stdQuiz() a partir de un array) */
+  .quiz-item{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
+  .quiz-item p.q{ font-weight:600; margin:0 0 12px; font-size:14.5px; }
+  .quiz-item .opts{ display:flex; flex-direction:column; gap:8px; }
+  .quiz-item label{
+    display:flex; gap:10px; align-items:flex-start; background:var(--bg-panel-2); border:1px solid var(--line);
+    padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px;
+  }
+  .quiz-item label:hover{ border-color:var(--muted); }
+  .quiz-item label input{ margin-top:3px; }
+  .quiz-item .fb{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
+  .quiz-item .fb.ok{ background:var(--ok-soft); border:1px solid var(--ok); color:var(--ok); display:block; }
+  .quiz-item .fb.bad{ background:var(--err-soft); border:1px solid var(--err); color:var(--err); display:block; }
+  .quiz-score{ font-size:14px; color:var(--muted); margin-top:6px; }
+
+  @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+  /* ==== /STD:COMPONENTS ==== */
+
+  /* ==== PAGE:TOKENS ==== etapas útiles, tiempo desperdiciado, las tres implementaciones, gris de descarte y texto sobre rellenos */
+  :root{
+    --act: #2457B3;
+    --waste: #E9C9C4;
+    --waste-line: #C0392B;
+    --t-mono: #C0392B;
+    --t-multi: #7B4BC4;
+    --t-pipe: #20835A;
+    --on-fill: #ffffff;
+    --gray: #8C95A4;
+    --act-soft: #e8eefb;
+    --fwd: #c62828;
+    --bank-path: #b66a00;
+  }
+  html[data-theme='dark']{
+    --act: #7BA6F2;
+    --waste: #4A2F2C;
+    --waste-line: #F07062;
+    --t-mono: #F07062;
+    --t-multi: #AE90F2;
+    --t-pipe: #4DC48C;
+    --on-fill: #0d1524;
+    --gray: #7D8797;
+    --act-soft: #1b2a45;
+    --fwd: #ff6b62;
+    --bank-path: #f0ad4e;
+  }
+
+  /* ==== PAGE ==== diagramas temporales y simuladores de excepciones (todo bajo .pipe) */
+  .pipe .src{ font-size:13px; color:var(--muted); }
+  .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .pipe .sim-top h3, .pipe .sim-top h4{ margin:0; font-size:16px; }
+  .pipe .seg{ display:inline-flex; flex-wrap:wrap; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:999px; padding:4px; gap:2px; }
+  .pipe .seg button{ font:inherit; font-size:13.5px; font-weight:600; border:0; background:transparent; color:var(--muted); padding:6px 14px; border-radius:999px; cursor:pointer; }
+  .pipe .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  .pipe .btns{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pipe .scroll{ overflow-x:auto; }
+  .pipe svg{ display:block; height:auto; }
+  .pipe svg.wide{ width:100%; min-width:640px; }
+  .pipe svg.chart{ width:100%; }
+  .pipe svg text{ fill:var(--text); }
+  .pipe .chart text{ font-size:12px; fill:var(--muted); }
+  .pipe .chart .lbl{ fill:var(--text); font-weight:700; }
+  .pipe svg .on-fill{ fill:var(--on-fill); }
+  .pipe .legend{ display:flex; gap:6px 16px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
+  .pipe .legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .pipe .k-act{ background:var(--act); } .pipe .k-waste{ background:var(--waste); } .pipe .k-ok{ background:var(--ok); } .pipe .k-err{ background:var(--err); }
+
+  /* Tabla del pipeline en orden */
+  .pipe table.ptab{ border-collapse:separate; border-spacing:3px; font-size:13px; min-width:640px; }
+  .pipe table.ptab th{ font-weight:600; color:var(--muted); padding:2px 4px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+  .pipe table.ptab td{ width:42px; height:30px; text-align:center; border-radius:6px; font:600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe table.ptab td.ins{ width:auto; text-align:left; padding-right:10px; white-space:nowrap; }
+  .pipe table.ptab td.st{ background:var(--bg-panel-2); }
+  .pipe table.ptab td.now{ outline:2px solid var(--act); }
+  .pipe table.ptab td.exc{ background:var(--err); color:var(--on-fill); }
+  .pipe table.ptab td.fl{ background:repeating-linear-gradient(45deg, var(--bg-panel-2) 0 4px, transparent 4px 8px); color:var(--muted); }
+  .pipe table.ptab td.done{ background:var(--ok); color:var(--on-fill); }
+  .pipe table.ptab td.vec{ width:auto; padding:0 8px; letter-spacing:.12em; }
+  .pipe .status{ margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--bg-panel-2); border:1px solid var(--line); font-size:14px; }
+  .pipe .status.good{ background:var(--ok-soft); border-color:var(--ok); }
+  .pipe .status.bad{ background:var(--err-soft); border-color:var(--err); }
+
+  /* ROB */
+  .pipe .rob-cyc{ display:flex; align-items:center; gap:10px; min-width:240px; font-size:13.5px; color:var(--muted); }
+  .pipe .rob-cyc b{ color:var(--text); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe input[type=range]{ width:100%; accent-color:var(--accent); }
+  .pipe .regs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .pipe .reg{ font:600 13px ui-monospace, SFMono-Regular, Menlo, monospace; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg-panel-2); }
+  .pipe .reg.w{ background:var(--ok); color:var(--on-fill); border-color:var(--ok); }
+
+  /* Riesgos, bucles, planificación, Tomasulo, VLIW y multithreading */
+  .pipe .out{ font-size:22px; font-weight:700; margin-bottom:10px; }
+  .pipe .out small{ display:block; font-size:13px; font-weight:400; color:var(--muted); }
+  .pipe .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:18px; align-items:start; margin:12px 0; }
+  .pipe .simgrid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:20px; align-items:start; }
+  @media (max-width:1000px){ .pipe .simgrid{ grid-template-columns:minmax(0,1fr); } }
+  .pipe .panel h3, .pipe .panel h4{ margin:0 0 10px; font-size:15px; }
+  .pipe .tbl-h{ margin:14px 0 6px; font-size:14.5px; }
+  .pipe .lbl-sm{ display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+  .pipe textarea{ width:100%; font:600 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--text); background:var(--bg-panel); border:1px solid var(--line); border-radius:8px; padding:8px; resize:vertical; }
+  .pipe .opts{ display:flex; flex-direction:column; gap:10px; font-size:14px; }
+  .pipe .ex-row{ margin:12px 0 0; }
+  .pipe .t-err{ color:var(--err); }
+  .pipe .tx{ color:var(--act); font-weight:600; }
+  .pipe .mono{ font-size:13px; }
+  .pipe .k-stage{ background:var(--bg-panel-2); border:1px solid var(--line); }
+  .pipe .k-stall{ background:repeating-linear-gradient(45deg, var(--err) 0 3px, transparent 3px 6px); }
+  .pipe .k-gray{ background:var(--gray); }
+  .pipe .k-warn{ background:var(--warn); }
+  .pipe .k-empty{ background:var(--bg-panel-2); border:1px solid var(--line); }
+  .pipe .k-flush{ background:repeating-linear-gradient(45deg, var(--gray) 0 3px, transparent 3px 6px); }
+  .pipe table.ptab td.stall{ background:repeating-linear-gradient(45deg, var(--err-soft) 0 3px, transparent 3px 6px); box-shadow:inset 0 0 0 1px var(--err); color:var(--muted); }
+  .pipe table.ptab td.flush{ background:var(--gray); color:var(--on-fill); }
+  .pipe table.ptab.vw td.op{ width:auto; padding:0 8px; white-space:nowrap; }
+  .pipe table.ptab.vw td.nop{ width:auto; padding:0 8px; color:var(--muted); background:repeating-linear-gradient(45deg, var(--bg-panel-2) 0 3px, transparent 3px 6px); }
+  .pipe .log{ font:12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg-panel-2); border-radius:10px; padding:10px 12px; white-space:pre; overflow-x:auto; }
+  .pipe .log .src{ white-space:normal; font-family:inherit; margin-top:8px; }
+  .pipe .cards2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .pipe .statc{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .pipe .statc .l{ font-size:12px; color:var(--muted); }
+  .pipe .statc .n{ font-size:20px; font-weight:700; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe table.cmp.tm{ margin:0; }
+  .pipe table.cmp.tm th, .pipe table.cmp.tm td{ padding:5px 8px; font-size:12.5px; white-space:nowrap; }
+  .pipe table.cmp.tm tr.busy td{ background:var(--act-soft); }
+  .pipe table.cmp.tm td.q{ color:var(--err); font-weight:700; }
+  .pipe table.cmp.tm td.qi{ color:var(--act); font-weight:700; }
+  .pipe .tm-cyc{ margin:0 0 12px; max-width:420px; }
+  .pipe svg.mtw{ min-width:700px; }
+  .pipe .fwd-sim{ padding:20px; }
+  .risks .risk-index{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:22px 0 32px; }
+  .risks .risk-index a{ display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--bg-panel); color:var(--text); text-decoration:none; font-size:13px; }
+  .risks .risk-index a:hover{ border-color:var(--accent); background:var(--bg-panel-2); }
+  .risks .risk-index b{ color:var(--highlight); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
+  .risks h3.risk-heading span{ color:var(--highlight); font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .risks details.card{ scroll-margin-top:16px; }
+  .risks details.card > .body > h3{ margin:24px 0 10px; font-size:15px; }
+  .risks details.card > .body > h3:first-child{ margin-top:8px; }
+  .pipe .fwd-figure{ margin:8px 0; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); padding:10px 0; }
+  .pipe .fwd-figure svg{ width:100%; min-width:860px; }
+  .pipe .fwd-figure .cycle{ fill:var(--muted); font-size:12px; font-weight:600; }
+  .pipe .fwd-figure .lane{ fill:var(--text); font:600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe .fwd-figure .grid-line{ stroke:var(--line); stroke-width:1; stroke-dasharray:3 5; }
+  .pipe .fwd-figure .stage{ fill:var(--act); }
+  .pipe .fwd-figure .stage-name{ fill:var(--on-fill); font-size:12px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+  .pipe .fwd-figure .ring{ fill:none; stroke-width:2.5; }
+  .pipe .fwd-figure .ring.fwd{ stroke:var(--fwd); }
+  .pipe .fwd-figure .ring.bank{ stroke:var(--bank-path); }
+  .pipe .fwd-figure .wire{ fill:none; stroke-width:2.75; stroke-linecap:round; stroke-linejoin:round; }
+  .pipe .fwd-figure .wire.fwd{ stroke:var(--fwd); }
+  .pipe .fwd-figure .wire.bank{ stroke:var(--bank-path); }
+  .pipe .fwd-figure .head.fwd{ fill:var(--fwd); }
+  .pipe .fwd-figure .head.bank{ fill:var(--bank-path); }
+  .pipe .fwd-sim [data-route]{ transition:opacity .18s ease,filter .18s ease; }
+  .pipe .fwd-sim[data-mode="exmem"] [data-route]:not([data-route="exmem"]),
+  .pipe .fwd-sim[data-mode="memwb"] [data-route]:not([data-route="memwb"]),
+  .pipe .fwd-sim[data-mode="bank"] [data-route]:not([data-route="bank"]){ opacity:.14; }
+  .pipe .fwd-sim[data-mode="exmem"] [data-route="exmem"],
+  .pipe .fwd-sim[data-mode="memwb"] [data-route="memwb"],
+  .pipe .fwd-sim[data-mode="bank"] [data-route="bank"]{ filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 45%,transparent)); }
+  .pipe .fwd-msg{ min-height:46px; margin:10px 0 0; }
+  .pipe .k-fwd{ background:var(--fwd); } .pipe .k-bank{ background:var(--bank-path); }
+  .pipe .fwd-figure .wire.err{ stroke:var(--err); stroke-dasharray:6 4; }
+  .pipe .fwd-figure .head.err{ fill:var(--err); }
+  .pipe .fwd-figure .ring.err{ stroke:var(--err); }
+  .pipe .fwd-figure .bubble-box{ stroke:var(--err); stroke-width:1.5; stroke-dasharray:4 3; }
+  .pipe .fwd-figure .stage-name.dim{ fill:var(--muted); }
+  .pipe .fwd-figure .stage.nop{ fill:var(--gray); }
+  .pipe .bubble{ color:var(--err); font-weight:700; }
+
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<header class="site">
+  <div class="site-top">
+    <a class="backlink" href="index.html">&larr; Inicio</a>
+    <button
+      id="theme-toggle"
+      class="theme-toggle"
+      type="button"
+      aria-pressed="false"
+      title="Cambiar entre modo claro y oscuro"
+    >
+      <span class="icon" aria-hidden="true">🌙</span>
+      <span class="theme-label-light">Modo oscuro</span>
+      <span class="theme-label-dark">Modo claro</span>
+    </button>
+  </div>
+  <p class="kicker">Arquitectura de Computadoras — Unidades 3 y 4 y anexo DLP</p>
+  <h1>Paralelismo y ejecución avanzada</h1>
+  <p class="lede">Cómo aprovechar trabajo independiente: planificación estática y dinámica, Tomasulo, especulación con ROB, lanzamiento múltiple, multithreading y paralelismo de datos. Cada mecanismo se acompaña con ejemplos y simuladores.</p>
+  <p class="lede">Procesador y paralelismo · Paso 2 de 2. Antes de empezar, repasá <a href="pipeline.html">Segmentación y riesgos</a>.</p>
+</header>
+
+<div class="shell">
+
+<nav class="side" id="sidenav" aria-label="Secciones de la guía">
+    <div class="brand">Paralelismo y ejecución avanzada<small>ILP, especulación, TLP y DLP</small></div>
+    <ol>
+      <li class="grp"><p class="grp-title">Encontrar paralelismo</p>
+        <a href="#s-dependencias">3.4 Dependencias y paralelismo de instrucciones</a>
+        <a href="#s-planificacion">3.2–3.3 Planificación estática y dinámica</a>
+        <a href="#s-loop">3.5 Loop unrolling y software pipelining</a>
+      </li>
+      <li class="grp"><p class="grp-title">Ejecución fuera de orden</p>
+        <a href="#s-tomasulo">3.6 Algoritmo de Tomasulo</a>
+        <a href="#s-rob">3.11 Especulación: Tomasulo con ROB</a>
+      </li>
+      <li class="grp"><p class="grp-title">Más trabajo por ciclo</p>
+        <a href="#s-vliw">4.1–4.3 Lanzamiento múltiple: superescalar y VLIW</a>
+        <a href="#s-mt">4.5–4.14 Límites del ILP y multithreading</a>
+        <a href="#s-dlp">7 Paralelismo de datos (DLP)</a>
+      </li>
+      <li class="grp"><p class="grp-title">Autoevaluación</p>
+        <a href="#s-quiz">✓ Quiz de repaso</a>
+      </li>
+    </ol>
+  </nav>
+
+  <main id="main">
+
+    <section class="block pipe" id="s-dependencias">
+      <h2><span class="num">3.4</span> Dependencias y paralelismo de instrucciones</h2>
+      <p class="sub">Qué instrucciones pueden avanzar juntas y qué orden exige el programa.</p>
+      <p>Después de estudiar <a href="pipeline.html#s-riesgos">los riesgos del pipeline</a>, el siguiente paso es encontrar trabajo independiente para aprovechar las unidades de ejecución.</p>
+
+          <p>Una <strong>dependencia</strong> es propia del programa: fija el orden en que hay que calcular los resultados y pone un techo al paralelismo. Un <strong>riesgo</strong> es lo que esa dependencia provoca en un pipeline concreto: la misma dependencia puede frenar a un procesador y a otro no. El compilador razona sobre dependencias, no sobre los riesgos de un pipeline en particular.</p>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Tipo</th><th>Qué pasa</th><th>Ejemplo</th></tr></thead>
+              <tbody>
+                <tr><td>De datos (verdadera, LDE)</td><td>j necesita el resultado de i: se puede esperar o anticipar, pero nunca eliminar.</td><td class="mono">i: LD F0,0(R1) · j: ADDD F4,F0,F2</td></tr>
+                <tr><td>De nombre: antidependencia (EDL)</td><td>j escribe algo que i todavía tiene que leer.</td><td class="mono">i: ADDD F4,F0,F2 · j: LD F0,−8(R1)</td></tr>
+                <tr><td>De nombre: de salida (EDE)</td><td>i y j escriben el mismo registro o posición.</td><td class="mono">i: ADDD F4,F0,F2 · j: SUBD F4,F3,F2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Las dependencias de nombre no transportan datos: aparecen porque se reutiliza un nombre. Se eliminan <strong>renombrando</strong>, con más registros (el compilador en el unrolling) o con etiquetas (el hardware en Tomasulo). Entre registros son fáciles de ver; en memoria no: el compilador puede no saber si <code>100(R4)</code> y <code>20(R6)</code> son la misma dirección, y sin saberlo no puede reordenar loads y stores.</p>
+          <h3>Dependencias de control</h3>
+          <p>Cada instrucción depende de los saltos que deciden si se ejecuta. Regla general: una instrucción que depende de un salto no puede moverse antes del salto, y una que no depende no puede moverse después. Se pueden violar solo si el resultado del programa no cambia, preservando dos cosas:</p>
+          <ul>
+            <li><strong>Las excepciones.</strong> En <code>DADDU R2,R3,R4 · BEQZ R2,L1 · LW R1,0(R2)</code>, subir el <code>LW</code> antes del <code>BEQZ</code> podría generar un fallo de página que el programa original nunca producía.</li>
+            <li><strong>El flujo de datos.</strong> En <code>DADDU R1,… · BEQZ R4,L1 · DSUBU R1,… · L1: OR R7,R1,R8</code>, el <code>OR</code> usa el R1 del <code>DADDU</code> o del <code>DSUBU</code> según el salto; el reordenamiento no puede cambiar cuál le llega.</li>
+          </ul>
+          <p class="src">Fuente: apuntes, secciones 3.4 a 3.5 (p. 94–96).</p>
+        
+    </section>
+
+    <section class="block pipe" id="s-planificacion">
+      <h2><span class="num">3.2–3.3</span> Planificación estática y dinámica</h2>
+      <p class="sub">Quién reordena las instrucciones —el compilador o el hardware— y qué gana y pierde cada uno.</p>
+      <details class="card" open>
+        <summary>Estática (compilador)</summary>
+        <div class="body"><p>El compilador reordena las instrucciones antes de ejecutar, sin agregar hardware ni consumo, aunque no conoce lo que pasa en ejecución (un fallo de caché, una dependencia de memoria que depende de un dato) y el código optimizado para un procesador puede rendir mal en otro. Las instrucciones se emiten en el orden en que quedaron en el programa.</p></div>
+      </details>
+      <details class="card" open>
+        <summary>Dinámica (hardware)</summary>
+        <div class="body"><p>El hardware ejecuta fuera de orden: las instrucciones se emiten en orden, pero empiezan a ejecutarse apenas tienen sus operandos. Para eso la etapa ID se divide en <em>issue</em> (decodifica y verifica riesgos estructurales) y <em>lectura de operandos</em>. Se adapta al código y a lo que pasa en ejecución, pero cuesta área, consumo y complejidad (<a href="#s-tomasulo">Tomasulo</a>, IBM 1967), y como termina fuera de orden complica las excepciones.</p></div>
+      </details>
+      <div class="note info"><strong>En una frase:</strong> la estática pone la inteligencia en el compilador y se queda sin información de ejecución; la dinámica la pone en el hardware y paga en consumo y complejidad.</div>
+
+      <div class="sim">
+        <div class="sim-top">
+          <h3>El ejemplo de los apuntes: MULTD con latencia 5</h3>
+          <div class="seg" role="group" aria-label="Modo" id="sd-mode">
+            <button type="button" data-m="none" aria-pressed="true">Sin planificación</button><button type="button" data-m="static" aria-pressed="false">Estática (compilador)</button><button type="button" data-m="dyn" aria-pressed="false">Dinámica (hardware)</button>
+          </div>
+        </div>
+        <div class="scroll"><svg id="sd-svg" class="wide" viewBox="0 0 760 230" role="img" aria-label="Diagrama de ejecución"></svg></div>
+        <div class="legend"><span><i class="k-stage"></i>IF / ID</span><span><i class="k-stall"></i>esperando</span><span><i class="k-act"></i>ejecución</span><span><i class="k-ok"></i>WB</span></div>
+        <div class="status" id="sd-status" aria-live="polite"></div>
+        <p class="src">Modelo propio, simplificado: etapas IF, ID (o Issue), EX y WB, sin MEM; una instrucción emitida por ciclo; sin cortocircuito (el operando se lee cuando la productora hace WB); multiplicación de 5 ciclos y suma o resta de 2, unidades segmentadas. Sin planificación da 13 ciclos, igual que la figura del apunte (p. 103), pero por otro camino: la figura tiene etapa MEM y la i2 arranca su EX apenas termina el de la i1, es decir, con anticipación. Con planificación dinámica la figura da 12 ciclos (agrega una etapa de issue separada de ID, además de MEM) y este modelo da 11. Lo que importa es igual en los dos: i3 e i4 terminan antes que i2.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th></th><th>Estática (software)</th><th>Dinámica (hardware)</th></tr></thead>
+          <tbody>
+            <tr><td>Cuándo</td><td>En compilación: se repite cada vez que se compila.</td><td>En ejecución: se repite cada vez que se ejecuta.</td></tr>
+            <tr><td>Información</td><td>Solo lo que ve en el código. Las dependencias de memoria son difíciles de determinar.</td><td>Todo lo que ocurre en ejecución, incluidos fallos de caché y direcciones reales.</td></tr>
+            <tr><td>Costo</td><td>Sin hardware extra. Compilador más complejo.</td><td>Más lógica, área y consumo. Compilador más simple.</td></tr>
+            <tr><td>Portabilidad</td><td>Optimizado para un procesador puede rendir mal en otro.</td><td>El mismo binario se adapta a cada implementación.</td></tr>
+            <tr><td>Técnicas</td><td>Planificación del compilador, unrolling, software pipelining, predicción estática.</td><td>Tomasulo, predicción dinámica, lanzamiento múltiple, especulación, desambiguación de memoria.</td></tr>
+            <tr><td>Dónde se usa</td><td>Embebidos que siempre corren el mismo programa; Itanium.</td><td>Procesadores de propósito general (Intel, AMD, IBM).</td></tr>
+            <tr><td>Efecto colateral</td><td>Código más largo y más registros.</td><td>Terminación fuera de orden: puede dar excepciones imprecisas (ver <a href="#s-rob">ROB</a> más abajo).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Fuente: apuntes, secciones 3.2, 3.3 y 3.6.</p>
+    </section>
+
+    <section class="block pipe" id="s-loop">
+      <h2><span class="num">3.5</span> Loop unrolling y software pipelining</h2>
+      <p class="sub">Dos técnicas del compilador para sacar paralelismo entre iteraciones de un bucle.</p>
+      <p>Son técnicas estáticas: las hace el compilador. Las dos parten del mismo bucle, <code>x[i] = x[i] + s</code>, cuyo cuerpo tiene instrucciones muy dependientes entre sí (un bloque básico tiene en promedio unas cuatro instrucciones), así que hay que buscar paralelismo entre iteraciones.</p>
+      
+      <details class="card" open>
+        <summary>Loop unrolling</summary>
+        <div class="body"><p>Se replica el cuerpo varias veces (con registros distintos) y se ajustan los desplazamientos. Elimina saltos y decrementos y, junto con la planificación, permite separar cada LD de su ADDD y cada ADDD de su SD. <strong>Costo:</strong> más registros y código más largo.</p></div>
+      </details>
+      <details class="card" open>
+        <summary>Software pipelining</summary>
+        <div class="body"><p>Cada vuelta del bucle nuevo toma una instrucción de iteraciones distintas (el SD de la i, el ADDD de la i+1, el LD de la i+2), así que elimina las esperas sin agrandar el cuerpo, aunque la cantidad de saltos queda igual. Necesita un <strong>prólogo</strong> (llenado) y un <strong>epílogo</strong> (vaciado).</p></div>
+      </details>
+      <div class="note info"><strong>En una frase:</strong> unrolling ataca los saltos y expone paralelismo a costa de registros y tamaño de código; software pipelining ataca las paradas por datos manteniendo los saltos y el tamaño del cuerpo.</div>
+
+      <div class="sim">
+        <div class="sim-top">
+          <h4>Ciclos del bucle según la versión</h4>
+          <div class="seg" role="group" aria-label="Versión" id="lp-ver">
+            <button type="button" data-v="orig" aria-pressed="true">Original</button><button type="button" data-v="sched" aria-pressed="false">Planificado</button><button type="button" data-v="unroll" aria-pressed="false">Desenrollado ×4</button><button type="button" data-v="unsched" aria-pressed="false">Desenrollado + planificado</button><button type="button" data-v="swp" aria-pressed="false">Software pipelining</button>
+          </div>
+        </div>
+        <div class="simgrid">
+          <div class="log" id="lp-list"></div>
+          <div>
+            <div class="cards2" id="lp-stats"></div>
+            <svg id="lp-chart" class="chart" viewBox="0 0 520 230" role="img" aria-label="Ciclos por elemento según la versión"></svg>
+          </div>
+        </div>
+        <p class="src">Latencias usadas (ciclos de espera entre productora y consumidora, modelo clásico de Hennessy y Patterson): suma FP → suma FP 3; suma FP → store 2; load → suma FP 1; load → store 0; entera → salto 1. Salto retardado con un delay slot: si no hay una instrucción útil se pierde un ciclo. Con este modelo salen 10, 6 y 3,5 ciclos, los valores que dan los apuntes.</p>
+        <div class="note"><strong>Ojo:</strong> el apunte no es consistente con estas cifras. En p. 96 dice que el bucle original tarda 10 ciclos, "una instrucción cada dos ciclos, lo que implica un CPI = 0.5"; con 5 instrucciones en 10 ciclos el CPI es 2 (lo que vale 0,5 es el IPC). En p. 97 dice que la versión original "tardaba 9 ciclos" y en p. 98 que se pasa "de ∼8 ciclos por iteración a ∼3,5". Las cifras que cierran con su propia tabla de p. 96 son 10, 6 y 3,5.</div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <h4>Cómo se superponen las iteraciones</h4>
+          <svg id="swp-svg" class="chart" viewBox="0 0 420 250" role="img" aria-label="Superposición de iteraciones en software pipelining"></svg>
+          <p class="src">Cada columna es una vuelta del bucle nuevo. Las columnas grises son el prólogo y el epílogo; en el núcleo, cada vuelta ejecuta un LD, un ADDD y un SD de tres iteraciones distintas, que no dependen entre sí.</p>
+        </div>
+        <div class="panel">
+          <h4>Comparación</h4>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th></th><th>Unrolling</th><th>Software pipelining</th></tr></thead>
+              <tbody>
+                <tr><td>Saltos</td><td>Los reduce</td><td>Los mantiene</td></tr>
+                <tr><td>Paradas por datos</td><td>Las reduce si se planifica</td><td>Las elimina en el núcleo</td></tr>
+                <tr><td>Tamaño de código</td><td>Crece con el factor</td><td>Cuerpo igual, más prólogo y epílogo</td></tr>
+                <tr><td>Registros</td><td>Muchos más</td><td>Pocos extra</td></tr>
+                <tr><td>Overhead</td><td>Llenado y vaciado en cada vuelta</td><td>Llenado y vaciado una sola vez</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="note"><strong>Ojo:</strong> la fila "Overhead" sigue a Hennessy y Patterson (no está así en los apuntes). El apunte (p. 101) lo pone al revés: le atribuye al unrolling "llenado y vaciado del pipeline solo una vez, al inicio y al final del bucle" y "menor tamaño del código", lo que contradice sus propias desventajas ("incremento en el tamaño del código"). Lo correcto es lo de la tabla: el bucle desenrollado arranca de nuevo en cada vuelta, así que paga el llenado y el vaciado cada vez que vuelve a entrar al cuerpo (con 100 iteraciones desenrolladas ×4, 25 veces); el software pipelining los paga una sola vez, en el prólogo y el epílogo.</div>
+      <p class="src">Fuente: apuntes, secciones 3.1, 3.3.2 y 3.5 a 3.5.5.</p>
+    </section>
+
+    <section class="block pipe" id="s-tomasulo">
+      <h2><span class="num">3.6</span> Algoritmo de Tomasulo</h2>
+      <p class="sub">Cómo se implementa la planificación dinámica: estaciones de reserva, renombrado de registros y Common Data Bus.</p>
+      <p>Es la implementación clásica de la planificación dinámica (IBM, 1967). Cada unidad funcional tiene <strong>estaciones de reserva</strong> donde las instrucciones esperan sus operandos. Al emitir, cada operando se copia (campo V) o se reemplaza por la etiqueta de la estación que lo va a producir (campo Q). En el banco de registros, el campo Qi indica qué estación escribirá cada registro: eso es el <strong>renombrado de registros</strong>, y elimina los riesgos EDL y EDE.</p>
+      <p>Tres etapas: <strong>Issue</strong> (si hay estación libre; si no, riesgo estructural y se detiene la emisión), <strong>Ejecución</strong> (cuando Qj y Qk están en cero, lo que resuelve LDE) y <strong>Escritura</strong> (el resultado se difunde por el <strong>Common Data Bus</strong> a todas las estaciones y registros que esperan esa etiqueta). El CDB es el cuello de botella: un resultado por ciclo.</p>
+      <div class="note info"><strong>En una frase:</strong> Tomasulo ejecuta apenas hay operandos, renombra con las etiquetas de las estaciones de reserva para eliminar EDL y EDE, y difunde resultados por el CDB; sin ROB, termina fuera de orden y da excepciones imprecisas.</div>
+
+      <div class="sim">
+        <div class="sim-top">
+          <h3>Ejemplo 2 de los apuntes, ciclo a ciclo</h3>
+          <div class="btns"><button type="button" class="btn ghost" id="tm-prev">Ciclo anterior</button><button type="button" class="btn" id="tm-next">Siguiente ciclo</button><button type="button" class="btn ghost" id="tm-jump">Próximo evento</button><button type="button" class="btn ghost" id="tm-rst">Reiniciar</button></div>
+        </div>
+        <label class="rob-cyc tm-cyc" for="tm-c">Ciclo <b id="tm-cv">0</b><input type="range" id="tm-c" min="0" max="57" value="0"></label>
+        <div class="grid2">
+          <div><h4 class="tbl-h">Estado de las instrucciones</h4><div class="table-scroll"><table class="cmp tm" id="tm-ins"></table></div></div>
+          <div><h4 class="tbl-h">Estaciones de reserva</h4><div class="table-scroll"><table class="cmp tm" id="tm-rs"></table></div></div>
+        </div>
+        <h4 class="tbl-h">Estado de los registros (Qi)</h4>
+        <div class="table-scroll"><table class="cmp tm" id="tm-reg"></table></div>
+        <div class="status" id="tm-status" aria-live="polite"></div>
+        <p class="src">Latencias de los apuntes: load 2, suma y resta 2, multiplicación 10, división 40 ciclos. Estaciones: 3 de load, 3 de suma y 2 de multiplicación, la configuración de Hennessy y Patterson (no la de los apuntes: en p. 105 hablan de 6 de load, 3 de suma, 2 de multiplicación y 3 de store, y la figura de p. 111 muestra 3 de multiplicación). Con este programa no cambia nada: solo hay 2 loads y 2 instrucciones de multiplicación o división. Un resultado por ciclo en el CDB; una instrucción puede empezar a ejecutar el ciclo siguiente al que recibe su último operando.</p>
+      </div>
+      <div class="note"><strong>Para mirar:</strong> en el ciclo 6 la ADDD se emite para escribir F6, que la DIVD (emitida en el ciclo 5) todavía necesita, y aun así no hay riesgo EDL porque la DIVD ya copió el valor de F6 en su estación de reserva. Y la ADDD termina en el ciclo 11, mucho antes que la DIVD (57): terminación fuera de orden.</div>
+      <div class="note info">El <a href="tomasulo.html">simulador completo de Tomasulo</a> corre este mismo programa (ejemplo «ejemplo_pdf») con las mismas latencias y da el mismo orden de emisión, ejecución y escritura. Los números de ciclo no coinciden exactamente porque cuenta los ciclos con otra convención: arranca en 0 y los loads ocupan un ciclo más.</div>
+      <details class="card">
+        <summary>Estructura y campos de cada componente</summary>
+        <div class="body">
+          <ul>
+            <li><strong>Cola de instrucciones</strong> de punto flotante, FIFO: entran y salen en orden. Salir de la cola es el <em>issue</em>.</li>
+            <li><strong>Registros</strong> de punto flotante, cada uno con su valor (V) y un campo Q (Qi): cero si el valor está disponible, o la etiqueta de la estación que lo va a producir.</li>
+            <li><strong>Unidades funcionales:</strong> un sumador (sumas y restas) y un multiplicador (multiplicaciones y divisiones). Cada una, con sus estaciones de reserva, forma una <em>unidad de ejecución</em>.</li>
+            <li><strong>Common Data Bus:</strong> lleva cada resultado, con su etiqueta, a las estaciones y registros que lo esperan.</li>
+          </ul>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Estructura</th><th>Campos</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Estación de reserva (ADD, MULT)</td><td class="mono">Busy, Op, Vj, Vk, Qj, Qk</td><td>Op es la operación; Vj y Vk, los valores de los operandos; Qj y Qk, la etiqueta de quien los produce (cero si ya están). Ejecuta cuando Qj = Qk = 0.</td></tr>
+                <tr><td>Load buffer</td><td class="mono">Busy, Dir, Valor</td><td>Dirección a leer y, al terminar, el valor leído.</td></tr>
+                <tr><td>Store buffer</td><td class="mono">Busy, Dir, Qi, Vi</td><td>Dirección a escribir y el valor (Vi), o la etiqueta de quien lo produce (Qi).</td></tr>
+                <tr><td>Registro</td><td class="mono">Qi, Vi</td><td>Qi = 0 si el valor está; si no, la etiqueta de la estación que lo escribirá (renombrado).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>La nomenclatura del apunte: <code>ER(x)(Busy, OP, Qj, Vj, Qk, Vk)</code>, <code>Reg(x)(Qi, Vi)</code>, <code>LB(x)(Busy, Dir)</code> y <code>SB(x)(Busy, Dir, Qi, Vi)</code>, donde x es el nombre del resultado que esa estación va a generar.</p>
+          <h3>Ventajas y desventajas</h3>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Ventajas</th><th>Desventajas</th></tr></thead>
+              <tbody>
+                <tr><td>Los operandos se copian a las estaciones, así que los registros quedan libres: no son un cuello de botella.</td><td>Complejidad: cada estación compara etiquetas y lee y escribe en los mismos buses.</td></tr>
+                <tr><td>Elimina EDL y EDE por renombrado, sin ayuda del compilador.</td><td>Muchas cargas de registros.</td></tr>
+                <tr><td>Hace el desenrollado de bucles en hardware (ver el ejemplo 3).</td><td>El CDB es compartido y limita el rendimiento: un resultado por ciclo.</td></tr>
+                <tr><td>No se limita a un bloque básico.</td><td>Termina fuera de orden: excepciones imprecisas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><strong>Ojo:</strong> en p. 104 el apunte lista el "Buffer de Reordenamiento" entre los mecanismos de Tomasulo, y en p. 107–108 le asigna al CDB también el envío de operandos desde el banco de registros y de direcciones de memoria. El Tomasulo original (y el que usa el resto del apunte, p. 125 y 149) no tiene ROB: el ROB se le agrega después para especular (ver <a href="#s-rob">3.11</a>). Por eso Tomasulo solo da excepciones imprecisas.</div>
+          <p class="src">Fuente: apuntes, secciones 3.6.1, 3.6.6 y 3.6.7 (p. 104–108, 122–125).</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary>Ejemplo 3 de los apuntes: renombrado dinámico en un bucle</summary>
+        <div class="body">
+          <p>El bucle <code>LD F0,0(R1) · MULTD F4,F0,F2 · SD F4,0(R1) · SUBI R1,R1,#8 · BNEZ R1,Loop</code> usa siempre F0 y F4. Con Tomasulo, dos iteraciones pueden estar en vuelo a la vez: cada una escribe "F0" y "F4", pero cada escritura queda asociada a una estación de reserva distinta. El resultado de la primera MULTD va directo a la estación del SD que lo espera, aunque la segunda iteración ya haya vuelto a apuntar F4 a otra estación. Es un desenrollado hecho por el hardware, sin más registros de arquitectura.</p>
+          <p>Supuestos: la multiplicación tarda 4 ciclos, el primer load falla en L1 (8 ciclos) y el segundo acierta. Ciclos de las dos primeras iteraciones (Comp = fin de ejecución, Result = escritura por el CDB):</p>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Iter.</th><th>Instrucción</th><th>Issue</th><th>Comp</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td class="mono">LD F0,0(R1)</td><td>1</td><td>9</td><td>10</td></tr>
+                <tr><td>1</td><td class="mono">MULTD F4,F0,F2</td><td>2</td><td>14</td><td>15</td></tr>
+                <tr><td>1</td><td class="mono">SD F4,0(R1)</td><td>3</td><td>18</td><td>19</td></tr>
+                <tr><td>2</td><td class="mono">LD F0,0(R1)</td><td>6</td><td>10</td><td>11</td></tr>
+                <tr><td>2</td><td class="mono">MULTD F4,F0,F2</td><td>7</td><td>15</td><td>16</td></tr>
+                <tr><td>2</td><td class="mono">SD F4,0(R1)</td><td>8</td><td>19</td><td>20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Fijate que la segunda iteración se emite (ciclo 6) antes de que la primera haya escrito nada (ciclo 10): las dos se solapan. En el apunte, las instrucciones enteras (SUBI, BNEZ) van adelantadas y no se muestran en la tabla.</p>
+          <p class="src">Fuente: apuntes, sección 3.6.5 (p. 115–122; la tabla es el cuadro 5, p. 122).</p>
+        </div>
+      </details>
+      <p class="src">Fuente: apuntes, secciones 3.6.1 a 3.6.7.</p>
+    </section>
+
+    <section class="block pipe" id="s-rob">
+      <h2><span class="num">3.11</span> Especulación: Tomasulo con ROB</h2>
+      <p class="sub">Cómo ejecutar instrucciones que dependen de un salto todavía no resuelto, y deshacerlas si la predicción falla, sin perder las excepciones precisas.</p>
+
+      <details class="card" open>
+        <summary>Por qué Tomasulo solo no alcanza para especular</summary>
+        <div class="body">
+          <p>La predicción de saltos deja instrucciones que dependen de una apuesta: si la predicción falla, no tendrían que haberse ejecutado. Especular es ejecutarlas igual, de forma provisoria. Hay dos tipos de instrucciones: las <strong>independientes</strong> del salto, que se ejecutan siempre, y las <strong>dependientes</strong>, cuyo destino depende de acertar.</p>
+          <p>En el Tomasulo clásico, una instrucción escribe el banco de registros apenas difunde su resultado por el CDB. Si era especulativa y la predicción falla, ya modificó el estado y no hay forma de deshacerlo. Es el mismo problema que hace imprecisas las excepciones: terminar fuera de orden.</p>
+          <p>La solución es <strong>separar terminar de ejecutar y escribir el estado</strong>. Se agrega una etapa nueva, <strong>commit</strong>, y un <strong>buffer de reordenamiento (ROB)</strong>: los resultados quedan en el ROB hasta que la instrucción es la más vieja, y recién ahí se escriben en registros o en memoria, en orden de programa. Una instrucción termina de verdad cuando hace commit.</p>
+          <p class="src">Fuente: apuntes, secciones 3.11 y 3.11.1 (p. 148–149).</p>
+        </div>
+      </details>
+      <div class="note info"><strong>En una frase:</strong> con ROB se ejecuta fuera de orden pero se confirma en orden; mientras una instrucción no hizo commit, sus efectos se pueden tirar sin tocar el estado arquitectónico, y eso sirve tanto para un salto mal predicho como para una excepción.</div>
+
+      <h3 id="s-rob-campos">El ROB: entradas y funcionamiento</h3>
+      <p>El ROB es una cola FIFO: las instrucciones entran en orden de emisión por un puntero de escritura (la cola) y salen por un puntero de lectura (la cabecera, la más vieja). Cada entrada tiene cuatro campos:</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Campo</th><th>Contenido</th></tr></thead>
+          <tbody>
+            <tr><td>Tipo</td><td>Salto (no tiene destino que escribir), store (el destino es memoria) o aritmética/load (el destino es un registro).</td></tr>
+            <tr><td>Destino</td><td>Número de registro, o dirección de memoria en un store.</td></tr>
+            <tr><td>Valor</td><td>El resultado, guardado hasta el commit.</td></tr>
+            <tr><td>Listo</td><td>Si la instrucción ya terminó de ejecutar y el valor está disponible.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El renombrado ahora usa números de entrada del ROB en lugar de estaciones de reserva: el registro destino apunta a la entrada del ROB que lo va a escribir. Por ejemplo, si <code>LD F0,10(R2)</code> ocupa la entrada ROB1, F0 queda apuntando a ROB1 y un <code>ADDD F10,F4,F0</code> posterior espera "el valor de ROB1".</p>
+
+      <h3 id="s-rob-etapas">Las cuatro etapas</h3>
+      <div class="formula">Issue → Ejecución → Escritura (CDB → estaciones y ROB) → Commit (cabecera → registros o memoria)</div>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Etapa</th><th>Qué pasa</th><th>Condición</th></tr></thead>
+          <tbody>
+            <tr><td>1. Issue</td><td>Se toma la instrucción de la cola, se le asigna una estación de reserva y una entrada del ROB, y se buscan los operandos.</td><td>Tiene que haber estación libre <strong>y</strong> entrada libre en el ROB; si no, se detiene la emisión.</td></tr>
+            <tr><td>2. Ejecución</td><td>Se ejecuta en su unidad funcional.</td><td>Todos los operandos disponibles.</td></tr>
+            <tr><td>3. Escritura</td><td>El resultado se difunde por el CDB hacia las estaciones que lo esperan y hacia su entrada del ROB (Listo = sí). <strong>No</strong> se escriben registros ni memoria.</td><td>Terminó de ejecutar.</td></tr>
+            <tr><td>4. Commit</td><td>El valor se escribe en el banco de registros o en memoria y la entrada sale del ROB.</td><td>Está en la cabecera <strong>y</strong> su resultado está listo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Un operando puede venir de tres lugares:</p>
+      <div class="pill-row"><span class="pill"><b>Registros</b>: la productora ya hizo commit</span><span class="pill"><b>ROB</b>: ya ejecutó pero no hizo commit</span><span class="pill"><b>CDB</b>: está difundiendo el resultado en ese ciclo</span></div>
+
+      <h3 id="s-rob-ejemplo">Ejemplo de los apuntes: el ROB en el primer commit</h3>
+      <p>Secuencia: <code>LD F0,10(R2) · ADDD F10,F4,F0 · DIVD F2,F10,F6 · BNE F2,… · LD F4,0(R3) · ADDD F0,F4,F6 · ST 0(R3),F4</code>. Así está el ROB cuando hace commit el primer load:</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Entrada</th><th>Instrucción</th><th>Destino</th><th>Valor</th><th>Listo</th></tr></thead>
+          <tbody>
+            <tr><td>1 (cabecera)</td><td class="mono">LD F0,10(R2)</td><td>F0</td><td class="mono">M[20]</td><td>Sí → hace commit</td></tr>
+            <tr><td>2</td><td class="mono">ADDD F10,F4,F0</td><td>F10</td><td class="mono">R(F4)+M[20]</td><td>Sí</td></tr>
+            <tr><td>3</td><td class="mono">DIVD F2,F10,F6</td><td>F2</td><td></td><td>No</td></tr>
+            <tr><td>4</td><td class="mono">BNE F2,…</td><td>—</td><td></td><td>No</td></tr>
+            <tr><td>5</td><td class="mono">LD F4,0(R3)</td><td>F4</td><td class="mono">M[10]</td><td>Sí</td></tr>
+            <tr><td>6</td><td class="mono">ADDD F0,F4,F6</td><td>F0</td><td class="mono">F4+F6</td><td>Sí</td></tr>
+            <tr><td>7 (cola)</td><td class="mono">ST 0(R3),F4</td><td>dirección 10</td><td class="mono">M[10]</td><td>Sí</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Las entradas 5 a 7 vienen <strong>después del salto</strong>: son especulativas. Ya ejecutaron, pero no pueden hacer commit hasta que salgan la DIVD (larga) y el BNE.</li>
+        <li>El commit de la entrada 1 escribe M[20] en F0, pero F0 sigue apuntando a ROB6, porque la <code>ADDD F0,F4,F6</code> es una escritura posterior del mismo registro. Las instrucciones nuevas que lean F0 van a esperar a ROB6.</li>
+        <li>El ST tampoco escribe memoria hasta su commit: si el BNE resulta mal predicho, la memoria queda intacta.</li>
+      </ul>
+      <p class="src">Fuente: apuntes, secciones 3.11.1 y 3.11.2 (p. 149–156; el estado del ROB sale de la figura de p. 156).</p>
+
+      <details class="card">
+        <summary>Salto mal predicho: cómo se recupera</summary>
+        <div class="body">
+          <p>El salto también ocupa una entrada del ROB y se resuelve recién al llegar a la cabecera:</p>
+          <ul>
+            <li><strong>Bien predicho:</strong> la entrada se saca de la cola y se sigue.</li>
+            <li><strong>Mal predicho:</strong> se borra todo el ROB (todo lo que hay detrás del salto es del camino equivocado), se borran las etiquetas de los registros que apuntaban a entradas del ROB, se limpian las estaciones de reserva y los buffers de load y store, y se busca la instrucción correcta, cuya dirección se había guardado.</li>
+          </ul>
+          <p>Para recuperarse rápido, el procesador guarda la dirección del camino que no eligió: si predijo "tomado", la siguiente en secuencia; si predijo "no tomado", calcula y guarda el destino. Puede incluso prebuscar las primeras instrucciones de ese camino, aunque eso puede provocar fallos de caché que agregan otro retardo.</p>
+          <p class="src">Fuente: apuntes, secciones 3.10.2, 3.10.3 y 3.11.3 (p. 146–147, 157–158).</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary>Riesgos a través de la memoria y ambigüedad</summary>
+        <div class="body">
+          <p>Con registros, el renombrado resuelve todo. Con memoria hay que mirar las direcciones:</p>
+          <ul>
+            <li><strong>EDE y EDL no aparecen:</strong> la memoria solo se escribe en commit, en orden, así que todo load y store anterior ya terminó cuando otro necesita esa posición.</li>
+            <li><strong>LDE sí puede aparecer:</strong> un load a la dirección A cuando en el ROB hay un store anterior a A que todavía no hizo commit. Leer memoria daría el valor viejo.</li>
+          </ul>
+          <p>Para evitarlo, un load no accede a memoria si:</p>
+          <ol>
+            <li>hay en el ROB un store anterior con la misma dirección efectiva, o</li>
+            <li>hay un store anterior cuya dirección efectiva todavía no se calculó (podría ser la misma).</li>
+          </ol>
+          <p>El segundo punto es la <strong>ambigüedad de memoria</strong>: combinaciones distintas de registro y desplazamiento pueden terminar en la misma dirección, y no se sabe hasta calcularla. Resolverla no es trivial; los procesadores que la atacan con hardware hacen <em>desambiguación dinámica de memoria</em> (ver la tabla de <a href="#s-planificacion">estática frente a dinámica</a>).</p>
+          <p class="src">Fuente: apuntes, sección 3.11.3 (p. 157); desambiguación dinámica, sección 3.3.1 (p. 92).</p>
+        </div>
+      </details>
+
+      <h3 id="s-rob-excepciones">Excepciones precisas con el ROB</h3>
+      <p>El mismo mecanismo resuelve las excepciones. Sin ROB, cada instrucción escribe su registro apenas termina: cuando una genera una excepción, puede haber posteriores que ya escribieron y anteriores que todavía no (las dos situaciones que definen una excepción <strong>imprecisa</strong>, p. 104). Con ROB, la excepción se marca con un flag en la entrada y se reconoce solo cuando esa entrada llega a la cabecera, y solo si la instrucción no era especulativa. En ese momento todas las anteriores ya hicieron commit y ninguna posterior lo hizo.</p>
+      <div class="sim">
+        <div class="sim-top">
+          <div class="seg" role="group" aria-label="Modo"><button type="button" id="rob-no" aria-pressed="true">Sin ROB</button><button type="button" id="rob-yes" aria-pressed="false">Con ROB</button></div>
+          <label class="rob-cyc" for="rob-c">Ciclo <b id="rob-cv">1</b><input type="range" id="rob-c" min="1" max="13" value="1"></label>
+        </div>
+        <div class="scroll"><svg id="rob-svg" class="wide" viewBox="0 0 760 250" role="img" aria-label="Línea de tiempo de ejecución"></svg></div>
+        <div class="regs" id="rob-regs"></div>
+        <div class="status" id="rob-status" aria-live="polite"></div>
+        <div class="legend"><span><i class="k-act"></i>ejecución</span><span><i class="k-ok"></i>escribe registro / commit</span><span><i class="k-err"></i>excepción</span></div>
+      </div>
+      <div class="note"><strong>Con varios hilos:</strong> los apuntes dan dos respuestas. En la unidad 3 (p. 158) dicen que un ROB por hilo desperdicia lugar cuando un hilo no ejecuta, y proponen un ROB compartido más grande con salidas hacia los bancos de registros de cada hilo. En la unidad 4 (p. 183) hablan de un ROB por hilo, que puede ser lógico (punteros de cabecera y cola por hilo dentro de una estructura compartida) o físico (un bit de hilo en cada entrada). Las dos ideas son compatibles: es una sola estructura compartida, con commit independiente por hilo.</div>
+      <p class="src">Fuente: apuntes, secciones 3.6 (excepciones imprecisas, p. 103–104) y 3.11 a 3.11.3 (p. 148–158).</p>
+    </section>
+
+    <section class="block pipe" id="s-vliw">
+      <h2><span class="num">4.1–4.3</span> Lanzamiento múltiple: superescalar y VLIW</h2>
+      <p class="sub">Cómo bajar el CPI de 1: emitir varias instrucciones por ciclo, decidiendo en hardware o en el compilador.</p>
+      <p>Para bajar el CPI de 1 hay que emitir más de una instrucción por ciclo. Un <strong>superescalar</strong> duplica unidades funcionales, puertos del banco de registros, buses y control, y el hardware decide en cada ciclo cuántas instrucciones emitir; si no encuentra suficientes, emite menos. Con dos vías el CPI ideal sería 0,5, pero los saltos, los loads y las dependencias verdaderas lo impiden. Los apuntes distinguen tres variantes: estático (en orden), dinámico sin especulación y dinámico con especulación.</p>
+      <p>Un <strong>VLIW</strong> deja todo en manos del compilador: cada instrucción larga tiene un campo por unidad funcional y todas sus operaciones se ejecutan juntas. Si no hay operaciones independientes para un campo, se rellena con NOP. El hardware es simple, pero el compilador es muy complejo, la densidad de código baja, es sensible a fallos de caché y los binarios no son compatibles entre implementaciones. EPIC (Itanium) es su evolución.</p>
+      <div class="note info"><strong>En una frase:</strong> el superescalar encuentra el paralelismo en hardware y emite lo que puede; el VLIW lo encuentra en compilación y paga con NOP lo que no pudo llenar.</div>
+
+      <div class="sim">
+        <div class="sim-top">
+          <h3>Empaquetado VLIW del bucle desenrollado</h3>
+          <label class="rob-cyc" for="vw-n">Factor de desenrollado <b id="vw-nv">7</b><input type="range" id="vw-n" min="1" max="10" value="7"></label>
+        </div>
+        <div class="scroll"><table class="ptab vw" id="vw-table"></table></div>
+        <div class="grid2">
+          <div class="cards2" id="vw-stats"></div>
+          <svg id="vw-chart" class="chart" viewBox="0 0 420 200" role="img" aria-label="Ciclos por elemento según desenrollado"></svg>
+        </div>
+        <p class="src">Instrucción VLIW de 5 campos: 2 accesos a memoria, 2 operaciones FP y 1 entera o salto. Ese formato es el de Hennessy y Patterson, que da los números del ejemplo de los apuntes (p. 167); en p. 165, en cambio, el apunte describe otro formato: 2 vías de punto flotante, 2 enteras y 1 de load/store. Latencias como en <a href="#s-loop">loop unrolling</a> (load → suma 1 ciclo de espera, suma → store 2). Con factor 7 sale el ejemplo clásico de Hennessy y Patterson: 9 ciclos para 7 elementos (1,29 por elemento) usando 23 de 45 campos.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th></th><th>Superescalar estático</th><th>Superescalar dinámico</th><th>Superescalar especulativo</th><th>VLIW</th></tr></thead>
+          <tbody>
+            <tr><td>Emisión</td><td>Dinámica (hardware)</td><td>Dinámica (hardware)</td><td>Dinámica (hardware)</td><td>Estática (software)</td></tr>
+            <tr><td>Detección de riesgos</td><td>Hardware</td><td>Hardware</td><td>Hardware</td><td>Básicamente software</td></tr>
+            <tr><td>Planificación</td><td>Estática, en orden</td><td>Dinámica, fuera de orden</td><td>Dinámica, fuera de orden, con especulación</td><td>Estática</td></tr>
+            <tr><td>Ejemplos</td><td>MIPS y ARM embebidos</td><td>Ninguno</td><td>Pentium 4, Core 2, Power5, SPARC VI</td><td>TI C6x, Itanium</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><strong>Ojo:</strong> en p. 161 el apunte dice que el superescalar dinámico con especulación "suele ser más teórico que real" por su complejidad, pero su propia tabla (p. 162) le pone como ejemplos Pentium 4, Core 2, Power5 y SPARC VI, y la sección 4.3.8 describe el Alpha EV7. Es la forma que usan los procesadores de propósito general.</div>
+      <details class="card">
+        <summary>Superescalar estático simple y superescalar dinámico</summary>
+        <div class="body">
+          <h3>Superescalar simple (estático, en orden)</h3>
+          <ul>
+            <li>Busca y decodifica dos instrucciones por ciclo; un detector de riesgos decide si la segunda puede salir junto con la primera.</li>
+            <li>Regla de emisión: en el mismo ciclo pueden salir una instrucción de punto flotante y una de cualquier otro tipo. Los loads son enteros, así que se mezclan con las ADDD sin conflicto.</li>
+            <li>El banco de registros necesita más puertos de lectura; para bajar la presión sobre memoria se puede limitar a un load por ciclo.</li>
+            <li>En el ejemplo de los apuntes (bucle desenrollado con 5 LD, 5 ADDD y 5 SD) una iteración pasa de unos 12 ciclos a unos 2,4.</li>
+            <li>A favor: los binarios siguen siendo compatibles y, al ejecutar en orden, no hay riesgos nuevos. En contra: el CPI 0,5 solo se alcanza con una mezcla 50 % punto flotante y 50 % enteras, hay bloqueos de emisión mientras se esperan operandos, la planificación es fija (no se adapta a un fallo de caché) y hay que replanificar el código para cada implementación nueva.</li>
+          </ul>
+          <h3>Superescalar con planificación dinámica y especulación</h3>
+          <p>Es el superescalar más Tomasulo con commit en orden (<a href="#s-rob">ROB</a>). El recorrido de una instrucción: búsqueda con predicción de saltos → decodificación y renombrado → estación de reserva → ejecución → ROB → commit en orden. Detalles de los apuntes:</p>
+          <ul>
+            <li>Estaciones de reserva separadas para enteros y punto flotante; dos instrucciones emitidas por ciclo, partiendo el ciclo de emisión en dos subciclos.</li>
+            <li>Solo los loads de punto flotante crean dependencias entre la parte entera y la de punto flotante.</li>
+            <li>Los accesos a memoria van por colas: un load compara su dirección con la cola de escrituras (evita LDE) y un store, con la cola de lecturas (evita EDL).</li>
+            <li>Es compatible con los binarios existentes, aunque recompilar mejora el rendimiento; el costo es una complejidad de hardware muy alta.</li>
+          </ul>
+          <p>Ejemplo real, el <strong>Alpha 21364 (EV7, 2003)</strong>: emite hasta 4 instrucciones por ciclo; renombra con mapas separados para enteros y punto flotante; colas de emisión (estaciones de reserva) de 20 entradas enteras y 15 de punto flotante; 80 registros enteros y 72 de punto flotante; hasta 80 instrucciones en vuelo, más 32 loads y 32 stores.</p>
+          <p class="src">Fuente: apuntes, secciones 4.2 a 4.2.2 y 4.3.5 a 4.3.8 (p. 161–165, 170–173).</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary>VLIW: más desventajas y su evolución, EPIC (Itanium)</summary>
+        <div class="body">
+          <p>Además de lo que dice arriba, los apuntes le anotan al VLIW: necesita un desenrollado muy agresivo; el banco de registros es complejo (muchos puertos, más área y tiempo de acceso); la caché de instrucciones necesita más capacidad y ancho de banda; y todas las operaciones de una instrucción avanzan juntas, de forma síncrona. A favor: hardware y lógica de emisión simples, y puede explotar paralelismo en todo el programa.</p>
+          <h3>EPIC: Explicitly Parallel Instruction Computing</h3>
+          <p>Desarrollada por Intel y HP para el IA-64 (Itanium). Mantiene la idea del VLIW, el compilador encuentra el paralelismo, pero agrega mecanismos para flexibilizarla:</p>
+          <ul>
+            <li><strong>Paquetes de 128 bits</strong> con hasta 3 operaciones de 41 bits y un campo <em>template</em>, que dice cómo están organizadas y marca con <strong>stop bits</strong> los límites entre grupos de instrucciones independientes.</li>
+            <li>Cada operación tiene código de operación, tres registros y un <strong>predicado</strong> que decide si se ejecuta.</li>
+            <li>Muchos registros: 128 enteros de 64 bits, 128 de punto flotante de 82 bits y 64 registros de predicado de 1 bit, para ejecutar condicionalmente sin saltos.</li>
+            <li><strong>Cargas especulativas</strong>, que adelantan un acceso a memoria antes de saber si hace falta, más instrucciones que verifican después si fueron correctas, y hardware que detecta dependencias de memoria.</li>
+            <li>Itanium (2001): 6 operaciones por ciclo, 10 etapas, 800 MHz. Itanium 2 (2005): 6 operaciones por ciclo, 8 etapas, hasta 1,66 GHz.</li>
+          </ul>
+          <p class="src">Fuente: apuntes, secciones 4.3.3 y 4.3.4 (p. 168–170).</p>
+        </div>
+      </details>
+      <p class="src">Fuente: apuntes, secciones 4.1 a 4.3.8. La tabla es la de los apuntes (p. 162).</p>
+    </section>
+
+    <section class="block pipe" id="s-mt">
+      <h2><span class="num">4.5–4.14</span> Límites del ILP y multithreading</h2>
+      <p class="sub">Qué hacer cuando un solo hilo no alcanza para llenar todas las vías del procesador.</p>
+      <p>Aun con emisión múltiple, un solo hilo no tiene suficientes instrucciones independientes para llenar todas las vías: el ILP tiene un límite. El <strong>multithreading</strong> aprovecha el paralelismo entre hilos (TLP): varios hilos comparten las unidades funcionales de un procesador, que replica el estado de cada uno (banco de registros, PC).</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Modelo</th><th>Cuándo cambia de hilo</th><th>Qué oculta</th></tr></thead>
+          <tbody>
+            <tr><td>Grano fino</td><td>En cada ciclo (round-robin, salteando los bloqueados)</td><td>Paradas cortas y largas, pero retrasa a cada hilo</td></tr>
+            <tr><td>Grano grueso</td><td>Solo ante paradas largas, como un fallo de L2</td><td>Paradas largas; no las cortas, y al cambiar vacía y llena el pipeline</td></tr>
+            <tr><td>SMT</td><td>Mezcla instrucciones de varios hilos en el mismo ciclo (superescalar fuera de orden, con renombrado y commit independiente por hilo: un ROB por hilo, lógico o físico)</td><td>Ciclos vacíos y también vías vacías dentro de un ciclo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note info"><strong>En una frase:</strong> grano fino y grueso eliminan ciclos vacíos completos (desperdicio vertical); solo SMT también llena las vías vacías dentro de un ciclo (desperdicio horizontal).</div>
+
+      <div class="sim">
+        <div class="sim-top"><h3>Ocupación de un procesador de 4 vías con tres hilos</h3><button type="button" class="btn ghost" id="mt-shuffle">Otro escenario</button></div>
+        <div class="scroll"><svg id="mt-svg" class="wide mtw" viewBox="0 0 900 420" role="img" aria-label="Ocupación de vías por modelo"></svg></div>
+        <div class="legend"><span><i class="k-ok"></i>hilo 1</span><span><i class="k-err"></i>hilo 2</span><span><i class="k-warn"></i>hilo 3</span><span><i class="k-empty"></i>vía desaprovechada</span><span><i class="k-flush"></i>vaciado por cambio de hilo</span></div>
+        <p class="src">Cada hilo tiene ráfagas de 1 a 3 instrucciones independientes y paradas cortas (1 ciclo) y largas (fallos de caché). Grano grueso cambia de hilo solo ante paradas largas y pierde un ciclo en el cambio. En multiprocesamiento, dos núcleos de 2 vías corren los hilos 1 y 2.</p>
+      </div>
+      <div class="note">"Desperdicio vertical" y "horizontal" son nombres de Hennessy y Patterson, no de los apuntes; los apuntes hablan de ciclos perdidos y de vías (slots) desaprovechadas.</div>
+      <details class="card">
+        <summary>Límites del ILP: el procesador ideal y lo que cuesta acercarse</summary>
+        <div class="body">
+          <p>Desde mediados de los 90 el ancho de emisión de los superescalares casi no creció, y la distancia entre el rendimiento teórico y el real aumentó. Para medir cuánto ILP tienen los programas, los apuntes parten de un procesador ideal, fuera de orden y con especulación, sin ningún límite:</p>
+          <ul>
+            <li>registros de renombrado infinitos;</li>
+            <li>predicción de saltos perfecta;</li>
+            <li>cachés perfectas, sin fallos;</li>
+            <li>emisión de instrucciones sin límite;</li>
+            <li>desambiguación de memoria perfecta (sabe siempre si dos accesos van a la misma dirección).</li>
+          </ul>
+          <p>Después se mide cuánto IPC se pierde al limitar, uno por uno, la cantidad de instrucciones emitidas por ciclo, la ventana de instrucciones (cuántas puede manejar a la vez), los registros de renombrado, el predictor, la caché y el análisis de alias de memoria. La configuración "realizable" que proponen:</p>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Característica</th><th>Valor</th></tr></thead>
+              <tbody>
+                <tr><td>Instrucciones emitidas por ciclo</td><td>64, sin restricciones</td></tr>
+                <tr><td>Ventana de instrucciones</td><td>Infinita frente a 256, 128, 32 o 16</td></tr>
+                <tr><td>Registros de renombrado</td><td>64 enteros + 64 de punto flotante</td></tr>
+                <tr><td>Predicción de saltos</td><td>1K entradas de 2 bits</td></tr>
+                <tr><td>Caché</td><td>Perfecta</td></tr>
+                <tr><td>Alias de memoria</td><td>Desambiguación por hardware</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Conclusiones</h3>
+          <ul>
+            <li>Duplicar el ancho de emisión obliga a más accesos a la caché de datos, mejor predicción y resolución de saltos, renombrar más registros y buscar más instrucciones por ciclo: mucha más complejidad y consumo.</li>
+            <li>Una técnica es eficiente en energía solo si el rendimiento sube más que el consumo; la emisión múltiple, en general, no lo es.</li>
+            <li>Por eso el diseño se desplaza al paralelismo entre hilos (TLP): el ILP aprovecha el paralelismo implícito de un tramo de código o un bucle; el TLP, el de varios hilos que ya son paralelos, y puede salir más barato.</li>
+          </ul>
+          <p class="src">Fuente: apuntes, secciones 4.5 a 4.9 y 4.14 (p. 175–179, 184–185).</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary>Qué necesita el hardware para hacer SMT</summary>
+        <div class="body">
+          <p>SMT aprovecha que un superescalar fuera de orden tiene más unidades funcionales de las que un hilo llena. Como la planificación dinámica y el renombrado ya separan las instrucciones de sus nombres de registro, mezclar hilos cuesta relativamente poco:</p>
+          <ul>
+            <li><strong>Muchos registros físicos</strong>, para mapear los registros de arquitectura de todos los hilos.</li>
+            <li><strong>Renombrado:</strong> cada operando recibe un identificador único, así que las instrucciones de hilos distintos no se confunden. Por hilo solo hace falta una tabla de renombrado y un PC.</li>
+            <li><strong>Commit independiente por hilo</strong>, con un ROB por hilo: lógico (punteros de cabecera y cola por hilo, como listas enlazadas dentro de un mismo ROB) o físico (un bit en cada entrada que indica el hilo).</li>
+            <li>Puede hacer falta una <strong>TLB por hilo</strong> para que no choquen sus traducciones de memoria.</li>
+            <li>El sistema operativo ve el procesador como un multiprocesador simétrico (SMP) y le reparte hilos como si fueran varios procesadores.</li>
+          </ul>
+          <p>Límite del multithreading en general: sube el trabajo total por unidad de tiempo, pero un programa individual puede tardar más que si corriera solo.</p>
+          <p class="src">Fuente: apuntes, secciones 4.11, 4.12 y 4.13.3 (p. 180, 183–184).</p>
+        </div>
+      </details>
+      <p class="src">Fuente: apuntes, secciones 4.5 a 4.14.</p>
+    </section>
+
+    <section class="block pipe" id="s-dlp">
+      <h2><span class="num">7</span> Paralelismo de datos (DLP)</h2>
+      <p class="sub">Qué hacer cuando el paralelismo no está entre instrucciones ni entre hilos, sino en aplicar la misma operación a muchos datos.</p>
+      <p>Cuando un problema trabaja con grandes volúmenes de datos homogéneos (señales, imágenes, audio, simulaciones), la misma operación se repite sobre cada elemento. El <strong>paralelismo a nivel de datos</strong> aprovecha eso con una sola instrucción que opera sobre muchos datos a la vez. Complementa al ILP, limitado por las dependencias, y al TLP, limitado por la cantidad de hilos.</p>
+
+      <details class="card" open>
+        <summary>Taxonomía de Flynn y las tres formas de SIMD</summary>
+        <div class="body">
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Clase (Flynn, 1966)</th><th>Qué es</th><th>Ejemplo</th></tr></thead>
+              <tbody>
+                <tr><td>SISD</td><td>Una instrucción, un dato</td><td>Procesador escalar tradicional</td></tr>
+                <tr><td class="hi">SIMD</td><td class="hi">Una instrucción aplicada a muchos datos</td><td class="hi">Vectoriales, extensiones multimedia, GPU</td></tr>
+                <tr><td>MISD</td><td>Varias instrucciones sobre un mismo dato</td><td>Caso casi teórico (algunos algoritmos de criptografía)</td></tr>
+                <tr><td>MIMD</td><td>Varias instrucciones sobre varios datos</td><td>Multiprocesadores actuales</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>SIMD aparece de tres formas: <strong>procesadores vectoriales</strong>, <strong>extensiones multimedia</strong> agregadas a un procesador escalar (MMX, SSE, AVX en Intel; NEON en ARM) y <strong>GPU</strong>.</p>
+          <p class="src">Fuente: apuntes, anexo, secciones 7.1 a 7.3 (p. 243–244).</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary>Vectorial frente a extensiones multimedia</summary>
+        <div class="body">
+          <p>Un <strong>procesador vectorial</strong> carga un vector entero en un registro vectorial (mucho más grande que uno escalar), aplica la operación a todos sus elementos con una sola instrucción y lo guarda de vuelta en memoria. <code>Y = a·X + Y</code>, que en RISC-V escalar es un bucle de 8 instrucciones por elemento, en RV64V queda sin bucle: <code>vld</code> de X, <code>vmul</code> por el escalar, <code>vld</code> de Y, <code>vadd</code> y <code>vst</code>.</p>
+          <p>Las <strong>extensiones multimedia</strong> nacen de que audio, video e imagen trabajan con datos chicos (8 o 16 bits): en lugar de sumar dos registros de 64 bits como un todo, los parten en subcampos y operan en paralelo (por ejemplo, 8 sumas de 8 bits o 4 de 16 bits en un registro de 64).</p>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Extensión</th><th>Registros</th><th>Operaciones en paralelo</th></tr></thead>
+              <tbody>
+                <tr><td>MMX (1996)</td><td>64 bits</td><td>8 de 8 bits o 4 de 16 bits</td></tr>
+                <tr><td>SSE</td><td>XMM, 128 bits</td><td>16 de 8 bits, 8 de 16 o 4 de 32</td></tr>
+                <tr><td>AVX</td><td>YMM, 256 bits</td><td>32 de 8 bits, 16 de 16 u 8 de 32</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Frente a un vectorial, son más simples y baratas pero más limitadas: registros más chicos y subdivididos, sin registro de longitud de vector (el ancho es fijo), sin accesos con <em>stride</em> ni <em>gather/scatter</em> (datos dispersos en memoria) y sin registros de máscara para operar condicionalmente elemento por elemento.</p>
+          <p class="src">Fuente: apuntes, anexo, secciones 7.4 a 7.6.1 (p. 244–248).</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary>GPU frente a CPU, y el modelo de CUDA</summary>
+        <div class="body">
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th></th><th>CPU</th><th>GPU</th></tr></thead>
+              <tbody>
+                <tr><td>Objetivo</td><td>Baja latencia: un hilo lo más rápido posible</td><td>Alto throughput: miles de hilos</td></tr>
+                <tr><td>Núcleos</td><td>Pocos y complejos</td><td>Cientos o miles de ALUs simples</td></tr>
+                <tr><td>Control</td><td>Complejo: fuera de orden, especulación</td><td>Mínimo</td></tr>
+                <tr><td>Memoria</td><td>Jerarquía profunda (L1, L2, L3)</td><td>L2 compartida, mucha dependencia de la DRAM; la latencia se oculta con paralelismo masivo</td></tr>
+                <tr><td>Transistores</td><td>Sobre todo en control y cachés</td><td>Sobre todo en ALUs</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>CUDA</h3>
+          <p>Es la plataforma y el modelo de programación de NVIDIA. Un programa CUDA es heterogéneo: código de <strong>host</strong> (CPU) y de <strong>device</strong> (GPU). <code>nvcc</code> separa las dos partes: el host se compila con un compilador de C común y el device pasa a PTX, que se traduce en tiempo de ejecución para la GPU instalada.</p>
+          <ul>
+            <li>Funciones: <code>__global__</code> (los kernels: corren en la GPU y se llaman desde la CPU), <code>__device__</code> (GPU, llamadas desde la GPU) y <code>__host__</code> (CPU).</li>
+            <li>La CPU reserva memoria en la GPU (<code>cudaMalloc</code>), copia los datos (<code>cudaMemcpy</code>), lanza el kernel con <code>kernel&lt;&lt;&lt;dimGrid, dimBlock&gt;&gt;&gt;(…)</code> y trae los resultados.</li>
+            <li>Jerarquía: un <strong>grid</strong> de <strong>bloques</strong> de <strong>threads</strong>, cada nivel en 1D, 2D o 3D (un píxel por thread en una imagen). Cada thread calcula su índice con <code>i = blockIdx.x × blockDim.x + threadIdx.x</code> y procesa un elemento: el bucle desaparece.</li>
+            <li>Los bloques se reparten entre los Streaming Multiprocessors (SM), que los ejecutan en <strong>warps</strong> de 32 threads. Hay un máximo típico de 1024 threads por bloque: para N grande se usan varios bloques, ⌈N / tamaño de bloque⌉.</li>
+            <li>Memorias: global (todos los threads, lenta), compartida (por bloque, rápida, la gestiona el programador), registros (por thread) y constante (solo lectura).</li>
+          </ul>
+          <p class="src">Fuente: apuntes, anexo, secciones 7.7 a 7.13 (p. 248–258).</p>
+        </div>
+      </details>
+      <p class="src">Fuente: apuntes, anexo 7, "Paralelismo a Nivel de Datos" (p. 243–258); también se menciona en la unidad 4 (p. 176 y 179).</p>
+    </section>
+
+    <section class="block" id="s-quiz">
+      <h2><span class="num">✓</span> Quiz de repaso</h2>
+      <p class="sub">Ocho preguntas sobre planificación, especulación y paralelismo. Elegí una opción por pregunta.</p>
+      <div id="quizWrap"></div>
+      <p class="quiz-score" id="quizScore"></p>
+    </section>
+
+    <footer class="pagefoot">Basado en los apuntes teóricos no oficiales de Arquitectura de Computadoras (FCEFyN, UNC), unidades 2 a 4 y el anexo de paralelismo de datos. Las simulaciones son modelos didácticos simplificados. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
+  </main>
+</div>
+<script>
+/* ==== STD:SCRIPT v1 ==== (tema, scroll-spy del nav lateral y motor del quiz) */
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  function sync() {
+    var dark = document.documentElement.dataset.theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    var icon = btn.querySelector('.icon');
+    if (icon) icon.textContent = dark ? '☀️' : '🌙';
+  }
+  btn.addEventListener('click', function () {
+    var el = document.documentElement;
+    var next = el.dataset.theme === 'dark' ? 'light' : 'dark';
+    el.dataset.theme = next;
+    try { localStorage.setItem('tw-theme', next); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.side a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function (e) {
+      // scroll manual: navegar por hash puede recargar la página dentro de visores embebidos
+      e.preventDefault();
+      if (targets[i]) targets[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) {}
+    });
+  });
+  function onScroll() {
+    var y = window.scrollY + 120, current = -1;
+    targets.forEach(function (t, i) {
+      if (t && t.getBoundingClientRect().top + window.scrollY <= y) current = i;
+    });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// stdQuiz([{q, opts:[...], correct:<índice>, exp}], 'quizWrap', 'quizScore')
+function stdQuiz(items, wrapId, scoreId) {
+  var wrap = document.getElementById(wrapId || 'quizWrap');
+  var scoreEl = document.getElementById(scoreId || 'quizScore');
+  if (!wrap) return;
+  function score() {
+    var c = 0, a = 0;
+    wrap.querySelectorAll('.quiz-item').forEach(function (div) {
+      if (div.dataset.answered) { a++; if (div.dataset.right === '1') c++; }
+    });
+    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + c + ' / ' + a + ' respondidas (de ' + items.length + ' preguntas)';
+  }
+  items.forEach(function (item, qi) {
+    var div = document.createElement('div');
+    div.className = 'quiz-item';
+    div.innerHTML = '<p class="q">' + (qi + 1) + '. ' + item.q + '</p><div class="opts">'
+      + item.opts.map(function (o, oi) {
+        return '<label><input type="radio" name="' + wrap.id + '-q' + qi + '" value="' + oi + '"><span>' + o + '</span></label>';
+      }).join('') + '</div><div class="fb" aria-live="polite"></div>';
+    wrap.appendChild(div);
+    div.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var right = parseInt(inp.value, 10) === item.correct;
+        div.dataset.answered = '1';
+        div.dataset.right = right ? '1' : '0';
+        var fb = div.querySelector('.fb');
+        fb.className = 'fb ' + (right ? 'ok' : 'bad');
+        fb.textContent = (right ? '✓ Correcto. ' : '✗ No es correcto. ') + item.exp;
+        score();
+      });
+    });
+  });
+  score();
+}
+/* ==== /STD:SCRIPT ==== */
+</script>
+<script>
+/* ==== PAGE:SCRIPT ==== simuladores de paralelismo */
+/* ---------- 3.11 ROB y excepciones ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById("rob-" + id); };
+  if (!$("svg")) return;
+  var S = function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  var RI = [{ n: "I1 DIV.D F0", reg: "F0", iss: 1, lat: 8 }, { n: "I2 ADD.D F6", reg: "F6", iss: 2, lat: 3, exc: true }, { n: "I3 SUB.D F12", reg: "F12", iss: 3, lat: 1 }, { n: "I4 MUL.D F18", reg: "F18", iss: 4, lat: 2 }];
+  RI.forEach(function (r) { r.done = r.iss + r.lat; });
+  var prev = 0; RI.forEach(function (r) { r.commit = Math.max(r.done + 1, prev + 1); prev = r.commit; });
+  var rob = false;
+  function render() {
+    var cyc = +$("c").value; $("cv").textContent = cyc; var svg = $("svg"); svg.innerHTML = "";
+    var l = 120, W = 760, sc = (W - l - 20) / 13, x = function (c) { return l + (c - 1) * sc; }; var excAt = rob ? RI[1].commit : RI[1].done;
+    for (var c = 1; c <= 13; c++) { S("line", { x1: x(c), x2: x(c), y1: 10, y2: 210, stroke: "var(--line)" }, svg); var t = S("text", { x: x(c) + sc / 2, y: 228, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, svg); t.textContent = c; }
+    S("rect", { x: x(cyc), y: 6, width: sc, height: 208, fill: "var(--act)", opacity: .1 }, svg);
+    S("line", { x1: x(excAt), x2: x(excAt), y1: 6, y2: 214, stroke: "var(--err)", "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+    var et = S("text", { x: x(excAt) - 6, y: 12, "text-anchor": "end", "font-size": "11", fill: "var(--err)", "font-weight": "700" }, svg);
+    et.textContent = rob ? "se reconoce la excepción (I2 en la cabecera)" : "se reconoce la excepción (I2 termina)";
+    RI.forEach(function (r, i) {
+      var y = 30 + i * 46; var t = S("text", { x: 0, y: y + 17, "class": "mono", "font-size": "13" }, svg); t.textContent = r.n;
+      var after = rob && r.commit > excAt && i > 1; var endExec = Math.min(r.done, cyc);
+      if (cyc >= r.iss) S("rect", { x: x(r.iss), y: y, width: (endExec - r.iss + 1) * sc - 2, height: 24, rx: 4, fill: r.exc && cyc >= r.done ? "var(--err)" : "var(--act)", opacity: after && cyc >= excAt ? .35 : 1 }, svg);
+      var wc = rob ? r.commit : r.done;
+      if ((rob && cyc >= r.commit && r.commit < excAt) || (!rob && cyc >= r.done && !r.exc)) S("circle", { cx: x(wc) + sc / 2, cy: y + 12, r: 8, fill: "var(--ok)" }, svg);
+      if (rob && r.commit <= 13 && !(r.commit < excAt) && i !== 1) { var tt = S("text", { x: x(Math.min(r.commit, 13)) + sc / 2, y: y + 17, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, svg); if (cyc >= excAt) tt.textContent = "descartada"; }
+    });
+    var regs = $("regs"); regs.innerHTML = "";
+    RI.forEach(function (r) {
+      var w = rob ? (cyc >= r.commit && r.commit < excAt) : (cyc >= r.done && !r.exc);
+      var sp = document.createElement("span"); sp.className = w ? "reg w" : "reg"; sp.textContent = r.reg + " " + (w ? "escrito" : "sin escribir"); regs.appendChild(sp);
+    });
+    var st = $("status"); st.className = "status";
+    if (cyc < excAt) {
+      st.innerHTML = rob ? "Ciclo " + cyc + ". Las instrucciones terminan fuera de orden pero solo escriben el banco de registros al llegar a la cabecera del ROB (commit en orden). I2 termina en el ciclo " + RI[1].done + " con la marca de excepción en su entrada del ROB."
+        : "Ciclo " + cyc + ". Cada instrucción escribe su registro apenas termina. I3 (latencia 1) termina antes que I1 (latencia 8).";
+      return;
+    }
+    if (rob) { st.classList.add("good"); st.innerHTML = "<b>Ciclo " + excAt + ": I2 llega a la cabecera del ROB con la marca de excepción.</b> I1 ya hizo commit (F0 escrito). I3 e I4 terminaron de ejecutar, pero nunca hicieron commit: se vacía el ROB y F12, F18 quedan intactos. <b>Excepción precisa.</b>"; }
+    else { st.classList.add("bad"); st.innerHTML = "<b>Ciclo " + excAt + ": I2 termina y genera la excepción.</b> I1, que es anterior, todavía no terminó (F0 sin escribir), e I3, que es posterior, ya escribió F12. Se dan las dos situaciones que definen una <b>excepción imprecisa</b>."; }
+  }
+  function setRob(v) { rob = v; $("no").setAttribute("aria-pressed", !v); $("yes").setAttribute("aria-pressed", v); render(); }
+  $("c").addEventListener("input", render);
+  $("no").addEventListener("click", function () { setRob(false); });
+  $("yes").addEventListener("click", function () { setRob(true); });
+  render();
+})();
+
+/* ---------- Unrolling y software pipelining ---------- */
+(function () {
+  const $ = id => document.getElementById(id);
+  if (!$("lp-list")) return;
+  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  function parseIns(txt) {
+    const t = txt.trim(); if (!t) return null; const m = t.match(/^([A-Za-z.]+)\s*(.*)$/); if (!m) return { err: t };
+    const op = m[1].toUpperCase(), args = m[2].split(",").map(a => a.trim()).filter(Boolean); const R = a => (a || "").toLowerCase();
+    const mem = a => { const mm = (a || "").match(/\(\s*([A-Za-z]\w*)\s*\)/); return mm ? R(mm[1]) : null; };
+    const o = { txt: t, op, dst: null, srcs: [], load: false, store: false, branch: false };
+    if (["LW", "LD", "L.D", "LB"].includes(op)) { o.dst = R(args[0]); o.srcs = [mem(args[1])]; o.load = true; }
+    else if (["SW", "SD", "S.D", "SB"].includes(op)) { o.srcs = [R(args[0]), mem(args[1])]; o.store = true; o.data = R(args[0]); }
+    else if (["BEQ", "BNE"].includes(op)) { o.srcs = [R(args[0]), R(args[1])]; o.branch = true; }
+    else if (["BEQZ", "BNEZ"].includes(op)) { o.srcs = [R(args[0])]; o.branch = true; }
+    else if (/I$|IU$/.test(op) && args.length === 3) { o.dst = R(args[0]); o.srcs = [R(args[1])]; }
+    else if (args.length === 3) { o.dst = R(args[0]); o.srcs = [R(args[1]), R(args[2])]; }
+    else if (op === "NOP") { }
+    else return { err: t };
+    o.srcs = o.srcs.filter(s => s && s !== "r0" && !s.startsWith("#")); if (o.dst === "r0") o.dst = null; return o;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* 3.5 loop unrolling / software pipelining */
+  const U4 = [0, 1, 2, 3];
+  const LOOPS = {
+    orig: { n: "Original", el: 1, code: ["LD F0,0(R1)", "ADDD F4,F0,F2", "SD F4,0(R1)", "SUBI R1,R1,#8", "BNEZ R1,Loop"] },
+    sched: { n: "Planificado", el: 1, code: ["LD F0,0(R1)", "SUBI R1,R1,#8", "ADDD F4,F0,F2", "BNEZ R1,Loop", "SD F4,8(R1)"] },
+    unroll: { n: "Desenrollado ×4", el: 4, code: [...U4.flatMap(k => [`LD F${k * 6 ? k * 4 + 2 : 0},${-8 * k}(R1)`, `ADDD F${k * 4 + 4},F${k * 6 ? k * 4 + 2 : 0},F2`, `SD F${k * 4 + 4},${-8 * k}(R1)`]), "SUBI R1,R1,#32", "BNEZ R1,Loop"] },
+    unsched: { n: "Desenr. + planif.", el: 4, code: [...U4.map(k => `LD F${k ? k * 4 + 2 : 0},${-8 * k}(R1)`), ...U4.map(k => `ADDD F${k * 4 + 4},F${k ? k * 4 + 2 : 0},F2`), "SUBI R1,R1,#32", "SD F4,32(R1)", "SD F8,24(R1)", "SD F12,16(R1)", "BNEZ R1,Loop", "SD F16,8(R1)"] },
+    swp: { n: "Software pipelining", el: 1, code: ["SD F4,16(R1)", "SUBI R1,R1,#8", "ADDD F4,F0,F2", "BNEZ R1,Loop", "LD F0,8(R1)"] } };
+  const lpType = o => o.op === "LD" ? "LD" : o.op === "SD" ? "SD" : o.op === "ADDD" ? "FP" : o.op === "BNEZ" ? "BR" : "INT";
+  function lpLat(p, c, isData) { if (p === "FP" && c === "FP") return 3; if (p === "FP" && c === "SD" && isData) return 2; if (p === "LD" && c === "FP") return 1; if (p === "INT" && c === "BR") return 1; return 0; }
+  function lpRun(code) {
+    const ins = code.map(t => { const o = parseIns(t); o.dst = o.dst && o.dst.toLowerCase(); return o; }); const out = []; let c = 0; const issued = []; let brAt = -1;
+    ins.forEach((o, k) => {
+      let at = c + 1, why = null; const ty = lpType(o);
+      o.srcs.forEach(s => { for (let q = issued.length - 1; q >= 0; q--) { const p = issued[q]; if (p.o.dst === s) { const lat = lpLat(lpType(p.o), ty, o.store && s === o.data); const need = p.c + lat + 1; if (need > at) { at = need; why = `${lpType(p.o) === "LD" ? "LD" : lpType(p.o) === "FP" ? "ADDD" : "SUBI"} → ${o.op}`; } break; } } });
+      for (let s = c + 1; s < at; s++) out.push({ c: s, stall: true, why });
+      out.push({ c: at, txt: o.txt, slot: brAt >= 0 && k === brAt + 1 }); issued.push({ o, c: at }); c = at; if (o.branch) brAt = k;
+    });
+    if (brAt === ins.length - 1) { c++; out.push({ c, stall: true, why: "delay slot vacío" }); }
+    return { out, cycles: c };
+  }
+  let lpCur = "orig"; const LPRES = {}; Object.keys(LOOPS).forEach(k => LPRES[k] = lpRun(LOOPS[k].code));
+  const card = (t, v) => `<div class="statc"><div class="l">${t}</div><div class="n">${v}</div></div>`;
+  function lp() {
+    const L = LOOPS[lpCur], R = LPRES[lpCur];
+    $("lp-list").innerHTML = R.out.map(r => r.stall ? `<div class="t-err">${String(r.c).padStart(2, " ")}  · espera (${r.why})</div>` : `<div>${String(r.c).padStart(2, " ")}  ${r.txt}${r.slot ? '  <span class="tx">← delay slot</span>' : ""}</div>`).join("") + (lpCur === "swp" ? `<div class="src">Falta el prólogo (2 LD y 1 ADDD) y el epílogo (1 ADDD y 2 SD), que se ejecutan una sola vez.</div>` : "");
+    const fr = new Set(L.code.join(" ").match(/F\d+/g)); const stalls = R.out.filter(r => r.stall).length;
+    $("lp-stats").innerHTML = card("Ciclos por vuelta", R.cycles) + card("Ciclos por elemento", (R.cycles / L.el).toLocaleString("es-AR")) + card("Ciclos perdidos por vuelta", stalls) + card("Saltos por elemento", (1 / L.el).toLocaleString("es-AR")) + card("Instrucciones en el cuerpo", L.code.length) + card("Registros FP usados", fr.size);
+    const svg = $("lp-chart"); svg.innerHTML = ""; const ks = Object.keys(LOOPS), W = 520, top = 34, bt = 180, l = 10, gw = (W - l) / ks.length; const vals = ks.map(k => LPRES[k].cycles / LOOPS[k].el), mx = Math.max(...vals);
+    vals.forEach((v, i) => {
+      const h = (bt - top) * v / mx, x = l + i * gw + 18; S("rect", { x, y: bt - h, width: gw - 36, height: h, rx: 4, fill: ks[i] === lpCur ? "var(--act)" : "var(--gray)" }, svg);
+      S("text", { x: x + (gw - 36) / 2, y: bt - h - 6, "text-anchor": "middle", "class": "lbl" }, svg).textContent = v.toLocaleString("es-AR");
+      LOOPS[ks[i]].n.split(" ").reduce((acc, w) => { const lst = acc[acc.length - 1]; if (lst && (lst + " " + w).length < 13) acc[acc.length - 1] = lst + " " + w; else acc.push(w); return acc; }, []).forEach((ln, j) => { S("text", { x: x + (gw - 36) / 2, y: bt + 16 + j * 14, "text-anchor": "middle" }, svg).textContent = ln; });
+    });
+    S("text", { x: l, y: 12 }, svg).textContent = "Ciclos por elemento del vector";
+  }
+  const lpBtns = document.querySelectorAll("#lp-ver button");
+  lpBtns.forEach(b => b.addEventListener("click", () => { lpCur = b.dataset.v; lpBtns.forEach(x => x.setAttribute("aria-pressed", x === b)); lp(); })); lp();
+
+  (function () {
+    const svg = $("swp-svg"), l = 60, cw = 44, rh = 34, top = 26, NI = 6, NT = 8;
+    for (let t = 0; t < NT; t++) {
+      const pro = t < 2 || t >= NT - 2; S("rect", { x: l + t * cw, y: top - 6, width: cw - 2, height: NI * rh + 6, rx: 4, fill: pro ? "var(--bg-panel-2)" : "transparent", stroke: "var(--line)" }, svg);
+      S("text", { x: l + t * cw + cw / 2 - 1, y: top - 10, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, svg).textContent = t < 2 ? "pról." : t >= NT - 2 ? "epíl." : "núcleo";
+    }
+    for (let i = 0; i < NI; i++) {
+      const y = top + i * rh; S("text", { x: 0, y: y + 18, "font-size": "12", fill: "var(--muted)" }, svg).textContent = "iter " + i;
+      [["LD", "var(--t-multi)"], ["ADD", "var(--act)"], ["SD", "var(--t-pipe)"]].forEach(([n, col], s) => {
+        const t = i + s; if (t >= NT) return; S("rect", { x: l + t * cw + 3, y: y + 2, width: cw - 8, height: rh - 8, rx: 4, fill: col }, svg);
+        S("text", { x: l + t * cw + cw / 2 - 1, y: y + rh / 2 + 2, "text-anchor": "middle", "font-size": "11", "font-weight": "700", "class": "on-fill" }, svg).textContent = n;
+      });
+    }
+    svg.setAttribute("viewBox", `0 0 ${l + NT * cw + 4} ${top + NI * rh + 6}`);
+  })();
+})();
+
+/* ---------- 3.2–3.3 planificación estática vs. dinámica ---------- */
+(function () {
+  const $ = id => document.getElementById("sd-" + id);
+  if (!$("svg")) return;
+  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const SD = [{ n: "i1 MULTD F0,F2,F6", lat: 5, dst: "F0", src: ["F2", "F6"] }, { n: "i2 ADDD F4,F0,F2", lat: 2, dst: "F4", src: ["F0", "F2"] }, { n: "i3 ADDD F8,F2,F6", lat: 2, dst: "F8", src: ["F2", "F6"] }, { n: "i4 SUBD F10,F6,F2", lat: 2, dst: "F10", src: ["F6", "F2"] }];
+  let mode = "none";
+  function run(m) {
+    const order = m === "static" ? [0, 2, 3, 1] : [0, 1, 2, 3]; const res = []; let prev = null;
+    order.forEach((ix, k) => {
+      const ins = SD[ix]; const f = k + 1; let idS = Math.max(f + 1, prev ? prev.idS + 1 : 0); if (m !== "dyn" && prev) idS = Math.max(idS, prev.rd + 1);
+      let rd = idS; ins.src.forEach(s => { const p = res.find(r => r.ins.dst === s); if (p) rd = Math.max(rd, p.wb); });
+      const r = { ins, f, idS, rd, ex: rd + 1, exE: rd + ins.lat, wb: rd + ins.lat + 1 }; res.push(r); prev = r;
+    });
+    return res;
+  }
+  function draw() {
+    const res = run(mode), svg = $("svg"); svg.innerHTML = ""; const l = 150, W = 760, NC = 14, sc = (W - l - 10) / NC, x = c => l + (c - 1) * sc;
+    const d = S("defs", {}, svg); const pat = S("pattern", { id: "sd-hatch", width: "6", height: "6", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
+    S("rect", { width: 6, height: 6, fill: "var(--bg-panel-2)" }, pat); S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--err)", "stroke-width": 2 }, pat);
+    for (let c = 1; c <= NC; c++) { S("line", { x1: x(c), x2: x(c), y1: 8, y2: 200, stroke: "var(--line)" }, svg); S("text", { x: x(c) + sc / 2, y: 216, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, svg).textContent = c; }
+    const total = Math.max(...res.map(r => r.wb));
+    res.forEach((r, i) => {
+      const y = 14 + i * 46; S("text", { x: 0, y: y + 19, "class": "mono", "font-size": "13" }, svg).textContent = r.ins.n;
+      const cell = (c, fill, txt, onFill) => { S("rect", { x: x(c) + 1, y, width: sc - 2, height: 28, rx: 4, fill }, svg); if (txt) { const tt = S("text", { x: x(c) + sc / 2, y: y + 18, "text-anchor": "middle", "font-size": "10", "font-weight": "700" }, svg); if (onFill) tt.setAttribute("class", "on-fill"); tt.textContent = txt; } };
+      cell(r.f, "var(--bg-panel-2)", "IF"); cell(r.idS, "var(--bg-panel-2)", mode === "dyn" ? "Issue" : "ID"); for (let c = r.idS + 1; c <= r.rd; c++) cell(c, "url(#sd-hatch)", "");
+      for (let c = r.ex; c <= r.exE; c++) cell(c, "var(--act)", c === r.ex ? "EX" : "", true); cell(r.wb, "var(--ok)", "WB", true);
+    });
+    S("line", { x1: x(total + 1), x2: x(total + 1), y1: 4, y2: 204, stroke: "var(--text)", "stroke-width": 2 }, svg);
+    const st = $("status"); const ord = res.slice().sort((a, b) => a.wb - b.wb).map(r => r.ins.n.split(" ")[0]).join(", ");
+    st.className = "status " + (total > 11 ? "bad" : "good");
+    st.innerHTML = mode === "none" ? `<b>${total} ciclos.</b> i2 necesita F0 y se queda en ID hasta que i1 hace WB. Como el pipeline es en orden, i3 e i4 quedan bloqueadas detrás aunque no dependen de nadie.`
+      : mode === "static" ? `<b>${total} ciclos.</b> El compilador mueve i3 e i4 antes de i2 para llenar la espera. Funciona porque sabe la latencia de la multiplicación; si la latencia real cambiara en ejecución (por ejemplo, un operando que viene de un load con fallo de caché), el orden fijado ya no sería el mejor.`
+      : `<b>${total} ciclos con el código original.</b> El hardware emite en orden, pero i2 espera sus operandos sin bloquear: i3 e i4 ejecutan antes. Orden de terminación: ${ord}, fuera de orden. Por eso la planificación dinámica necesita algo como el ROB para tener excepciones precisas.`;
+  }
+  const btns = document.querySelectorAll("#sd-mode button");
+  btns.forEach(b => b.addEventListener("click", () => { mode = b.dataset.m; btns.forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); })); draw();
+})();
+
+/* ---------- 3.6 Tomasulo ---------- */
+(function () {
+  const $ = id => document.getElementById("tm-" + id);
+  if (!$("ins")) return;
+  const TMI = [{ op: "LD", d: "F6", a: "34(R2)", t: "L" }, { op: "LD", d: "F2", a: "45(R3)", t: "L" }, { op: "MULTD", d: "F0", s: ["F2", "F4"], t: "M", lat: 10 }, { op: "SUBD", d: "F8", s: ["F6", "F2"], t: "A", lat: 2 }, { op: "DIVD", d: "F10", s: ["F0", "F6"], t: "M", lat: 40 }, { op: "ADDD", d: "F6", s: ["F8", "F2"], t: "A", lat: 2 }];
+  const TMRS = { L: ["Load1", "Load2", "Load3"], A: ["Add1", "Add2", "Add3"], M: ["Mult1", "Mult2"] };
+  const TMREG = ["F0", "F2", "F4", "F6", "F8", "F10"];
+  const SNAP = (function () {
+    const rs = {}; Object.values(TMRS).flat().forEach(n => rs[n] = { busy: false }); const reg = {}, rv = {}; TMREG.forEach(r => { reg[r] = null; rv[r] = `R[${r}]`; });
+    const st = TMI.map(() => ({})); const val = {}; let next = 0; const snaps = [{ rs: JSON.parse(JSON.stringify(rs)), reg: { ...reg }, st: JSON.parse(JSON.stringify(st)), ev: [] }];
+    for (let c = 1; c <= 60; c++) {
+      const ev = [];
+      const cand = Object.entries(rs).filter(([, r]) => r.busy && r.comp != null && r.comp < c).sort((a, b) => a[1].i - b[1].i);
+      if (cand.length) {
+        const [n, r] = cand[0]; st[r.i].w = c; const v = val[n];
+        Object.values(rs).forEach(o => { if (o.busy) { if (o.Qj === n) { o.Qj = null; o.Vj = v; o.rdy = c; } if (o.Qk === n) { o.Qk = null; o.Vk = v; o.rdy = c; } } });
+        TMREG.forEach(x => { if (reg[x] === n) { reg[x] = null; rv[x] = v; } }); rs[n] = { busy: false }; ev.push(`${TMI[r.i].op} ${TMI[r.i].d} escribe por el CDB (etiqueta ${n}).`);
+      }
+      Object.entries(rs).forEach(([n, r]) => { if (r.busy && r.start == null && !r.Qj && !r.Qk && r.rdy < c) { r.start = c; r.comp = c + r.lat - 1; st[r.i].s = c; st[r.i].c = r.comp; ev.push(`${TMI[r.i].op} ${TMI[r.i].d} empieza a ejecutar (${r.lat} ciclos).`); } });
+      if (next < TMI.length) {
+        const I = TMI[next]; const free = TMRS[I.t].find(n => !rs[n].busy);
+        if (free) {
+          const r = { busy: true, op: I.op, i: next, rdy: c, lat: I.t === "L" ? 2 : I.lat };
+          if (I.t === "L") { r.A = I.a; } else { [["j", I.s[0]], ["k", I.s[1]]].forEach(([k, s]) => { if (reg[s]) r["Q" + k] = reg[s]; else r["V" + k] = rv[s]; }); }
+          rs[free] = r; reg[I.d] = free; val[free] = I.t === "L" ? `M[${I.a}]` : `#${next + 1}`; st[next].i = c; st[next].rs = free; ev.push(`Se emite ${I.op} ${I.d} en ${free}${r.Qj || r.Qk ? `; espera ${[r.Qj, r.Qk].filter(Boolean).join(" y ")}` : ""}.`); next++;
+        } else ev.push(`${I.op} no se puede emitir: no hay estación libre (riesgo estructural).`);
+      }
+      snaps.push({ rs: JSON.parse(JSON.stringify(rs)), reg: { ...reg }, st: JSON.parse(JSON.stringify(st)), ev });
+    }
+    return snaps;
+  })();
+  const MAX = 57; let cur = 0;
+  function draw() {
+    const s = SNAP[cur]; $("c").value = cur; $("cv").textContent = cur;
+    const f = v => v != null && v <= cur ? v : "";
+    $("ins").innerHTML = "<tr><th>Instrucción</th><th>Issue</th><th>Ejecución</th><th>Escritura</th></tr>" + TMI.map((I, k) => {
+      const x = s.st[k]; const ex = x.s ? (x.c <= cur ? `${x.s}–${x.c}` : `${x.s}–…`) : "";
+      return `<tr><td class="mono">${I.op} ${I.d},${I.a || I.s.join(",")}</td><td>${f(x.i)}</td><td>${ex}</td><td>${f(x.w)}</td></tr>`;
+    }).join("");
+    $("rs").innerHTML = "<tr><th>Estación</th><th>Busy</th><th>Op</th><th>Vj</th><th>Vk</th><th>Qj</th><th>Qk</th></tr>" + Object.values(TMRS).flat().map(n => {
+      const r = s.rs[n];
+      return `<tr${r.busy ? ' class="busy"' : ""}><td>${n}</td><td>${r.busy ? "sí" : "no"}</td><td>${r.op || ""}</td><td>${r.busy ? (r.A ? r.A : (r.Vj || "")) : ""}</td><td>${r.busy ? (r.Vk || "") : ""}</td><td class="q">${r.busy && r.Qj || ""}</td><td class="q">${r.busy && r.Qk || ""}</td></tr>`;
+    }).join("");
+    $("reg").innerHTML = "<tr>" + TMREG.map(r => `<th>${r}</th>`).join("") + "</tr><tr>" + TMREG.map(r => `<td class="qi">${s.reg[r] || "—"}</td>`).join("") + "</tr>";
+    const st = $("status"); st.className = "status";
+    st.innerHTML = cur === 0 ? "Todas las estaciones libres. Avanzá para emitir la primera instrucción." : (s.ev.length ? `<b>Ciclo ${cur}:</b> ${s.ev.join(" ")}` : `<b>Ciclo ${cur}:</b> sin eventos; las instrucciones en curso siguen ejecutando.`);
+    if (cur >= MAX) { st.classList.add("good"); st.innerHTML += " Terminaron todas: orden de escritura LD, LD, SUBD, ADDD, MULTD, DIVD, distinto del orden del programa."; }
+  }
+  $("c").addEventListener("input", () => { cur = +$("c").value; draw(); });
+  $("next").addEventListener("click", () => { if (cur < MAX) cur++; draw(); });
+  $("prev").addEventListener("click", () => { if (cur > 0) cur--; draw(); });
+  $("rst").addEventListener("click", () => { cur = 0; draw(); });
+  $("jump").addEventListener("click", () => { let c = cur + 1; while (c < MAX && !SNAP[c].ev.length) c++; cur = Math.min(c, MAX); draw(); });
+  draw();
+})();
+
+/* ---------- 4.1–4.3 VLIW ---------- */
+(function () {
+  const $ = id => document.getElementById("vw-" + id);
+  if (!$("table")) return;
+  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  function sched(n) {
+    const cyc = []; const get = c => (cyc[c] = cyc[c] || { m: [], f: [], i: [] }); const ld = [], ad = [];
+    for (let k = 0; k < n; k++) { let c = 1; while (get(c).m.length >= 2) c++; get(c).m.push(`LD F${2 * k + 4},${-8 * k}(R1)`); ld[k] = c; }
+    for (let k = 0; k < n; k++) { let c = ld[k] + 2; while (get(c).f.length >= 2) c++; get(c).f.push(`ADDD F${2 * k + 4},F${2 * k + 4},F2`); ad[k] = c; }
+    let last = 0; for (let k = 0; k < n; k++) { let c = ad[k] + 3; while (get(c).m.length >= 2) c++; get(c).m.push(`SD F${2 * k + 4},${-8 * k}(R1)`); last = Math.max(last, c); }
+    last = Math.max(last, 3); get(last).i.push("BNEZ R1,Loop"); let sc = Math.max(1, last - 2); while (get(sc).i.length) sc++; get(sc).i.push(`SUBI R1,R1,#${8 * n}`);
+    for (let c = 1; c <= last; c++) get(c); return { cyc: cyc.slice(1, last + 1), last, ops: 3 * n + 2 };
+  }
+  const card = (t, v) => `<div class="statc"><div class="l">${t}</div><div class="n">${v}</div></div>`;
+  function draw() {
+    const n = +$("n").value; $("nv").textContent = n; const r = sched(n);
+    let h = "<tr><th>Ciclo</th><th>Mem 1</th><th>Mem 2</th><th>FP 1</th><th>FP 2</th><th>Entera / salto</th></tr>";
+    r.cyc.forEach((c, i) => { const td = v => v ? `<td class="st op">${v}</td>` : `<td class="nop">nop</td>`; h += `<tr><td class="ins">${i + 1}</td>${td(c.m[0])}${td(c.m[1])}${td(c.f[0])}${td(c.f[1])}${td(c.i[0])}</tr>`; });
+    $("table").innerHTML = h; const slots = 5 * r.last;
+    $("stats").innerHTML = card("Ciclos por vuelta", r.last) + card("Ciclos por elemento", (r.last / n).toFixed(2).replace(".", ",")) + card("Campos útiles", `${r.ops} de ${slots}`) + card("Densidad de código", Math.round(100 * r.ops / slots) + " %") + card("Registros FP", n + 1) + card("NOP en el código", slots - r.ops);
+    const svg = $("chart"); svg.innerHTML = ""; const W = 420, l = 36, top = 14, bt = 160, N = 10; const vals = Array.from({ length: N }, (_, k) => sched(k + 1).last / (k + 1)); const mx = Math.ceil(Math.max(...vals));
+    const x = k => l + (W - l - 14) * k / (N - 1), y = v => bt - (bt - top) * v / mx;
+    for (let v = 0; v <= mx; v++) { S("line", { x1: l, x2: W - 10, y1: y(v), y2: y(v), stroke: "var(--line)" }, svg); S("text", { x: l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v; }
+    S("polyline", { points: vals.map((v, k) => `${x(k)},${y(v)}`).join(" "), fill: "none", stroke: "var(--act)", "stroke-width": 3 }, svg);
+    vals.forEach((v, k) => { S("circle", { cx: x(k), cy: y(v), r: k === n - 1 ? 6 : 3.5, fill: k === n - 1 ? "var(--err)" : "var(--act)" }, svg); S("text", { x: x(k), y: bt + 16, "text-anchor": "middle" }, svg).textContent = k + 1; });
+    S("text", { x: (W + l) / 2, y: bt + 34, "text-anchor": "middle" }, svg).textContent = "factor de desenrollado (ciclos por elemento)";
+  }
+  $("n").addEventListener("input", draw); draw();
+})();
+
+/* ---------- 4.5–4.14 multithreading ---------- */
+(function () {
+  const $ = id => document.getElementById("mt-" + id);
+  if (!$("svg")) return;
+  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  let seed = 7;
+  function rng(sd) { let s = sd; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+  function threads(sd) { const R = rng(sd); return [0, 1, 2].map(() => { const L = []; for (let i = 0; i < 30; i++) { const x = R(); if (x < 0.1) L.push({ s: 3 + Math.floor(R() * 3) }); else if (x < 0.25) L.push({ s: 1 }); else L.push({ g: 1 + Math.floor(R() * 2.6) }); } return L.map(e => e.g ? { g: Math.min(4, e.g) } : e); }); }
+  function sim(model, TH, C) {
+    const grid = []; const st = TH.map(() => ({ p: 0, ready: 0, left: 0 }));
+    const ready = (t, c) => { const s = st[t]; while (s.p < TH[t].length && TH[t][s.p].s && s.left === 0) { s.ready = Math.max(s.ready, c) + TH[t][s.p].s; s.p++; } return s.ready <= c && s.p < TH[t].length; };
+    const take = (t, c, max) => { const s = st[t]; if (!ready(t, c)) return 0; if (s.left === 0) s.left = TH[t][s.p].g; const n = Math.min(max, s.left); s.left -= n; if (s.left === 0) s.p++; return n; };
+    let cur = 0, rr = 0, switchPen = 0;
+    for (let c = 0; c < C; c++) {
+      const row = [];
+      if (model === "ss") { const n = take(0, c, 4); for (let k = 0; k < n; k++) row.push(0); }
+      else if (model === "fine") { for (let q = 0; q < 3; q++) { const t = (rr + q) % 3; if (ready(t, c)) { const n = take(t, c, 4); for (let k = 0; k < n; k++) row.push(t); rr = t + 1; break; } } }
+      else if (model === "coarse") {
+        if (switchPen > 0) { switchPen--; row.flush = true; }
+        else {
+          const s = st[cur]; ready(cur, c); const blockedLong = s.ready - c >= 2;
+          if (blockedLong) { const nx = [1, 2].map(d => (cur + d) % 3).find(t => { ready(t, c); return st[t].ready - c < 2; }); if (nx != null) { cur = nx; row.flush = true; } }
+          else { const n = take(cur, c, 4); for (let k = 0; k < n; k++) row.push(cur); }
+        }
+      }
+      else if (model === "smt") { let left = 4; for (let q = 0; q < 3 && left > 0; q++) { const t = (rr + q) % 3; const n = take(t, c, left); for (let k = 0; k < n; k++) row.push(t); left -= n; } rr = (rr + 1) % 3; }
+      else if (model === "mp") { const a = take(0, c, 2), b = take(1, c, 2); for (let k = 0; k < a; k++) row.push(0); while (row.length < 2) row.push(null); for (let k = 0; k < b; k++) row.push(1); }
+      grid.push(row);
+    }
+    return grid;
+  }
+  function draw() {
+    const TH = threads(seed), C = 14; const models = [["ss", "Superescalar (1 hilo)"], ["fine", "Grano fino"], ["coarse", "Grano grueso"], ["smt", "SMT"], ["mp", "Multiprocesador 2×2"]];
+    const svg = $("svg"); svg.innerHTML = ""; const cw = 34, ch = 22, gap = 40, l = 30, top = 44; const cols = ["var(--ok)", "var(--err)", "var(--warn)"];
+    const d = S("defs", {}, svg); const pat = S("pattern", { id: "mt-hatch", width: "6", height: "6", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
+    S("rect", { width: 6, height: 6, fill: "var(--bg-panel-2)" }, pat); S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--gray)", "stroke-width": 2 }, pat);
+    models.forEach(([m, name], mi) => {
+      const g = sim(m, TH, C); const x0 = l + mi * (4 * cw + gap); let used = 0;
+      for (let c = 0; c < C; c++) {
+        const row = g[c];
+        for (let k = 0; k < 4; k++) {
+          const v = row[k]; const fill = row.flush ? "url(#mt-hatch)" : (v == null ? "var(--bg-panel-2)" : cols[v]); if (v != null && !row.flush) used++;
+          S("rect", { x: x0 + k * cw + (m === "mp" && k >= 2 ? 6 : 0), y: top + c * ch, width: cw - 4, height: ch - 4, rx: 3, fill, stroke: v == null ? "var(--line)" : "none" }, svg);
+        }
+      }
+      S("text", { x: x0, y: 16, "font-weight": "700", "font-size": "13" }, svg).textContent = name;
+      S("text", { x: x0, y: 34, "font-size": "12", fill: "var(--muted)" }, svg).textContent = `ocupación ${Math.round(100 * used / (4 * C))} %`;
+    });
+    for (let c = 0; c < C; c++) S("text", { x: 0, y: top + c * ch + 13, "font-size": "10", fill: "var(--muted)" }, svg).textContent = "c" + (c + 1);
+    svg.setAttribute("viewBox", `0 0 ${l + 5 * (4 * cw + gap)} ${top + C * ch + 6}`);
+  }
+  $("shuffle").addEventListener("click", () => { seed = (seed * 7 + 3) % 997; draw(); }); draw();
+})();
+
+stdQuiz([
+  { q: "Con ROB, una instrucción posterior a la que causó la excepción ya terminó de ejecutar. ¿Qué pasa con su resultado?",
+    opts: ["Ya escribió el registro y hay que deshacerlo", "Nunca hizo commit: se descarta al vaciar el ROB", "Se escribe igual porque ya terminó", "Se reejecuta antes de atender la excepción"], correct: 1,
+    exp: "Con el ROB solo se escribe el banco de registros en commit, en orden. La excepción se reconoce cuando su entrada llega a la cabecera; lo que está detrás se descarta." },
+  { q: "¿Qué hace software pipelining que loop unrolling no?",
+    opts: ["Reduce la cantidad de saltos", "Elimina las paradas por datos sin agrandar el cuerpo del bucle, mezclando instrucciones de iteraciones distintas", "Usa muchos más registros", "Elimina el prólogo y el epílogo"], correct: 1,
+    exp: "Cada vuelta del bucle nuevo ejecuta el SD de una iteración, el ADDD de la siguiente y el LD de la otra. Mantiene los saltos y necesita prólogo y epílogo, pero no multiplica el código ni los registros." },
+  { q: "¿Cuál es una desventaja de la planificación estática frente a la dinámica?",
+    opts: ["Necesita más hardware y consume más", "No conoce lo que pasa en ejecución, como un fallo de caché, y el código optimizado para un procesador puede rendir mal en otro", "Termina las instrucciones fuera de orden", "No puede usar loop unrolling"], correct: 1,
+    exp: "El compilador decide con lo que ve en el código. La dinámica se adapta a la ejecución real, pero paga en área, consumo y complejidad." },
+  { q: "En Tomasulo, ¿qué elimina los riesgos EDL y EDE?",
+    opts: ["El Common Data Bus", "El renombrado de registros con las etiquetas de las estaciones de reserva", "El ROB", "Emitir en orden"], correct: 1,
+    exp: "Al emitir, cada operando se copia o se reemplaza por la etiqueta de la estación que lo va a producir, y el registro destino apunta a la estación nueva. Así una escritura posterior no pisa un valor que alguien todavía necesita." },
+  { q: "En un VLIW, ¿qué pasa si el compilador no encuentra operaciones independientes para un campo?",
+    opts: ["El hardware lo llena en ejecución", "Se rellena con NOP, lo que baja la densidad de código", "La instrucción se divide en dos", "Se detiene el pipeline"], correct: 1,
+    exp: "Todo el paralelismo lo encuentra el compilador. Los campos que no puede llenar quedan con NOP: el código ocupa más y el hardware sigue siendo simple." },
+  { q: "¿Qué modelo de multithreading llena también las vías vacías dentro de un mismo ciclo?",
+    opts: ["Grano fino", "Grano grueso", "SMT", "Ninguno"], correct: 2,
+    exp: "Grano fino y grueso eliminan ciclos vacíos completos (desperdicio vertical). SMT mezcla instrucciones de varios hilos en el mismo ciclo y ataca también el desperdicio horizontal." },
+  { q: "En Tomasulo con ROB, un salto mal predicho llega a la cabecera del ROB. Detrás hay instrucciones que ya terminaron de ejecutar. ¿Qué pasa con ellas?",
+    opts: ["Hacen commit igual, porque ya terminaron", "Se borran del ROB junto con las etiquetas, las estaciones y los buffers, sin haber tocado registros ni memoria", "Hay que restaurar los registros que escribieron", "Se reejecutan por el camino correcto sin vaciar nada"], correct: 1,
+    exp: "En la etapa de escritura los resultados van al ROB, no al banco de registros: solo el commit, en orden, modifica el estado. Todo lo que está detrás del salto es del camino equivocado y se descarta sin dejar rastro." },
+  { q: "¿Cuántas operaciones de 16 bits hace en paralelo una instrucción SSE?",
+    opts: ["4", "8", "16", "32"], correct: 1,
+    exp: "SSE usa registros XMM de 128 bits: 128 / 16 = 8 operaciones de 16 bits (o 16 de 8 bits, o 4 de 32). Las extensiones multimedia parten un registro en subcampos y operan sobre todos con una sola instrucción." }
+]);
+
+</script>
+</body>
+</html>

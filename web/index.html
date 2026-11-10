@@ -246,16 +246,17 @@
     <nav class="path" aria-label="Recorrido sugerido">
       <a class="stop" href="#p-rend"><span class="dot rend">1</span><span class="txt"><b>Rendimiento y consumo</b><span>CPI, Amdahl y potencia</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-pipe"><span class="dot pipe">2</span><span class="txt"><b>Procesador segmentado</b><span>Pipeline, riesgos y planificación</span></span></a>
+      <a class="stop" href="#p-pipe"><span class="dot pipe">2</span><span class="txt"><b>Segmentación y riesgos</b><span>Pipeline y predicción de saltos</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-tomasulo"><span class="dot tomasulo">3</span><span class="txt"><b>Ejecución fuera de orden</b><span>Tomasulo: Issue → Exe → WB</span></span></a>
+      <a class="stop" href="#p-paralelismo"><span class="dot pred">3</span><span class="txt"><b>Paralelismo y ejecución avanzada</b><span>Planificación, Tomasulo y ROB</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-pred"><span class="dot pred">4</span><span class="txt"><b>Predicción de saltos</b><span>Que el pipeline no se vacíe</span></span></a>
+      <a class="stop" href="#p-tomasulo"><span class="dot tomasulo">4</span><span class="txt"><b>Simulador de Tomasulo</b><span>Probá tu propio programa</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
       <a class="stop" href="#p-mem"><span class="dot mem">5</span><span class="txt"><b>Jerarquía de memoria</b><span>Caché y memoria virtual</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
       <a class="stop" href="#p-coh"><span class="dot coh">6</span><span class="txt"><b>Coherencia de caché</b><span>Varios procesadores, un dato</span></span></a>
     </nav>
+    <p id="p-pred">Acceso directo: <a href="pipeline.html#s-pred-problema">Predicción de saltos, dentro de Segmentación y riesgos →</a></p>
   </header>
 
   <main id="main">
@@ -306,26 +307,47 @@
       </article>
 
       <article class="card pipe" id="p-pipe">
-        <span class="tag">Guía interactiva</span>
-        <h2><a href="pipeline.html">Procesador y paralelismo</a></h2>
-        <p class="desc">Unidades 2 a 4: del monociclo al pipeline, riesgos, loop unrolling y software pipelining, planificación estática y dinámica, excepciones precisas, Tomasulo y especulación con ROB, VLIW, multithreading y un panorama de paralelismo de datos (SIMD, GPU), con simuladores y quiz.</p>
+        <span class="tag">Procesador y paralelismo · 1 de 2</span>
+        <h2><a href="pipeline.html">Segmentación y riesgos</a></h2>
+        <p class="desc">Pipeline, rendimiento, riesgos estructurales y de datos, saltos y predictores estáticos, locales, globales e híbridos, más excepciones precisas. Todo en un mismo recorrido.</p>
         <h3>Contenido</h3>
         <ul class="toc">
           <li><a href="pipeline.html#s-ciclos"><span class="n">2.1</span>Monociclo y multiciclo</a></li>
           <li><a href="pipeline.html#s-ciclos-calc"><span class="n">↳</span>Calculadora de tiempo total</a></li>
           <li><a href="pipeline.html#s-pipeline"><span class="n">2.2–2.3</span>Pipeline segmentado</a></li>
-          <li><a href="pipeline.html#s-riesgos"><span class="n">2.4</span>Riesgos</a></li>
-          <li><a href="pipeline.html#s-loop"><span class="n">3.5</span>Unrolling y software pipelining</a></li>
-          <li><a href="pipeline.html#s-planificacion"><span class="n">3.2–3.3</span>Estática vs. dinámica</a></li>
-          <li><a href="pipeline.html#s-excepciones"><span class="n">2.5</span>Excepciones precisas</a></li>
-          <li><a href="pipeline.html#s-tomasulo"><span class="n">3.6</span>Tomasulo, ciclo a ciclo</a></li>
-          <li><a href="pipeline.html#s-rob"><span class="n">3.11</span>Especulación: Tomasulo con ROB</a></li>
-          <li><a href="pipeline.html#s-vliw"><span class="n">4.1–4.3</span>Superescalar y VLIW</a></li>
-          <li><a href="pipeline.html#s-mt"><span class="n">4.5–4.14</span>Límites del ILP y multithreading</a></li>
-          <li><a href="pipeline.html#s-dlp"><span class="n">7</span>Paralelismo de datos (DLP)</a></li>
+          <li><a href="pipeline.html#s-riesgos"><span class="n">2.4</span>Riesgos en la segmentación</a></li>
+          <li><a href="pipeline.html#s-pred-problema"><span class="n">3.7</span>Por qué hace falta predecir</a></li>
+          <li><a href="pipeline.html#s-pred-estatica"><span class="n">3.8.2</span>Predicción estática: reglas fijas</a></li>
+          <li><a href="pipeline.html#s-pred-contador"><span class="n">3.8.4</span>Predicción dinámica: aprender de la ejecución</a></li>
+          <li><a href="pipeline.html#s-pred-bits"><span class="n">↳</span>Dinámica: 1 bit vs. 2 bits, BTAC y BTB</a></li>
+          <li><a href="pipeline.html#s-pred-local"><span class="n">3.8.5</span>Dinámica: historia local</a></li>
+          <li><a href="pipeline.html#s-pred-global"><span class="n">3.9</span>Dinámica: historia global</a></li>
+          <li><a href="pipeline.html#s-pred-comparacion"><span class="n">↳</span>Dinámica: comparar local y global</a></li>
+          <li><a href="pipeline.html#s-pred-hibrido"><span class="n">3.10</span>Dinámica: híbrido y juez</a></li>
+          <li><a href="pipeline.html#s-pred-quiz"><span class="n">✓</span>Repaso de predicción de saltos</a></li>
+          <li><a href="pipeline.html#s-excepciones"><span class="n">2.5</span>Excepciones precisas en el pipeline</a></li>
           <li><a href="pipeline.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
         </ul>
         <a class="open" href="pipeline.html">Abrir la guía →</a>
+      </article>
+
+      <article class="card pred" id="p-paralelismo">
+        <span class="tag">Procesador y paralelismo · 2 de 2</span>
+        <h2><a href="paralelismo.html">Paralelismo y ejecución avanzada</a></h2>
+        <p class="desc">Dependencias, planificación estática y dinámica, unrolling, Tomasulo, especulación con ROB, superescalares y VLIW, multithreading y paralelismo de datos.</p>
+        <h3>Contenido</h3>
+        <ul class="toc">
+          <li><a href="paralelismo.html#s-dependencias"><span class="n">3.4</span>Dependencias y paralelismo de instrucciones</a></li>
+          <li><a href="paralelismo.html#s-planificacion"><span class="n">3.2–3.3</span>Planificación estática y dinámica</a></li>
+          <li><a href="paralelismo.html#s-loop"><span class="n">3.5</span>Loop unrolling y software pipelining</a></li>
+          <li><a href="paralelismo.html#s-tomasulo"><span class="n">3.6</span>Algoritmo de Tomasulo</a></li>
+          <li><a href="paralelismo.html#s-rob"><span class="n">3.11</span>Especulación: Tomasulo con ROB</a></li>
+          <li><a href="paralelismo.html#s-vliw"><span class="n">4.1–4.3</span>Lanzamiento múltiple: superescalar y VLIW</a></li>
+          <li><a href="paralelismo.html#s-mt"><span class="n">4.5–4.14</span>Límites del ILP y multithreading</a></li>
+          <li><a href="paralelismo.html#s-dlp"><span class="n">7</span>Paralelismo de datos (DLP)</a></li>
+          <li><a href="paralelismo.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
+        </ul>
+        <a class="open" href="paralelismo.html">Abrir la guía →</a>
       </article>
 
       <article class="card tomasulo" id="p-tomasulo">
@@ -342,24 +364,7 @@
         <a class="open" href="tomasulo.html">Abrir el simulador →</a>
       </article>
 
-      <article class="card pred" id="p-pred">
-        <span class="tag">Guía interactiva</span>
-        <h2><a href="predictores.html">Predicción de saltos</a></h2>
-        <p class="desc">De por qué hace falta predecir, pasando por la predicción estática, hasta el predictor híbrido con juez, con un simulador en cada paso y quiz de repaso.</p>
-        <h3>Contenido</h3>
-        <ul class="toc">
-          <li><a href="predictores.html#s-problema"><span class="n">0</span>Por qué hace falta predecir</a></li>
-          <li><a href="predictores.html#s-estatica"><span class="n">0.1</span>Predicción estática</a></li>
-          <li><a href="predictores.html#s-contador"><span class="n">1</span>Contador saturado de 2 bits</a></li>
-          <li><a href="predictores.html#s-bits"><span class="n">↳</span>1 bit vs. 2 bits, BTAC y BTB</a></li>
-          <li><a href="predictores.html#s-local"><span class="n">2</span>Predictor de historia local</a></li>
-          <li><a href="predictores.html#s-global"><span class="n">3</span>Predictor de historia global</a></li>
-          <li><a href="predictores.html#s-comparacion"><span class="n">4</span>Local vs. global, lado a lado</a></li>
-          <li><a href="predictores.html#s-hibrido"><span class="n">5</span>Híbrido: el juez (tournament)</a></li>
-          <li><a href="predictores.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
-        </ul>
-        <a class="open" href="predictores.html">Abrir la guía →</a>
-      </article>
+
 
       <article class="card mem" id="p-mem">
         <span class="tag">Guía interactiva</span>

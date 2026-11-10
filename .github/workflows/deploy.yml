@@ -46,6 +46,8 @@ jobs:
           path: web/dist
 
   deploy:
+    # En copias privadas, publicar Pages requiere una ejecución manual explícita.
+    if: github.repository == 'agustin130a/computer-architecture-lab' || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     environment:

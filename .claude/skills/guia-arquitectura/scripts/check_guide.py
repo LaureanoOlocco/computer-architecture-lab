@@ -299,6 +299,27 @@ def check_app(root, path):
     return r
 
 
+def check_redirect(root, path):
+    """Las URLs históricas conservan un destino y enlaces sin JavaScript."""
+    text = path.read_text(encoding="utf-8")
+    r = Report(rel(path, root) + " (redirección de compatibilidad)")
+    target = re.search(r'<meta name="guide-redirect" content="([\w-]+\.html)#([\w-]+)">', text)
+    if not target:
+        r.err("falta el destino local de la redirección")
+        return r
+    page, anchor = target.groups()
+    destination = root / "web" / page
+    if not destination.exists() or f'id="{anchor}"' not in destination.read_text(encoding="utf-8"):
+        r.err(f"destino inexistente: {page}#{anchor}")
+    if f'href="{page}#{anchor}"' not in text:
+        r.err("falta el enlace de respaldo sin JavaScript")
+    if "location.replace(" not in text:
+        r.err("falta la redirección automática")
+    if f"'{path.name}'" not in (root / "web" / "vite.config.ts").read_text(encoding="utf-8"):
+        r.err("la redirección no está registrada en Vite")
+    return r
+
+
 def check_home(root):
     path = root / "web" / HOME
     text = path.read_text(encoding="utf-8")
@@ -356,6 +377,8 @@ def main():
             reports.append(check_home(root))
         elif f.name in APP_PAGES:
             reports.append(check_app(root, f))
+        elif '<meta name="guide-redirect"' in f.read_text(encoding="utf-8"):
+            reports.append(check_redirect(root, f))
         else:
             reports.append(check_guide(root, f, tpl))
     for r in reports:

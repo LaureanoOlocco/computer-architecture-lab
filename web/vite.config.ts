@@ -19,6 +19,7 @@ export default defineConfig({
         cache: resolve(root, 'cache.html'),
         coherencia: resolve(root, 'coherencia.html'),
         pipeline: resolve(root, 'pipeline.html'),
+        paralelismo: resolve(root, 'paralelismo.html'),
         coloquio: resolve(root, 'coloquio.html'),
         rendimiento: resolve(root, 'rendimiento.html'),
       },

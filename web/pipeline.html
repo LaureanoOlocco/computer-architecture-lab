@@ -308,6 +308,7 @@
   }
 
   /* ==== PAGE ==== diagramas temporales y simuladores de excepciones (todo bajo .pipe) */
+  section.block h2 .num{ font-size:inherit; font-family:inherit; font-weight:inherit; }
   .pipe .src{ font-size:13px; color:var(--muted); }
   .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .pipe .sim-top h3, .pipe .sim-top h4{ margin:0; font-size:16px; }
@@ -394,7 +395,7 @@
   .risks .risk-index a:hover{ border-color:var(--accent); background:var(--bg-panel-2); }
   .risks .risk-index b{ color:var(--highlight); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
   .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
-  .risks h3.risk-heading span{ color:var(--highlight); font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .risks h3.risk-heading span{ color:var(--highlight); font:inherit; }
   .risks details.card{ scroll-margin-top:16px; }
   .risks details.card > .body > h3{ margin:24px 0 10px; font-size:15px; }
   .risks details.card > .body > h3:first-child{ margin-top:8px; }
@@ -726,15 +727,21 @@
       <h3 class="risk-heading" id="s-riesgos-estructurales"><span>01</span> Riesgos estructurales</h3>
       <p class="sub">El recurso no alcanza: dos etapas quieren usar el mismo hardware.</p>
       <details class="card" open>
-        <summary>Cómo se evitan por construcción</summary>
-        <div class="body"><p>Dos instrucciones quieren el mismo recurso en el mismo ciclo. En la ruta de datos básica, tres decisiones de construcción evitan los conflictos entre IF, ID, MEM y WB:</p>
+        <summary>Solución a los riesgos estructurales</summary>
+        <div class="body">
+          <p>El conflicto aparece cuando dos etapas necesitan el mismo recurso al mismo tiempo. La ruta de datos lo evita por construcción, con medidas para cada recurso:</p>
+          <h3>Memoria: una para instrucciones y otra para datos</h3>
+          <p>Se utiliza <strong>una memoria de instrucciones</strong>, a la que accede IF, y <strong>otra memoria de datos</strong>, a la que accede MEM. Así se puede buscar una instrucción y leer o escribir un dato en el mismo ciclo, sin competir por un único puerto de memoria.</p>
+          <h3>Registros: dos lecturas y una escritura en el mismo ciclo</h3>
           <ol>
-            <li><strong>Memorias separadas:</strong> IF busca una instrucción mientras MEM lee o escribe un dato en el mismo ciclo.</li>
             <li><strong>Dos puertos de lectura en el banco de registros:</strong> ID obtiene <code>rs</code> y <code>rt</code> simultáneamente.</li>
-            <li><strong>Escritura en la primera mitad y lectura en la segunda:</strong> WB e ID comparten el banco en el mismo ciclo, e ID ve el valor que WB acaba de escribir.</li>
+            <li><strong>Ciclo dividido en dos mitades:</strong> WB escribe en la primera mitad e ID lee en la segunda. Se puede escribir y leer un registro en el mismo ciclo, e ID recibe el valor que WB acaba de guardar.</li>
           </ol>
-          <p>Además, la ruta incorpora un <strong>sumador dedicado para actualizar el PC</strong>, de modo que esa suma no compita con la ALU usada por EX.</p>
-          <div class="note"><strong>Ojo:</strong> el texto del apunte (p. 57) dice que "la lectura ocurre en el flanco ascendente y la escritura en el flanco descendente", pero la Figura 39 de esa misma página dice lo contrario: escritura en la primera mitad del ciclo y lectura en la segunda. Lo correcto es lo de la figura, porque así una instrucción en ID puede leer el valor que otra escribe en WB en el mismo ciclo.</div></div>
+          <h3>ALU: sumador agregado</h3>
+          <p>Se incorpora un <strong>sumador dedicado para actualizar el PC</strong>, de modo que esa suma no compita con la ALU que EX usa para operar con los datos o calcular una dirección de memoria.</p>
+          <div class="note"><strong>Ojo con los flancos:</strong> el texto del apunte (p. 57) dice que "la lectura ocurre en el flanco ascendente y la escritura en el flanco descendente", pero la Figura 39 de esa misma página indica escritura en la primera mitad del ciclo y lectura en la segunda. Acá seguimos ese orden: WB escribe primero para que ID pueda leer el valor nuevo en el mismo ciclo.</div>
+          <p class="src">Fuente: apuntes, sección 2.4.1, solución a los riesgos estructurales (p. 57).</p>
+        </div>
       </details>
       <h3 class="risk-heading" id="s-riesgos-datos"><span>02</span> Riesgos de datos</h3>
       <p class="sub">El dato todavía no está listo: primero identificá la dependencia, después elegí cómo resolverla.</p>
@@ -965,25 +972,61 @@
           </ul>
           <h3>Predicción dinámica</h3>
           <p>Se basa en el comportamiento anterior de los saltos. La desarrollamos en el <a href="#s-pred-contador">recorrido de predicción dinámica</a>: contadores, historia local, historia global y predictores híbridos.</p>
+        </div>
+      </details>
+
+      <details class="card" open>
+        <summary>Tipos de saltos: dos clasificaciones independientes</summary>
+        <div class="body">
           <h3 id="s-riesgos-tipos-saltos">Tipos de saltos</h3>
-          <p>Son <strong>dos clasificaciones independientes</strong>: una describe la decisión y la otra, cómo se obtiene el destino.</p>
-          <ul>
-            <li><strong>Condicional o incondicional:</strong> ¿hay que evaluar una condición para saltar?</li>
-            <li><strong>Directo o indirecto:</strong> ¿el destino está indicado en la instrucción (por ejemplo, con un desplazamiento relativo al PC) o se obtiene de otro lugar, como un registro?</li>
-          </ul>
+          <p>Un salto es <strong>condicional</strong> cuando se toma solo si se cumple una condición: puede tomarse o no. Es <strong>incondicional</strong> cuando, al ejecutar esa instrucción, se salta siempre. Además, puede ser <strong>directo o indirecto</strong> según de dónde sale la dirección destino.</p>
+          <h3>1. Condicional o incondicional</h3>
           <div class="table-scroll">
             <table class="cmp">
-              <thead><tr><th></th><th>Qué hay que predecir</th><th>Cuándo se conoce el destino</th><th>Si se predice mal</th></tr></thead>
+              <thead><tr><th>Tipo</th><th>¿Siempre se toma?</th><th>Qué hay que predecir</th><th>Ejemplos en MIPS</th></tr></thead>
               <tbody>
-                <tr><td>Condicional directo (70 % de los saltos)</td><td>Decisión y destino</td><td>En decodificación (relativo al PC)</td><td>Penalización alta; es el caso más importante</td></tr>
-                <tr><td>Incondicional directo</td><td>Solo el destino</td><td>En decodificación</td><td>Vaciado parcial; poco importante</td></tr>
-                <tr><td>Incondicional indirecto (returns, algunas calls)</td><td>Solo el destino</td><td>En ejecución (sale de un registro)</td><td>Vaciado completo; poco frecuente</td></tr>
-                <tr><td>Condicional indirecto</td><td colspan="3">Muchas arquitecturas no los implementan.</td></tr>
+                <tr><td>Condicional</td><td>No: depende de una comparación</td><td>Si se toma y hacia dónde</td><td><code>beq r4, r5, etiqueta</code>: salta si r4 = r5.<br><code>bne r4, r5, etiqueta</code>: salta si r4 ≠ r5.</td></tr>
+                <tr><td>Incondicional</td><td>Sí</td><td>Solo hacia dónde</td><td><code>j etiqueta</code>: salta siempre.<br><code>jal funcion</code>: salta y guarda la dirección de retorno.<br><code>jr r31</code>: salta a la dirección guardada en r31.</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="note"><strong>Contradicción del apunte:</strong> en p. 68 se atribuye un vaciado completo al fallo de un condicional directo; en p. 69 se habla de vaciado parcial para los saltos directos en general. Por eso la tabla conserva “penalización alta” para el condicional directo, sin afirmar un vaciado universal. Si lo discutís en el coloquio, distinguí ambos pasajes y el punto de resolución del salto.</div>
-          <div class="note"><strong>Errata en la Figura 56 (p. 70):</strong> el ejemplo <code>bne $t0, $t1, label</code> aparece como “condicional indirecto”, pero es <strong>condicional directo</strong>: compara registros para decidir si salta y usa un desplazamiento hacia la etiqueta para obtener el destino. Comparar registros no vuelve indirecto al salto; en <code>jr $ra</code>, en cambio, el registro contiene el destino y el salto sí es indirecto.</div>
+          <p><strong>Con instrucciones:</strong> el desplazamiento de <code>beq</code> se cuenta en palabras de 4 bytes desde PC + 4.</p>
+          <pre class="log"><code>0x100  beq r4, r5, 3   # si r4 = r5, destino 0x110
+                      # si no, continúa por 0x104
+0x104  add r6, r7, r8
+...
+0x200  j   0x300       # destino 0x300, sin condición</code></pre>
+          <div class="formula">Destino del beq = PC + 4 + desplazamiento × 4<br>0x100 + 4 + 3 × 4 = 0x110</div>
+          <p class="src">Ejemplo didáctico sin delay slot para mostrar la elección del camino. En MIPS clásico con <a href="#s-riesgos-delay">salto retardado</a>, la instrucción de 0x104 se ejecuta incluso si el beq se toma, antes de continuar en 0x110.</p>
+          <p>En un lenguaje de alto nivel, <code>if</code>, <code>while</code> y <code>for</code> suelen traducirse a saltos condicionales. Las llamadas a funciones, los <code>return</code> y los <code>goto</code> suelen usar saltos incondicionales. El código concreto depende del compilador y sus optimizaciones.</p>
+
+          <h3>2. Directo o indirecto</h3>
+          <div class="table-scroll"><table class="cmp">
+            <thead><tr><th>Tipo</th><th>De dónde sale la dirección destino</th><th>Cuándo se conoce en el modelo del apunte</th><th>Ejemplos</th></tr></thead>
+            <tbody>
+              <tr><td>Directo</td><td>De la propia instrucción: un desplazamiento o un campo de dirección, combinado con el PC según la instrucción</td><td>En ID</td><td><code>beq</code>, <code>bne</code>, <code>j</code>, <code>jal</code></td></tr>
+              <tr><td>Indirecto</td><td>De un registro</td><td>En EX</td><td><code>jr r31</code>: retorno a la dirección guardada en r31</td></tr>
+            </tbody>
+          </table></div>
+          <p class="src">Directo/indirecto describe cómo se obtiene el destino. La etapa concreta en que está disponible depende de la implementación; aquí se indica la clasificación temporal del apunte (p. 68–69).</p>
+
+          <h3>3. Combinación de ambas clasificaciones</h3>
+          <div class="table-scroll"><table class="cmp">
+            <thead><tr><th></th><th>Directo</th><th>Indirecto</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Condicional</th><td><code>beq</code>, <code>bne</code>. Los condicionales directos representan el 70 % de los saltos en la clasificación del apunte y son el caso más importante.</td><td>Muchas arquitecturas no los implementan.</td></tr>
+              <tr><th scope="row">Incondicional</th><td><code>j</code>, <code>jal</code></td><td><code>jr r31</code></td></tr>
+            </tbody>
+          </table></div>
+          <details class="card">
+            <summary>Penalización y aclaraciones sobre las figuras del apunte</summary>
+            <div class="body">
+              <p>El apunte destaca una <strong>penalización alta</strong> para el fallo de un condicional directo. Para los incondicionales describe vaciado parcial en los directos y completo en los indirectos, como retornos y algunas llamadas.</p>
+              <p><strong>Contradicción (p. 68–69):</strong> atribuye un vaciado completo al condicional directo y, después, uno parcial a los saltos directos en general. No se puede inferir un tamaño de vaciado universal solo con esta clasificación: también importa dónde se resuelve el salto.</p>
+              <p><strong>Errata de la Figura 56 (p. 70):</strong> <code>bne $t0, $t1, label</code> figura como “condicional indirecto”, pero es <strong>condicional directo</strong>. Los registros se comparan para decidir; no contienen el destino. En <code>jr $ra</code> (r31), en cambio, el registro sí contiene el destino.</p>
+            </div>
+          </details>
+          <p class="src">Fuente: apuntes, sección 2.4.3 (p. 68–70). Los ejemplos numéricos y la explicación del desplazamiento MIPS complementan la clasificación.</p>
         </div>
       </details>
 

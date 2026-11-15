@@ -582,7 +582,7 @@
   </div>
   <p class="kicker">Arquitectura de Computadoras — Segmentación y predicción de saltos</p>
   <h1>Segmentación y riesgos</h1>
-  <p class="lede">Del monociclo al pipeline: cómo se solapan las etapas, qué riesgos lo frenan, cómo se predicen los saltos y cómo se mantienen las excepciones precisas. Un recorrido continuo con simuladores y autoevaluación.</p>
+  <p class="lede">Del monociclo al pipeline: etapas, riesgos, predicción de saltos y excepciones precisas.</p>
   <p class="lede">Procesador y paralelismo · Paso 1 de 2. Después seguí con <a href="paralelismo.html">Paralelismo y ejecución avanzada →</a></p>
 </header>
 
@@ -614,8 +614,8 @@
         <a href="#s-pred-hibrido">3.10 Híbrido: el juez</a>
       </li>
       <li class="grp"><p class="grp-title">Excepciones y repaso</p>
-        <a href="#s-pred-quiz">✓ Repaso de predicción</a>
         <a href="#s-excepciones">2.5 Excepciones precisas en el pipeline</a>
+        <a href="#s-pred-quiz">✓ Repaso de predicción</a>
         <a href="#s-quiz">✓ Quiz de repaso</a>
       </li>
     </ol>
@@ -639,7 +639,7 @@
           <p>La instrucción se divide en etapas (IF, ID, EX, MEM, WB) y cada etapa usa un ciclo corto (10 ns, lo que dura la etapa más lenta). Cada instrucción usa solo las etapas que necesita, así que las cortas terminan antes. A cambio, las etapas rápidas desperdician parte de su ciclo: un <code>lw</code> de 5 etapas tarda 50 ns contra 45 ns en monociclo. El control pasa a ser una <strong>máquina de estados</strong>.</p>
         </div>
       </details>
-      <div class="note info"><strong>En una frase:</strong> monociclo tiene ciclo largo y CPI 1; multiciclo tiene ciclo corto y CPI mayor que 1. Cuál gana depende de la mezcla de instrucciones. Ninguno solapa instrucciones; eso lo hace la segmentación.</div>
+      <p>Cuál gana depende de la mezcla de instrucciones. Ninguno solapa instrucciones; eso lo hace la segmentación.</p>
 
       <div class="sim">
         <div class="sim-top"><h3>Diagrama temporal: lw, add, sw, beq</h3>
@@ -678,7 +678,7 @@
       <p>La segmentación aprovecha que, mientras una instrucción está en una etapa, el hardware de las otras cuatro queda ocioso. Se separan las etapas con <strong>registros de segmentación</strong> (IF/ID, ID/EX, EX/MEM, MEM/WB) que guardan al final de cada ciclo lo que produjo cada etapa, y así cada etapa trabaja en una instrucción distinta, sin que el programador tenga que hacer nada.</p>
       <p>Cada instrucción sigue tardando lo mismo (o un poco más); lo que mejora es el <strong>throughput</strong>. En el caso ideal, con etapas balanceadas, el tiempo por instrucción se divide por la cantidad de etapas (100 ns con 5 etapas pasa a 20 ns) y el CPI tiende a 1 una vez lleno el pipeline.</p>
       <p>Limitaciones prácticas: el ciclo dura lo que la etapa más lenta; en ID y WB se desaprovecha medio ciclo, porque la lectura de registros y la escritura ocurren en flancos distintos del reloj; las instrucciones tipo R pasan por una etapa MEM vacía para que todas tengan la misma cantidad de etapas; y aparecen los <strong>riesgos</strong>, que impiden iniciar una instrucción por ciclo.</p>
-      <div class="note info"><strong>En una frase:</strong> el speedup ideal es igual a la cantidad de etapas, pero en la práctica baja por el desbalance entre etapas, el retardo de los registros de segmentación, el llenado del pipeline y los riesgos.</div>
+      <p>El speedup ideal es igual a la cantidad de etapas, pero en la práctica baja por el desbalance entre etapas, el retardo de los registros, el llenado y los riesgos.</p>
 
       <details class="card" open>
         <summary>Rendimiento del pipeline: ¿más etapas siempre es mejor?</summary>
@@ -688,7 +688,6 @@
             <li><strong>Retardo de los registros de segmentación (latches).</strong> Entre una etapa y la siguiente hay que guardar y transferir datos y señales de control. Ese paso agrega tiempo al ciclo. Al dividir el trabajo en etapas cada vez más cortas, esa sobrecarga representa una fracción mayor del tiempo total y limita la ganancia de frecuencia.</li>
             <li><strong>Mayor costo de vaciar el pipeline.</strong> Cuando un salto mal predicho o una excepción obliga a descartar instrucciones en vuelo, un pipeline más profundo puede perder más trabajo. Recuperar la ejecución y volver a llenarlo cuesta más ciclos, lo que reduce el rendimiento efectivo.</li>
           </ol>
-          <div class="note info"><strong>La idea clave:</strong> más etapas permiten un reloj más rápido, pero también agregan sobrecarga y pueden encarecer cada vaciado. El mejor rendimiento surge del equilibrio entre esos efectos.</div>
           <p><strong>Precisión de términos:</strong> el óptimo de rendimiento en instrucciones por segundo no es necesariamente un óptimo de IPC (instrucciones por ciclo). La frecuencia puede subir mientras el IPC baja por las esperas y los vaciados.</p>
           <p class="src">Fuente: apuntes, unidad 1, «Rendimiento del Pipeline» (p. 24). Se distingue aquí el rendimiento por segundo del IPC mencionado en el apunte.</p>
         </div>
@@ -721,7 +720,6 @@
         <a href="#s-riesgos-estructurales"><b>01</b> Estructurales</a>
         <a href="#s-riesgos-datos"><b>02</b> De datos</a>
         <a href="#s-riesgos-control"><b>03</b> De control</a>
-        <a href="#s-riesgos-practica"><b>04</b> Práctica integrada</a>
       </nav>
 
       <h3 class="risk-heading" id="s-riesgos-estructurales"><span>01</span> Riesgos estructurales</h3>
@@ -805,7 +803,6 @@
               </tbody>
             </table>
           </div>
-          <div class="note info"><strong>Clave para leer el gráfico:</strong> solo las dos flechas rojas son cortocircuitos. La flecha naranja no reenvía un dato a EX: representa que WB escribe el banco en la primera mitad del ciclo y la 4ª instrucción lo lee en ID durante la segunda.</div>
 
           <h3>Qué hardware lo implementa</h3>
           <p>Se agrega <strong>un multiplexor en cada entrada de la ALU</strong>. Cada uno puede elegir entre:</p>
@@ -838,7 +835,7 @@
             <tr><td>4</td><td>MEM: obtiene el dato</td><td class="bubble">Sigue en ID (se detiene); a EX pasa una burbuja</td></tr>
             <tr><td>5</td><td>WB</td><td class="hi">EX: recibe <code>r1</code> por cortocircuito desde MEM/WB</td></tr>
           </tbody></table></div>
-          <p>Después de la espera, el dato ya existe y se lleva por cortocircuito desde la salida de la memoria (guardada en MEM/WB) hasta la entrada de la ALU. Eso es lo que el apunte describe como cortocircuitar la salida de la memoria con la entrada de la ALU.</p>
+          <p>Después de la espera, el dato llega a la ALU por cortocircuito desde MEM/WB.</p>
           <div class="note info"><strong>Costo:</strong> 1 ciclo. Es el único caso de LDE que el cortocircuito no resuelve por sí solo.</div>
 
           <div class="sim fwd-sim lu-sim" id="lu-sim">
@@ -1055,34 +1052,6 @@
         <p class="src">Ejemplo de los apuntes: 30 % de saltos con 1 ciclo de penalización da CPI 1,3 y speedup 3,84, un 24 % menos que el ideal.</p>
       </div>
 
-      <h3 class="risk-heading" id="s-riesgos-practica"><span>04</span> Práctica integrada</h3>
-      <p class="sub">Combiná lo anterior: compará dependencias, recursos compartidos y saltos en un mismo programa.</p>
-      <h3 id="s-riesgos-sim">Simulador de pipeline con riesgos</h3>
-      <div class="sim">
-        <div class="actions" role="group" aria-label="Ejemplos">
-          <button type="button" class="btn ghost pz-p" data-k="raw">Cadena LDE del apunte</button>
-          <button type="button" class="btn ghost pz-p" data-k="lu">Load-use</button>
-          <button type="button" class="btn ghost pz-p" data-k="br">Salto</button>
-          <button type="button" class="btn ghost pz-p" data-k="st">Estructural</button>
-        </div>
-        <div class="grid2">
-          <div><label class="lbl-sm" for="pz-code">Código (una instrucción por línea)</label><textarea id="pz-code" rows="6" spellcheck="false"></textarea></div>
-          <div class="opts">
-            <label><input type="checkbox" id="pz-fwd" checked> Cortocircuito (forwarding)</label>
-            <label><input type="checkbox" id="pz-mem"> Memoria única para instrucciones y datos</label>
-            <div><label class="lbl-sm" for="pz-br">Manejo de saltos</label><select id="pz-br">
-              <option value="mem">Detener hasta MEM (3 ciclos)</option>
-              <option value="id" selected>Comparador en ID (1 ciclo)</option>
-              <option value="delay">Salto retardado (delay slot)</option>
-              <option value="pnt">Predecir no tomado</option></select></div>
-            <label><input type="checkbox" id="pz-taken" checked> El salto se toma</label>
-          </div>
-        </div>
-        <div class="scroll"><table class="ptab" id="pz-table"></table></div>
-        <div class="status" id="pz-status" aria-live="polite"></div>
-        <div class="legend"><span><i class="k-stage"></i>etapa</span><span><i class="k-stall"></i>detenida (burbuja)</span><span><i class="k-gray"></i>descartada (flush)</span></div>
-      </div>
-
       <p class="src">Fuente: apuntes, secciones 2.3.1 a 2.4.4.</p>
     </section>
 
@@ -1094,7 +1063,7 @@
 
       <div class="panel">
         <h3>Dos preguntas distintas</h3>
-        <p>Un predictor de salto responde dos preguntas separadas. En este recorrido vamos a distinguir ambas:</p>
+        <p>Al predecir un salto hay que responder dos preguntas:</p>
         <ol>
           <li><b>¿A dónde salta?</b> (la dirección destino) — se resuelve con estructuras como la BTB/BTAC.</li>
           <li><b>¿Salta o no salta?</b> (Tomado / No Tomado) — se resuelve con <b>predictores dinámicos</b>: local, global e híbridos. Las siguientes secciones desarrollan esos predictores.</li>
@@ -1134,13 +1103,6 @@
         </div>
       </details>
 
-      <div class="panel">
-        <h3>Dos bloques para seguir el recorrido</h3>
-        <ol>
-          <li><a href="#s-pred-estatica"><strong>Predicción estática: reglas fijas.</strong></a> La regla se elige antes de ejecutar y no se actualiza con los resultados del salto.</li>
-          <li><a href="#s-pred-contador"><strong>Predicción dinámica: aprender de la ejecución.</strong></a> El estado del predictor se actualiza con los resultados observados. Incluye los contadores de 1 y 2 bits, la historia local, la global y los híbridos.</li>
-        </ol>
-      </div>
     </section>
 
     <section class="block pred" id="s-pred-estatica">
@@ -1539,13 +1501,6 @@
       <div class="note">En la práctica, este mecanismo es clave para sostener la ejecución especulativa profunda en procesadores superescalares (por ejemplo, el Alpha 21264 llegaba a tener hasta 80 instrucciones en vuelo), con tasas de acierto reportadas de 90–100% en benchmarks típicos.</div>
     </section>
 
-    <section class="block" id="s-pred-quiz">
-      <h2><span class="num">✓</span> Repaso de predicción de saltos</h2>
-      <p class="sub">Ocho preguntas sobre predicción de saltos. Elegí una opción por pregunta.</p>
-      <div id="predQuizWrap"></div>
-      <p class="quiz-score" id="predQuizScore"></p>
-    </section>
-
     <section class="block pipe" id="s-excepciones">
       <h2><span class="num">2.5</span> Excepciones precisas en el pipeline</h2>
       <p class="sub">Qué significa que una excepción sea precisa y cómo lo logra un pipeline en orden.</p>
@@ -1627,6 +1582,13 @@
         <p class="src">Excepciones posibles por etapa: IF fallo de página de instrucción; ID instrucción ilegal; EX aritmética; MEM fallo de página de datos. Cada instrucción tiene su vector de un bit por etapa (IF ID EX MEM): el bit se marca, y las escrituras se anulan, en el ciclo en que se detecta la excepción; el vector se revisa al entrar a WB.</p>
       </div>
       <p class="src">Fuente: apuntes, secciones 2.5 y 2.5.1.</p>
+    </section>
+
+    <section class="block" id="s-pred-quiz">
+      <h2><span class="num">✓</span> Repaso de predicción de saltos</h2>
+      <p class="sub">Ocho preguntas sobre predicción de saltos. Elegí una opción por pregunta.</p>
+      <div id="predQuizWrap"></div>
+      <p class="quiz-score" id="predQuizScore"></p>
     </section>
 
     <section class="block" id="s-quiz">
@@ -2153,8 +2115,6 @@ function stdQuiz(items, wrapId, scoreId) {
     else return { err: t };
     o.srcs = o.srcs.filter(s => s && s !== "r0" && !s.startsWith("#")); if (o.dst === "r0") o.dst = null; return o;
   }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
   /* teorema de riesgos */
   function hz() {
     const a = parseIns($("hz-i").value), b = parseIns($("hz-j").value), out = $("hz-out");
@@ -2172,71 +2132,6 @@ function stdQuiz(items, wrapId, scoreId) {
   }
   $("hz-i").addEventListener("input", hz); $("hz-j").addEventListener("input", hz);
   document.querySelectorAll(".hz-ex").forEach(b => b.addEventListener("click", () => { $("hz-i").value = b.dataset.i; $("hz-j").value = b.dataset.j; hz(); })); hz();
-
-  /* simulador de pipeline con riesgos */
-  const PZ = { raw: "SUB r2,r1,r3\nAND r12,r2,r5\nOR r13,r6,r2\nADD r14,r2,r2\nSW r15,100(r2)",
-    lu: "LW r1,0(r2)\nSUB r4,r1,r5\nAND r6,r1,r7\nOR r8,r1,r9",
-    br: "BEQ r1,r2,destino\nADD r3,r4,r5\nSUB r6,r7,r8\nOR r9,r10,r11",
-    st: "LW r1,0(r2)\nADD r3,r4,r5\nADD r6,r7,r8\nADD r9,r10,r11\nADD r12,r13,r14" };
-  function pz() {
-    const lines = $("pz-code").value.split("\n").map(parseIns).filter(Boolean); const bad = lines.find(l => l.err); const st = $("pz-status");
-    if (bad) { st.className = "status bad"; st.textContent = `No se pudo interpretar: ${bad.err}`; $("pz-table").innerHTML = ""; return; }
-    const fwd = $("pz-fwd").checked, oneMem = $("pz-mem").checked, pol = $("pz-br").value, taken = $("pz-taken").checked;
-    const rows = [], notes = []; let prev = null;
-    lines.forEach(ins => {
-      let f = prev ? prev.f + 1 : 1;
-      if (prev) {
-        f = Math.max(f, prev.idS);
-        if (prev.branch) {
-          if (pol === "mem") { f = Math.max(f, prev.ex + 2); notes.push(`El salto se resuelve en MEM: ${prev.ex + 2 - prev.f - 1} ciclos perdidos antes de buscar la siguiente.`); }
-          else if (pol === "id") { f = Math.max(f, prev.d + 1); notes.push(`Comparador y sumador en ID: se pierde ${prev.d + 1 - prev.f - 1} ciclo.`); }
-          else if (pol === "delay") { notes.push(`Salto retardado: «${ins.txt}» ocupa el delay slot y se ejecuta siempre; no tiene que depender del salto.`); }
-          else if (pol === "pnt") {
-            if (taken) { rows.push({ flush: true, txt: "(siguiente secuencial, buscada por error)", f: prev.f + 1 }); f = Math.max(f, prev.d + 1); notes.push("Se predijo no tomado y el salto se tomó: la instrucción buscada se descarta (flush) y se pierde un ciclo."); }
-            else notes.push("Se predijo no tomado y acertó: sin pérdida.");
-          }
-        }
-      }
-      if (oneMem) {
-        let moved = false; while (rows.some(r => !r.flush && (r.load || r.store) && r.ex + 1 === f)) { f++; moved = true; }
-        if (moved) notes.push(`Riesgo estructural: «${ins.txt}» no puede buscarse mientras un load/store usa la memoria única en MEM.`);
-      }
-      const idS = Math.max(f + 1, prev ? prev.d + 1 : 0); let d = idS;
-      const needAt = ins.branch && (pol === "id" || pol === "pnt") ? "id" : "ex";
-      ins.srcs.forEach(s => {
-        let p = null; for (let k = rows.length - 1; k >= 0; k--) { if (!rows[k].flush && rows[k].dst === s) { p = rows[k]; break; } } if (!p) return;
-        let need; if (!fwd) need = p.ex + 2;
-        else if (needAt === "id") need = p.load ? p.ex + 2 : p.ex + 1;
-        else if (ins.store && s === ins.data && p.load) need = p.ex;
-        else need = p.load ? p.ex + 1 : p.ex;
-        if (need > d) { notes.push(`«${ins.txt}» espera ${need - d} ciclo${need - d > 1 ? "s" : ""} por ${s} de «${p.txt}»${fwd ? (p.load ? " (load-use: el dato sale de MEM)" : " (el salto lo necesita en ID)") : " (sin cortocircuito: hay que esperar el WB)"}.`); d = need; }
-        else if (fwd && d < p.ex + 2 && p.ex + 2 > d) notes.push(`${s}: se anticipa de «${p.txt}» a «${ins.txt}» por cortocircuito.`);
-      });
-      const r = Object.assign({}, ins, { f, idS, d, ex: d + 1 }); rows.push(r); prev = r;
-    });
-    const last = rows.filter(r => !r.flush).slice(-1)[0]; const T = last ? last.ex + 2 : 0;
-    let h = "<tr><th></th>"; for (let c = 1; c <= T; c++) h += `<th>c${c}</th>`; h += "</tr>";
-    rows.forEach(r => {
-      h += `<tr><td class="ins">${esc(r.txt)}</td>`;
-      for (let c = 1; c <= T; c++) {
-        let cls = "", txt = "";
-        if (r.flush) { if (c === r.f) { cls = "st"; txt = "IF"; } else if (c === r.f + 1) { cls = "flush"; txt = "—"; } }
-        else if (c === r.f) { cls = "st"; txt = "IF"; }
-        else if (c > r.f && c < r.idS) { cls = "stall"; txt = "IF"; }
-        else if (c === r.idS) { cls = "st"; txt = "ID"; }
-        else if (c > r.idS && c <= r.d) { cls = "stall"; txt = "ID"; }
-        else if (c === r.ex) { cls = "st"; txt = "EX"; } else if (c === r.ex + 1) { cls = "st"; txt = "MEM"; } else if (c === r.ex + 2) { cls = "done"; txt = "WB"; }
-        h += `<td class="${cls}">${txt}</td>`;
-      }
-      h += "</tr>";
-    });
-    $("pz-table").innerHTML = h; const N = rows.filter(r => !r.flush).length, stalls = T - (N + 4);
-    st.className = "status " + (stalls > 0 ? "bad" : "good");
-    st.innerHTML = `<b>${T} ciclos para ${N} instrucciones</b> (ideal ${N + 4}): ${stalls} ciclo${stalls === 1 ? "" : "s"} perdido${stalls === 1 ? "" : "s"}. ${esc([...new Set(notes)].join(" ")) || "Sin riesgos que detengan el pipeline."}`;
-  }
-  document.querySelectorAll(".pz-p").forEach(b => b.addEventListener("click", () => { $("pz-code").value = PZ[b.dataset.k]; if (b.dataset.k === "st") $("pz-mem").checked = true; pz(); }));
-  ["pz-code", "pz-fwd", "pz-mem", "pz-br", "pz-taken"].forEach(s => $(s).addEventListener(s === "pz-code" ? "input" : "change", pz));
-  $("pz-code").value = PZ.raw; pz();
 
   /* costo de los saltos */
   function cp() {

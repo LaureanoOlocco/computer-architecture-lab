@@ -308,6 +308,7 @@
   }
 
   /* ==== PAGE ==== diagramas temporales y simuladores de excepciones (todo bajo .pipe) */
+  section.block h2 .num{ font-size:inherit; font-family:inherit; font-weight:inherit; }
   .pipe .src{ font-size:13px; color:var(--muted); }
   .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .pipe .sim-top h3, .pipe .sim-top h4{ margin:0; font-size:16px; }
@@ -394,7 +395,7 @@
   .risks .risk-index a:hover{ border-color:var(--accent); background:var(--bg-panel-2); }
   .risks .risk-index b{ color:var(--highlight); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
   .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
-  .risks h3.risk-heading span{ color:var(--highlight); font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .risks h3.risk-heading span{ color:var(--highlight); font:inherit; }
   .risks details.card{ scroll-margin-top:16px; }
   .risks details.card > .body > h3{ margin:24px 0 10px; font-size:15px; }
   .risks details.card > .body > h3:first-child{ margin-top:8px; }
@@ -429,6 +430,24 @@
   .pipe .fwd-figure .stage-name.dim{ fill:var(--muted); }
   .pipe .fwd-figure .stage.nop{ fill:var(--gray); }
   .pipe .bubble{ color:var(--err); font-weight:700; }
+  .pipe .bb-fig svg{ width:100%; min-width:680px; }
+  .pipe .bb-fig .box{ fill:var(--bg-panel-2); stroke:var(--line); }
+  .pipe .bb-fig .ins{ fill:var(--act); }
+  .pipe .bb-fig .ins2{ fill:var(--t-pipe); }
+  .pipe .bb-fig .stall-box{ fill:var(--err-soft); stroke:var(--err); stroke-width:1.5; stroke-dasharray:5 3; }
+  .pipe .bb-fig .stall-t{ fill:var(--err); font:600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; text-anchor:middle; dominant-baseline:central; }
+  .pipe .bb-fig .ins-t{ fill:var(--on-fill); font:600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; text-anchor:middle; dominant-baseline:central; }
+  .pipe .bb-fig .dep{ stroke:var(--err); stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+  .pipe .bb-fig .dep-b{ stroke:var(--t-pipe); stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+  .pipe .bb-fig .dep-lbl{ fill:var(--err); font:700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe .bb-fig .dep-lbl-b{ fill:var(--t-pipe); font:700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe .bb-fig .slot-arrow{ stroke:var(--t-pipe); stroke-width:1.75; stroke-dasharray:4 3; fill:none; }
+  .pipe .bb-fig .ctl{ stroke:var(--muted); stroke-width:1.5; stroke-dasharray:4 4; fill:none; }
+  .pipe .bb-fig .hd{ fill:var(--text); font-weight:700; font-size:13.5px; }
+  .pipe .bb-fig .cap{ fill:var(--muted); font-size:12px; }
+  .pipe .bb-fig .cap-ok{ fill:var(--ok); font-weight:600; font-size:12px; }
+  .pipe .bb-fig .cap-err{ fill:var(--err); font-weight:600; font-size:12px; }
+  .pipe .bb-fig .br{ fill:var(--warn); }
 
 </style>
 </head>
@@ -463,6 +482,7 @@
     <div class="brand">Paralelismo y ejecución avanzada<small>ILP, especulación, TLP y DLP</small></div>
     <ol>
       <li class="grp"><p class="grp-title">Encontrar paralelismo</p>
+        <a href="#s-ilp">Intro · ILP y bloque básico</a>
         <a href="#s-dependencias">3.4 Dependencias y paralelismo de instrucciones</a>
         <a href="#s-planificacion">3.2–3.3 Planificación estática y dinámica</a>
         <a href="#s-loop">3.5 Loop unrolling y software pipelining</a>
@@ -484,6 +504,112 @@
 
   <main id="main">
 
+    <section class="block pipe" id="s-ilp">
+      <h2><span class="num">Intro</span> ILP y bloque básico</h2>
+      <p class="sub">Por qué hace falta buscar trabajo independiente más allá de unas pocas instrucciones seguidas.</p>
+      <p>El <strong>paralelismo a nivel de instrucción (ILP)</strong> es la posibilidad de ejecutar a la vez, o solapadas, instrucciones de un mismo programa que no dependen entre sí. En un pipeline ideal sale una instrucción por ciclo, es decir, un CPI ideal de 1. En la práctica, cada riesgo de datos o de control agrega ciclos de parada, así que el CPI real es el CPI ideal más el promedio de ciclos perdidos por instrucción. Todas las técnicas de esta página buscan bajar esos ciclos perdidos o, con el lanzamiento múltiple, bajar el CPI ideal por debajo de 1.</p>
+      <div class="note"><strong>Ojo:</strong> en p. 90 el apunte dice que el CPI real "es la penalización por saltos". La penalización media incluye también las paradas por riesgos de datos (las burbujas de los LOAD, por ejemplo), como dice el propio apunte en p. 89. El costo de los saltos en el CPI está desarrollado en <a href="pipeline.html#s-riesgos-cpi">Segmentación y riesgos</a>.</div>
+
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th></th><th>Segmentación</th><th>Ejecución múltiple</th></tr></thead>
+          <tbody>
+            <tr><td>Qué reduce</td><td>La duración del ciclo de reloj</td><td>El CPI: más de una instrucción iniciada por ciclo</td></tr>
+            <tr><td>Latencia de cada instrucción</td><td>No la reduce: queda parecida a la del ciclo único</td><td>Tampoco la reduce; el hardware extra puede alargarla</td></tr>
+            <tr><td>Qué mejora</td><td>La productividad (instrucciones terminadas por unidad de tiempo)</td><td>La productividad, si hay instrucciones independientes para llenar las vías</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Bloque básico</h3>
+      <p>Un <strong>bloque básico</strong> es una secuencia de instrucciones con una sola entrada (la primera) y una sola salida (la última): ningún salto llega a su interior ni sale de él antes del final, así que si se ejecuta la primera instrucción se ejecutan todas. El apunte da un tamaño promedio de unas cuatro instrucciones.</p>
+      <p>Adentro de un bloque hay poco paralelismo por dos razones: son pocas instrucciones y suelen formar una cadena, donde cada una usa el resultado de la anterior (dependencias verdaderas). Las instrucciones de bloques distintos, en cambio, suelen trabajar sobre otros datos. Por eso, para conseguir una mejora apreciable, hay que tomar instrucciones de <strong>varios</strong> bloques básicos e intercalarlas.</p>
+      <div class="panel bb-fig">
+        <div class="scroll">
+          <svg viewBox="0 0 760 330" role="img" aria-label="Comparación ciclo a ciclo entre ejecutar un solo bloque básico con paradas por dependencias e intercalar instrucciones de dos bloques básicos para rellenar los huecos de espera">
+            <defs>
+              <marker id="bb-arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--err)"/></marker>
+              <marker id="bb-arr-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--t-pipe)"/></marker>
+            </defs>
+
+            <!-- Panel izquierdo: un solo bloque básico -->
+            <text class="hd" x="14" y="20">1. Un solo bloque básico (aislado)</text>
+            <text class="cap" x="14" y="38">cadena F0 → F4: nada del bloque puede tapar las esperas</text>
+            <rect class="box" x="14" y="50" width="346" height="266" rx="10"/>
+
+            <rect class="ins" x="76" y="64" width="264" height="28" rx="5"/>
+            <text class="ins-t" x="208" y="78">1. LD F0, 0(R1)        [A]</text>
+
+            <rect class="stall-box" x="76" y="100" width="264" height="28" rx="5"/>
+            <text class="stall-t" x="208" y="114">espera — ADDD necesita F0</text>
+
+            <rect class="ins" x="76" y="136" width="264" height="28" rx="5"/>
+            <text class="ins-t" x="208" y="150">2. ADDD F4, F0, F2     [A]</text>
+
+            <rect class="stall-box" x="76" y="172" width="264" height="28" rx="5"/>
+            <text class="stall-t" x="208" y="186">espera — SD necesita F4</text>
+
+            <rect class="ins" x="76" y="208" width="264" height="28" rx="5"/>
+            <text class="ins-t" x="208" y="222">3. SD F4, 0(R1)        [A]</text>
+
+            <rect class="br" x="76" y="244" width="264" height="26" rx="5"/>
+            <text class="ins-t" x="208" y="257">4. BNEZ R3, sig  (fin de A)</text>
+
+            <!-- Flechas de dependencia en el bloque A -->
+            <path class="dep" d="M76,84 H58 Q52,84 52,90 V138 Q52,144 58,144 H74" marker-end="url(#bb-arr)"/>
+            <text class="dep-lbl" x="26" y="118">F0</text>
+            <path class="dep" d="M76,156 H58 Q52,156 52,162 V210 Q52,216 58,216 H74" marker-end="url(#bb-arr)"/>
+            <text class="dep-lbl" x="26" y="190">F4</text>
+
+            <text class="cap-err" x="187" y="296" text-anchor="middle">1 bloque = 6 pasos (2 perdidos en esperas)</text>
+
+            <!-- Panel derecho: dos bloques intercalados en una sola secuencia -->
+            <text class="hd" x="390" y="20">2. Intercalando dos bloques (A y B)</text>
+            <text class="cap" x="390" y="38">cada instrucción de B rellena una espera de A</text>
+            <rect class="box" x="390" y="50" width="356" height="266" rx="10"/>
+
+            <rect class="ins" x="450" y="64" width="236" height="28" rx="5"/>
+            <text class="ins-t" x="568" y="78">1. LD F0, 0(R1)        [A]</text>
+
+            <rect class="ins2" x="450" y="100" width="236" height="28" rx="5"/>
+            <text class="ins-t" x="568" y="114">2. LD F6, 0(R2)        [B]</text>
+
+            <rect class="ins" x="450" y="136" width="236" height="28" rx="5"/>
+            <text class="ins-t" x="568" y="150">3. ADDD F4, F0, F2     [A]</text>
+
+            <rect class="ins2" x="450" y="172" width="236" height="28" rx="5"/>
+            <text class="ins-t" x="568" y="186">4. ADDD F8, F6, F2     [B]</text>
+
+            <rect class="ins" x="450" y="208" width="236" height="28" rx="5"/>
+            <text class="ins-t" x="568" y="222">5. SD F4, 0(R1)        [A]</text>
+
+            <rect class="ins2" x="450" y="244" width="236" height="26" rx="5"/>
+            <text class="ins-t" x="568" y="257">6. SD F8, 0(R2)        [B]</text>
+
+            <!-- Flechas de dependencia de A (izquierda, salteando a B) -->
+            <path class="dep" d="M450,84 H432 Q426,84 426,90 V138 Q426,144 432,144 H448" marker-end="url(#bb-arr)"/>
+            <text class="dep-lbl" x="400" y="118">F0</text>
+            <path class="dep" d="M450,156 H432 Q426,156 426,162 V210 Q426,216 432,216 H448" marker-end="url(#bb-arr)"/>
+            <text class="dep-lbl" x="400" y="190">F4</text>
+
+            <!-- Flechas de dependencia de B (derecha, salteando a A) -->
+            <path class="dep-b" d="M686,120 H704 Q710,120 710,126 V174 Q710,180 704,180 H688" marker-end="url(#bb-arr-b)"/>
+            <text class="dep-lbl-b" x="720" y="154">F6</text>
+            <path class="dep-b" d="M686,192 H704 Q710,192 710,198 V245 Q710,251 704,251 H688" marker-end="url(#bb-arr-b)"/>
+            <text class="dep-lbl-b" x="720" y="225">F8</text>
+
+            <text class="cap-ok" x="568" y="296" text-anchor="middle">En los mismos 6 pasos salen los 2 bloques (0 esperas)</text>
+          </svg>
+        </div>
+        <div class="legend"><span><i class="k-act"></i>bloque A (usa F0, F4)</span><span><i class="k-ok"></i>bloque B (otro bloque: usa F6, F8)</span><span><i class="k-stall"></i>ciclo perdido esperando dato</span><span><i class="k-err"></i>dependencia verdadera</span><span><i class="k-warn"></i>salto</span></div>
+      </div>
+      <p>Buscar trabajo en otros bloques también obliga a considerar los saltos que los separan: ¿se va a ejecutar ese bloque? Además de respetar los datos que necesita cada instrucción, hay que preservar las condiciones bajo las cuales debe ejecutarse. Eso nos lleva a las <strong>dependencias de datos, de nombre y de control</strong>.</p>
+      <div class="note"><strong>Ojo:</strong> el apunte dice que las instrucciones de bloques distintos "serán independientes". Es solo más probable, no está garantizado; por eso el compilador o el hardware tienen que verificar las dependencias antes de reordenar. Además, el apunte da dos cifras que no cierran entre sí: bloques de unas 4 instrucciones (p. 90) y un salto cada 7 u 8 instrucciones (p. 126), que daría bloques de 7 u 8. Hennessy y Patterson ubican los saltos entre el 15 % y el 25 % de las instrucciones, es decir, bloques de entre 4 y 7 instrucciones. La conclusión es la misma: son bloques chicos.</div>
+
+      <div class="note info"><strong>Cómo seguir:</strong> primero identificá las <a href="#s-dependencias">dependencias</a> que hay que respetar; después compará quién organiza la ejecución en <a href="#s-planificacion">planificación estática y dinámica</a>. Con esa base, pasá a las técnicas concretas: <a href="#s-loop">unrolling y software pipelining</a>, <a href="#s-tomasulo">Tomasulo</a> y <a href="#s-rob">especulación con ROB</a>. Los números de los títulos remiten a las secciones del apunte; el recorrido de esta guía prioriza entender las dependencias antes de planificar.</div>
+      <p class="src">Fuente: apuntes, introducción de la unidad 3 y secciones 3.1 a 3.3.2 (p. 89–93); frecuencia de saltos, sección 3.7 (p. 125–126).</p>
+    </section>
+
     <section class="block pipe" id="s-dependencias">
       <h2><span class="num">3.4</span> Dependencias y paralelismo de instrucciones</h2>
       <p class="sub">Qué instrucciones pueden avanzar juntas y qué orden exige el programa.</p>
@@ -500,13 +626,16 @@
               </tbody>
             </table>
           </div>
+          <p>Las dependencias de datos y de nombre nacen de recursos compartidos (un registro, una posición de memoria): el mecanismo de ejecución puede reordenar todo lo que quiera, siempre que el resultado sea el mismo que en la ejecución secuencial.</p>
           <p>Las dependencias de nombre no transportan datos: aparecen porque se reutiliza un nombre. Se eliminan <strong>renombrando</strong>, con más registros (el compilador en el unrolling) o con etiquetas (el hardware en Tomasulo). Entre registros son fáciles de ver; en memoria no: el compilador puede no saber si <code>100(R4)</code> y <code>20(R6)</code> son la misma dirección, y sin saberlo no puede reordenar loads y stores.</p>
+          <div class="note"><strong>Ojo:</strong> en p. 94 el apunte explica las dependencias de nombre como "una instrucción que depende del resultado de otra que aún no lo produjo". Esa es la definición de la dependencia verdadera. En una dependencia de nombre ningún valor pasa de i a j: solo comparten el nombre del registro, y por eso alcanza con darle a j otro nombre.</div>
           <h3>Dependencias de control</h3>
-          <p>Cada instrucción depende de los saltos que deciden si se ejecuta. Regla general: una instrucción que depende de un salto no puede moverse antes del salto, y una que no depende no puede moverse después. Se pueden violar solo si el resultado del programa no cambia, preservando dos cosas:</p>
+          <p>Cada instrucción depende de los saltos que deciden si se ejecuta: en <code>if (P1) S1; if (P2) S2;</code>, S1 depende de P1 y S2 de P2. Regla general: una instrucción que depende de un salto no puede moverse antes del salto, y una que no depende no puede moverse después. Se pueden violar solo si el resultado del programa no cambia, preservando dos cosas:</p>
           <ul>
             <li><strong>Las excepciones.</strong> En <code>DADDU R2,R3,R4 · BEQZ R2,L1 · LW R1,0(R2)</code>, subir el <code>LW</code> antes del <code>BEQZ</code> podría generar un fallo de página que el programa original nunca producía.</li>
             <li><strong>El flujo de datos.</strong> En <code>DADDU R1,… · BEQZ R4,L1 · DSUBU R1,… · L1: OR R7,R1,R8</code>, el <code>OR</code> usa el R1 del <code>DADDU</code> o del <code>DSUBU</code> según el salto; el reordenamiento no puede cambiar cuál le llega.</li>
           </ul>
+          <p>Preservar las dos cosas no lo puede garantizar el compilador solo, porque no sabe qué camino se va a tomar: hace falta una solución combinada de hardware y software (predicción, especulación con <a href="#s-rob">ROB</a>).</p>
           <p class="src">Fuente: apuntes, secciones 3.4 a 3.5 (p. 94–96).</p>
         
     </section>
@@ -520,9 +649,12 @@
       </details>
       <details class="card" open>
         <summary>Dinámica (hardware)</summary>
-        <div class="body"><p>El hardware ejecuta fuera de orden: las instrucciones se emiten en orden, pero empiezan a ejecutarse apenas tienen sus operandos. Para eso la etapa ID se divide en <em>issue</em> (decodifica y verifica riesgos estructurales) y <em>lectura de operandos</em>. Se adapta al código y a lo que pasa en ejecución, pero cuesta área, consumo y complejidad (<a href="#s-tomasulo">Tomasulo</a>, IBM 1967), y como termina fuera de orden complica las excepciones.</p></div>
+        <div class="body"><p>El hardware ejecuta fuera de orden: las instrucciones se emiten en orden, pero empiezan a ejecutarse apenas tienen sus operandos. Para eso la etapa ID se divide en <em>issue</em> (decodifica y verifica riesgos estructurales) y <em>lectura de operandos</em>. Se adapta al código y a lo que pasa en ejecución, pero cuesta área, consumo y complejidad (<a href="#s-tomasulo">Tomasulo</a>, IBM 1967), y como termina fuera de orden complica las excepciones.</p>
+        <p>Rinde sobre todo con varias unidades funcionales, y conviene distinguir dos momentos: cuándo una instrucción se <em>asigna</em> a una unidad (en orden, en el issue) y cuándo <em>empieza</em> a ejecutar (apenas tiene sus operandos). Como resuelve dependencias que el compilador no ve, como direcciones de memoria que dependen de un dato, sirve para cualquier código y simplifica el compilador. En embebidos suele evitarse por consumo y costo.</p>
+        <p>Ejemplo del apunte: en <code>DIVD F0,F2,F4 · ADDD F10,F0,F8 · SUBD F12,F8,F14</code>, un pipeline en orden detiene la ADDD en ID hasta que la división produzca F0, y la SUBD queda bloqueada detrás aunque no depende de nadie. Con la ID partida en issue y lectura de operandos, la SUBD puede ejecutar mientras la ADDD espera.</p></div>
       </details>
       <div class="note info"><strong>En una frase:</strong> la estática pone la inteligencia en el compilador y se queda sin información de ejecución; la dinámica la pone en el hardware y paga en consumo y complejidad.</div>
+      <div class="note">La terminación fuera de orden deja expuesta la planificación dinámica a <strong>excepciones imprecisas</strong>. La definición (excepción precisa e imprecisa, estado arquitectónico) y el caso de un pipeline en orden están en <a href="pipeline.html#s-excepciones">2.5 Excepciones precisas en el pipeline</a>; acá interesa la solución para ejecución fuera de orden, el <a href="#s-rob-excepciones">ROB</a>.</div>
 
       <div class="sim">
         <div class="sim-top">
@@ -561,11 +693,28 @@
       
       <details class="card" open>
         <summary>Loop unrolling</summary>
-        <div class="body"><p>Se replica el cuerpo varias veces (con registros distintos) y se ajustan los desplazamientos. Elimina saltos y decrementos y, junto con la planificación, permite separar cada LD de su ADDD y cada ADDD de su SD. <strong>Costo:</strong> más registros y código más largo.</p></div>
+        <div class="body">
+          <p>Se replica el cuerpo k veces (k es el <strong>factor de desenrollado</strong>), con registros distintos en cada copia, y se ajustan los desplazamientos: el bucle da k veces menos vueltas. Gana por dos lados: hay menos saltos y decrementos por elemento, y las copias son independientes, así que el compilador puede intercalarlas (primero los LD, después los ADDD, después los SD) para separar cada productora de su consumidora.</p>
+          <ul>
+            <li>Si la cantidad de iteraciones no es múltiplo de k, hace falta un bucle de limpieza para las sobrantes.</li>
+            <li>Cada copia necesita sus registros; si no alcanzan, el compilador tiene que derramar valores a memoria. Por eso no se puede desenrollar todo: con 32 registros FP y 2 por copia hay un tope.</li>
+            <li>El código crece y puede provocar fallos en la caché de instrucciones; a partir de cierto factor la ganancia se achica.</li>
+            <li>Si cada iteración depende de la anterior, se ahorran saltos pero no aparece paralelismo.</li>
+          </ul>
+        </div>
       </details>
       <details class="card" open>
         <summary>Software pipelining</summary>
-        <div class="body"><p>Cada vuelta del bucle nuevo toma una instrucción de iteraciones distintas (el SD de la i, el ADDD de la i+1, el LD de la i+2), así que elimina las esperas sin agrandar el cuerpo, aunque la cantidad de saltos queda igual. Necesita un <strong>prólogo</strong> (llenado) y un <strong>epílogo</strong> (vaciado).</p></div>
+        <div class="body">
+          <p>Cada vuelta del bucle nuevo ejecuta una etapa de iteraciones distintas: el SD de la i, el ADDD de la i+1 y el LD de la i+2. Es la superposición del pipeline de hardware, armada con el orden de las instrucciones. Tiene tres partes: el <strong>prólogo</strong> arranca las primeras iteraciones, el <strong>núcleo</strong> trabaja con todas las etapas a la vez sobre elementos distintos y el <strong>epílogo</strong> termina las últimas.</p>
+          <p>Las dependencias verdaderas no desaparecen: pasan a estar entre vueltas, porque cada valor se usa en la vuelta siguiente a la que se produjo. Dentro de una vuelta solo quedan antidependencias, que se respetan con el orden de las instrucciones o con renombrado.</p>
+          <ul>
+            <li>No reduce la cantidad de saltos.</li>
+            <li>Los valores que viven de una vuelta a la otra ocupan registros: menos que en el unrolling, pero no cero (IA-64 agrega registros rotativos para eso). El apunte (p. 99) dice que no requiere registros adicionales; vale para el ejemplo de 3.5, no en general.</li>
+            <li>Una dependencia entre iteraciones (cada una usa un resultado de la anterior) limita cuánto se pueden superponer.</li>
+            <li>Necesita suficientes iteraciones para amortizar prólogo y epílogo, y es difícil de implementar en el compilador; el algoritmo habitual es el <em>modulo scheduling</em>, que busca el menor intervalo entre el inicio de una iteración y el de la siguiente.</li>
+          </ul>
+        </div>
       </details>
       <div class="note info"><strong>En una frase:</strong> unrolling ataca los saltos y expone paralelismo a costa de registros y tamaño de código; software pipelining ataca las paradas por datos manteniendo los saltos y el tamaño del cuerpo.</div>
 
@@ -602,7 +751,9 @@
                 <tr><td>Saltos</td><td>Los reduce</td><td>Los mantiene</td></tr>
                 <tr><td>Paradas por datos</td><td>Las reduce si se planifica</td><td>Las elimina en el núcleo</td></tr>
                 <tr><td>Tamaño de código</td><td>Crece con el factor</td><td>Cuerpo igual, más prólogo y epílogo</td></tr>
-                <tr><td>Registros</td><td>Muchos más</td><td>Pocos extra</td></tr>
+                <tr><td>Registros</td><td>Muchos más, crecen con el factor</td><td>Pocos extra, por los valores vivos entre vueltas</td></tr>
+                <tr><td>Código adicional</td><td>Bucle de limpieza para las iteraciones sobrantes</td><td>Prólogo y epílogo</td></tr>
+                <tr><td>Complejidad del compilador</td><td>Baja</td><td>Alta</td></tr>
                 <tr><td>Overhead</td><td>Llenado y vaciado en cada vuelta</td><td>Llenado y vaciado una sola vez</td></tr>
               </tbody>
             </table>
@@ -610,7 +761,8 @@
         </div>
       </div>
       <div class="note"><strong>Ojo:</strong> la fila "Overhead" sigue a Hennessy y Patterson (no está así en los apuntes). El apunte (p. 101) lo pone al revés: le atribuye al unrolling "llenado y vaciado del pipeline solo una vez, al inicio y al final del bucle" y "menor tamaño del código", lo que contradice sus propias desventajas ("incremento en el tamaño del código"). Lo correcto es lo de la tabla: el bucle desenrollado arranca de nuevo en cada vuelta, así que paga el llenado y el vaciado cada vez que vuelve a entrar al cuerpo (con 100 iteraciones desenrolladas ×4, 25 veces); el software pipelining los paga una sola vez, en el prólogo y el epílogo.</div>
-      <p class="src">Fuente: apuntes, secciones 3.1, 3.3.2 y 3.5 a 3.5.5.</p>
+      <div class="note info"><strong>Cuándo conviene cada una:</strong> unrolling, cuando el cuerpo es chico y el control del bucle pesa; software pipelining, cuando las latencias son largas y no se quiere agrandar mucho el código, sobre todo en procesadores en orden y <a href="#s-vliw">VLIW</a>, donde toda la planificación es del compilador. En un procesador fuera de orden el hardware ya superpone iteraciones (ver el ejemplo 3 de <a href="#s-tomasulo">Tomasulo</a>), así que las dos ganan menos. No compiten: los compiladores suelen desenrollar primero y aplicar software pipelining sobre el cuerpo resultante.</div>
+      <p class="src">Fuente: apuntes, secciones 3.1, 3.3.2 y 3.5 a 3.5.5; criterios de elección, registros rotativos y modulo scheduling, Hennessy y Patterson.</p>
     </section>
 
     <section class="block pipe" id="s-tomasulo">
@@ -618,6 +770,18 @@
       <p class="sub">Cómo se implementa la planificación dinámica: estaciones de reserva, renombrado de registros y Common Data Bus.</p>
       <p>Es la implementación clásica de la planificación dinámica (IBM, 1967). Cada unidad funcional tiene <strong>estaciones de reserva</strong> donde las instrucciones esperan sus operandos. Al emitir, cada operando se copia (campo V) o se reemplaza por la etiqueta de la estación que lo va a producir (campo Q). En el banco de registros, el campo Qi indica qué estación escribirá cada registro: eso es el <strong>renombrado de registros</strong>, y elimina los riesgos EDL y EDE.</p>
       <p>Tres etapas: <strong>Issue</strong> (si hay estación libre; si no, riesgo estructural y se detiene la emisión), <strong>Ejecución</strong> (cuando Qj y Qk están en cero, lo que resuelve LDE) y <strong>Escritura</strong> (el resultado se difunde por el <strong>Common Data Bus</strong> a todas las estaciones y registros que esperan esa etiqueta). El CDB es el cuello de botella: un resultado por ciclo.</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Riesgo</th><th>Dónde se resuelve</th><th>Cómo</th></tr></thead>
+          <tbody>
+            <tr><td>LDE</td><td>Ejecución</td><td>La instrucción espera en su estación hasta que Qj y Qk queden en cero; los valores que faltan llegan por el CDB con la etiqueta que esperaba.</td></tr>
+            <tr><td>EDL</td><td>Issue (lectura de operandos)</td><td>Si el operando está disponible, se copia a la estación (campo V). Una escritura posterior de ese registro ya no la afecta.</td></tr>
+            <tr><td>EDE</td><td>Issue (decodificación)</td><td>El campo Qi del registro pasa a apuntar a la última estación que lo escribe. Si una escritura anterior llega tarde por el CDB, su etiqueta no coincide y no pisa el registro.</td></tr>
+            <tr><td>Estructural</td><td>Issue</td><td>Si no hay estación libre del tipo que hace falta, se detiene la emisión.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Al escribir, además de difundir el resultado, la estación queda libre para otra instrucción. Varias instrucciones listas a la vez pueden ejecutar en paralelo si usan unidades distintas (una suma y una multiplicación). El apunte lo aplica a la unidad de punto flotante, pero la idea se extiende igual a las operaciones enteras.</p>
       <div class="note info"><strong>En una frase:</strong> Tomasulo ejecuta apenas hay operandos, renombra con las etiquetas de las estaciones de reserva para eliminar EDL y EDE, y difunde resultados por el CDB; sin ROB, termina fuera de orden y da excepciones imprecisas.</div>
 
       <div class="sim">
@@ -657,6 +821,7 @@
               </tbody>
             </table>
           </div>
+          <div class="note"><strong>Ojo:</strong> en p. 107 el apunte dice que el Qi del store buffer apunta a "la estación de reserva LOAD" que provee el valor. Puede ser cualquier estación: en el ejemplo 3 el <code>SD F4</code> espera el resultado de la <code>MULTD</code>.</div>
           <p>La nomenclatura del apunte: <code>ER(x)(Busy, OP, Qj, Vj, Qk, Vk)</code>, <code>Reg(x)(Qi, Vi)</code>, <code>LB(x)(Busy, Dir)</code> y <code>SB(x)(Busy, Dir, Qi, Vi)</code>, donde x es el nombre del resultado que esa estación va a generar.</p>
           <h3>Ventajas y desventajas</h3>
           <div class="table-scroll">
@@ -703,6 +868,7 @@
       <h2><span class="num">3.11</span> Especulación: Tomasulo con ROB</h2>
       <p class="sub">Cómo ejecutar instrucciones que dependen de un salto todavía no resuelto, y deshacerlas si la predicción falla, sin perder las excepciones precisas.</p>
 
+      <div class="note info">Las secciones 3.7 a 3.10 del apunte (por qué los saltos son un problema, BTAC, BTB y BHT, predictores de 1 y 2 bits, locales, globales y de torneo, pila de retornos y ejecución predicada) están en <a href="pipeline.html#s-pred-problema">Segmentación y riesgos</a>, a partir de 3.7. Acá se ve qué hace el hardware con la predicción: ejecutar el camino elegido sin comprometer el estado.</div>
       <details class="card" open>
         <summary>Por qué Tomasulo solo no alcanza para especular</summary>
         <div class="body">
@@ -799,7 +965,7 @@
       </details>
 
       <h3 id="s-rob-excepciones">Excepciones precisas con el ROB</h3>
-      <p>El mismo mecanismo resuelve las excepciones. Sin ROB, cada instrucción escribe su registro apenas termina: cuando una genera una excepción, puede haber posteriores que ya escribieron y anteriores que todavía no (las dos situaciones que definen una excepción <strong>imprecisa</strong>, p. 104). Con ROB, la excepción se marca con un flag en la entrada y se reconoce solo cuando esa entrada llega a la cabecera, y solo si la instrucción no era especulativa. En ese momento todas las anteriores ya hicieron commit y ninguna posterior lo hizo.</p>
+      <p>El mismo mecanismo resuelve las excepciones. Sin ROB, cada instrucción escribe su registro apenas termina: cuando una genera una excepción, puede haber posteriores que ya escribieron y anteriores que todavía no (las dos situaciones que definen una excepción <strong>imprecisa</strong>; ver <a href="pipeline.html#s-excepciones">2.5</a>). Con ROB, la excepción se marca con un flag en la entrada y se reconoce solo cuando esa entrada llega a la cabecera, y solo si la instrucción no era especulativa. En ese momento todas las anteriores ya hicieron commit y ninguna posterior lo hizo.</p>
       <div class="sim">
         <div class="sim-top">
           <div class="seg" role="group" aria-label="Modo"><button type="button" id="rob-no" aria-pressed="true">Sin ROB</button><button type="button" id="rob-yes" aria-pressed="false">Con ROB</button></div>
@@ -1037,7 +1203,7 @@
 
     <section class="block" id="s-quiz">
       <h2><span class="num">✓</span> Quiz de repaso</h2>
-      <p class="sub">Ocho preguntas sobre planificación, especulación y paralelismo. Elegí una opción por pregunta.</p>
+      <p class="sub">Diez preguntas sobre ILP, planificación, especulación y paralelismo. Elegí una opción por pregunta.</p>
       <div id="quizWrap"></div>
       <p class="quiz-score" id="quizScore"></p>
     </section>
@@ -1430,6 +1596,12 @@ function stdQuiz(items, wrapId, scoreId) {
 })();
 
 stdQuiz([
+  { q: "¿Por qué conviene intercalar instrucciones de varios bloques básicos?",
+    opts: ["Porque un bloque básico no puede tener más de cuatro instrucciones", "Porque dentro de un bloque las instrucciones son pocas y suelen depender entre sí, y las de bloques distintos tienen más probabilidad de ser independientes", "Porque así se eliminan las dependencias de control", "Porque el hardware solo puede ejecutar un bloque por vez"], correct: 1,
+    exp: "Un bloque básico tiene una sola entrada y una sola salida, pocas instrucciones y casi siempre una cadena de dependencias verdaderas. Cruzar bloques expone más paralelismo, pero introduce dependencias de control que hay que resolver con predicción y especulación." },
+  { q: "En Tomasulo, una ADDD que escribe F6 se emite cuando una DIVD anterior todavía no leyó F6 en la unidad funcional. ¿Por qué no hay riesgo EDL?",
+    opts: ["Porque la ADDD espera a que la DIVD termine", "Porque la DIVD copió el valor de F6 en su estación de reserva al emitirse", "Porque el CDB transmite un resultado por ciclo", "Porque el ROB reordena las escrituras"], correct: 1,
+    exp: "Al emitir, cada operando disponible se copia al campo V de la estación. Después, que otra instrucción escriba F6 ya no afecta a la DIVD." },
   { q: "Con ROB, una instrucción posterior a la que causó la excepción ya terminó de ejecutar. ¿Qué pasa con su resultado?",
     opts: ["Ya escribió el registro y hay que deshacerlo", "Nunca hizo commit: se descarta al vaciar el ROB", "Se escribe igual porque ya terminó", "Se reejecuta antes de atender la excepción"], correct: 1,
     exp: "Con el ROB solo se escribe el banco de registros en commit, en orden. La excepción se reconoce cuando su entrada llega a la cabecera; lo que está detrás se descarta." },

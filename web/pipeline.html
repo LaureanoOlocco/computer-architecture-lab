@@ -333,6 +333,7 @@
   .pipe table.ptab th{ font-weight:600; color:var(--muted); padding:2px 4px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
   .pipe table.ptab td{ width:42px; height:30px; text-align:center; border-radius:6px; font:600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
   .pipe table.ptab td.ins{ width:auto; text-align:left; padding-right:10px; white-space:nowrap; }
+  .pipe table.ptab th.ins{ text-align:left; white-space:nowrap; padding-right:10px; }
   .pipe table.ptab td.st{ background:var(--bg-panel-2); }
   .pipe table.ptab td.now{ outline:2px solid var(--act); }
   .pipe table.ptab td.exc{ background:var(--err); color:var(--on-fill); }
@@ -1504,74 +1505,45 @@
     <section class="block pipe" id="s-excepciones">
       <h2><span class="num">2.5</span> Excepciones precisas en el pipeline</h2>
       <p class="sub">Qué significa que una excepción sea precisa y cómo lo logra un pipeline en orden.</p>
-      <details class="card">
-        <summary>Excepciones e interrupciones en el MIPS-DLX (unidad 2)</summary>
-        <div class="body">
-          <p>Igual que los saltos, las excepciones y las interrupciones cortan el flujo normal de instrucciones, y son de las partes más difíciles del control. Si no se piensan desde el diseño de la unidad de control, agregarlas después en una implementación compleja baja bastante el rendimiento.</p>
-          <div class="table-scroll">
-            <table class="cmp">
-              <tr><th></th><th>Excepción (trampa)</th><th>Interrupción</th></tr>
-              <tr><td>Origen</td><td>Interno: la genera el propio programa o el procesador (desbordamiento, fallo de página, violación de protección).</td><td>Externo: la pide un dispositivo, por ejemplo de E/S.</td></tr>
-              <tr><td>Sincronía</td><td>Síncrona: se sabe en qué instrucción y en qué etapa ocurre.</td><td>Asíncrona: no se sabe cuándo va a llegar.</td></tr>
-              <tr><td>Dónde ocurre</td><td>Dentro de una instrucción, en medio de su ejecución.</td><td>Entre dos instrucciones.</td></tr>
-              <tr><td>Qué se guarda</td><td>El PC de la instrucción que falló, para reejecutarla.</td><td>El PC de la siguiente instrucción a ejecutar.</td></tr>
-            </table>
-          </div>
-          <p>En MIPS, "excepción" designa cualquier cambio inesperado del flujo de control, sin importar si la causa es interna o externa.</p>
-          <h3>Qué puede fallar en cada etapa</h3>
-          <div class="table-scroll">
-            <table class="cmp">
-              <tr><th>Etapa</th><th>Excepciones posibles</th></tr>
-              <tr><td>IF</td><td>Fallo de página de instrucción, acceso no alineado, violación de protección.</td></tr>
-              <tr><td>ID</td><td>Instrucción ilegal.</td></tr>
-              <tr><td>EX</td><td>Excepción aritmética.</td></tr>
-              <tr><td>MEM</td><td>Fallo de página de datos, acceso no alineado, violación de protección.</td></tr>
-              <tr><td>WB</td><td>Ninguna.</td></tr>
-            </table>
-          </div>
-          <h3>Cómo se atiende una excepción en el pipeline</h3>
-          <ol>
-            <li><strong>Detección:</strong> el pipeline identifica la instrucción que falló.</li>
-            <li><strong>Trap:</strong> se fuerza una instrucción de trap en la próxima IF.</li>
-            <li><strong>Bloqueo de escrituras:</strong> hasta que se toma el trap, se anulan las escrituras de la instrucción que falló y de todas las posteriores, poniendo en cero sus registros de segmentación.</li>
-            <li><strong>EPC:</strong> la dirección de la instrucción responsable se guarda en el <em>Exception Program Counter</em>.</li>
-            <li><strong>Salto al sistema operativo:</strong> el control pasa a la rutina de manejo de excepciones, que puede darle un servicio al programa, responder con una acción predefinida (por ejemplo, ante un desbordamiento), mostrar un error o terminar el programa.</li>
-            <li><strong>Retorno:</strong> si la excepción se puede resolver, se recupera el estado y se reanuda desde el EPC; si no, el programa termina.</li>
-          </ol>
-          <p>El fallo de página es el caso típico: ocurre en medio de una instrucción y la instrucción tiene que poder recomenzar desde cero una vez que el sistema operativo trae la página.</p>
-          <h3>Cómo sabe el sistema operativo la causa</h3>
-          <ul>
-            <li><strong>Registro de causa</strong> (lo que usa MIPS): hay un único punto de entrada y la rutina lee un campo del registro de estado que indica la razón.</li>
-            <li><strong>Interrupciones vectorizadas:</strong> la dirección a la que se salta depende de la causa, por ejemplo <code>8000 0000</code> hex para instrucción no definida y <code>8000 0180</code> hex para desbordamiento aritmético.</li>
-          </ul>
-          <div class="note"><strong>Ojo:</strong> el apunte (p. 77) agrega que las direcciones de los vectores "están separadas por 32 bytes (u 8 instrucciones)", pero sus propios ejemplos no cumplen eso: entre <code>8000 0000</code> y <code>8000 0180</code> hex hay 180 hex = 384 bytes (96 instrucciones). Con esos dos ejemplos la separación no puede ser de 32 bytes; lo que sí vale es la idea: cada causa tiene su propia dirección de entrada.</div>
-          <h3>Interrupción externa</h3>
-          <p>Se carga el PC con la dirección del <em>handler</em>, se vacía el pipeline metiendo <code>nop</code> y se guarda el PC de la siguiente instrucción para volver después. El vaciado importa porque las instrucciones que siguen en el pipeline podrían generar excepciones propias. Al retomar la ejecución, esas excepciones no figurarían en el estado recuperado y el estado quedaría inconsistente.</p>
-          <h3>Ejemplo: desbordamiento en <code>add r1, r2, r1</code></h3>
-          <p>Se trata como un riesgo de control, parecido a un salto tomado, pero además se apagan las señales de control de las instrucciones que entraron después:</p>
-          <ul>
-            <li>La instrucción en IF se convierte en <code>nop</code>.</li>
-            <li>En ID, la señal nueva <strong>ID.Flush</strong> reutiliza el multiplexor que ya pone en cero el control en los bloqueos.</li>
-            <li>En EX, <strong>EX.Flush</strong> activa multiplexores nuevos que ponen en cero las líneas de control. Eso también impide que el <code>add</code> escriba r1 en WB; si no, el valor viejo de r1 se perdería y el programador no podría verlo.</li>
-            <li>El multiplexor del PC suma una entrada con <code>8000 0180</code> hex para empezar a buscar la rutina.</li>
-            <li>El EPC guarda PC + 4 (en el ejemplo, 4C + 4 = 50 hex), así que la rutina le tiene que restar 4 antes de reanudar.</li>
-          </ul>
-          <p>El desbordamiento se detecta en EX en el ciclo 6. En el ciclo 7 el pipeline tiene burbujas en lugar de las instrucciones posteriores y se busca la primera instrucción de la rutina. Las instrucciones anteriores al <code>add</code> (<code>and</code>, <code>or</code>) terminan normalmente.</p>
-        </div>
-      </details>
-      <p>Una excepción es <strong>precisa</strong> si, al atenderla, todas las instrucciones anteriores ya terminaron y modificaron el estado arquitectónico, y la instrucción que la causó y las siguientes se comportan como si no hubieran empezado. Así el sistema operativo puede resolverla y reanudar desde el EPC.</p>
-      <p>El problema en un pipeline es que las excepciones pueden detectarse fuera de orden: una instrucción más nueva puede fallar en IF o ID antes de que una más vieja falle en MEM. Con ejecución fuera de orden es peor: una excepción es <strong>imprecisa</strong> si ya se completaron instrucciones posteriores o si todavía no se completaron anteriores.</p>
-      <div class="note info"><strong>En una frase:</strong> en el pipeline en orden se marca la excepción en un vector de estado y se atiende recién en WB, en orden de programa; fuera de orden, el <a href="paralelismo.html#s-rob">ROB</a> hace lo mismo al confirmar (commit) en orden.</div>
+      <p>Una <strong>excepción</strong> es síncrona: la causa una instrucción, por ejemplo con un desbordamiento o un fallo de página. Una <strong>interrupción</strong> es asíncrona: llega desde afuera, por ejemplo de un dispositivo de E/S.</p>
+      <div class="table-scroll"><table class="cmp">
+        <thead><tr><th>Etapa</th><th>Excepciones posibles</th></tr></thead>
+        <tbody>
+          <tr><td>IF</td><td>Fallo de página o acceso inválido al buscar la instrucción</td></tr>
+          <tr><td>ID</td><td>Instrucción ilegal</td></tr>
+          <tr><td>EX</td><td>Excepción aritmética</td></tr>
+          <tr><td>MEM</td><td>Fallo de página o acceso inválido a datos</td></tr>
+          <tr><td>WB</td><td>Ninguna</td></tr>
+        </tbody>
+      </table></div>
+      <p>Al atender una excepción, el procesador guarda información de reanudación en el <strong>EPC</strong> y salta al manejador del sistema operativo, que consulta la causa. Si el fallo se resuelve, la instrucción puede reejecutarse. En una interrupción, se reanuda desde la instrucción siguiente al punto de corte.</p>
+      <p class="src">En el ejemplo de desbordamiento del apunte, el EPC guarda PC + 4 y el manejador resta 4 antes de reanudar. Ese valor depende de la implementación.</p>
+      <h3>Estado arquitectónico y precisión</h3>
+      <p>El <strong>estado arquitectónico</strong> es el estado visible según el ISA: registros, PC, memoria y registros especiales. Los registros de segmentación y los vectores de excepción son internos al procesador.</p>
+      <p>Una excepción es <strong>precisa</strong> si, al atenderla:</p>
+      <ul>
+        <li>Todas las instrucciones <strong>anteriores</strong> a la causante terminaron y sus efectos están reflejados en el estado arquitectónico.</li>
+        <li>La instrucción <strong>causante y las posteriores</strong> no modificaron el estado arquitectónico: se comportan como si no hubieran empezado.</li>
+      </ul>
+      <p>Así, el estado coincide con el de una ejecución en orden. Si la excepción es recuperable, el programa puede reanudarse sin perder ni repetir efectos. Para una interrupción precisa, el hardware elige un punto de corte entre instrucciones y aplica la misma regla.</p>
+      <p>Una excepción es <strong>imprecisa</strong> si una instrucción anterior no terminó o una posterior ya modificó el estado. Esto puede ocurrir por:</p>
+      <ul>
+        <li><strong>Detección fuera de orden:</strong> una instrucción más nueva falla en IF o ID antes de que una más vieja falle en MEM. Atenderla inmediatamente, sin esperar a las anteriores, deja el estado incompleto.</li>
+        <li><strong>Terminación fuera de orden:</strong> unidades de distinta latencia permiten que una instrucción posterior escriba antes que una anterior que todavía puede fallar.</li>
+      </ul>
       <div class="panel">
         <h3>Cómo funciona el vector de estado</h3>
         <ul>
-          <li><strong>Un vector por instrucción, no una matriz central.</strong> Cada instrucción lleva sus 4 bits (IF, ID, EX, MEM) y el vector viaja con ella por los registros de segmentación, igual que sus señales de control. La tabla del simulador muestra el vector de cada fila, pero en el hardware cada uno está en el registro de segmentación de la etapa donde está su instrucción.</li>
-          <li><strong>El bloqueo de escrituras es inmediato.</strong> Apenas se marca un bit, se anulan las escrituras de esa instrucción (en registros y en memoria); lo que se posterga es <em>atender</em> la excepción.</li>
-          <li><strong>Se revisa al entrar a WB</strong> porque MEM es la última etapa que puede generar una excepción (WB no genera ninguna): al terminar MEM el vector ya está completo, y como las instrucciones llegan a WB en orden de programa, se atienden en ese orden.</li>
-          <li><strong>No hay dos excepciones en la misma etapa a la vez:</strong> en cada ciclo hay una sola instrucción por etapa. Sí puede haber varias excepciones en el mismo ciclo, en etapas distintas (en el ejemplo, i2 en ID e i3 en IF, en el ciclo 4). Siempre se atiende la de la instrucción más vieja.</li>
+          <li><strong>Un vector por instrucción:</strong> tiene cuatro bits (IF, ID, EX y MEM) y viaja con la instrucción por los registros de segmentación.</li>
+          <li><strong>Al detectar:</strong> se marca el bit de la etapa y se bloquean las escrituras de la instrucción que falló.</li>
+          <li><strong>Al entrar en WB:</strong> se revisa el vector. Ya está completo porque MEM es la última etapa que puede fallar. Como las instrucciones llegan a WB en orden, se atiende primero la excepción de la más antigua.</li>
+          <li><strong>Al atender:</strong> se descartan las instrucciones posteriores y sus excepciones, se guarda la información de reanudación y se salta al manejador. Una excepción descartada puede reaparecer al reejecutar la instrucción.</li>
         </ul>
       </div>
+      <p>Con terminación fuera de orden, un <a href="paralelismo.html#s-rob">ROB</a> puede conservar los resultados y confirmarlos en orden.</p>
 
+      <h3>Ejemplo: detectar no es atender</h3>
+      <p>i1 tiene un fallo de página de datos en MEM; i2, una instrucción ilegal en ID; e i3, un fallo de búsqueda en IF. Avanzá por los ciclos y compará el vector con una atención inmediata que no espera a las anteriores.</p>
       <div class="sim">
         <div class="sim-top">
           <div class="seg" role="group" aria-label="Política"><button type="button" id="ex-vec" aria-pressed="true">Con vector (precisa)</button><button type="button" id="ex-imm" aria-pressed="false">Atender al detectar</button></div>
@@ -1579,8 +1551,26 @@
         </div>
         <div class="scroll"><table class="ptab" id="ex-table"></table></div>
         <div class="status" id="ex-status" aria-live="polite"></div>
-        <p class="src">Excepciones posibles por etapa: IF fallo de página de instrucción; ID instrucción ilegal; EX aritmética; MEM fallo de página de datos. Cada instrucción tiene su vector de un bit por etapa (IF ID EX MEM): el bit se marca, y las escrituras se anulan, en el ciclo en que se detecta la excepción; el vector se revisa al entrar a WB.</p>
+        <div class="legend"><span><i class="k-stage"></i>etapa</span><span><i class="k-err"></i>excepción detectada o atendida</span><span><i class="k-flush"></i>descartada</span><span><i class="k-ok"></i>terminada</span></div>
+        <p class="src">Vector en orden IF, ID, EX, MEM. El ejemplo supone que las escrituras de instrucciones posteriores quedan inhibidas hasta determinar el corte preciso. Una búsqueda que falla en IF no produce una instrucción válida; i3 identifica esa posición.</p>
       </div>
+      <p>i2 e i3 fallan primero, pero se atiende i1 porque es anterior. Las otras excepciones se descartan y pueden reaparecer al reejecutar.</p>
+
+      <h3>Ejemplo: terminación fuera de orden</h3>
+      <p><code>i1: DIVD F0,F2,F4</code> ocupa una unidad de división durante 24 ciclos de EX y detecta un desbordamiento al terminar. <code>i2: ADDD F6,F6,F10</code> usa una unidad independiente y escribe en el ciclo 7, antes de que i1 falle en el 26. El ejemplo supone que el desbordamiento genera una excepción y que los resultados se escriben al terminar.</p>
+      <div class="sim">
+        <div class="sim-top">
+          <h3>División larga y suma corta</h3>
+          <div class="btns"><button type="button" class="btn ghost" id="exfp-prev">Ciclo anterior</button><button type="button" class="btn" id="exfp-next">Siguiente ciclo</button><button type="button" class="btn ghost" id="exfp-write">Ir a escritura</button><button type="button" class="btn ghost" id="exfp-fault">Ir al fallo</button><button type="button" class="btn ghost" id="exfp-reset">Reiniciar</button></div>
+        </div>
+        <label for="exfp-cycle">Ciclo: <b id="exfp-cycle-label">1</b></label>
+        <input type="range" id="exfp-cycle" min="1" max="26" value="1">
+        <div class="scroll"><table class="ptab" id="exfp-table" aria-label="Cronograma de la división y la suma"></table></div>
+        <div class="legend"><span><i class="k-stage"></i>etapa</span><span><i class="k-ok"></i>escritura de i2</span><span><i class="k-err"></i>excepción de i1</span></div>
+        <div class="status" id="exfp-status" aria-live="polite"></div>
+        <p class="src">Los ciclos 8 a 25 se agrupan como «…»; la división sigue en EX. Latencias y excepción supuestas para ilustrar el problema.</p>
+      </div>
+      <p>Al atender el fallo de i1, la suma posterior ya modificó F6: el estado es impreciso. Si se reanuda desde i1 sin restaurar F6, i2 vuelve a sumar F10 y su efecto se aplica dos veces. A la inversa, si se descartara una instrucción anterior sin completar y se reanudara desde i1, su efecto se perdería.</p>
       <p class="src">Fuente: apuntes, secciones 2.5 y 2.5.1.</p>
     </section>
 
@@ -1992,8 +1982,8 @@ function stdQuiz(items, wrapId, scoreId) {
 (function () {
   var $ = function (id) { return document.getElementById("ex-" + id); };
   if (!$("table")) return;
-  var PI = [{ n: "i0  add r6,r7,r8", exc: null }, { n: "i1  lw  r1,0(r2)", exc: { st: 3, why: "fallo de página de datos" } }, { n: "i2  (código ilegal)", exc: { st: 1, why: "instrucción ilegal" } }, { n: "i3  sub r3,r4,r5", exc: { st: 0, why: "fallo de página de instrucción" } }, { n: "i4  or  r9,r1,r3", exc: null }];
-  var SN = ["IF", "ID", "EX", "MEM", "WB"]; var mode = "vec", cyc = 0; var EMAX = 9;
+  var PI = [{ n: "i1  lw  r1,0(r2)", exc: { st: 3, why: "fallo de página de datos" } }, { n: "i2  (código ilegal)", exc: { st: 1, why: "instrucción ilegal" } }, { n: "i3  (búsqueda fallida)", exc: { st: 0, why: "fallo de página de instrucción" } }];
+  var SN = ["IF", "ID", "EX", "MEM", "WB"]; var mode = "vec", cyc = 0; var EMAX = 5;
   function sim(c) {
     var handled = null; var vec = PI.map(function () { return [0, 0, 0, 0]; });
     for (var t = 1; t <= c; t++) {
@@ -2017,7 +2007,8 @@ function stdQuiz(items, wrapId, scoreId) {
         if (s >= 0 && s < 5 && t <= cyc) {
           txt = SN[s]; cls = "st";
           if (r.handled && t >= r.handled.t) {
-            if (i >= r.handled.i) { cls = t === r.handled.t && ins.exc && ins.exc.st === s ? "exc" : "fl"; if (cls === "fl") txt = "—"; }
+            if (i === r.handled.i && t === r.handled.t) { cls = "exc"; txt = SN[s] + "✕"; }
+            else if (i >= r.handled.i) { cls = "fl"; txt = "—"; }
             else if (s === 4) cls = "done";
           }
           else if (ins.exc && s === ins.exc.st) { cls = "exc"; txt = SN[s] + "✕"; }
@@ -2031,14 +2022,14 @@ function stdQuiz(items, wrapId, scoreId) {
     });
     $("table").innerHTML = h; var st = $("status"); st.className = "status";
     if (cyc === 0) {
-      var fails = []; PI.forEach(function (ins, i) { if (ins.exc) fails.push("i" + i + " en " + SN[ins.exc.st] + " (ciclo " + (i + 1 + ins.exc.st) + ")"); });
+      var fails = []; PI.forEach(function (ins, i) { if (ins.exc) fails.push("i" + (i + 1) + " en " + SN[ins.exc.st] + " (ciclo " + (i + 1 + ins.exc.st) + ")"); });
       st.innerHTML = "Avanzá ciclo a ciclo. Van a fallar " + fails.join(", ") + ": las más nuevas detectan su excepción antes que la más vieja."; return;
     }
     if (!r.handled) {
       var m = "Ciclo " + cyc + ".";
       if (mode === "vec") {
-        var marked = r.vec.map(function (v, i) { return v.some(function (x) { return x; }) ? "i" + i : null; }).filter(Boolean);
-        if (marked.length) m += " Excepciones marcadas en el vector de " + marked.join(", ") + ": sus escrituras ya quedan anuladas desde que se marcó el bit, pero no se atienden todavía. Cada una se revisa al entrar a WB, cuando su vector ya está completo (MEM es la última etapa que puede fallar), y las instrucciones llegan a WB en orden de programa.";
+        var marked = r.vec.map(function (v, i) { return v.some(function (x) { return x; }) ? "i" + (i + 1) : null; }).filter(Boolean);
+        if (marked.length) m += " Excepciones marcadas en " + marked.join(", ") + ": sus escrituras están anuladas y la atención espera hasta WB.";
         else m += " Sin excepciones detectadas.";
       } else m += " Sin excepciones detectadas.";
       st.innerHTML = m; return;
@@ -2047,19 +2038,19 @@ function stdQuiz(items, wrapId, scoreId) {
     var ht = r.handled.t;
     if (mode === "vec") {
       var done = [], others = [];
-      for (var j = 0; j < hi; j++) if (ht - 1 - j > 4) done.push("i" + j);
-      r.vec.forEach(function (v, j) { if (j > hi && v.some(function (x) { return x; })) others.push("i" + j); });
+      for (var j = 0; j < hi; j++) if (ht - 1 - j > 4) done.push("i" + (j + 1));
+      r.vec.forEach(function (v, j) { if (j > hi && v.some(function (x) { return x; })) others.push("i" + (j + 1)); });
       st.classList.add("good");
-      st.innerHTML = "<b>Ciclo " + ht + ": i" + hi + " entra a WB con vector " + r.vec[hi].join("") + "</b> (bit de " + SN[PI[hi].exc.st] + "): se atiende " + PI[hi].exc.why + ". EPC = PC de i" + hi + ". " + (done.length ? done.join(", ") + (done.length > 1 ? " ya terminaron" : " ya terminó") + "; " : "") + "i" + hi + " y las siguientes se vacían (como si no hubieran empezado). <b>Excepción precisa.</b>" + (others.length ? " Las excepciones marcadas en " + others.join(" e ") + " se descartan con ellas; si corresponde, se van a volver a producir al reejecutarlas." : "");
+      st.innerHTML = "<b>Ciclo " + ht + ": i" + (hi + 1) + " entra a WB con vector " + r.vec[hi].join("") + "</b> (bit de " + SN[PI[hi].exc.st] + "): se atiende " + PI[hi].exc.why + ". La dirección de reanudación es la de i" + (hi + 1) + ". " + (done.length ? done.join(", ") + (done.length > 1 ? " ya terminaron" : " ya terminó") + "; " : "") + "i" + (hi + 1) + " no escribe y las siguientes se vacían. <b>Excepción precisa.</b>" + (others.length ? " Las excepciones marcadas en " + others.join(" e ") + " se descartan con ellas; si corresponde, se van a volver a producir al reejecutarlas." : "");
     } else {
       var olders = [], pend = [];
       for (var k = 0; k < hi; k++) {
         var sk = ht - 1 - k; if (sk > 4) continue;
-        olders.push("i" + k + " está en " + SN[sk] + " (vector " + r.vec[k].join("") + ")");
-        if (PI[k].exc && PI[k].exc.st > sk) pend.push("i" + k + " todavía no detectó su " + PI[k].exc.why + ": recién aparecería en " + SN[PI[k].exc.st] + ", en el ciclo " + (k + 1 + PI[k].exc.st));
+        olders.push("i" + (k + 1) + " está en " + SN[sk] + " (vector " + r.vec[k].join("") + ")");
+        if (PI[k].exc && PI[k].exc.st > sk) pend.push("i" + (k + 1) + " todavía no detectó su " + PI[k].exc.why + ": recién aparecería en " + SN[PI[k].exc.st] + ", en el ciclo " + (k + 1 + PI[k].exc.st));
       }
       st.classList.add("bad");
-      st.innerHTML = "<b>Ciclo " + ht + ": se atiende la excepción de i" + hi + " (" + PI[hi].exc.why + ") apenas se detecta.</b> " + (olders.length ? "Pero hay instrucciones anteriores sin terminar: " + olders.join("; ") + ". " : "") + (pend.length ? pend.join("; ") + ", y como es anterior, era la que había que atender primero. " : "") + "El orden de atención no coincide con el orden del programa: <b>excepción imprecisa</b>.";
+      st.innerHTML = "<b>Ciclo " + ht + ": se atiende la excepción de i" + (hi + 1) + " (" + PI[hi].exc.why + ") apenas se detecta.</b> " + (olders.length ? "Pero hay instrucciones anteriores sin terminar: " + olders.join("; ") + ". " : "") + (pend.length ? pend.join("; ") + ", y como es anterior, era la que había que atender primero. " : "") + "El orden de atención no coincide con el orden del programa: <b>excepción imprecisa</b>.";
     }
   }
   function setMode(m) { mode = m; $("vec").setAttribute("aria-pressed", m === "vec"); $("imm").setAttribute("aria-pressed", m === "imm"); render(); }
@@ -2068,6 +2059,58 @@ function stdQuiz(items, wrapId, scoreId) {
   $("next").addEventListener("click", function () { if (cyc < EMAX) cyc++; render(); });
   $("prev").addEventListener("click", function () { if (cyc > 0) cyc--; render(); });
   $("rst").addEventListener("click", function () { cyc = 0; render(); });
+  render();
+})();
+
+/* ---------- Excepción con unidades de distinta latencia ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById("exfp-" + id); };
+  if (!$('table')) return;
+  var cycle = 1;
+  var columns = [1, 2, 3, 4, 5, 6, 7, "…", 26];
+  function render() {
+    $("cycle").value = cycle;
+    $("cycle-label").textContent = cycle;
+    var h = '<thead><tr><th scope="col">Instrucción</th>';
+    columns.forEach(function (c) { h += '<th scope="col">' + (c === "…" ? c : "c" + c) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    ["i1 DIVD F0,F2,F4", "i2 ADDD F6,F6,F10"].forEach(function (name, row) {
+      h += '<tr><th scope="row" class="ins">' + name + '</th>';
+      columns.forEach(function (c) {
+        var stage = "", cls = "";
+        var visible = c === "…" ? cycle >= 8 : c <= cycle;
+        if (visible && row === 0) {
+          stage = c === 1 ? "IF" : c === 2 ? "ID" : c === "…" ? "EX…" : "EX";
+          cls = c === 26 ? "exc" : "st";
+          if (c === 26) stage = "EX✕";
+        } else if (visible && row === 1 && c !== "…" && c >= 2 && c <= 7) {
+          stage = ({2: "IF", 3: "ID", 4: "EX", 5: "EX", 6: "MEM", 7: "WB"})[c];
+          cls = c === 7 ? "done" : "st";
+        }
+        if (stage && (c === cycle || (c === "…" && cycle >= 8 && cycle <= 25))) cls += " now";
+        h += '<td class="' + cls + '">' + stage + '</td>';
+      });
+      h += '</tr>';
+    });
+    $("table").innerHTML = h + '</tbody>';
+    var status = $("status");
+    status.className = "status";
+    if (cycle < 7) status.textContent = "Ciclo " + cycle + ": i1 sigue ejecutándose; i2 todavía no escribió F6.";
+    else if (cycle < 26) {
+      status.classList.add("good");
+      status.textContent = "Ciclo " + cycle + ": i2 ya escribió F6 en el ciclo 7, aunque i1 todavía está en EX.";
+    } else {
+      status.classList.add("bad");
+      status.textContent = "Ciclo 26: i1 falla, pero i2 ya modificó F6. Reanudar desde i1 sin restaurar F6 haría que la suma se aplique dos veces: excepción imprecisa.";
+    }
+  }
+  function setCycle(value) { cycle = Math.max(1, Math.min(26, value)); render(); }
+  $("cycle").addEventListener("input", function () { setCycle(Number(this.value)); });
+  $("prev").addEventListener("click", function () { setCycle(cycle - 1); });
+  $("next").addEventListener("click", function () { setCycle(cycle + 1); });
+  $("write").addEventListener("click", function () { setCycle(7); });
+  $("fault").addEventListener("click", function () { setCycle(26); });
+  $("reset").addEventListener("click", function () { setCycle(1); });
   render();
 })();
 

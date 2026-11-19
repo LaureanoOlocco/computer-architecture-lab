@@ -638,6 +638,8 @@
         <summary>Multiciclo: varios ciclos cortos</summary>
         <div class="body">
           <p>La instrucción se divide en etapas (IF, ID, EX, MEM, WB) y cada etapa usa un ciclo corto (10 ns, lo que dura la etapa más lenta). Cada instrucción usa solo las etapas que necesita, así que las cortas terminan antes. A cambio, las etapas rápidas desperdician parte de su ciclo: un <code>lw</code> de 5 etapas tarda 50 ns contra 45 ns en monociclo. El control pasa a ser una <strong>máquina de estados</strong>.</p>
+          <p>Como los usos ocurren en ciclos distintos, el multiciclo puede <strong>reutilizar unidades</strong>: una memoria para instrucciones y datos, y una ALU que también reemplaza los sumadores dedicados del monociclo.</p>
+          <p>Para conservar resultados entre ciclos necesita registros intermedios: <strong>IR</strong> guarda la instrucción; <strong>MDR</strong>, el dato leído de memoria; <strong>A y B</strong>, los operandos del banco de registros; y <strong>ALUOut</strong>, el resultado de la ALU. El monociclo no necesita estos registros porque completa la instrucción en un solo ciclo. En esta implementación, el costo de los registros y multiplexores adicionales se compensa con las unidades que se eliminan.</p>
         </div>
       </details>
       <p>Cuál gana depende de la mezcla de instrucciones. Ninguno solapa instrucciones; eso lo hace la segmentación.</p>
@@ -669,8 +671,7 @@
         <svg id="cc-chart" class="chart" viewBox="0 0 640 170" role="img" aria-label="Tiempo total por implementación"></svg>
         <p class="src">Con los valores de los apuntes: monociclo 45 × 100 = 4500 ns; multiciclo 10 × 4,6 × 100 = 4600 ns; segmentado 10 × (100 + 4) = 1040 ns.</p>
       </div>
-      <div class="note"><strong>Complemento (no está en los apuntes, viene de Patterson y Hennessy):</strong> el multiciclo también permite reutilizar unidades dentro de una instrucción, por ejemplo una sola ALU y una sola memoria, porque se usan en ciclos distintos. Para eso agrega registros intermedios (IR, MDR, A, B, ALUout).</div>
-      <p class="src">Fuente: apuntes, secciones 2.1.1 a 2.1.3.</p>
+      <p class="src">Fuente: apuntes, secciones 2.1.1 a 2.1.3. La reutilización de unidades y los registros intermedios complementan los apuntes con Patterson y Hennessy.</p>
     </section>
 
     <section class="block pipe" id="s-pipeline">

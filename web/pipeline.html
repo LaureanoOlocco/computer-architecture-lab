@@ -524,6 +524,20 @@
   .pred .preset-list{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .pred .preset-list button{ font-size:.78rem; padding:7px 12px; }
 
+
+  /* Esquemas de predictores */
+  .pred .scroll{ overflow-x:auto; }
+  .pred .schem{ width:100%; min-width:640px; height:auto; display:block; margin:6px 0 4px; }
+  .pred .schem .bx{ fill:var(--bg-panel-2); stroke:var(--line); stroke-width:1.5; }
+  .pred .schem .bx.key{ stroke:var(--taken); stroke-width:2; }
+  .pred .schem .hl{ fill:var(--taken-dim); stroke:var(--taken); stroke-width:1.5; }
+  .pred .schem .t{ fill:var(--text); font-size:13.5px; font-weight:700; }
+  .pred .schem .s{ fill:var(--muted); font-size:11.5px; }
+  .pred .schem .m{ fill:var(--text); font:600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pred .schem .m.big{ font-size:22px; letter-spacing:.2em; }
+  .pred .schem .ar{ fill:none; stroke:var(--muted); stroke-width:1.8; }
+  .pred .schem .ar.dash{ stroke-dasharray:5 4; }
+  .pred .schem .ah{ fill:var(--muted); }
   @media (max-width:700px){ .pred .compare-grid{ grid-template-columns:1fr; } }
   @media (max-width:640px){ .pred .reg-label{ min-width:0; } }
 
@@ -598,21 +612,18 @@
         <a href="#s-pipeline">2.2–2.3 Pipeline segmentado</a>
         <a href="#s-riesgos">2.4 Riesgos en la segmentación</a>
       </li>
-      <li class="grp"><p class="grp-title">Predicción: introducción</p>
-        <a href="#s-pred-problema">3.7 Por qué hace falta predecir</a>
+      <li class="grp"><p class="grp-title">Predicción de saltos</p>
+        <a href="#s-pred-problema">3.7 Planteo y cuadro comparativo</a>
+        <a href="#s-pred-estatica">3.8.2 Estática: reglas fijas</a>
       </li>
-      <li class="grp"><p class="grp-title">Predicción estática</p>
-        <a href="#s-pred-estatica">3.8.2 Reglas fijas</a>
-      </li>
-      <li class="grp"><p class="grp-title">Predicción dinámica: bases</p>
-        <a href="#s-pred-contador">3.8.4 Aprender: contador de 2 bits</a>
-        <a href="#s-pred-bits">↳ 1 bit vs. 2 bits, BTAC y BTB</a>
-      </li>
-      <li class="grp"><p class="grp-title">Predicción dinámica: historia</p>
+      <li class="grp"><p class="grp-title">Predicción dinámica</p>
+        <a href="#s-pred-contador">3.8.4 Contadores de 1 y 2 bits</a>
+        <a href="#s-pred-destino">3.8 Destino: BTAC, BTB y RAS</a>
         <a href="#s-pred-local">3.8.5 Historia local</a>
         <a href="#s-pred-global">3.9 Historia global</a>
         <a href="#s-pred-comparacion">↳ Comparar local y global</a>
         <a href="#s-pred-hibrido">3.10 Híbrido: el juez</a>
+        <a href="#s-pred-fallos">3.10.1 Fallos de predicción</a>
       </li>
       <li class="grp"><p class="grp-title">Excepciones y repaso</p>
         <a href="#s-excepciones">2.5 Excepciones precisas en el pipeline</a>
@@ -962,15 +973,8 @@
       <details class="card" open>
         <summary>Opción III: predicción de saltos</summary>
         <div class="body">
-          <p>El hardware apuesta por un resultado y sigue buscando instrucciones según esa apuesta. Si falla, se descarta el camino incorrecto (<strong>flush</strong>) y se busca la instrucción correcta. El apunte describe el vaciado anulando las señales de control de IF, ID y EX; las etapas que hay que anular dependen de dónde se detecte el fallo.</p>
-          <h3>Predicción estática</h3>
-          <ul>
-            <li><strong>Nunca tomado:</strong> se sigue buscando en secuencia. Si en ID resulta que el salto se tomaba, se anula la instrucción buscada (queda sin efecto, como un NOP) y se busca la del destino.</li>
-            <li><strong>Siempre tomado:</strong> en este pipeline, sin anticipar el destino, no gana nada: la dirección recién se conoce en ID, así que es lo mismo que detener.</li>
-            <li>El compilador puede ayudar ordenando el código para que el caso más frecuente coincida con lo que predice el hardware.</li>
-          </ul>
-          <h3>Predicción dinámica</h3>
-          <p>Se basa en el comportamiento anterior de los saltos. La desarrollamos en el <a href="#s-pred-contador">recorrido de predicción dinámica</a>: contadores, historia local, historia global y predictores híbridos.</p>
+          <p>El hardware apuesta por un resultado del salto y sigue buscando instrucciones según esa apuesta, sin esperar a resolverlo. Si acierta y la próxima dirección está disponible a tiempo, puede evitar la penalización; si falla, descarta las instrucciones del camino incorrecto (<strong>flush</strong>) y retoma por el correcto. El apunte describe el vaciado anulando las señales de control de IF, ID y EX; qué etapas se anulan depende de dónde se detecte el fallo.</p>
+          <p>La apuesta puede ser <strong>estática</strong> (una regla fija) o <strong>dinámica</strong> (aprendida durante la ejecución). Ambas se desarrollan en el <a href="#s-pred-problema">recorrido de predicción de saltos</a>.</p>
         </div>
       </details>
 
@@ -1058,17 +1062,44 @@
     </section>
 
     <section class="block pred" id="s-pred-problema">
-      <h2><span class="num">3.7</span> Por qué hace falta predecir</h2>
-      <p class="sub">Del riesgo de control a una decisión anticipada: qué predecir y cómo recuperarse de un fallo.</p>
+      <h2><span class="num">3.7</span> Predicción de saltos: planteo y mapa</h2>
+      <p class="sub">Qué hay que predecir, qué tipos de predicción existen y en qué orden se recorren.</p>
 
-      <p>En <a href="#s-riesgos-control">riesgos de control</a> vimos el costo de esperar a resolver un salto. Ahora seguimos ese mismo problema: <strong>predecir</strong> permite buscar instrucciones antes de conocer el resultado; si la apuesta falla, hay que descartar el camino equivocado. Los saltos son frecuentes —uno cada 7–8 instrucciones en el ejemplo del apunte—, por eso importa aprender sus patrones.</p>
+      <p>En <a href="#s-riesgos-control">riesgos de control</a> se vio el costo de esperar a que un salto se resuelva. <strong>Predecir</strong> permite seguir buscando instrucciones antes de conocer el resultado; si la apuesta falla, se descarta el camino equivocado. Como los saltos son frecuentes, la precisión de la apuesta incide directamente en el CPI.</p>
 
       <div class="panel">
-        <h3>Dos preguntas distintas</h3>
-        <p>Al predecir un salto hay que responder dos preguntas:</p>
+        <h3>Qué hay que predecir</h3>
+        <p>Predecir un salto implica responder dos preguntas independientes:</p>
         <ol>
-          <li><b>¿A dónde salta?</b> (la dirección destino) — se resuelve con estructuras como la BTB/BTAC.</li>
-          <li><b>¿Salta o no salta?</b> (Tomado / No Tomado) — se resuelve con <b>predictores dinámicos</b>: local, global e híbridos. Las siguientes secciones desarrollan esos predictores.</li>
+          <li><b>¿Se toma o no?</b> (la <em>decisión</em>): la responden las reglas estáticas o los predictores dinámicos (contadores, historia local, global e híbridos).</li>
+          <li><b>¿A dónde salta?</b> (el <em>destino</em>): lo responden estructuras que guardan direcciones, como la BTAC, la BTB y la pila de retornos (RAS).</li>
+        </ol>
+        <p>Acertar la decisión no alcanza: para buscar en el destino sin esperar, su dirección también tiene que estar disponible a tiempo.</p>
+      </div>
+
+      <h3>Cuadro comparativo: estática y dinámica</h3>
+      <div class="table-scroll"><table class="cmp">
+        <thead><tr><th></th><th>Predicción estática</th><th>Predicción dinámica</th></tr></thead>
+        <tbody>
+          <tr><td>Cuándo se fija la predicción</td><td>Antes de ejecutar: en el diseño del hardware o en la compilación</td><td>Durante la ejecución, a partir de los resultados reales</td></tr>
+          <tr><td>Información que usa</td><td>Una regla fija: siempre tomado, nunca tomado, sentido del salto, código de operación o una marca del compilador</td><td>El comportamiento anterior: del mismo salto (contadores, historia local) o de los últimos saltos del programa (historia global)</td></tr>
+          <tr><td>¿Se adapta si el comportamiento cambia?</td><td>No</td><td>Sí</td></tr>
+          <tr><td>Hardware adicional</td><td>Ninguno o mínimo; en algunas implementaciones agranda el ejecutable hasta un 30 %</td><td>Tablas de contadores y registros de historia</td></tr>
+          <tr><td>Precisión</td><td>Generalmente menor; depende de la regla y del programa</td><td>Generalmente mayor; más historia no garantiza más aciertos, especialmente durante el entrenamiento</td></tr>
+          <tr><td>Sección</td><td><a href="#s-pred-estatica">3.8.2</a></td><td><a href="#s-pred-contador">3.8.4</a> a <a href="#s-pred-hibrido">3.10</a></td></tr>
+        </tbody>
+      </table></div>
+      <p>La predicción del destino es común a ambas: cualquier predicción «tomado», fija o aprendida, necesita la dirección destino. Se trata en <a href="#s-pred-destino">3.8</a>.</p>
+
+      <div class="panel">
+        <h3>Recorrido de esta parte</h3>
+        <ol>
+          <li><a href="#s-pred-estatica">Predicción estática</a>: reglas fijas.</li>
+          <li><a href="#s-pred-contador">Contadores de 1 y 2 bits</a>: la primera predicción dinámica.</li>
+          <li><a href="#s-pred-destino">Predicción del destino</a>: BTAC, BTB y RAS.</li>
+          <li><a href="#s-pred-local">Historia local</a>, <a href="#s-pred-global">historia global</a> y su <a href="#s-pred-comparacion">comparación</a>.</li>
+          <li><a href="#s-pred-hibrido">Predictor híbrido</a>: combina local y global.</li>
+          <li><a href="#s-pred-fallos">Fallos de predicción</a>: detección, recuperación y alternativas.</li>
         </ol>
       </div>
 
@@ -1087,72 +1118,53 @@
               <tr><td>Falló la predicción (en cualquier sentido)</td><td>al menos 2 ciclos para vaciar y retomar</td></tr>
             </tbody>
           </table></div>
-          <p class="src">Fuente: apuntes, secciones 2.4.3 (p. 68–69), 3.7 (p. 125–126) y 3.7.1 (p. 128). La detención de 3 ciclos, el salto retardado y el CPI de 1,3 están en la <a href="pipeline.html#s-riesgos">sección correspondiente</a>.</p>
+          <p class="src">Fuente: apuntes, secciones 2.4.3 (p. 68–69), 3.7 (p. 125–126) y 3.7.1 (p. 128). La detención de 3 ciclos, el salto retardado y el CPI de 1,3 están en la <a href="#s-riesgos">sección correspondiente</a>.</p>
         </div>
       </details>
-
-      <details class="card">
-        <summary>Cuando la predicción falla: detección y recuperación</summary>
-        <div class="body">
-          <p><strong>Detectar el salto a tiempo.</strong> Para predecir hay que saber que la instrucción es un salto, y eso normalmente se sabe al terminar la decodificación, lo que ya cuesta ciclos. El apunte da tres formas de adelantarlo: un decodificador de saltos dedicado en paralelo con la decodificación, reconocerlo en el buffer de instrucciones apenas termina el fetch, o detectarlo durante el fetch, mientras se lee la caché de instrucciones.</p>
-          <p><strong>Recuperarse de un fallo</strong> se hace en dos pasos:</p>
-          <ul>
-            <li><strong>Descartar resultados</strong>: las instrucciones especulativas escriben en registros temporales (de renombramiento) y no tocan registros ni memoria. Si se acertó, se copian a su destino definitivo; si no, se tiran.</li>
-            <li><strong>Retomar por el camino correcto</strong>: el procesador guarda la dirección del otro camino. Si predijo tomado, guarda la dirección siguiente al salto; si predijo no tomado, calcula y guarda el destino por las dudas.</li>
-          </ul>
-          <p>Para recuperarse más rápido también puede prebuscar las primeras instrucciones del camino alternativo, aunque esa prebúsqueda puede generar fallos de caché que agregan otro retardo.</p>
-           <p class="src">Fuente: apuntes, secciones 3.10.1 a 3.10.3 (p. 145–147). La recuperación con ROB se desarrolla en <a href="paralelismo.html#s-rob">Paralelismo y ejecución avanzada</a>.</p>
-        </div>
-      </details>
-
     </section>
 
     <section class="block pred" id="s-pred-estatica">
       <div class="pill-row"><span class="pill"><b>Bloque 1 · Predicción estática</b></span></div>
       <h2><span class="num">3.8.2</span> Predicción estática: reglas fijas</h2>
-      <p class="sub">La regla se define antes de ejecutar: no aprende de los resultados que van ocurriendo.</p>
-
-      <details class="card" open>
-        <summary>Estática vs. dinámica</summary>
-        <div class="body">
-          <p>La predicción <strong>estática</strong> se decide antes de ejecutar (en el diseño del hardware o en la compilación) y no cambia durante la ejecución. No necesita hardware extra, pero acierta menos que la dinámica, y en algunas implementaciones agranda el ejecutable hasta un 30 %. La <strong>dinámica</strong> mira cómo se comportó el salto mientras el programa corre: acierta más, a cambio de más hardware.</p>
-        </div>
-      </details>
+      <p class="sub">La regla se define antes de ejecutar y no cambia con los resultados.</p>
 
       <div class="table-scroll"><table class="cmp">
-        <thead><tr><th>Técnica</th><th>Regla</th><th>Fuerte / débil</th></tr></thead>
+        <thead><tr><th>Técnica</th><th>Regla</th><th>Ventaja y limitación</th></tr></thead>
         <tbody>
-          <tr><td><b>Fija: siempre tomado</b></td><td>Todos los saltos se predicen tomados.</td><td>Acierta más (≈ 75 % de los condicionales se toman), pero hay que tener el destino listo, así que necesita guardar direcciones (BTAC/BTB).</td></tr>
-          <tr><td><b>Fija: nunca tomado</b></td><td>Se sigue buscando en PC+4; si el salto se toma, la instrucción buscada se descarta (flush).</td><td>Acierta menos (≈ 25 % de los condicionales no se toman), pero es la más barata: no hay que calcular el destino.</td></tr>
-          <tr><td><b>Por dirección</b></td><td>Salto hacia atrás → tomado (suele cerrar un bucle); hacia adelante → no tomado (suele ser un if-then-else).</td><td>Anda bien con muchos bucles y mal con mucho if-then-else.</td></tr>
-          <tr><td><b>Por código de operación</b></td><td>Cada opcode de salto tiene su predicción fija, elegida por estadística.</td><td>Lee y Smith midieron en el IBM 370 que para algunos opcodes la probabilidad de que se tome es del 80–90 %.</td></tr>
-          <tr><td><b>Dirigida por el compilador</b></td><td>El compilador decide según la construcción (<code>if</code>, <code>for</code>, <code>while</code>), según <em>profiling</em> (ejecuciones previas medidas) o según lo que indique el programador, y lo marca con un bit de predicción en el opcode.</td><td>Usa información del programa, pero sigue sin adaptarse si el comportamiento cambia en ejecución.</td></tr>
+          <tr><td><b>Fija: nunca tomado</b></td><td>Se sigue buscando en PC + 4. Si en ID resulta que el salto se tomaba, la instrucción buscada se anula (queda sin efecto, como un NOP) y se busca la del destino.</td><td>La más barata: no requiere calcular el destino. Acierta menos (≈ 25 % de los condicionales no se toman).</td></tr>
+          <tr><td><b>Fija: siempre tomado</b></td><td>Todos los saltos se predicen tomados.</td><td>Acierta más (≈ 75 % de los condicionales se toman), pero requiere el destino a tiempo, es decir, una BTAC o BTB. En el pipeline de 5 etapas sin esa estructura no gana nada: el destino recién se conoce en ID, lo que equivale a detenerse.</td></tr>
+          <tr><td><b>Por sentido del salto</b></td><td>Salto hacia atrás → tomado (suele cerrar un bucle); hacia adelante → no tomado (suele ser un if-then-else).</td><td>Funciona bien con muchos bucles y mal con mucho if-then-else.</td></tr>
+          <tr><td><b>Por código de operación</b></td><td>Cada opcode de salto tiene una predicción fija, elegida por estadística.</td><td>Lee y Smith midieron en el IBM 370 que, para algunos opcodes, la probabilidad de que se tome es del 80–90 %.</td></tr>
+          <tr><td><b>Dirigida por el compilador</b></td><td>El compilador decide según la construcción (<code>if</code>, <code>for</code>, <code>while</code>), según <em>profiling</em> (ejecuciones previas medidas) o según lo que indique el programador, y lo marca con un bit de predicción en el opcode. También puede ordenar el código para que el caso frecuente coincida con lo que predice el hardware.</td><td>Usa información del programa, pero no se adapta si el comportamiento cambia en ejecución.</td></tr>
         </tbody>
       </table></div>
 
       <div class="note info"><b>Caso real:</b> varios ARM Cortex-R/M y otros procesadores embebidos usan, por simplicidad, "siempre no tomado" (o "hacia atrás tomado, hacia adelante no"). Si acierta no hay que calcular el destino; estadísticamente convendría "tomado", pero para no pagar el cálculo del destino haría falta una BTAC/BTB.</div>
-
-      <details class="card">
-        <summary>Otra salida: eliminar el salto (ejecución condicional y predicada)</summary>
-        <div class="body">
-          <p>En vez de predecir el salto, el compilador puede sacarlo. Una instrucción de <strong>ejecución condicional</strong> lleva una condición y una operación: si la condición es cierta se ejecuta y, si no, se comporta como un NOP. Por ejemplo, <code>BNEZ R1, L</code> + <code>MOV R2, R3</code> se reemplaza por <code>CMOVZ R2, R3, R1</code>.</p>
-          <ul>
-            <li><strong>Ventaja:</strong> desaparecen saltos simples y con ellos el cálculo de su destino.</li>
-            <li><strong>Desventaja:</strong> la instrucción se evalúa siempre, aunque la condición sea falsa, y es más compleja (lleva la operación y la condición). En promedio es más lenta que una incondicional.</li>
-            <li>La <strong>ejecución predicada</strong> lleva la idea al extremo: todas las instrucciones tienen un predicado (guarda) guardado en registros de predicado. Según el apunte no se usó mucho, aunque instrucciones sueltas como <code>CMOV</code> de x86 sí se usan (Alpha, HP-PA, MIPS y SPARC tienen alguna).</li>
-          </ul>
-          <p class="src">Fuente: apuntes, sección 3.10.4 (p. 147–148).</p>
-        </div>
-      </details>
 
       <p class="src">Fuente: apuntes, secciones 2.4.4 (p. 71), 3.8 (p. 130) y 3.8.2 (p. 131–132).</p>
     </section>
 
     <section class="block pred" id="s-pred-contador">
       <div class="pill-row"><span class="pill"><b>Bloque 2 · Predicción dinámica</b></span></div>
-      <h2><span class="num">3.8.4</span> Predicción dinámica: aprender de la ejecución</h2>
-      <p class="sub">A partir de acá, el predictor actualiza su estado con los resultados reales de los saltos.</p>
-      <p>Empezamos con los predictores de <strong>1 y 2 bits</strong>. Después seguimos con <a href="#s-pred-local">historia local</a>, <a href="#s-pred-global">historia global</a> y <a href="#s-pred-hibrido">predictores híbridos</a>: todos son dinámicos.</p>
+      <h2><span class="num">3.8.4</span> Predicción dinámica: contadores de 1 y 2 bits</h2>
+      <p class="sub">El predictor actualiza su estado con el resultado real de cada salto.</p>
+
+      <div class="panel">
+        <h3>Mapa de los predictores dinámicos</h3>
+        <p>Los esquemas de esta tabla usan como componente el <b>contador saturado de 2 bits</b>; los simuladores de dos niveles también permiten contadores de 1 bit. Lo que cambia es <b>cuántos contadores tiene cada salto</b> y <b>qué información elige cuál se consulta</b>. El juez no predice tomado/no tomado: es la parte del híbrido que elige entre el local y el global.</p>
+        <p class="src">Modelo didáctico: los esquemas muestran contadores separados por salto. En hardware, una tabla finita puede compartir entradas entre saltos (aliasing); también existen organizaciones con tablas de patrones compartidas.</p>
+        <div class="table-scroll"><table class="cmp">
+          <thead><tr><th>Predictor</th><th>Contadores por salto</th><th>Qué elige el contador</th><th>Qué aprende</th><th>Limitación</th></tr></thead>
+          <tbody>
+            <tr><td><b>2 bits (bimodal)</b></td><td>1</td><td>La dirección del salto</td><td>Su tendencia</td><td>No aprende secuencias ni correlación entre saltos</td></tr>
+            <tr><td><a href="#s-pred-local"><b>Historia local</b></a></td><td>Uno por patrón de historia</td><td>La historia propia del salto</td><td>Patrones del mismo salto</td><td>No ve lo que hacen los demás saltos</td></tr>
+            <tr><td><a href="#s-pred-global"><b>Historia global</b></a></td><td>Uno por patrón de historia</td><td>La historia compartida (GHR)</td><td>Correlación entre saltos</td><td>Los saltos no relacionados agregan ruido</td></tr>
+            <tr><td><a href="#s-pred-hibrido"><b>Híbrido</b></a></td><td>Los del local y el global, más el juez</td><td>El juez elige entre local y global</td><td>Cuál de los dos acierta más para cada salto</td><td>Más hardware</td></tr>
+          </tbody>
+        </table></div>
+        <p>En síntesis: el bimodal recuerda <b>cómo suele comportarse</b> el salto; el local, <b>qué patrón sigue</b>; el global, <b>qué hicieron los saltos anteriores</b>; el híbrido, <b>en cuál de los dos confiar</b>. El predictor de 1 bit es el caso más simple: un solo bit por salto que repite el último resultado.</p>
+      </div>
+
       <div class="panel">
         <h3>Cómo funciona el predictor más simple: 1 bit</h3>
         <p>La apuesta es repetir el último resultado del salto. Para recordarlo, el procesador usa una pequeña tabla de historia:</p>
@@ -1164,15 +1176,22 @@
           <li><strong>Actualizar:</strong> el bit queda con el resultado real. Si la predicción falló, el bit cambia y se descartan las instrucciones del camino incorrecto para retomar por el correcto.</li>
         </ol>
         <div class="formula">bit = 0 → no tomado · bit = 1 → tomado<br>Al resolver el salto: bit nuevo = resultado real</div>
-        <div class="note info"><strong>Decisión no es destino:</strong> ese bit dice si conviene saltar, pero no guarda a dónde. Para buscar en el destino también hace falta su dirección; más adelante distinguimos <a href="#s-pred-bits">BHT, BTAC y BTB</a>.</div>
+        <div class="note info"><strong>Decisión no es destino:</strong> ese bit dice si conviene saltar, pero no guarda a dónde. Para buscar en el destino también hace falta su dirección; más adelante distinguimos <a href="#s-pred-destino">BHT, BTAC y BTB</a>.</div>
         <p class="src">Fuente: apuntes, sección 2.4.4, predicción dinámica y funcionamiento del búfer de predicción (p. 71–72).</p>
       </div>
+
       <h3>El contador saturado de 2 bits</h3>
 
       <div class="panel">
         <h3>¿Por qué no alcanza con 1 bit?</h3>
         <p>Un predictor de 1 bit guarda literalmente el último resultado y lo repite. Funciona bien en bucles largos, pero falla <b>dos veces por cada bucle</b>: una al entrar (asumía lo contrario) y otra al salir (predice que sigue el bucle cuando en realidad termina). En bucles anidados esto se paga muy caro, porque se repite en cada re-entrada al bucle interno.</p>
         <p>La solución es agregar <b>histéresis</b>: un contador saturado de 2 bits que sube con cada Tomado, baja con cada No Tomado y predice según su bit más significativo. Desde un estado <em>fuerte</em> (<code>00</code> o <code>11</code>) hacen falta <em>dos</em> resultados seguidos distintos para cambiar de predicción; desde un estado débil (<code>01</code> o <code>10</code>) alcanza uno. Así, una única excepción dentro de un patrón estable no arruina la predicción.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Esquema del predictor de 2 bits</h3>
+        <div class="scroll"><svg class="schem" viewBox="0 0 760 230" role="img" aria-label="Esquema del predictor de 2 bits"><defs><marker id="sch-ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx key" x="20" y="90" width="130" height="60" rx="8"/><text class="t" x="85.0" y="116.0" text-anchor="middle">Dirección</text><text class="s" x="85.0" y="133.0" text-anchor="middle">del salto (PC)</text><path class="ar" d="M150,120 L228,120" marker-end="url(#sch-ar1)"/><text class="s" x="189" y="110" text-anchor="middle">elige</text><rect class="bx" x="230" y="20" width="260" height="190" rx="8"/><text class="t" x="360" y="44" text-anchor="middle">Tabla de contadores</text><text class="s" x="360" y="62" text-anchor="middle">un contador por salto</text><text class="m" x="250" y="96">salto A</text><text class="m" x="470" y="96" text-anchor="end">11</text><rect class="hl" x="238" y="107" width="244" height="24" rx="5"/><text class="m" x="250" y="124">salto B</text><text class="m" x="470" y="124" text-anchor="end">10</text><text class="m" x="250" y="152">salto C</text><text class="m" x="470" y="152" text-anchor="end">00</text><text class="m" x="250" y="180">salto D</text><text class="m" x="470" y="180" text-anchor="end">01</text><path class="ar" d="M490,120 L568,120" marker-end="url(#sch-ar1)"/><text class="s" x="529" y="110" text-anchor="middle">bit alto</text><rect class="bx key" x="570" y="90" width="170" height="60" rx="8"/><text class="t" x="655.0" y="116.0" text-anchor="middle">Predicción</text><text class="s" x="655.0" y="133.0" text-anchor="middle">1 → Tomado</text></svg></div>
+        <p class="src">La dirección del salto elige su único contador; el bit alto del contador da la predicción. Al resolverse el salto, ese contador sube (tomado) o baja (no tomado).</p>
       </div>
 
       <div class="panel">
@@ -1193,27 +1212,52 @@
         <div class="note">Ojo: el apunte describe el bimodal como si guardara "las últimas dos ejecuciones" del salto (p. 133). No es exacto: el contador resume la tendencia, no recuerda los dos últimos resultados. Por ejemplo, T, N, T, N desde <code>00</code> lo deja en <code>00</code>, no en "N, T".</div>
       </div>
 
-      <div class="note">Este contador de 2 bits es la pieza que se repite muchas veces dentro de una tabla, tanto en predictores locales como globales. La diferencia entre ambos está en <b>qué historia se usa para elegir qué contador consultar</b> — eso es lo que viene ahora.</div>
+      <h3 id="s-pred-bits">1 bit vs. 2 bits en bucles</h3>
+      <div class="note info"><strong>Resultado:</strong> para el bucle simple de 10 iteraciones del simulador, 1 bit falla 2 veces y 2 bits falla 3 (arrancando en 0 y 00). En bucles internos largos y repetidos, el de 2 bits evita el fallo de reentrada una vez entrenado: los fallos se acercan a la mitad. El resultado exacto depende de la longitud del bucle y del estado inicial.</div>
+      <div class="bp">
+      <div class="sim">
+        <div class="actions" role="group" aria-label="Patrón">
+          <button type="button" class="btn ghost bp-p" data-k="loop" aria-pressed="true">Bucle simple</button>
+          <button type="button" class="btn ghost bp-p" data-k="nest" aria-pressed="false">Bucles anidados</button>
+          <button type="button" class="btn ghost bp-p" data-k="alt" aria-pressed="false">Alternado</button>
+          <button type="button" class="btn ghost bp-p" data-k="custom" aria-pressed="false">Patrón propio</button>
+        </div>
+        <div class="cfg" id="bp-fields"></div>
+        <div class="scroll"><div id="bp-strip"></div></div>
+        <div class="bp-grid">
+          <div id="bp-out"></div>
+          <svg id="bp-fsm" class="fsm" viewBox="-30 0 600 230" role="img" aria-label="Contador saturado de 2 bits"></svg>
+        </div>
+        <div class="legend"><span><i class="k-ok"></i>acierto</span><span><i class="k-bad"></i>fallo</span><span>T = tomado, N = no tomado</span></div>
+      </div>
+      </div>
+      <p class="src">Fuente: apuntes, secciones 2.4.4, 3.7, 3.8 y 3.8.4.</p>
     </section>
 
-    <section class="block pred bp" id="s-pred-bits">
-      <h2><span class="num">↳</span> Predicción dinámica: 1 bit vs. 2 bits, BTAC y BTB</h2>
-      <p class="sub">Las dos piezas de la predicción dinámica y cuántas veces falla cada predictor en bucles simples y anidados.</p>
-      <p>La predicción se divide en dos piezas: el <strong>predictor de dirección</strong> (BHT: ¿se toma o no?) y el <strong>predictor de destino</strong> (BTAC: ¿a dónde?). La BTAC es una caché indexada con la dirección del salto que guarda el destino de los últimos saltos tomados; si además guarda bits de predicción se llama <strong>BTB</strong>. Los retornos se predicen con una pila de direcciones de retorno (RAS).</p>
-      <p>El <strong>predictor de 1 bit</strong> repite lo que hizo el salto la última vez. El <strong>de 2 bits</strong> es un contador saturado: estando en un estado fuerte necesita fallar dos veces seguidas para cambiar de opinión, así que una salida ocasional del bucle no le hace cambiar la predicción.</p>
-      <div class="note info"><strong>En una frase:</strong> en un bucle simple, 1 bit falla 2 veces y 2 bits falla 3 (arrancando en 00); en bucles anidados, 2 bits falla la mitad porque no se confunde al reentrar al bucle interno.</div>
+    <section class="block pred" id="s-pred-destino">
+      <h2><span class="num">3.8</span> Predicción del destino: BTAC, BTB y RAS</h2>
+      <p class="sub">La segunda pregunta: a dónde saltar. Sirve tanto a la predicción estática «tomado» como a la dinámica.</p>
+
+      <div class="table-scroll"><table class="cmp">
+        <thead><tr><th>Estructura</th><th>Qué guarda</th><th>Responde</th><th>Indexación</th><th>Ejemplos</th></tr></thead>
+        <tbody>
+          <tr><td><b>BHT</b> (Branch History Table)</td><td>Bits de predicción de los saltos condicionales</td><td>¿Se toma?</td><td>Bits bajos de la dirección del salto, <em>sin tag</em>: dos saltos con los mismos bits bajos comparten entrada y se pisan</td><td>R10000: 512 × 2 bits; AMD64: 16K × 2 bits</td></tr>
+          <tr><td><b>BTAC</b> (Branch Target Address Cache)</td><td>Destino de los últimos saltos tomados</td><td>¿A dónde?</td><td>Dirección del salto, con tag (caché asociativa)</td><td>—</td></tr>
+          <tr><td><b>BTB</b> (Branch Target Buffer)</td><td>Tag, destino y bits de predicción</td><td>Ambas</td><td>Dirección del salto, con tag</td><td>Pentium: 256 × 2 bits; Pentium 4: 4K × 2 bits</td></tr>
+          <tr><td><b>RAS</b> (Return Address Stack)</td><td>Direcciones de retorno (pila de 8 a 16 entradas)</td><td>¿A dónde vuelve un <code>return</code>?</td><td>Tope de la pila</td><td>—</td></tr>
+        </tbody>
+      </table></div>
 
       <details class="card">
-        <summary>BTAC, BTB y BHT en detalle</summary>
+        <summary>BTAC y BTB en detalle</summary>
         <div class="body">
-          <p><strong>BTAC</strong> (Branch Target Address Cache): en el fetch se consulta en paralelo con el PC. No decide si el salto se toma; solo da el destino si hay hit. Un MUX elige la próxima dirección:</p>
+          <p>La BTAC se consulta en el fetch, en paralelo con la búsqueda de la instrucción. No decide si el salto se toma: solo entrega el destino si hay acierto (hit). Un multiplexor elige la próxima dirección a buscar:</p>
           <div class="formula">next_PC = BTAC[PC].target   si pred_taken = 1 y hay hit<br>next_PC = PC + 4            si pred_taken = 0 o no hay hit</div>
+          <p>Donde <code>next_PC</code> es la dirección de la próxima instrucción a buscar, <code>BTAC[PC].target</code> es el destino guardado en la entrada de ese salto y <code>pred_taken</code> es la decisión del predictor (1 = tomado).</p>
           <ul>
-            <li><strong>Actualización</strong>: cuando el salto se resuelve como tomado, se actualiza su destino o se inserta la entrada; si no se tomó y estaba, se elimina. Recorrer las entradas una por una sería lentísimo y buscar en todas en paralelo, carísimo, así que se organiza como una caché asociativa.</li>
-            <li><strong>BTB</strong> = BTAC + bits de predicción: cada entrada tiene el tag del salto, el destino del último salto tomado y sus bits de predicción. Con un solo bit puede usarse <em>predicción implícita</em>: si el salto está en la BTB se predice tomado y, si no está, no tomado. La contra es que solo predice los saltos que están en la BTB. Ejemplos: Pentium 256 × 2 bits, Pentium 4 4K × 2 bits.</li>
-            <li><strong>BHT</strong> (Branch History Table): una tabla aparte con los bits de predicción de los saltos condicionales, indexada con los bits menos significativos de la dirección del salto y <em>sin tag</em>. Es más barata y predice saltos que no están en la BTAC, pero dos saltos con los mismos bits bajos comparten entrada y se pisan. Ejemplos: R10000 512 × 2 bits, AMD64 16K × 2 bits.</li>
+            <li><strong>Actualización:</strong> cuando el salto se resuelve como tomado, se actualiza su destino o se inserta la entrada; si no se tomó y estaba, se elimina. Para no recorrer las entradas una por una ni compararlas todas en paralelo, se organiza como una caché asociativa.</li>
+            <li><strong>Predicción implícita con BTB:</strong> con un solo bit, si el salto está en la BTB se predice tomado y, si no está, no tomado. Su limitación es que solo predice los saltos presentes en la BTB.</li>
           </ul>
-          <p>Un dato que motiva el resto de la guía: según el apunte, agrandar la tabla prácticamente no mejora la precisión. En programas enteros sigue habiendo demasiados fallos, porque la predicción solo usa <em>dónde</em> está el salto. Para mejorar hay que usar historia (local o global).</p>
           <div class="note">Ojo con los nombres: en la literatura BTAC y BTB se usan casi como sinónimos. El apunte distingue BTAC = destino, BHT = tomado o no, y BTB = BTAC con bits de predicción.</div>
           <p class="src">Fuente: apuntes, secciones 3.8 (p. 129–130) y 3.8.5 (p. 135–138).</p>
         </div>
@@ -1231,23 +1275,6 @@
           <p class="src">Fuente: apuntes, secciones 3.8 (p. 130) y 3.10 (p. 144–145).</p>
         </div>
       </details>
-
-      <div class="sim">
-        <div class="actions" role="group" aria-label="Patrón">
-          <button type="button" class="btn ghost bp-p" data-k="loop" aria-pressed="true">Bucle simple</button>
-          <button type="button" class="btn ghost bp-p" data-k="nest" aria-pressed="false">Bucles anidados</button>
-          <button type="button" class="btn ghost bp-p" data-k="alt" aria-pressed="false">Alternado</button>
-          <button type="button" class="btn ghost bp-p" data-k="custom" aria-pressed="false">Patrón propio</button>
-        </div>
-        <div class="cfg" id="bp-fields"></div>
-        <div class="scroll"><div id="bp-strip"></div></div>
-        <div class="bp-grid">
-          <div id="bp-out"></div>
-          <svg id="bp-fsm" class="fsm" viewBox="-30 0 600 230" role="img" aria-label="Contador saturado de 2 bits"></svg>
-        </div>
-        <div class="legend"><span><i class="k-ok"></i>acierto</span><span><i class="k-bad"></i>fallo</span><span>T = tomado, N = no tomado</span></div>
-      </div>
-      <p class="src">Fuente: apuntes, secciones 2.4.4, 3.7, 3.8 y 3.8.4.</p>
     </section>
 
     <section class="block pred" id="s-pred-local">
@@ -1256,8 +1283,10 @@
 
       <div class="panel">
         <h3>La idea</h3>
-        <p>Muchos saltos ejecutan <b>patrones repetitivos</b> a lo largo del tiempo: pensá en el salto de cierre de un <code>for</code>, que dice Tomado, Tomado, Tomado... y No Tomado justo al final. El predictor local aprovecha esto guardando, <b>por cada instrucción de salto</b>, un registro con sus últimos <code>m</code> resultados propios. Ese registro (la <b>historia local</b>) funciona como índice hacia una tabla de <code>2^m</code> contadores saturados, uno por cada patrón posible.</p>
-        <p>Es clave notar que la historia de un salto <b>no se mezcla con la de otros saltos</b>: cada dirección de instrucción tiene su propio registro de historia y su propia porción de tabla.</p>
+        <p>Según el apunte, agrandar la tabla del predictor de 2 bits casi no mejora la precisión: solo usa <em>dónde</em> está el salto. Para mejorar hay que usar historia.</p>
+        <p>Cada salto tiene un registro con sus <b>últimos m resultados</b> (su historia local) y <b>un contador por cada patrón posible</b> de esa historia; con m = 2 hay cuatro patrones: 00, 01, 10 y 11. La historia elige qué contador se consulta. Así cada patrón reciente tiene su propio contador y el predictor aprende las <b>secuencias que repite el salto</b>. La historia de un salto no se mezcla con la de otros.</p>
+        <div class="scroll"><svg class="schem" viewBox="0 0 760 225" role="img" aria-label="Esquema del predictor de historia local"><defs><marker id="sch-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx key" x="10" y="30" width="110" height="50" rx="8"/><text class="t" x="65.0" y="60.0" text-anchor="middle">PC del salto</text><path class="ar" d="M120,55 L158,55" marker-end="url(#sch-ar2)"/><rect class="bx" x="160" y="20" width="170" height="110" rx="8"/><text class="t" x="245" y="42" text-anchor="middle">Historias locales</text><text class="s" x="245" y="59" text-anchor="middle">una por salto (m = 2)</text><text class="m" x="180" y="86">salto A</text><text class="m" x="310" y="86" text-anchor="end">0 1</text><rect class="hl" x="168" y="95" width="154" height="24" rx="5"/><text class="m" x="180" y="112">salto B</text><text class="m" x="310" y="112" text-anchor="end">1 0</text><path class="ar dash" d="M65,80 L65,190 L378,190" marker-end="url(#sch-ar2)"/><text class="s" x="220" y="182" text-anchor="middle">el PC indica de qué salto son los contadores</text><path class="ar" d="M330,112 L350,112 L350,151 L388,151" marker-end="url(#sch-ar2)"/><text class="s" x="338" y="140" text-anchor="end">la historia</text><rect class="bx" x="390" y="20" width="190" height="190" rx="8"/><text class="t" x="485" y="42" text-anchor="middle">Contadores del salto B</text><text class="s" x="485" y="59" text-anchor="middle">uno por patrón</text><text class="m" x="410" y="99">patrón 00</text><text class="m" x="560" y="99" text-anchor="end">01</text><text class="m" x="410" y="125">patrón 01</text><text class="m" x="560" y="125" text-anchor="end">00</text><rect class="hl" x="398" y="134" width="174" height="24" rx="5"/><text class="m" x="410" y="151">patrón 10</text><text class="m" x="560" y="151" text-anchor="end">11</text><text class="m" x="410" y="177">patrón 11</text><text class="m" x="560" y="177" text-anchor="end">10</text><path class="ar" d="M580,145 L608,145" marker-end="url(#sch-ar2)"/><rect class="bx key" x="610" y="120" width="140" height="50" rx="8"/><text class="t" x="680.0" y="141.0" text-anchor="middle">Predicción</text><text class="s" x="680.0" y="158.0" text-anchor="middle">Tomado</text></svg></div>
+        <p class="src">En el esquema, el salto B viene de «tomado, no tomado» (10): se consulta el contador del patrón 10, que predice tomado. Al resolverse, se actualizan ese contador y la historia de B.</p>
       </div>
 
       <div class="panel">
@@ -1321,8 +1350,10 @@
 
       <div class="panel">
         <h3>La idea</h3>
-        <p>No todos los saltos son independientes entre sí. Es común que el resultado de un salto <code>b2</code> esté correlacionado con lo que hizo un salto <code>b1</code> ejecutado justo antes, por ejemplo cuando ambos dependen de la misma variable. El predictor global (o <b>correlacionado</b>) captura esto con un único <b>Registro de Historia Global (GHR)</b>, compartido por <b>todos</b> los saltos del programa, que se actualiza con cada salto que se resuelve, sin importar de qué instrucción se trate.</p>
-        <p>Igual que en el local, cada salto tiene sus propios <code>2^m</code> contadores de <code>n</code> bits. La diferencia es <b>quién elige el contador</b>: acá lo elige el GHR, es decir, lo que hicieron los últimos <code>m</code> saltos del programa, sean cuales sean. La tabla se indexa con bits de la dirección del salto (qué salto es) <b>y</b> con el GHR (qué pasó últimamente). Así <code>b2</code> puede aprender "cuando el salto anterior se tomó, yo también me tomo".</p>
+        <p>Hay <b>un único registro de historia, el GHR</b>, compartido por todos los saltos: guarda los últimos m resultados del programa, sean del salto que sean. Cada salto conserva <b>sus propios contadores</b>, pero el que se consulta lo elige el GHR.</p>
+        <p>Así un salto aprende cómo se comporta según lo que <b>acaban de hacer los demás</b> (correlación entre saltos), por ejemplo cuando dos saltos dependen de la misma variable. La limitación es que los saltos no relacionados también entran al GHR y agregan ruido.</p>
+        <div class="scroll"><svg class="schem" viewBox="0 0 760 235" role="img" aria-label="Esquema del predictor de historia global"><defs><marker id="sch-ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx key" x="160" y="20" width="170" height="100" rx="8"/><text class="t" x="245" y="42" text-anchor="middle">GHR (compartido)</text><text class="s" x="245" y="59" text-anchor="middle">últimos 2 saltos del programa</text><text class="m big" x="245" y="96" text-anchor="middle">1 0</text><path class="ar dash" d="M245,170 L245,124" marker-end="url(#sch-ar3)"/><text class="s" x="237" y="152" text-anchor="end">lo actualiza</text><text class="s" x="237" y="166" text-anchor="end">cualquier salto</text><rect class="bx key" x="10" y="150" width="110" height="50" rx="8"/><text class="t" x="65.0" y="180.0" text-anchor="middle">PC del salto</text><path class="ar dash" d="M120,175 L140,175 L140,205 L378,205" marker-end="url(#sch-ar3)"/><text class="s" x="260" y="224" text-anchor="middle">el PC indica de qué salto son los contadores</text><path class="ar" d="M330,70 L355,70 L355,151 L388,151" marker-end="url(#sch-ar3)"/><text class="s" x="345" y="140" text-anchor="end">el GHR</text><rect class="bx" x="390" y="20" width="190" height="190" rx="8"/><text class="t" x="485" y="42" text-anchor="middle">Contadores del salto B</text><text class="s" x="485" y="59" text-anchor="middle">uno por patrón del GHR</text><text class="m" x="410" y="99">patrón 00</text><text class="m" x="560" y="99" text-anchor="end">01</text><text class="m" x="410" y="125">patrón 01</text><text class="m" x="560" y="125" text-anchor="end">00</text><rect class="hl" x="398" y="134" width="174" height="24" rx="5"/><text class="m" x="410" y="151">patrón 10</text><text class="m" x="560" y="151" text-anchor="end">11</text><text class="m" x="410" y="177">patrón 11</text><text class="m" x="560" y="177" text-anchor="end">10</text><path class="ar" d="M580,145 L608,145" marker-end="url(#sch-ar3)"/><rect class="bx key" x="610" y="120" width="140" height="50" rx="8"/><text class="t" x="680.0" y="141.0" text-anchor="middle">Predicción</text><text class="s" x="680.0" y="158.0" text-anchor="middle">Tomado</text></svg></div>
+        <p class="src">Diferencia con el esquema local: el registro que elige el contador ya no pertenece al salto B, sino que lo comparten todos y lo actualiza cualquier salto que se resuelve.</p>
       </div>
 
       <details class="card">
@@ -1459,14 +1490,13 @@
 
       <div class="panel">
         <h3>La idea</h3>
-        <p>Un predictor híbrido corre un predictor local (P1) y uno global (P2) <b>en simultáneo</b> para el mismo salto, y usa una tercera tabla — el <b>Juez</b> — para aprender, con el tiempo, cuál de los dos viene acertando más para ese salto en particular. El Juez es, otra vez, un contador saturado de 2 bits por instrucción de salto:</p>
+        <p>El híbrido ejecuta <b>en paralelo</b> un predictor local (P1) y uno global (P2) para el mismo salto. El <b>juez</b> es otro contador saturado de 2 bits por salto, pero <b>no predice si el salto se toma</b>: indica a cuál de los dos conviene creerle.</p>
         <ul style="font-size:0.92rem;">
-          <li><code>00</code> ⇒ P1 fuertemente preferido</li>
-          <li><code>01</code> ⇒ P1 débilmente preferido</li>
-          <li><code>10</code> ⇒ P2 débilmente preferido</li>
-          <li><code>11</code> ⇒ P2 fuertemente preferido</li>
+          <li><code>00</code> ⇒ P1 fuertemente preferido · <code>01</code> ⇒ P1 débilmente preferido</li>
+          <li><code>10</code> ⇒ P2 débilmente preferido · <code>11</code> ⇒ P2 fuertemente preferido</li>
         </ul>
-        <p>El bit más significativo decide cuál predicción se usa (0 → P1, 1 → P2). El contador solo se mueve cuando P1 y P2 <b>discreparon</b>: si el que acertó fue P2, el contador sube; si fue P1, baja. Si ambos acertaron o ambos fallaron, no cambia nada — no hay evidencia de cuál es mejor.</p>
+        <div class="scroll"><svg class="schem" viewBox="0 0 760 245" role="img" aria-label="Esquema del predictor híbrido con juez"><defs><marker id="sch-ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx key" x="10" y="100" width="100" height="50" rx="8"/><text class="t" x="60.0" y="130.0" text-anchor="middle">PC del salto</text><rect class="bx" x="170" y="20" width="180" height="50" rx="8"/><text class="t" x="260.0" y="41.0" text-anchor="middle">Predictor local</text><text class="s" x="260.0" y="58.0" text-anchor="middle">P1 → Tomado</text><rect class="bx" x="170" y="100" width="180" height="50" rx="8"/><text class="t" x="260.0" y="121.0" text-anchor="middle">Predictor global</text><text class="s" x="260.0" y="138.0" text-anchor="middle">P2 → No tomado</text><rect class="bx key" x="170" y="180" width="180" height="55" rx="8"/><text class="t" x="260.0" y="203.5" text-anchor="middle">Juez</text><text class="s" x="260.0" y="220.5" text-anchor="middle">contador del salto: 10</text><path class="ar" d="M110,125 L140,125 L140,45 L168,45" marker-end="url(#sch-ar4)"/><path class="ar" d="M110,125 L168,125" marker-end="url(#sch-ar4)"/><path class="ar" d="M140,125 L140,207 L168,207" marker-end="url(#sch-ar4)"/><polygon class="bx" points="420,30 520,60 520,170 420,200"/><text class="t" x="470" y="112" text-anchor="middle">Selector</text><text class="s" x="470" y="130" text-anchor="middle">P1 o P2</text><path class="ar" d="M350,45 L418,60" marker-end="url(#sch-ar4)"/><path class="ar" d="M350,125 L418,125" marker-end="url(#sch-ar4)"/><path class="ar" d="M350,207 L470,207 L470,188" marker-end="url(#sch-ar4)"/><text class="s" x="560" y="224" text-anchor="middle">bit alto del juez: 0 → P1, 1 → P2</text><path class="ar" d="M520,115 L578,115" marker-end="url(#sch-ar4)"/><rect class="bx key" x="580" y="90" width="165" height="50" rx="8"/><text class="t" x="662.5" y="111.0" text-anchor="middle">Predicción</text><text class="s" x="662.5" y="128.0" text-anchor="middle">usa P2: No tomado</text></svg></div>
+        <p>El juez <b>solo se mueve cuando P1 y P2 discrepan</b>: sube si acertó P2 y baja si acertó P1. Si ambos aciertan o ambos fallan, no cambia, porque no hay evidencia de cuál es mejor.</p>
         <div class="note">Dos aclaraciones sobre el apunte (p. 143). Primero, en el apunte P1 y P2 son dos predictores cualesquiera; que P1 sea el local y P2 el global es una convención de esta guía, la que usa el simulador. Segundo, el apunte rotula los estados como "P1 fuertemente <em>tomado</em>", "P2 débilmente <em>tomado</em>", etc. Es una errata: el juez no predice si el salto se toma, sino a cuál de los dos predictores conviene creerle, por eso acá dice "preferido".</div>
       </div>
 
@@ -1499,8 +1529,38 @@
           <div class="stat"><div class="n" id="judgeSel">P1</div><div class="l">Predictor seleccionado</div></div>
         </div>
       </div>
+    </section>
 
-      <div class="note">En la práctica, este mecanismo es clave para sostener la ejecución especulativa profunda en procesadores superescalares (por ejemplo, el Alpha 21264 llegaba a tener hasta 80 instrucciones en vuelo), con tasas de acierto reportadas de 90–100% en benchmarks típicos.</div>
+    <section class="block pred" id="s-pred-fallos">
+      <h2><span class="num">3.10.1–3.10.4</span> Fallos de predicción: detección, recuperación y alternativas</h2>
+      <p class="sub">Lo que hace falta cualquiera sea el predictor: detectar el salto a tiempo, recuperarse de un fallo o evitar el salto.</p>
+
+      <details class="card" open>
+        <summary>Cuando la predicción falla: detección y recuperación</summary>
+        <div class="body">
+          <p><strong>Detectar el salto a tiempo.</strong> Para predecir hay que saber que la instrucción es un salto, y eso normalmente se sabe al terminar la decodificación, lo que ya cuesta ciclos. El apunte da tres formas de adelantarlo: un decodificador de saltos dedicado en paralelo con la decodificación, reconocerlo en el buffer de instrucciones apenas termina el fetch, o detectarlo durante el fetch, mientras se lee la caché de instrucciones.</p>
+          <p><strong>Recuperarse de un fallo</strong> se hace en dos pasos:</p>
+          <ul>
+            <li><strong>Descartar resultados</strong>: las instrucciones especulativas escriben en registros temporales (de renombramiento) y no tocan registros ni memoria. Si se acertó, se copian a su destino definitivo; si no, se tiran.</li>
+            <li><strong>Retomar por el camino correcto</strong>: el procesador guarda la dirección del otro camino. Si predijo tomado, guarda la dirección siguiente al salto; si predijo no tomado, calcula y guarda el destino por las dudas.</li>
+          </ul>
+          <p>Para recuperarse más rápido también puede prebuscar las primeras instrucciones del camino alternativo, aunque esa prebúsqueda puede generar fallos de caché que agregan otro retardo.</p>
+           <p class="src">Fuente: apuntes, secciones 3.10.1 a 3.10.3 (p. 145–147). La recuperación con ROB se desarrolla en <a href="paralelismo.html#s-rob">Paralelismo y ejecución avanzada</a>.</p>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Otra salida: eliminar el salto (ejecución condicional y predicada)</summary>
+        <div class="body">
+          <p>En vez de predecir el salto, el compilador puede sacarlo. Una instrucción de <strong>ejecución condicional</strong> lleva una condición y una operación: si la condición es cierta se ejecuta y, si no, se comporta como un NOP. Por ejemplo, <code>BNEZ R1, L</code> + <code>MOV R2, R3</code> se reemplaza por <code>CMOVZ R2, R3, R1</code>.</p>
+          <ul>
+            <li><strong>Ventaja:</strong> desaparecen saltos simples y con ellos el cálculo de su destino.</li>
+            <li><strong>Desventaja:</strong> la instrucción se evalúa siempre, aunque la condición sea falsa, y es más compleja (lleva la operación y la condición). En promedio es más lenta que una incondicional.</li>
+            <li>La <strong>ejecución predicada</strong> lleva la idea al extremo: todas las instrucciones tienen un predicado (guarda) guardado en registros de predicado. Según el apunte no se usó mucho, aunque instrucciones sueltas como <code>CMOV</code> de x86 sí se usan (Alpha, HP-PA, MIPS y SPARC tienen alguna).</li>
+          </ul>
+          <p class="src">Fuente: apuntes, sección 3.10.4 (p. 147–148).</p>
+        </div>
+      </details>
     </section>
 
     <section class="block pipe" id="s-excepciones">
@@ -1523,7 +1583,7 @@
       <p>El <strong>estado arquitectónico</strong> es el estado visible según el ISA: registros, PC, memoria y registros especiales. Los registros de segmentación y los vectores de excepción son internos al procesador.</p>
       <p>Una excepción es <strong>precisa</strong> si, al atenderla:</p>
       <ul>
-        <li>Todas las instrucciones <strong>anteriores</strong> a la causante terminaron y sus efectos están reflejados en el estado arquitectónico.</li>
+        <li>Todas las instrucciones <strong>anteriores</strong> a la causante terminaron y sus efectos están reflejados en el <strong>estado arquitectónico</strong>: los valores de los registros, el PC, la memoria y los registros especiales que la arquitectura hace visibles al software. Es decir, sus resultados ya forman parte del estado del programa, no quedaron solo en registros internos del pipeline.</li>
         <li>La instrucción <strong>causante y las posteriores</strong> no modificaron el estado arquitectónico: se comportan como si no hubieran empezado.</li>
       </ul>
       <p>Así, el estado coincide con el de una ejecución en orden. Si la excepción es recuperable, el programa puede reanudarse sin perder ni repetir efectos. Para una interrupción precisa, el hardware elige un punto de corte entre instrucciones y aplica la misma regla.</p>

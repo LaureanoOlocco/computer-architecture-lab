@@ -307,8 +307,8 @@
     --bank-path: #f0ad4e;
   }
 
-  /* ==== PAGE ==== diagramas temporales y simuladores de excepciones (todo bajo .pipe) */
-  section.block h2 .num{ font-size:inherit; font-family:inherit; font-weight:inherit; }
+  /* ==== PAGE ==== diagramas temporales, riesgos y predicción de saltos */
+  :is(.pipe,.pred) .note{ max-width:none; border-inline-start:4px solid var(--note-c); }
   .pipe .src{ font-size:13px; color:var(--muted); }
   .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .pipe .sim-top h3, .pipe .sim-top h4{ margin:0; font-size:16px; }
@@ -320,6 +320,8 @@
   .pipe svg{ display:block; height:auto; }
   .pipe svg.wide{ width:100%; min-width:640px; }
   .pipe svg.chart{ width:100%; }
+  .pipe .scroll > svg.chart{ min-width:34rem; }
+  .pipe .scroll > #ps-chart{ min-width:25rem; }
   .pipe svg text{ fill:var(--text); }
   .pipe .chart text{ font-size:12px; fill:var(--muted); }
   .pipe .chart .lbl{ fill:var(--text); font-weight:700; }
@@ -539,12 +541,19 @@
   .pred .schem .ar.dash{ stroke-dasharray:5 4; }
   .pred .schem .ah{ fill:var(--muted); }
   @media (max-width:700px){ .pred .compare-grid{ grid-template-columns:1fr; } }
-  @media (max-width:640px){ .pred .reg-label{ min-width:0; } }
+  @media (max-width:640px){
+    section.block h2{ display:block; }
+    section.block h2 .num{ display:block; margin-bottom:2px; }
+    :is(.pipe,.pred) :is(.panel,.sim){ padding:16px; }
+    .pipe .seg{ border-radius:10px; }
+    .pipe .seg button{ border-radius:6px; }
+    .pred .reg-label{ min-width:0; }
+  }
 
   /* 1 bit vs. 2 bits (todo bajo .bp) */
   .bp .actions .btn.ghost[aria-pressed="true"]{ border-color:var(--accent); color:var(--accent); background:var(--bg-panel-2); }
   .bp .scroll{ overflow-x:auto; }
-  .bp .bp-line{ display:flex; align-items:center; white-space:nowrap; }
+  .bp .bp-line{ display:flex; align-items:center; white-space:nowrap; width:max-content; }
   .bp .bp-line .lab{ width:110px; flex:0 0 110px; font-size:13px; color:var(--muted); }
   .bp .bp-c{ display:inline-flex; width:24px; height:24px; margin:1px; border-radius:5px; align-items:center; justify-content:center; font:700 11px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--bp-ink); background:var(--bp-gray); }
   .bp .bp-c.ok{ background:var(--hit); } .bp .bp-c.bad{ background:var(--miss); }
@@ -556,7 +565,7 @@
   .bp .legend{ display:flex; gap:6px 16px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
   .bp .legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
   .bp .k-ok{ background:var(--hit); } .bp .k-bad{ background:var(--miss); }
-  .bp svg.fsm{ width:100%; height:auto; display:block; }
+  .bp svg.fsm{ width:100%; min-width:31rem; height:auto; display:block; }
   .bp .fsm text{ fill:var(--text); }
   .bp .fsm .node circle{ stroke-width:3; fill:var(--bg-panel); }
   .bp .fsm .node text{ font-weight:800; font-size:22px; }
@@ -679,7 +688,7 @@
           <div><label for="cc-cpi">CPI multiciclo</label><input type="number" id="cc-cpi" value="4.6" min="1" step="0.1"></div>
           <div><label for="cc-k">Etapas del pipeline</label><input type="number" id="cc-k" value="5" min="2"></div>
         </div>
-        <svg id="cc-chart" class="chart" viewBox="0 0 640 170" role="img" aria-label="Tiempo total por implementación"></svg>
+        <div class="scroll"><svg id="cc-chart" class="chart" viewBox="0 0 640 170" role="img" aria-label="Tiempo total por implementación"></svg></div>
         <p class="src">Con los valores de los apuntes: monociclo 45 × 100 = 4500 ns; multiciclo 10 × 4,6 × 100 = 4600 ns; segmentado 10 × (100 + 4) = 1040 ns.</p>
       </div>
       <p class="src">Fuente: apuntes, secciones 2.1.1 a 2.1.3. La reutilización de unidades y los registros intermedios complementan los apuntes con Patterson y Hennessy.</p>
@@ -719,7 +728,7 @@
         </div>
         <div class="grid2">
           <div><div class="out" id="ps-out1">—</div><div class="out" id="ps-out2">—</div></div>
-          <svg id="ps-chart" class="chart" viewBox="0 0 460 220" role="img" aria-label="Speedup según cantidad de instrucciones"></svg>
+          <div class="scroll"><svg id="ps-chart" class="chart" viewBox="0 0 460 220" role="img" aria-label="Speedup según cantidad de instrucciones"></svg></div>
         </div>
         <p class="src">Con etapas desbalanceadas (200/100/200/200/100) el máximo es 4, no 5. Probá poner todas en 160 ps para ver el caso balanceado.</p>
       </div>
@@ -1054,7 +1063,7 @@
           <div><label for="cp-f">Saltos en el programa: <b id="cp-fv">30 %</b></label><input type="range" id="cp-f" min="0" max="50" value="30"></div>
           <div><label for="cp-k">Etapas del pipeline</label><input type="number" id="cp-k" value="5" min="2"></div>
         </div>
-        <svg id="cp-chart" class="chart" viewBox="0 0 640 180" role="img" aria-label="Speedup según penalización por salto"></svg>
+        <div class="scroll"><svg id="cp-chart" class="chart" viewBox="0 0 640 180" role="img" aria-label="Speedup según penalización por salto"></svg></div>
         <p class="src">Ejemplo de los apuntes: 30 % de saltos con 1 ciclo de penalización da CPI 1,3 y speedup 3,84, un 24 % menos que el ideal.</p>
       </div>
 
@@ -1226,7 +1235,7 @@
         <div class="scroll"><div id="bp-strip"></div></div>
         <div class="bp-grid">
           <div id="bp-out"></div>
-          <svg id="bp-fsm" class="fsm" viewBox="-30 0 600 230" role="img" aria-label="Contador saturado de 2 bits"></svg>
+          <div class="scroll"><svg id="bp-fsm" class="fsm" viewBox="-30 0 600 230" role="img" aria-label="Contador saturado de 2 bits"></svg></div>
         </div>
         <div class="legend"><span><i class="k-ok"></i>acierto</span><span><i class="k-bad"></i>fallo</span><span>T = tomado, N = no tomado</span></div>
       </div>

@@ -175,7 +175,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v1 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v2 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
@@ -260,21 +260,6 @@
   .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .stat.ok .n{ color:var(--ok); }
   .stat.err .n{ color:var(--err); }
-
-  /* Quiz de repaso (lo arma stdQuiz() a partir de un array) */
-  .quiz-item{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
-  .quiz-item p.q{ font-weight:600; margin:0 0 12px; font-size:14.5px; }
-  .quiz-item .opts{ display:flex; flex-direction:column; gap:8px; }
-  .quiz-item label{
-    display:flex; gap:10px; align-items:flex-start; background:var(--bg-panel-2); border:1px solid var(--line);
-    padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px;
-  }
-  .quiz-item label:hover{ border-color:var(--muted); }
-  .quiz-item label input{ margin-top:3px; }
-  .quiz-item .fb{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
-  .quiz-item .fb.ok{ background:var(--ok-soft); border:1px solid var(--ok); color:var(--ok); display:block; }
-  .quiz-item .fb.bad{ background:var(--err-soft); border:1px solid var(--err); color:var(--err); display:block; }
-  .quiz-score{ font-size:14px; color:var(--muted); margin-top:6px; }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
@@ -407,10 +392,6 @@
       <li class="grp">
         <p class="grp-title">Costo</p>
         <a href="#s-costo">1.8.9 Costo del circuito integrado</a>
-      </li>
-      <li class="grp">
-        <p class="grp-title">Autoevaluación</p>
-        <a href="#s-quiz">Quiz de repaso</a>
       </li>
     </ol>
   </nav>
@@ -1079,20 +1060,12 @@
       <p class="src">Fuente: apuntes, sección 1.8.9 (p. 42–43).</p>
     </section>
 
-    <!-- ============ QUIZ ============ -->
-    <section class="block rend" id="s-quiz">
-      <h2><span class="num">✓</span> Quiz de repaso</h2>
-      <p class="sub">10 preguntas sobre toda la guía. Elegí una opción por pregunta.</p>
-      <div id="quizWrap"></div>
-      <p class="quiz-score" id="quizScore"></p>
-    </section>
-
     <footer class="pagefoot">Basado en los apuntes no oficiales de Arquitectura de Computadoras (UNC, FCEFyN), unidad 1. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
   </main>
 </div>
 
 <script>
-/* ==== STD:SCRIPT v1 ==== (tema, scroll-spy del nav lateral y motor del quiz) */
+/* ==== STD:SCRIPT v2 ==== (tema y scroll-spy del nav lateral) */
 (function () {
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
@@ -1133,41 +1106,6 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
-
-// stdQuiz([{q, opts:[...], correct:<índice>, exp}], 'quizWrap', 'quizScore')
-function stdQuiz(items, wrapId, scoreId) {
-  var wrap = document.getElementById(wrapId || 'quizWrap');
-  var scoreEl = document.getElementById(scoreId || 'quizScore');
-  if (!wrap) return;
-  function score() {
-    var c = 0, a = 0;
-    wrap.querySelectorAll('.quiz-item').forEach(function (div) {
-      if (div.dataset.answered) { a++; if (div.dataset.right === '1') c++; }
-    });
-    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + c + ' / ' + a + ' respondidas (de ' + items.length + ' preguntas)';
-  }
-  items.forEach(function (item, qi) {
-    var div = document.createElement('div');
-    div.className = 'quiz-item';
-    div.innerHTML = '<p class="q">' + (qi + 1) + '. ' + item.q + '</p><div class="opts">'
-      + item.opts.map(function (o, oi) {
-        return '<label><input type="radio" name="' + wrap.id + '-q' + qi + '" value="' + oi + '"><span>' + o + '</span></label>';
-      }).join('') + '</div><div class="fb" aria-live="polite"></div>';
-    wrap.appendChild(div);
-    div.querySelectorAll('input').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var right = parseInt(inp.value, 10) === item.correct;
-        div.dataset.answered = '1';
-        div.dataset.right = right ? '1' : '0';
-        var fb = div.querySelector('.fb');
-        fb.className = 'fb ' + (right ? 'ok' : 'bad');
-        fb.textContent = (right ? '✓ Correcto. ' : '✗ No es correcto. ') + item.exp;
-        score();
-      });
-    });
-  });
-  score();
-}
 /* ==== /STD:SCRIPT ==== */
 </script>
 <script>
@@ -1413,38 +1351,6 @@ function rendFmt(x, d) {
   render();
 })();
 
-stdQuiz([
-  { q: 'Un programa ejecuta 2·10⁹ instrucciones con CPI 1,5 en un procesador de 2 GHz. ¿Cuánto tarda?',
-    opts: ['1,5 s', '0,75 s', '3 s', '6 s'], correct: 0,
-    exp: 'T = IC × CPI / f = 2·10⁹ × 1,5 / 2·10⁹ = 1,5 s.' },
-  { q: 'Según el apunte, ¿qué factores determinan la cantidad de instrucciones (IC) de un programa?',
-    opts: ['La tecnología del hardware y la organización', 'La ISA y la tecnología de compiladores', 'Solo la frecuencia de reloj', 'El tamaño de la caché'], correct: 1,
-    exp: 'La frecuencia depende de la tecnología y la organización, el CPI de la organización y la ISA, y el IC de la ISA y del compilador.' },
-  { q: 'Una mezcla tiene 50 % ALU (1 ciclo) y 50 % loads (3 ciclos). ¿Cuál es el CPI?',
-    opts: ['2', '1,5', '3', '4'], correct: 0,
-    exp: 'CPI = 0,5 × 1 + 0,5 × 3 = 2. El CPI ponderado usa como pesos las fracciones de instrucciones, no los aportes.' },
-  { q: '¿Por qué MIPS no sirve para comparar dos máquinas con ISAs distintas?',
-    opts: ['Porque no tiene en cuenta la frecuencia', 'Porque una ISA con instrucciones más simples necesita más instrucciones: puede mostrar más MIPS y aun así tardar más', 'Porque solo mide operaciones de punto flotante', 'Porque depende del tamaño de la memoria'], correct: 1,
-    exp: 'MIPS = IC / (T × 10⁶): si IC cambia entre ISAs, los MIPS no reflejan el tiempo. La única medida confiable es el tiempo de ejecución.' },
-  { q: 'Un programa es 90 % paralelizable. Con infinitos procesadores, ¿cuál es el speedup máximo?',
-    opts: ['9', '90', 'Infinito', '10'], correct: 3,
-    exp: 'Por Amdahl, el techo es 1 / (1 − 0,9) = 10: la parte serial no se acelera.' },
-  { q: 'El Concorde hace el viaje en menos tiempo y el Boeing lleva más pasajeros por hora. ¿Qué mide cada uno?',
-    opts: ['El Concorde, throughput; el Boeing, latencia', 'El Concorde, tiempo de respuesta; el Boeing, throughput', 'Los dos miden lo mismo', 'El Concorde, MIPS; el Boeing, MFLOPS'], correct: 1,
-    exp: 'Tiempo de respuesta (latencia) es lo que tarda una tarea; throughput es cuántas tareas se completan por unidad de tiempo.' },
-  { q: 'Si la tensión acompaña a la frecuencia (V ∝ f) y se baja f a la mitad, ¿cuánto queda la potencia dinámica?',
-    opts: ['La mitad', 'Un cuarto', 'Un octavo', 'Igual'], correct: 2,
-    exp: 'P = C·V²·f; con V ∝ f queda P ∝ f³ y (1/2)³ = 1/8. Si V quedara fija, bajaría solo a la mitad.' },
-  { q: 'Un bloque se reemplaza por dos iguales a V/2 y f/2 (figura 13 del apunte). ¿Cómo queda la densidad de potencia respecto de la original?',
-    opts: ['1/4', '1/8', '1/16', 'Igual'], correct: 1,
-    exp: 'Cada bloque consume P/8, el total es P/4 y el área 2A: (P/4)/(2A) = P/(8A). El apunte dice 1/16 por dividir la potencia de un solo bloque por el área de los dos.' },
-  { q: 'Según la regla de Pollack, si se duplican los transistores de un núcleo, ¿qué pasa?',
-    opts: ['El rendimiento se duplica y la potencia también', 'El rendimiento se cuadruplica', 'El rendimiento mejora ≈ 1,41 veces y la potencia no cambia', 'El rendimiento mejora ≈ 1,41 veces y la potencia se duplica'], correct: 3,
-    exp: 'Perf ≈ √R, pero la potencia crece linealmente con la complejidad. Por eso conviene repartir el área en varios núcleos cuando hay paralelismo.' },
-  { q: 'Si el die yield baja del 80 % al 40 % (mismo wafer, mismos dies por wafer), ¿qué pasa con el costo de cada die?',
-    opts: ['Baja a la mitad', 'No cambia', 'Se duplica', 'Se cuadruplica'], correct: 2,
-    exp: 'Costo del die = costo del wafer / (dies por wafer × die yield): con la mitad de dies buenos, cada uno carga el doble del costo del wafer.' },
-]);
 })();
 </script>
 </body>

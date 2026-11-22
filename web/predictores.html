@@ -7,7 +7,7 @@
   <title>Predicción de saltos | Computer Architecture Lab</title>
   <script>
     (function () {
-      var aliases = {"s-problema": "s-pred-problema", "s-estatica": "s-pred-estatica", "s-contador": "s-pred-contador", "s-bits": "s-pred-bits", "s-local": "s-pred-local", "s-global": "s-pred-global", "s-comparacion": "s-pred-comparacion", "s-hibrido": "s-pred-hibrido", "s-quiz": "s-pred-quiz", "t0": "s-pred-problema", "t1": "s-pred-contador", "t2": "s-pred-local", "t3": "s-pred-global", "t4": "s-pred-comparacion", "t5": "s-pred-hibrido"};
+      var aliases = {"s-problema": "s-pred-problema", "s-estatica": "s-pred-estatica", "s-contador": "s-pred-contador", "s-bits": "s-pred-bits", "s-local": "s-pred-local", "s-global": "s-pred-global", "s-comparacion": "s-pred-comparacion", "s-hibrido": "s-pred-hibrido", "t0": "s-pred-problema", "t1": "s-pred-contador", "t2": "s-pred-local", "t3": "s-pred-global", "t4": "s-pred-comparacion", "t5": "s-pred-hibrido"};
       var target = aliases[location.hash.slice(1)] || 's-pred-problema';
       location.replace('pipeline.html' + location.search + '#' + target);
     })();
@@ -26,7 +26,6 @@
       <li><a href="pipeline.html#s-pred-global">Predictor de historia GLOBAL</a></li>
       <li><a href="pipeline.html#s-pred-comparacion">Local vs Global, uno al lado del otro</a></li>
       <li><a href="pipeline.html#s-pred-hibrido">Predictor híbrido: el Juez (Tournament Predictor)</a></li>
-      <li><a href="pipeline.html#s-pred-quiz">Quiz de repaso</a></li>
     </ul>
     <a href="index.html">Volver al inicio</a>
   </main>

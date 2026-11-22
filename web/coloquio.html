@@ -175,7 +175,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v1 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v2 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
@@ -260,21 +260,6 @@
   .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .stat.ok .n{ color:var(--ok); }
   .stat.err .n{ color:var(--err); }
-
-  /* Quiz de repaso (lo arma stdQuiz() a partir de un array) */
-  .quiz-item{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
-  .quiz-item p.q{ font-weight:600; margin:0 0 12px; font-size:14.5px; }
-  .quiz-item .opts{ display:flex; flex-direction:column; gap:8px; }
-  .quiz-item label{
-    display:flex; gap:10px; align-items:flex-start; background:var(--bg-panel-2); border:1px solid var(--line);
-    padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px;
-  }
-  .quiz-item label:hover{ border-color:var(--muted); }
-  .quiz-item label input{ margin-top:3px; }
-  .quiz-item .fb{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
-  .quiz-item .fb.ok{ background:var(--ok-soft); border:1px solid var(--ok); color:var(--ok); display:block; }
-  .quiz-item .fb.bad{ background:var(--err-soft); border:1px solid var(--err); color:var(--err); display:block; }
-  .quiz-score{ font-size:14px; color:var(--muted); margin-top:6px; }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
@@ -629,7 +614,7 @@
 </div>
 
 <script>
-/* ==== STD:SCRIPT v1 ==== (tema, scroll-spy del nav lateral y motor del quiz) */
+/* ==== STD:SCRIPT v2 ==== (tema y scroll-spy del nav lateral) */
 (function () {
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
@@ -670,41 +655,6 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
-
-// stdQuiz([{q, opts:[...], correct:<índice>, exp}], 'quizWrap', 'quizScore')
-function stdQuiz(items, wrapId, scoreId) {
-  var wrap = document.getElementById(wrapId || 'quizWrap');
-  var scoreEl = document.getElementById(scoreId || 'quizScore');
-  if (!wrap) return;
-  function score() {
-    var c = 0, a = 0;
-    wrap.querySelectorAll('.quiz-item').forEach(function (div) {
-      if (div.dataset.answered) { a++; if (div.dataset.right === '1') c++; }
-    });
-    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + c + ' / ' + a + ' respondidas (de ' + items.length + ' preguntas)';
-  }
-  items.forEach(function (item, qi) {
-    var div = document.createElement('div');
-    div.className = 'quiz-item';
-    div.innerHTML = '<p class="q">' + (qi + 1) + '. ' + item.q + '</p><div class="opts">'
-      + item.opts.map(function (o, oi) {
-        return '<label><input type="radio" name="' + wrap.id + '-q' + qi + '" value="' + oi + '"><span>' + o + '</span></label>';
-      }).join('') + '</div><div class="fb" aria-live="polite"></div>';
-    wrap.appendChild(div);
-    div.querySelectorAll('input').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var right = parseInt(inp.value, 10) === item.correct;
-        div.dataset.answered = '1';
-        div.dataset.right = right ? '1' : '0';
-        var fb = div.querySelector('.fb');
-        fb.className = 'fb ' + (right ? 'ok' : 'bad');
-        fb.textContent = (right ? '✓ Correcto. ' : '✗ No es correcto. ') + item.exp;
-        score();
-      });
-    });
-  });
-  score();
-}
 /* ==== /STD:SCRIPT ==== */
 </script>
 </body>

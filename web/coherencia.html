@@ -6,7 +6,7 @@
 <title>Coherencia de caché | Computer Architecture Lab</title>
 <meta
   name="description"
-  content="Guía interactiva de coherencia de caché en multiprocesadores: protocolo snoopy de dos estados, MSI y MESI, con simulador de tres cachés sobre un bus y quiz de repaso."
+  content="Guía interactiva de coherencia de caché en multiprocesadores: protocolo snoopy de dos estados, MSI y MESI, con simulador de tres cachés sobre un bus."
 />
 <script>
   // Aplica el tema guardado/del sistema antes del render para evitar parpadeo.
@@ -175,7 +175,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v1 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v2 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
@@ -260,21 +260,6 @@
   .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .stat.ok .n{ color:var(--ok); }
   .stat.err .n{ color:var(--err); }
-
-  /* Quiz de repaso (lo arma stdQuiz() a partir de un array) */
-  .quiz-item{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
-  .quiz-item p.q{ font-weight:600; margin:0 0 12px; font-size:14.5px; }
-  .quiz-item .opts{ display:flex; flex-direction:column; gap:8px; }
-  .quiz-item label{
-    display:flex; gap:10px; align-items:flex-start; background:var(--bg-panel-2); border:1px solid var(--line);
-    padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px;
-  }
-  .quiz-item label:hover{ border-color:var(--muted); }
-  .quiz-item label input{ margin-top:3px; }
-  .quiz-item .fb{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
-  .quiz-item .fb.ok{ background:var(--ok-soft); border:1px solid var(--ok); color:var(--ok); display:block; }
-  .quiz-item .fb.bad{ background:var(--err-soft); border:1px solid var(--err); color:var(--err); display:block; }
-  .quiz-score{ font-size:14px; color:var(--muted); margin-top:6px; }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
@@ -476,10 +461,6 @@
         <p class="grp-title">Más allá de la coherencia</p>
         <a href="#s-consistencia">8 Consistencia de memoria</a>
         <a href="#s-sincronizacion">9 Sincronización</a>
-      </li>
-      <li class="grp">
-        <p class="grp-title">Autoevaluación</p>
-        <a href="#s-quiz">Quiz de repaso</a>
       </li>
     </ol>
   </nav>
@@ -1101,20 +1082,12 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
       <p class="src">Fuente: apuntes, «Sincronización» (p. 238–242).</p>
     </section>
 
-    <!-- ============ QUIZ ============ -->
-    <section class="block" id="s-quiz">
-      <h2><span class="num">✓</span> Quiz de repaso</h2>
-      <p class="sub">Diez preguntas sobre toda la guía. Elegí una opción por pregunta.</p>
-      <div id="quizWrap"></div>
-      <p class="quiz-score" id="quizScore"></p>
-    </section>
-
     <footer class="pagefoot">Basado en los apuntes de Arquitectura de Computadoras (UNC, FCEFyN), unidad 6: coherencia de caché en multiprocesadores (snoopy y directorios), consistencia y sincronización. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
   </main>
 </div>
 
 <script>
-/* ==== STD:SCRIPT v1 ==== (tema, scroll-spy del nav lateral y motor del quiz) */
+/* ==== STD:SCRIPT v2 ==== (tema y scroll-spy del nav lateral) */
 (function () {
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
@@ -1155,45 +1128,10 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
-
-// stdQuiz([{q, opts:[...], correct:<índice>, exp}], 'quizWrap', 'quizScore')
-function stdQuiz(items, wrapId, scoreId) {
-  var wrap = document.getElementById(wrapId || 'quizWrap');
-  var scoreEl = document.getElementById(scoreId || 'quizScore');
-  if (!wrap) return;
-  function score() {
-    var c = 0, a = 0;
-    wrap.querySelectorAll('.quiz-item').forEach(function (div) {
-      if (div.dataset.answered) { a++; if (div.dataset.right === '1') c++; }
-    });
-    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + c + ' / ' + a + ' respondidas (de ' + items.length + ' preguntas)';
-  }
-  items.forEach(function (item, qi) {
-    var div = document.createElement('div');
-    div.className = 'quiz-item';
-    div.innerHTML = '<p class="q">' + (qi + 1) + '. ' + item.q + '</p><div class="opts">'
-      + item.opts.map(function (o, oi) {
-        return '<label><input type="radio" name="' + wrap.id + '-q' + qi + '" value="' + oi + '"><span>' + o + '</span></label>';
-      }).join('') + '</div><div class="fb" aria-live="polite"></div>';
-    wrap.appendChild(div);
-    div.querySelectorAll('input').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var right = parseInt(inp.value, 10) === item.correct;
-        div.dataset.answered = '1';
-        div.dataset.right = right ? '1' : '0';
-        var fb = div.querySelector('.fb');
-        fb.className = 'fb ' + (right ? 'ok' : 'bad');
-        fb.textContent = (right ? '✓ Correcto. ' : '✗ No es correcto. ') + item.exp;
-        score();
-      });
-    });
-  });
-  score();
-}
 /* ==== /STD:SCRIPT ==== */
 </script>
 <script>
-/* ==== PAGE:SCRIPT ==== simuladores de coherencia (bus, dos estados, MSI/MESI, directorio) y quiz */
+/* ==== PAGE:SCRIPT ==== simuladores de coherencia (bus, dos estados, MSI/MESI, directorio) */
 // Hash de la versión anterior de la guía: #s-evolucion y #s-simulador pasaron a #s-vi y #s-msi.
 (function () {
   var map = { 's-evolucion': 's-vi', 's-simulador': 's-msi' };
@@ -1687,44 +1625,6 @@ function stdQuiz(items, wrapId, scoreId) {
   render();
 })();
 
-stdQuiz([
-    {q:"En MSI, P1 tiene X en M y P2 lee X. ¿Qué pasa?",
-     opts:["P2 lee de memoria el valor viejo","P1 hace Flush, pasa a S y P2 queda en S","P1 pasa a I y P2 queda en M","P2 queda en E"],correct:1,
-     exp:"P1 espía el BusRd de P2, vuelca el dato bueno con Flush (la memoria se actualiza) y ambos quedan con copias limpias en S."},
-    {q:"¿Qué agrega MESI respecto de MSI?",
-     opts:["Un estado para bloques sucios compartidos","El estado E, para pasar a M sin transacción de bus cuando nadie más tiene el bloque","Actualización en lugar de invalidación","Un directorio centralizado"],correct:1,
-     exp:"E indica copia única y limpia. Escribir desde E no necesita BusRdX porque no hay nadie a quien invalidar."},
-    {q:"En el protocolo de dos estados, P1 escribe X sin tenerlo en caché. ¿En qué estado queda?",
-     opts:["V","M","I","S"],correct:2,
-     exp:"Usa no write allocate: la escritura va directo a memoria y el bloque no se trae a la caché, así que sigue en I."},
-    {q:"¿Por qué el protocolo de dos estados escala mal?",
-     opts:["Porque no garantiza la serialización","Porque cada escritura ocupa el bus","Porque necesita un bit dirty","Porque las lecturas nunca aciertan"],correct:1,
-     exp:"Con write-through, cada store viaja a memoria por el bus. Con unos pocos procesadores el ancho de banda se agota."},
-    {q:"¿Por qué el protocolo de dos estados no puede usar post-escritura (write-back) tal cual?",
-     opts:["Porque el bus no admite bloques enteros","Porque con solo V/I la caché no sabe si su copia es la única ni si la memoria está al día, y no sabría quién entrega el dato bueno","Porque write-back no permite invalidar","Porque necesitaría un directorio"],correct:1,
-     exp:"Write-back necesita distinguir «única y sucia» (M) de «limpia y quizás compartida» (S): desde M se escribe sin bus y se responde con Flush; desde S hay que invalidar primero."},
-    {q:"¿Por qué en una red punto a punto no se usa snoopy mandando cada invalidación a todos los nodos?",
-     opts:["Porque la red no puede transportar invalidaciones","Porque cada escritura costaría N − 1 mensajes (más los acks), casi todos a nodos sin copia, y el tráfico crecería como N² mientras la red crece como N","Porque los nodos NUMA no tienen caché","Porque el directorio es más rápido que el bus"],correct:1,
-     exp:"La red no tiene broadcast: hay que copiar el mensaje a cada nodo. El directorio sabe qué k nodos tienen el bloque y les avisa solo a ellos (2 + 2k mensajes)."},
-    {q:"En un protocolo snoopy, ¿qué garantiza que todas las cachés vean las escrituras a una posición en el mismo orden?",
-     opts:["El bit de validez","La señal S","El arbitraje del bus, que decide quién escribe primero y lo hace visible a todos en esa secuencia","El Flush"],correct:2,
-     exp:"Es la serialización de escrituras. En el modelo simple el bus atiende una transacción por vez. En un bus real las transacciones no son atómicas y hay carreras, pero ninguna caché se modifica antes de ganar el bus, así que el arbitraje sigue fijando el orden."},
-    {q:"Directorio basado en memoria: P1 escribe un bloque limpio que P2 y P3 tienen en S. Según las figuras de los apuntes, ¿quién manda las invalidaciones?",
-     opts:["El home, en paralelo","P1, después de recibir del home la lista de compartidores","Nadie: P2 y P3 espían el bus","P2, que se la reenvía a P3"],correct:1,
-     exp:"P1 manda RdXReq al home, el home le responde con la lista de compartidores (SharerList) y P1 invalida a P2 y P3 en paralelo; los acks vuelven a P1. Son 4 saltos en el camino crítico."},
-    {q:"Directorio con un bit de presencia por nodo, 256 nodos y línea de 64 B. ¿Cuánto ocupa respecto de los datos?",
-     opts:["12,5 %","25 %","50 %","200 %"],correct:2,
-     exp:"256 bits de presencia por cada línea de 64 B = 512 bits: 256 / 512 = 50 %. La sobrecarga crece con la cantidad de nodos; por eso se usan punteros o se organiza el directorio como caché."},
-    {q:"P1 ejecuta A = 1; B = 2 y P2 ejecuta print B; print A (A y B arrancan en 0). ¿Qué resultado es imposible bajo consistencia secuencial?",
-     opts:["(A, B) = (0, 0)","(A, B) = (1, 0)","(A, B) = (0, 2)","(A, B) = (1, 2)"],correct:2,
-     exp:"Si P2 ve B = 2, la escritura de B ya ocurrió y, por orden de programa, también la de A: no puede leer A = 0. Con escrituras reordenadas sí puede pasar, aunque las cachés sean coherentes."},
-    {q:"¿Por qué el spin lock test-and-exchange genera menos tráfico que hacer EXCH en un bucle?",
-     opts:["Porque EXCH no es atómico","Porque mientras el cerrojo está ocupado cada procesador gira leyendo su copia local, sin escribir ni invalidar","Porque el cerrojo nunca sale de memoria","Porque no hay fallos de caché al liberar el cerrojo"],correct:1,
-     exp:"Cada EXCH es una escritura: genera fallos de escritura e invalidaciones aunque el cerrojo siga ocupado. La lectura preliminar se resuelve en la caché local; solo cuando el cerrojo aparece libre se intenta el EXCH."},
-    {q:"En un spin lock con LL/SC, ¿cuándo falla el SC?",
-     opts:["Si el LL leyó un 1","Si entre el LL y el SC hubo una escritura al bloque o una interrupción, que borran el link register","Siempre en el primer intento","Si otro procesador leyó el cerrojo"],correct:1,
-     exp:"El SC solo guarda si la dirección sigue en el link register. Una escritura de otro procesador (que invalida el bloque) o un cambio de contexto lo borran; entonces el SC devuelve 0 y el bucle reintenta."}
-  ]);
 </script>
 </body>
 </html>

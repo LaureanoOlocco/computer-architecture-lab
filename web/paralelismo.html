@@ -175,7 +175,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v1 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v2 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
@@ -260,21 +260,6 @@
   .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .stat.ok .n{ color:var(--ok); }
   .stat.err .n{ color:var(--err); }
-
-  /* Quiz de repaso (lo arma stdQuiz() a partir de un array) */
-  .quiz-item{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
-  .quiz-item p.q{ font-weight:600; margin:0 0 12px; font-size:14.5px; }
-  .quiz-item .opts{ display:flex; flex-direction:column; gap:8px; }
-  .quiz-item label{
-    display:flex; gap:10px; align-items:flex-start; background:var(--bg-panel-2); border:1px solid var(--line);
-    padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px;
-  }
-  .quiz-item label:hover{ border-color:var(--muted); }
-  .quiz-item label input{ margin-top:3px; }
-  .quiz-item .fb{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
-  .quiz-item .fb.ok{ background:var(--ok-soft); border:1px solid var(--ok); color:var(--ok); display:block; }
-  .quiz-item .fb.bad{ background:var(--err-soft); border:1px solid var(--err); color:var(--err); display:block; }
-  .quiz-score{ font-size:14px; color:var(--muted); margin-top:6px; }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
@@ -634,9 +619,6 @@
         <a href="#s-vliw">4.1–4.3 Lanzamiento múltiple: superescalar y VLIW</a>
         <a href="#s-mt">4.5–4.14 Límites del ILP y multithreading</a>
         <a href="#s-dlp">7 Paralelismo de datos (DLP)</a>
-      </li>
-      <li class="grp"><p class="grp-title">Autoevaluación</p>
-        <a href="#s-quiz">✓ Quiz de repaso</a>
       </li>
     </ol>
   </nav>
@@ -1569,18 +1551,11 @@
       <p class="src">Fuente: apuntes, anexo 7, "Paralelismo a Nivel de Datos" (p. 243–258); también se menciona en la unidad 4 (p. 176 y 179).</p>
     </section>
 
-    <section class="block" id="s-quiz">
-      <h2><span class="num">✓</span> Quiz de repaso</h2>
-      <p class="sub">Trece preguntas sobre ILP, planificación, especulación y paralelismo. Elegí una opción por pregunta.</p>
-      <div id="quizWrap"></div>
-      <p class="quiz-score" id="quizScore"></p>
-    </section>
-
     <footer class="pagefoot">Basado en los apuntes teóricos no oficiales de Arquitectura de Computadoras (FCEFyN, UNC), unidades 2 a 4 y el anexo de paralelismo de datos. Las simulaciones son modelos didácticos simplificados. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
   </main>
 </div>
 <script>
-/* ==== STD:SCRIPT v1 ==== (tema, scroll-spy del nav lateral y motor del quiz) */
+/* ==== STD:SCRIPT v2 ==== (tema y scroll-spy del nav lateral) */
 (function () {
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
@@ -1621,41 +1596,6 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
-
-// stdQuiz([{q, opts:[...], correct:<índice>, exp}], 'quizWrap', 'quizScore')
-function stdQuiz(items, wrapId, scoreId) {
-  var wrap = document.getElementById(wrapId || 'quizWrap');
-  var scoreEl = document.getElementById(scoreId || 'quizScore');
-  if (!wrap) return;
-  function score() {
-    var c = 0, a = 0;
-    wrap.querySelectorAll('.quiz-item').forEach(function (div) {
-      if (div.dataset.answered) { a++; if (div.dataset.right === '1') c++; }
-    });
-    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + c + ' / ' + a + ' respondidas (de ' + items.length + ' preguntas)';
-  }
-  items.forEach(function (item, qi) {
-    var div = document.createElement('div');
-    div.className = 'quiz-item';
-    div.innerHTML = '<p class="q">' + (qi + 1) + '. ' + item.q + '</p><div class="opts">'
-      + item.opts.map(function (o, oi) {
-        return '<label><input type="radio" name="' + wrap.id + '-q' + qi + '" value="' + oi + '"><span>' + o + '</span></label>';
-      }).join('') + '</div><div class="fb" aria-live="polite"></div>';
-    wrap.appendChild(div);
-    div.querySelectorAll('input').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var right = parseInt(inp.value, 10) === item.correct;
-        div.dataset.answered = '1';
-        div.dataset.right = right ? '1' : '0';
-        var fb = div.querySelector('.fb');
-        fb.className = 'fb ' + (right ? 'ok' : 'bad');
-        fb.textContent = (right ? '✓ Correcto. ' : '✗ No es correcto. ') + item.exp;
-        score();
-      });
-    });
-  });
-  score();
-}
 /* ==== /STD:SCRIPT ==== */
 </script>
 <script>
@@ -2270,47 +2210,6 @@ function stdQuiz(items, wrapId, scoreId) {
   $("shuffle").addEventListener("click", () => { seed = (seed * 7 + 3) % 997; draw(); }); draw();
 })();
 
-stdQuiz([
-  { q: "¿Por qué conviene intercalar instrucciones de varios bloques básicos?",
-    opts: ["Porque un bloque básico no puede tener más de cuatro instrucciones", "Porque dentro de un bloque las instrucciones son pocas y suelen depender entre sí, y las de bloques distintos tienen más probabilidad de ser independientes", "Porque así se eliminan las dependencias de control", "Porque el hardware solo puede ejecutar un bloque por vez"], correct: 1,
-    exp: "Un bloque básico tiene una sola entrada y una sola salida, pocas instrucciones y casi siempre una cadena de dependencias verdaderas. Cruzar bloques expone más paralelismo, pero introduce dependencias de control que hay que resolver con predicción y especulación." },
-  { q: "En Tomasulo, una ADDD que escribe F6 se emite cuando una DIVD anterior todavía no leyó F6 en la unidad funcional. ¿Por qué no hay riesgo EDL?",
-    opts: ["Porque la ADDD espera a que la DIVD termine", "Porque la DIVD copió el valor de F6 en su estación de reserva al emitirse", "Porque el CDB transmite un resultado por ciclo", "Porque el ROB reordena las escrituras"], correct: 1,
-    exp: "Al emitir, cada operando disponible se copia al campo V de la estación. Después, que otra instrucción escriba F6 ya no afecta a la DIVD." },
-  { q: "Con ROB, una instrucción posterior a la que causó la excepción ya terminó de ejecutar. ¿Qué pasa con su resultado?",
-    opts: ["Ya escribió el registro y hay que deshacerlo", "Nunca hizo commit: se descarta al vaciar el ROB", "Se escribe igual porque ya terminó", "Se reejecuta antes de atender la excepción"], correct: 1,
-    exp: "Con el ROB solo se escribe el banco de registros en commit, en orden. La excepción se reconoce cuando su entrada llega a la cabecera; lo que está detrás se descarta." },
-  { q: "¿Qué hace software pipelining que loop unrolling no?",
-    opts: ["Reduce la cantidad de saltos", "Elimina las paradas por datos sin agrandar el cuerpo del bucle, mezclando instrucciones de iteraciones distintas", "Usa muchos más registros", "Elimina el prólogo y el epílogo"], correct: 1,
-    exp: "Cada vuelta del bucle nuevo ejecuta el sw de una iteración, el add de la siguiente y el lw de la posterior. Mantiene los saltos y necesita prólogo y epílogo, pero no multiplica el código ni los registros." },
-  { q: "En list scheduling, ¿qué prioridad recibe cada instrucción?",
-    opts: ["Su posición en el código original", "La longitud, en ciclos, del camino más largo desde ella hasta el final del bloque", "La cantidad de registros que usa", "Su latencia individual, sin considerar sus sucesoras"], correct: 1,
-    exp: "La prioridad es el camino crítico: una instrucción con un camino largo por delante alarga todo el bloque si se retrasa. Por eso, en el bucle con unrolling, los lw se ubican primero." },
-  { q: "Al aplicar unrolling ×4 sin renombrar (todas las copias usan t0), ¿por qué el compilador no puede intercalar las copias?",
-    opts: ["Porque las copias tienen dependencias verdaderas entre sí", "Porque el lw de una copia pisaría el t0 que la copia anterior todavía no terminó de usar (antidependencia)", "Porque los sw de distintas copias escriben la misma dirección", "Porque queda un solo salto"], correct: 1,
-    exp: "Entre copias no fluye ningún dato: el vínculo es la reutilización del nombre del registro (dependencias EDL y EDE). El renombrado las elimina y deja cuatro cadenas independientes." },
-  { q: "En el bucle planificado, el sw que originalmente usaba desplazamiento 0 pasa a usar −4. ¿Por qué?",
-    opts: ["Porque ahora guarda otro elemento", "Porque se ubicó después del addi que avanza a0 en 4 bytes, y el desplazamiento compensa ese cambio", "Porque RISC-V exige desplazamientos negativos", "Porque el vector se recorre hacia atrás"], correct: 1,
-    exp: "Mover un acceso a memoria a través de la instrucción que modifica su registro base obliga a corregir el desplazamiento para que siga apuntando a la misma dirección." },
-  { q: "¿Cuál es una desventaja de la planificación estática frente a la dinámica?",
-    opts: ["Necesita más hardware y consume más", "No conoce lo que pasa en ejecución, como un fallo de caché, y el código optimizado para un procesador puede rendir mal en otro", "Termina las instrucciones fuera de orden", "No puede usar loop unrolling"], correct: 1,
-    exp: "El compilador decide con lo que ve en el código. La dinámica se adapta a la ejecución real, pero paga en área, consumo y complejidad." },
-  { q: "En Tomasulo, ¿qué elimina los riesgos EDL y EDE?",
-    opts: ["El Common Data Bus", "El renombrado de registros con las etiquetas de las estaciones de reserva", "El ROB", "Emitir en orden"], correct: 1,
-    exp: "Al emitir, cada operando se copia o se reemplaza por la etiqueta de la estación que lo va a producir, y el registro destino apunta a la estación nueva. Así una escritura posterior no pisa un valor que alguien todavía necesita." },
-  { q: "En un VLIW, ¿qué pasa si el compilador no encuentra operaciones independientes para un campo?",
-    opts: ["El hardware lo llena en ejecución", "Se rellena con NOP, lo que baja la densidad de código", "La instrucción se divide en dos", "Se detiene el pipeline"], correct: 1,
-    exp: "Todo el paralelismo lo encuentra el compilador. Los campos que no puede llenar quedan con NOP: el código ocupa más y el hardware sigue siendo simple." },
-  { q: "¿Qué modelo de multithreading llena también las vías vacías dentro de un mismo ciclo?",
-    opts: ["Grano fino", "Grano grueso", "SMT", "Ninguno"], correct: 2,
-    exp: "Grano fino y grueso eliminan ciclos vacíos completos (desperdicio vertical). SMT mezcla instrucciones de varios hilos en el mismo ciclo y ataca también el desperdicio horizontal." },
-  { q: "En Tomasulo con ROB, un salto mal predicho llega a la cabecera del ROB. Detrás hay instrucciones que ya terminaron de ejecutar. ¿Qué pasa con ellas?",
-    opts: ["Hacen commit igual, porque ya terminaron", "Se borran del ROB junto con las etiquetas, las estaciones y los buffers, sin haber tocado registros ni memoria", "Hay que restaurar los registros que escribieron", "Se reejecutan por el camino correcto sin vaciar nada"], correct: 1,
-    exp: "En la etapa de escritura los resultados van al ROB, no al banco de registros: solo el commit, en orden, modifica el estado. Todo lo que está detrás del salto es del camino equivocado y se descarta sin dejar rastro." },
-  { q: "¿Cuántas operaciones de 16 bits hace en paralelo una instrucción SSE?",
-    opts: ["4", "8", "16", "32"], correct: 1,
-    exp: "SSE usa registros XMM de 128 bits: 128 / 16 = 8 operaciones de 16 bits (o 16 de 8 bits, o 4 de 32). Las extensiones multimedia parten un registro en subcampos y operan sobre todos con una sola instrucción." }
-]);
 
 </script>
 </body>

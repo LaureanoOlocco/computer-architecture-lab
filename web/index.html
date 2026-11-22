@@ -286,7 +286,7 @@
       <article class="card rend" id="p-rend">
         <span class="tag">Guía interactiva</span>
         <h2><a href="rendimiento.html">Rendimiento y consumo</a></h2>
-        <p class="desc">Unidad 1: tiempo de CPU y CPI, MIPS, benchmarks, ley de Amdahl, potencia y energía, y costo del chip, con calculadoras interactivas y quiz.</p>
+        <p class="desc">Unidad 1: tiempo de CPU y CPI, MIPS, benchmarks, ley de Amdahl, potencia y energía, y costo del chip, con calculadoras interactivas.</p>
         <h3>Contenido</h3>
         <ul class="toc">
           <li><a href="rendimiento.html#s-arquitectura"><span class="n">1.1–1.3</span>Arquitectura, microarquitectura y niveles</a></li>
@@ -301,7 +301,6 @@
           <li><a href="rendimiento.html#s-amdahl"><span class="n">1.8.6</span>Ley de Amdahl</a></li>
           <li><a href="rendimiento.html#s-heterogeneos"><span class="n">1.8.7–1.8.8</span>Multicore heterogéneo y Pollack</a></li>
           <li><a href="rendimiento.html#s-costo"><span class="n">1.8.9</span>Costo del circuito integrado</a></li>
-          <li><a href="rendimiento.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
         </ul>
         <a class="open" href="rendimiento.html">Abrir la guía →</a>
       </article>
@@ -327,8 +326,6 @@
           <li><a href="pipeline.html#s-pred-hibrido"><span class="n">3.10</span>Dinámica: híbrido y juez</a></li>
           <li><a href="pipeline.html#s-pred-fallos"><span class="n">3.10.1–4</span>Fallos de predicción y recuperación</a></li>
           <li><a href="pipeline.html#s-excepciones"><span class="n">2.5</span>Excepciones precisas en el pipeline</a></li>
-          <li><a href="pipeline.html#s-pred-quiz"><span class="n">✓</span>Repaso de predicción de saltos</a></li>
-          <li><a href="pipeline.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
         </ul>
         <a class="open" href="pipeline.html">Abrir la guía →</a>
       </article>
@@ -346,11 +343,12 @@
           <li><a href="paralelismo.html#s-loop"><span class="n">3.5.3</span>Loop unrolling</a></li>
           <li><a href="paralelismo.html#s-swp"><span class="n">3.5.5</span>Software pipelining</a></li>
           <li><a href="paralelismo.html#s-tomasulo"><span class="n">3.6</span>Algoritmo de Tomasulo</a></li>
+          <li><a href="paralelismo.html#s-tomasulo-renombrado"><span class="n">↳</span>Renombrado de registros</a></li>
+          <li><a href="paralelismo.html#s-tomasulo-ejemplo"><span class="n">↳</span>Ejemplo de Tomasulo ciclo a ciclo</a></li>
           <li><a href="paralelismo.html#s-rob"><span class="n">3.11</span>Especulación: Tomasulo con ROB</a></li>
           <li><a href="paralelismo.html#s-vliw"><span class="n">4.1–4.3</span>Lanzamiento múltiple: superescalar y VLIW</a></li>
           <li><a href="paralelismo.html#s-mt"><span class="n">4.5–4.14</span>Límites del ILP y multithreading</a></li>
           <li><a href="paralelismo.html#s-dlp"><span class="n">7</span>Paralelismo de datos (DLP)</a></li>
-          <li><a href="paralelismo.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
         </ul>
         <a class="open" href="paralelismo.html">Abrir la guía →</a>
       </article>
@@ -363,8 +361,8 @@
         <ul class="feats">
           <li>Elegir uno de los 7 programas de ejemplo o cargar tu propio <code>.s</code>.</li>
           <li>Editar el código y las latencias de cada unidad funcional.</li>
-          <li>Avanzar paso a paso, de a varios ciclos o hasta el final.</li>
-          <li>Ver el diagrama de estaciones, la tabla Issue / Exe / Write Back y los registros ocupados.</li>
+          <li>Avanzar o retroceder a cualquier ciclo y leer qué instrucciones se emitieron, ejecutaron o escribieron su resultado.</li>
+          <li>Ver el diagrama de estaciones, la tabla Issue / Exe / Write Back y qué estación va a escribir cada registro (Qi).</li>
         </ul>
         <a class="open" href="tomasulo.html">Abrir el simulador →</a>
       </article>
@@ -374,7 +372,7 @@
       <article class="card mem" id="p-mem">
         <span class="tag">Guía interactiva</span>
         <h2><a href="cache.html">Jerarquía de memoria y caché</a></h2>
-        <p class="desc">Toda la Unidad 5: emplazamiento, políticas, rendimiento, caché con memoria virtual y memoria principal, con simulador de caché y quiz.</p>
+        <p class="desc">Toda la Unidad 5: emplazamiento, políticas, rendimiento, caché con memoria virtual y memoria principal, con simulador de caché.</p>
         <h3>Contenido</h3>
         <ul class="toc">
           <li><a href="cache.html#s-fundamentos"><span class="n">5.1–5.2</span>Jerarquía y terminología</a></li>
@@ -391,7 +389,6 @@
           <li><a href="cache.html#s-penalizacion"><span class="n">5.17–5.19</span>Reducir la penalización</a></li>
           <li><a href="cache.html#s-virtual"><span class="n">5.19.4–7</span>Caché y memoria virtual</a></li>
           <li><a href="cache.html#s-principal"><span class="n">5.20</span>Memoria principal</a></li>
-          <li><a href="cache.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
         </ul>
         <a class="open" href="cache.html">Abrir la guía →</a>
       </article>
@@ -399,7 +396,7 @@
       <article class="card coh" id="p-coh">
         <span class="tag">Guía interactiva</span>
         <h2><a href="coherencia.html">Coherencia de caché</a></h2>
-        <p class="desc">Unidad 6: cómo varias cachés mantienen coherente un mismo dato, espiando el bus (dos estados, MSI y MESI, con diagrama de estados) o con un directorio, qué orden garantiza la consistencia de memoria y cómo se sincroniza con cerrojos atómicos, con simuladores y quiz.</p>
+        <p class="desc">Unidad 6: cómo varias cachés mantienen coherente un mismo dato, espiando el bus (dos estados, MSI y MESI, con diagrama de estados) o con un directorio, qué orden garantiza la consistencia de memoria y cómo se sincroniza con cerrojos atómicos, con simuladores.</p>
         <h3>Contenido</h3>
         <ul class="toc">
           <li><a href="coherencia.html#s-problema"><span class="n">1</span>Copias que se desincronizan</a></li>
@@ -411,7 +408,6 @@
           <li><a href="coherencia.html#s-directorio"><span class="n">7</span>Directorios: por qué no broadcast y cómo funcionan</a></li>
           <li><a href="coherencia.html#s-consistencia"><span class="n">8</span>Consistencia de memoria</a></li>
           <li><a href="coherencia.html#s-sincronizacion"><span class="n">9</span>Sincronización y cerrojos</a></li>
-          <li><a href="coherencia.html#s-quiz"><span class="n">✓</span>Quiz de repaso</a></li>
         </ul>
         <a class="open" href="coherencia.html">Abrir la guía →</a>
       </article>

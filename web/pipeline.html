@@ -6,7 +6,7 @@
 <title>Segmentación y riesgos | Computer Architecture Lab</title>
 <meta
   name="description"
-  content="Del monociclo al pipeline: cómo se solapan las etapas, qué riesgos lo frenan, cómo se predicen los saltos y cómo se mantienen las excepciones precisas. Un recorrido continuo con simuladores y autoevaluación."
+  content="Del monociclo al pipeline: cómo se solapan las etapas, qué riesgos lo frenan, cómo se predicen los saltos y cómo se mantienen las excepciones precisas. Un recorrido continuo con simuladores."
 />
 <script>
   // Aplica el tema guardado/del sistema antes del render para evitar parpadeo.
@@ -175,7 +175,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v1 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v2 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
@@ -260,21 +260,6 @@
   .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .stat.ok .n{ color:var(--ok); }
   .stat.err .n{ color:var(--err); }
-
-  /* Quiz de repaso (lo arma stdQuiz() a partir de un array) */
-  .quiz-item{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
-  .quiz-item p.q{ font-weight:600; margin:0 0 12px; font-size:14.5px; }
-  .quiz-item .opts{ display:flex; flex-direction:column; gap:8px; }
-  .quiz-item label{
-    display:flex; gap:10px; align-items:flex-start; background:var(--bg-panel-2); border:1px solid var(--line);
-    padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px;
-  }
-  .quiz-item label:hover{ border-color:var(--muted); }
-  .quiz-item label input{ margin-top:3px; }
-  .quiz-item .fb{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
-  .quiz-item .fb.ok{ background:var(--ok-soft); border:1px solid var(--ok); color:var(--ok); display:block; }
-  .quiz-item .fb.bad{ background:var(--err-soft); border:1px solid var(--err); color:var(--err); display:block; }
-  .quiz-score{ font-size:14px; color:var(--muted); margin-top:6px; }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
@@ -634,10 +619,8 @@
         <a href="#s-pred-hibrido">3.10 Híbrido: el juez</a>
         <a href="#s-pred-fallos">3.10.1 Fallos de predicción</a>
       </li>
-      <li class="grp"><p class="grp-title">Excepciones y repaso</p>
+      <li class="grp"><p class="grp-title">Excepciones</p>
         <a href="#s-excepciones">2.5 Excepciones precisas en el pipeline</a>
-        <a href="#s-pred-quiz">✓ Repaso de predicción</a>
-        <a href="#s-quiz">✓ Quiz de repaso</a>
       </li>
     </ol>
   </nav>
@@ -1644,25 +1627,11 @@
       <p class="src">Fuente: apuntes, secciones 2.5 y 2.5.1.</p>
     </section>
 
-    <section class="block" id="s-pred-quiz">
-      <h2><span class="num">✓</span> Repaso de predicción de saltos</h2>
-      <p class="sub">Ocho preguntas sobre predicción de saltos. Elegí una opción por pregunta.</p>
-      <div id="predQuizWrap"></div>
-      <p class="quiz-score" id="predQuizScore"></p>
-    </section>
-
-    <section class="block" id="s-quiz">
-      <h2><span class="num">✓</span> Quiz de repaso</h2>
-      <p class="sub">Seis preguntas sobre segmentación, riesgos y excepciones. Elegí una opción por pregunta.</p>
-      <div id="quizWrap"></div>
-      <p class="quiz-score" id="quizScore"></p>
-    </section>
-
     <footer class="pagefoot">Basado en los apuntes teóricos no oficiales de Arquitectura de Computadoras (FCEFyN, UNC), unidades 2 a 4 y el anexo de paralelismo de datos. Las simulaciones son modelos didácticos simplificados. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
   </main>
 </div>
 <script>
-/* ==== STD:SCRIPT v1 ==== (tema, scroll-spy del nav lateral y motor del quiz) */
+/* ==== STD:SCRIPT v2 ==== (tema y scroll-spy del nav lateral) */
 (function () {
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
@@ -1703,41 +1672,6 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
-
-// stdQuiz([{q, opts:[...], correct:<índice>, exp}], 'quizWrap', 'quizScore')
-function stdQuiz(items, wrapId, scoreId) {
-  var wrap = document.getElementById(wrapId || 'quizWrap');
-  var scoreEl = document.getElementById(scoreId || 'quizScore');
-  if (!wrap) return;
-  function score() {
-    var c = 0, a = 0;
-    wrap.querySelectorAll('.quiz-item').forEach(function (div) {
-      if (div.dataset.answered) { a++; if (div.dataset.right === '1') c++; }
-    });
-    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + c + ' / ' + a + ' respondidas (de ' + items.length + ' preguntas)';
-  }
-  items.forEach(function (item, qi) {
-    var div = document.createElement('div');
-    div.className = 'quiz-item';
-    div.innerHTML = '<p class="q">' + (qi + 1) + '. ' + item.q + '</p><div class="opts">'
-      + item.opts.map(function (o, oi) {
-        return '<label><input type="radio" name="' + wrap.id + '-q' + qi + '" value="' + oi + '"><span>' + o + '</span></label>';
-      }).join('') + '</div><div class="fb" aria-live="polite"></div>';
-    wrap.appendChild(div);
-    div.querySelectorAll('input').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var right = parseInt(inp.value, 10) === item.correct;
-        div.dataset.answered = '1';
-        div.dataset.right = right ? '1' : '0';
-        var fb = div.querySelector('.fb');
-        fb.className = 'fb ' + (right ? 'ok' : 'bad');
-        fb.textContent = (right ? '✓ Correcto. ' : '✗ No es correcto. ') + item.exp;
-        score();
-      });
-    });
-  });
-  score();
-}
 /* ==== /STD:SCRIPT ==== */
 </script>
 <script>
@@ -2634,16 +2568,6 @@ judgeRender();
   fields(); draw();
 })();
 
-stdQuiz([
-  { q: '¿Por qué un pipeline necesita predecir los saltos condicionales?', opts: ['Porque la dirección destino nunca se puede calcular', 'Porque en IF todavía no se sabe si el salto se toma ni a dónde va, y esperar costaría ciclos en cada salto', 'Porque los saltos se ejecutan fuera de orden', 'Porque la caché de instrucciones no guarda saltos'], correct: 1, exp: 'En el DLX base la condición y el destino se calculan en EX y el PC se carga en MEM: esperar cuesta 3 ciclos por salto (1 si se resuelve en ID). Con un salto cada 7–8 instrucciones, según el apunte, eso es carísimo.' },
-  { q: '¿Qué hace la predicción estática "por dirección"?', opts: ['Predice tomados los saltos hacia atrás y no tomados los saltos hacia adelante', 'Predice según la dirección destino guardada en la BTAC', 'Predice según los bits bajos de la dirección del salto', 'Predice siempre tomado'], correct: 0, exp: 'Los saltos hacia atrás suelen cerrar bucles y se repiten; los hacia adelante suelen ser if-then-else. Funciona bien con muchos bucles y mal con mucho if-then-else.' },
-  { q: '¿Qué ventaja tiene el contador saturado de 2 bits sobre un predictor de 1 bit?', opts: ['Predice también la dirección destino', 'Desde un estado fuerte necesita dos resultados seguidos distintos para cambiar de predicción, así una excepción aislada no la arruina', 'Ocupa menos memoria', 'Nunca falla en un bucle'], correct: 1, exp: 'Es la histéresis: en bucles anidados el de 1 bit falla dos veces por cada vuelta del interno (al salir y al reentrar); el de 2 bits, que quedó en un estado fuerte, tolera la salida aislada y falla la mitad.' },
-  { q: 'En un predictor local con m bits de historia, ¿qué indexa la tabla de contadores?', opts: ['Los últimos m resultados de todos los saltos del programa', 'Los últimos m resultados de ese mismo salto', 'Los m bits bajos de la dirección destino', 'El número de iteración del bucle'], correct: 1, exp: 'Cada instrucción de salto tiene su propio registro de historia; ese patrón elige uno de los 2^m contadores.' },
-  { q: '¿Qué captura un predictor global que uno local no puede ver?', opts: ['Los bucles largos', 'La correlación entre saltos distintos, porque el GHR es compartido por todos', 'La dirección destino del salto', 'Los fallos de la caché'], correct: 1, exp: 'El GHR se actualiza con cada salto que se resuelve, sin importar cuál. Cada salto elige su contador según lo que hicieron los últimos saltos del programa, así b2 puede aprender qué hace después de que b1 se tomó.' },
-  { q: 'En un predictor de dos niveles (2,2) con 4K entradas, ¿cuántos bits de predicción hacen falta?', opts: ['8 Kbits', '16 Kbits', '32 Kbits', '64 Kbits'], correct: 2, exp: 'Cada entrada tiene 2^m = 4 contadores de n = 2 bits: 4 × 2 × 4K = 32 Kbits. Los 2 bits de historia global eligen cuál de los 4 contadores se usa.' },
-  { q: 'En el predictor híbrido, ¿cuándo se actualiza el contador del juez?', opts: ['En cada salto', 'Solo cuando P1 y P2 discreparon: sube si acertó P2 y baja si acertó P1', 'Solo cuando ambos fallan', 'Cuando cambia de proceso'], correct: 1, exp: 'Si ambos aciertan o ambos fallan no hay evidencia de cuál es mejor, así que el juez no se mueve.' },
-  { q: 'Según las mediciones de SPEC citadas, ¿en qué tipo de código el híbrido elige más seguido el predictor global?', opts: ['En código de punto flotante', 'En código con enteros (casi un 40% de las veces)', 'En ambos por igual', 'En ninguno: siempre elige el local'], correct: 1, exp: 'El código entero tiene muchas ramas de control entrelazadas que se benefician de la correlación; el numérico, con bucles aislados, se predice mejor con historia local (menos del 15%).' },
-], "predQuizWrap", "predQuizScore");
 
   document.querySelector('[data-pred-action="pred-action-0"]').addEventListener("click", function () { fsmStep(1); });
   document.querySelector('[data-pred-action="pred-action-1"]').addEventListener("click", function () { fsmStep(0); });
@@ -2674,26 +2598,6 @@ stdQuiz([
   document.querySelector('[data-pred-action="pred-action-26"]').addEventListener("click", function () { judgeStep('none'); });
   document.querySelector('[data-pred-action="pred-action-27"]').addEventListener("click", function () { judgeReset(); });
 })();
-stdQuiz([
-  { q: "En una implementación monociclo, ¿cuánto dura el ciclo de reloj?",
-    opts: ["Lo que dura la etapa más lenta", "Lo que dura la instrucción más lenta", "Lo que dura la instrucción promedio", "Un valor fijo independiente de las instrucciones"], correct: 1,
-    exp: "Toda la instrucción entra en un ciclo, así que el ciclo tiene que alcanzar para la más lenta (45 ns en el ejemplo). Las instrucciones cortas desperdician el resto." },
-  { q: "En el ejemplo de los apuntes, un lw tarda 45 ns en monociclo y 50 ns en multiciclo. ¿Por qué tarda más?",
-    opts: ["Porque el multiciclo no puede usar la memoria de datos", "Porque cada etapa ocupa un ciclo de 10 ns y las etapas rápidas (ID, 5 ns) desperdician parte de su ciclo", "Porque el multiciclo agrega una etapa extra", "Porque el CPI del multiciclo es 1"], correct: 1,
-    exp: "El ciclo del multiciclo lo fija la etapa más lenta (10 ns). ID dura 5 ns pero ocupa un ciclo entero, así que 5 etapas × 10 ns = 50 ns." },
-  { q: "100 instrucciones, ciclo de 10 ns, pipeline de 5 etapas ideal. ¿Tiempo total?",
-    opts: ["1000 ns", "1040 ns", "4600 ns", "5000 ns"], correct: 1,
-    exp: "Segmentado = T × (N + k − 1) = 10 × (100 + 4) = 1040 ns: k − 1 ciclos para llenar el pipeline y después termina una instrucción por ciclo." },
-  { q: "¿Cuándo es precisa una excepción?",
-    opts: ["Cuando se atiende en el mismo ciclo en que se detecta", "Cuando las instrucciones anteriores terminaron y la que la causó y las siguientes se comportan como si no hubieran empezado", "Cuando solo una instrucción del pipeline genera excepción", "Cuando la detecta la etapa MEM"], correct: 1,
-    exp: "Es la definición: el estado arquitectónico refleja exactamente todo lo anterior y nada de lo posterior, así el SO la resuelve y se reanuda desde el EPC." },
-  { q: "En el pipeline en orden con vector de estado, ¿cuándo se atiende una excepción marcada?",
-    opts: ["Apenas se detecta", "Cuando la instrucción entra a WB", "Cuando el pipeline se vacía", "Cuando la instrucción llega a EX"], correct: 1,
-    exp: "Se marca el bit de la etapa y se anulan sus escrituras, pero se atiende al entrar a WB. Así se atienden en orden de programa aunque se hayan detectado fuera de orden." },
-  { q: "LW r1,0(r2) seguida de SUB r4,r1,r5, con cortocircuito. ¿Qué pasa?",
-    opts: ["Nada: el cortocircuito resuelve todos los LDE", "Hace falta una burbuja: el dato sale de MEM y la SUB lo necesita en EX", "Es un riesgo EDL", "Es un riesgo estructural"], correct: 1,
-    exp: "Es el caso load-use: el dato del load recién está disponible al final de MEM, un ciclo tarde para el EX de la siguiente. La unidad de detección de riesgos, en ID, inserta una burbuja." }
-]);
 
 </script>
 </body>

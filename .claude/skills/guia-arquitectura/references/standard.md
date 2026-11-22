@@ -1,4 +1,4 @@
-# Estándar de guías — v1
+# Estándar de guías — v2
 
 Fuente de verdad: `assets/guide-template.html`. Este documento explica *por qué* es
 así y qué hacer en los casos que el template no muestra. Si algo acá contradice al
@@ -30,7 +30,7 @@ template, gana el template (y hay que corregir este archivo).
                       p.kicker "Arquitectura de Computadoras — <unidad/tema>"
                       h1, p.lede, [div.hero opcional]
         div.shell     nav.side#sidenav  (div.brand + ol > li.grp > p.grp-title + a…)
-                      main#main         section.block#s-* …, section#s-quiz,
+                      main#main         section.block#s-* …,
                                         footer.pagefoot (dentro de main)
         <script> STD:SCRIPT </script>
         <script> PAGE:SCRIPT </script>
@@ -42,7 +42,7 @@ sección desde el home, ni leer de corrido. En celular el nav queda arriba del c
 
 ## 2. Bloques STD
 
-Los bloques entre `/* ==== STD:X v1 ==== */` y `/* ==== /STD:X ==== */` son copias
+Los bloques entre `/* ==== STD:X vN ==== */` y `/* ==== /STD:X ==== */` son copias
 exactas del template. `check_guide.py check` los compara y `check_guide.py sync`
 los reescribe. Así, mejorar el estándar = editar el template + `sync` en cada página.
 
@@ -84,15 +84,12 @@ revisarla en claro y oscuro.
 - `<h2><span class="num">N</span> Título</h2>`. `N` es:
   - el número del programa de la materia si existe (`5.3`, `5.12–5.14`);
   - si no, un ordinal simple (`1`, `2`, …);
-  - `↳` para un simulador que cuelga de la sección anterior;
-  - `✓` para el quiz.
+  - `↳` para un simulador que cuelga de la sección anterior.
 - `p.sub` inmediatamente debajo: una oración con la pregunta que responde la sección.
 - Orden interno sugerido: teoría (tarjetas / panel) → regla o fórmula → widget →
   nota "fijate que…". Una sección sin widget está bien; un widget sin explicación no.
 - Cada sección de nivel superior va en el nav, y el nav se agrupa en `li.grp`
   con `p.grp-title` (3–6 grupos). Las sub-anclas pueden ir en el nav con `↳ `.
-- El quiz (`#s-quiz`) cierra la guía: 5–10 preguntas que crucen toda la página,
-  cada una con `exp` que explique *por qué*, no solo la respuesta.
 
 ## 5. Componentes (STD:COMPONENTS)
 
@@ -107,7 +104,6 @@ revisarla en claro y oscuro.
 | `div.sim` | contenedor de todo widget: `.cfg` (grilla de `label`+`select`), `.actions` (botones), `.msg[.ok/.err]` (estado, con `aria-live`) |
 | `button.btn`, `button.btn.ghost`, `.ghost.sel` | primario, secundario, seleccionado |
 | `div.stat-row > div.stat[.ok/.err] > .n + .l` | contadores (aciertos, fallos…) |
-| `stdQuiz(items)` + `#quizWrap`/`#quizScore` | quiz; `items = [{q, opts, correct, exp}]` |
 
 Antes de inventar una clase nueva, revisar si una de estas alcanza. Si un patrón
 nuevo aparece en dos páginas, es candidato a componente (§10).

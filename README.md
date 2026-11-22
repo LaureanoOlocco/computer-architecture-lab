@@ -9,12 +9,12 @@ estudiar tocando: todo corre en el navegador y se despliega en **GitHub Pages**.
 | --- | --- |
 | [Inicio](web/index.html) | Índice del sitio: una tarjeta por página con enlaces directos a cada sección. |
 | [Coloquio](web/coloquio.html) | Modalidad del coloquio y una lista de posibles temas recopilada, no oficial (marcando los que más salen), cada uno con resumen y enlace a la sección donde se desarrolla. |
-| [Rendimiento y consumo](web/rendimiento.html) | Unidad 1: escalado tecnológico, potencia y energía (power wall, técnicas power aware), tiempo de CPU, CPI y MIPS, benchmarks, ley de Amdahl, multicore heterogéneo y costo del chip, con calculadoras y quiz. |
-| [Segmentación y riesgos](web/pipeline.html) | Monociclo y multiciclo, pipeline y rendimiento, riesgos estructurales y de datos, cortocircuito y load-use, predicción de saltos (estática, contadores, historia local y global, híbridos), excepciones precisas en orden y quizzes. |
-| [Paralelismo y ejecución avanzada](web/paralelismo.html) | Dependencias, planificación estática y dinámica, unrolling y software pipelining, Tomasulo, especulación y excepciones precisas con ROB, superescalares/VLIW, multithreading y paralelismo de datos, con simuladores y quiz. |
+| [Rendimiento y consumo](web/rendimiento.html) | Unidad 1: escalado tecnológico, potencia y energía (power wall, técnicas power aware), tiempo de CPU, CPI y MIPS, benchmarks, ley de Amdahl, multicore heterogéneo y costo del chip, con calculadoras. |
+| [Segmentación y riesgos](web/pipeline.html) | Monociclo y multiciclo, pipeline y rendimiento, riesgos estructurales y de datos, cortocircuito y load-use, predicción de saltos (estática, contadores, historia local y global, híbridos) y excepciones precisas en orden. |
+| [Paralelismo y ejecución avanzada](web/paralelismo.html) | Dependencias, planificación estática y dinámica, unrolling y software pipelining, renombrado en Tomasulo con un ejemplo interactivo, especulación y excepciones precisas con ROB, superescalares/VLIW, multithreading y paralelismo de datos. |
 | [Simulador de Tomasulo](web/tomasulo.html) | Planificación dinámica fuera de orden, ciclo a ciclo (Issue → Execute → Write Back). |
-| [Coherencia de caché](web/coherencia.html) | Unidad 6: snoopy (dos estados, MSI, MESI, con diagrama de estados y saturación del bus) y coherencia con directorio (red de cuatro nodos, mensajes y sobrecarga), más consistencia de memoria y sincronización (primitivas atómicas, LL/SC, spin locks), con simuladores y quiz. |
-| [Jerarquía de memoria y caché](web/cache.html) | Unidad 5 completa: emplazamiento directo / N-way / totalmente asociativo, simulador de caché con caché de víctima, simulador de tipos de fallo (las 3 C), políticas, rendimiento, caché y memoria virtual (física, parcial y total) y memoria principal, con quiz. |
+| [Coherencia de caché](web/coherencia.html) | Unidad 6: snoopy (dos estados, MSI, MESI, con diagrama de estados y saturación del bus) y coherencia con directorio (red de cuatro nodos, mensajes y sobrecarga), más consistencia de memoria y sincronización (primitivas atómicas, LL/SC, spin locks), con simuladores. |
+| [Jerarquía de memoria y caché](web/cache.html) | Unidad 5 completa: emplazamiento directo / N-way / totalmente asociativo, simulador de caché con caché de víctima, simulador de tipos de fallo (las 3 C), políticas, rendimiento, caché y memoria virtual (física, parcial y total) y memoria principal. |
 
 ## Simulador de Tomasulo
 
@@ -27,11 +27,11 @@ replicando ciclo a ciclo el comportamiento del original.
 - **Selector de ejemplos**: los programas `.s` incluidos se eligen desde un
   desplegable. También se puede cargar un archivo `.s` propio o editar el código.
 - **Latencias configurables** por unidad funcional.
-- **Controles**: paso a paso (1 ciclo), multi-paso configurable, ejecutar todo,
-  reiniciar.
+- **Controles**: avanzá o retrocedé un ciclo, saltá al que te interesa o ejecutá
+  hasta el final. Cada ciclo tiene una explicación de lo que pasó.
 - **Diagrama en Canvas** con el estado de cada instrucción en el pipeline.
-- **Tabla de tiempos** accesible (Issue / Exe / Write Back) y lista de registros
-  ocupados — alternativa textual al canvas para lectores de pantalla.
+- **Tablas de tiempos y registros**: consultá Issue / Exe / Write Back y el campo
+  Qi de cada registro usado para ver qué estación va a escribirlo.
 
 ### Fidelidad del motor
 
@@ -86,7 +86,7 @@ web/                 # sitio (TypeScript + Vite, multi-page)
   rendimiento.html   # guía interactiva de rendimiento, potencia y costo: unidad 1 (standalone)
   coloquio.html      # modalidad del coloquio y temas frecuentes, con enlaces a cada guía (standalone)
   src/engine/        # port del motor (mainLogic.ts, parseFile.ts)
-  src/               # UI del simulador: main.ts, diagram.ts, examples.ts, style.css
+  src/               # UI del simulador: main.ts, diagram.ts, narration.ts, examples.ts, style.css
   public/asm/        # corpus de ejemplos .s (assets estáticos)
   test/              # test de fidelidad vs golden de Java
 reference-java/      # app original Java Swing (referencia, no se ejecuta en web)
@@ -100,7 +100,7 @@ inicio (`index.html`).
 ## Agregar temas
 
 Las guías siguen un estándar común (header, índice lateral, secciones numeradas,
-componentes, quiz y tema claro/oscuro) definido en la skill de Claude Code del repo,
+componentes y tema claro/oscuro) definido en la skill de Claude Code del repo,
 [`.claude/skills/guia-arquitectura/`](.claude/skills/guia-arquitectura/):
 
 - `assets/guide-template.html`: template de una guía nueva (fuente de verdad del estándar).

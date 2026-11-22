@@ -48,7 +48,7 @@ Para agregar una guía o una sección nueva, o para llevar una página al format
 común, usar la skill del repo **`guia-arquitectura`**
 (`.claude/skills/guia-arquitectura/`). Ahí están el template
 (`assets/guide-template.html`, fuente de verdad del estándar: header, nav lateral,
-secciones `s-*` numeradas, componentes, quiz, tokens), el porqué de cada regla
+secciones `s-*` numeradas, componentes, tokens), el porqué de cada regla
 (`references/standard.md`) y el validador:
 
 ```bash

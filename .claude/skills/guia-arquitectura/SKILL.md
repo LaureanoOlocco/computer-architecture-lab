@@ -1,6 +1,6 @@
 ---
 name: guia-arquitectura
-description: Agrega temas nuevos al sitio Computer Architecture Lab (guías interactivas de arquitectura de computadoras en web/*.html) y aplica el estándar de páginas (header común, nav lateral, secciones numeradas, componentes, quiz, tema claro/oscuro, registro en vite y en el home). Usar siempre que en este repo se pida sumar una guía o un tema nuevo (pipeline, TLB, coherencia, memoria virtual, etc.), agregar una sección o simulador a una guía existente, portar un HTML externo o unos apuntes como página del sitio, o "aplicar el estándar"/unificar/migrar el formato de predictores.html, cache.html, tomasulo.html o cualquier página, aunque el pedido no diga "estándar" ni "template".
+description: Agrega temas nuevos al sitio Computer Architecture Lab (guías interactivas de arquitectura de computadoras en web/*.html) y aplica el estándar de páginas (header común, nav lateral, secciones numeradas, componentes, tema claro/oscuro, registro en vite y en el home). Usar siempre que en este repo se pida sumar una guía o un tema nuevo (pipeline, TLB, coherencia, memoria virtual, etc.), agregar una sección o simulador a una guía existente, portar un HTML externo o unos apuntes como página del sitio, o "aplicar el estándar"/unificar/migrar el formato de predictores.html, cache.html, tomasulo.html o cualquier página, aunque el pedido no diga "estándar" ni "template".
 ---
 
 # Guías del Computer Architecture Lab
@@ -56,10 +56,9 @@ que es un agregado propio.
 4. Widgets: CSS en `PAGE` bajo la clase de la sección, ids con prefijo, JS en un IIFE
    por widget en `PAGE:SCRIPT` (§6). Colores solo vía tokens; los propios del tema van
    en `PAGE:TOKENS` con par claro/oscuro.
-5. Quiz final con `stdQuiz([...])`, 5–10 preguntas con explicación.
-6. Registrarla (§7): `web/vite.config.ts`, tarjeta en `web/index.html` con un link por
+5. Registrarla (§7): `web/vite.config.ts`, tarjeta en `web/index.html` con un link por
    sección, README (tabla de páginas + árbol) y `CLAUDE.md` del repo (lista de páginas).
-7. Verificar (ver abajo).
+6. Verificar (ver abajo).
 
 ## B. Sección nueva en una guía existente
 

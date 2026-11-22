@@ -279,7 +279,7 @@
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
 
-  /* ==== PAGE:TOKENS ==== etapas útiles, tiempo desperdiciado, las tres implementaciones, gris de descarte y texto sobre rellenos */
+  /* ==== PAGE:TOKENS ==== etapas útiles, tiempo desperdiciado, las tres implementaciones, gris de descarte, texto sobre rellenos y riesgos de Tomasulo */
   :root{
     --act: #2457B3;
     --waste: #E9C9C4;
@@ -292,6 +292,13 @@
     --act-soft: #e8eefb;
     --fwd: #c62828;
     --bank-path: #b66a00;
+    --hz-lde: #C0392B;
+    --hz-lde-soft: #fbeae7;
+    --hz-edl: #a84d08;
+    --hz-edl-soft: #fdf2e3;
+    --hz-ede: #7B4BC4;
+    --hz-ede-soft: #f0eafb;
+    --hz-chg: #fff1bd;
   }
   html[data-theme='dark']{
     --act: #7BA6F2;
@@ -305,9 +312,18 @@
     --act-soft: #1b2a45;
     --fwd: #ff6b62;
     --bank-path: #f0ad4e;
+    --hz-lde: #F07062;
+    --hz-lde-soft: #3a2019;
+    --hz-edl: #e2a640;
+    --hz-edl-soft: #3a2c17;
+    --hz-ede: #AE90F2;
+    --hz-ede-soft: #2a2342;
+    --hz-chg: #3d3516;
   }
 
   /* ==== PAGE ==== notas, comparaciones y simuladores de paralelismo */
+  header.site h1, header.site .lede,
+  section.block, section.block p, section.block .sub{ max-width:none; }
   .pipe .note{ max-width:none; border-inline-start:4px solid var(--note-c); }
   .pipe .src{ font-size:13px; color:var(--muted); }
   .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
@@ -400,6 +416,81 @@
   .pipe table.cmp.tm td.q{ color:var(--err); font-weight:700; }
   .pipe table.cmp.tm td.qi{ color:var(--act); font-weight:700; }
   .pipe .tm-cyc{ margin:0 0 12px; max-width:420px; }
+
+  /* Tomasulo (3.6): guion, ideas, etapas, laboratorio de riesgos y ejemplo ciclo a ciclo */
+  .pipe .tm-guion h3{ margin:0 0 8px; font-size:16px; }
+  .pipe .tm-guion ol{ margin:0; padding-left:22px; display:grid; gap:6px; }
+  .pipe .tm-guion li a b{ color:var(--text); }
+  .pipe .tm-frase{ margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line-soft); }
+  .pipe .tm-ideas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; margin:10px 0 18px; }
+  .pipe .tm-idea, .pipe .tm-stage{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .pipe .tm-idea p, .pipe .tm-stage p{ margin:0; font-size:14px; }
+  .pipe .tm-idea-n, .pipe .tm-stage-n{ font:700 12px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--highlight); text-transform:uppercase; letter-spacing:.06em; }
+  .pipe .tm-stages{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; margin:10px 0 14px; }
+  .pipe .tm-stage ol{ margin:0; padding-left:20px; font-size:14px; display:grid; gap:4px; }
+  .pipe .tm-stage .tm-cond{ color:var(--muted); }
+  .pipe .tm-stage .tm-res{ margin-top:auto; padding-top:8px; border-top:1px solid var(--line-soft); color:var(--ok); font-weight:600; }
+
+  .pipe .tm-dep .seg{ margin-bottom:14px; }
+  .pipe .tm-dep[data-t="LDE"] .seg button[aria-pressed="true"]{ background:var(--hz-lde); color:var(--on-fill); }
+  .pipe .tm-dep[data-t="EDL"] .seg button[aria-pressed="true"]{ background:var(--hz-edl); color:var(--on-fill); }
+  .pipe .tm-dep[data-t="EDE"] .seg button[aria-pressed="true"]{ background:var(--hz-ede); color:var(--on-fill); }
+  .pipe .tm-dep-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:18px; align-items:start; }
+  @media (max-width:760px){ .pipe .tm-dep-grid{ grid-template-columns:1fr; } }
+  .pipe .tm-prog{ display:flex; flex-direction:column; gap:2px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:8px; }
+  .pipe .tm-row{ display:grid; grid-template-columns:28px 58px minmax(0,1fr) auto; gap:8px; align-items:center; padding:6px 8px; border-radius:6px; font-size:13.5px; transition:opacity .2s; }
+  .pipe .tm-row.dim{ opacity:.38; }
+  .pipe .tm-n{ color:var(--muted); font:600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe .tm-op{ font:700 13px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--act); }
+  .pipe .tm-role{ font-size:12px; color:var(--muted); }
+  .pipe .tm-r{ border-radius:4px; }
+  .pipe .tm-r.on{ padding:0 3px; border:1px solid; }
+  .pipe .tm-dep[data-t="LDE"] .tm-r.on{ border-color:var(--hz-lde); color:var(--hz-lde); background:var(--hz-lde-soft); font-weight:700; }
+  .pipe .tm-dep[data-t="EDL"] .tm-r.on{ border-color:var(--hz-edl); color:var(--hz-edl); background:var(--hz-edl-soft); font-weight:700; }
+  .pipe .tm-dep[data-t="EDE"] .tm-r.on{ border-color:var(--hz-ede); color:var(--hz-ede); background:var(--hz-ede-soft); font-weight:700; }
+  .pipe .tm-dep-side{ display:flex; flex-direction:column; gap:12px; min-width:0; align-items:flex-start; }
+  .pipe .tm-pairs{ display:flex; flex-wrap:wrap; gap:6px; }
+  .pipe .tm-pair{ font:600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text); cursor:pointer; }
+  .pipe .tm-pair[aria-pressed="true"]{ border-color:var(--text); }
+  .pipe .tm-pair:focus-visible, .pipe .tm-key:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
+  .pipe .tm-dinfo{ margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; font-size:14px; }
+  .pipe .tm-dinfo dt{ font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; padding-top:2px; }
+  .pipe .tm-dinfo dd{ margin:0; }
+  .pipe .tm-verdict{ display:inline-block; font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px; }
+  .pipe .tm-verdict.yes{ background:var(--ok-soft); color:var(--ok); }
+  .pipe .tm-verdict.no{ background:var(--err-soft); color:var(--err); }
+  @media (max-width:520px){ .pipe .tm-dinfo{ grid-template-columns:1fr; gap:2px; } .pipe .tm-dinfo dd{ margin-bottom:8px; } }
+
+  .pipe .tm-keys{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 12px; }
+  .pipe .tm-keys-l{ font-size:13px; color:var(--muted); margin-right:4px; }
+  .pipe .tm-key{ font:inherit; font-size:12.5px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text); cursor:pointer; }
+  .pipe .tm-key b{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--act); margin-right:2px; }
+  .pipe .tm-key[aria-pressed="true"]{ border-color:var(--act); background:var(--act-soft); }
+  .pipe .tm-say{ border-inline-start:4px solid var(--act); background:var(--bg-panel-2); border-radius:0 10px 10px 0; padding:12px 14px; min-height:96px; font-size:14px; }
+  .pipe .tm-say p{ margin:0; }
+  .pipe .tm-say-h{ font-weight:700; margin-bottom:6px !important; }
+  .pipe .tm-say ul{ margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+  .pipe .tm-say li p{ margin-top:4px; }
+  .pipe .tm-k{ font-weight:700; margin-right:8px; }
+  .pipe .tm-chip{ display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; margin-right:4px; vertical-align:1px; }
+  .pipe .tm-chip.idea{ background:var(--act-soft); color:var(--act); }
+  .pipe .tm-chip.lde{ background:var(--hz-lde-soft); color:var(--hz-lde); }
+  .pipe .tm-chip.edl{ background:var(--hz-edl-soft); color:var(--hz-edl); }
+  .pipe .tm-chip.ede{ background:var(--hz-ede-soft); color:var(--hz-ede); }
+  .pipe .tm-chip.est{ background:var(--bg-panel); color:var(--muted); border:1px solid var(--line); }
+  .pipe .tm-fin{ margin-top:10px !important; color:var(--ok); font-weight:600; }
+  .pipe .tm-cdb{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:12px 0 0; padding:9px 14px; border:1px dashed var(--line); border-radius:10px; font-size:13.5px; }
+  .pipe .tm-cdb.live{ border-style:solid; border-color:var(--act); background:var(--act-soft); }
+  .pipe .tm-cdb-l{ font:700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.08em; color:var(--muted); }
+  .pipe .tm-muted{ color:var(--muted); }
+  .pipe table.cmp.tm tr td.chg{ background:var(--hz-chg); box-shadow:inset 0 0 0 1px var(--act); }
+  .pipe table.cmp.tm tr.now td:first-child{ box-shadow:inset 3px 0 0 var(--act); font-weight:700; }
+  .pipe .tm-legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin:10px 0 0; }
+  .pipe .tm-legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .pipe .tm-legend .k-chg{ background:var(--hz-chg); box-shadow:inset 0 0 0 1px var(--act); }
+  .pipe .tm-legend .k-tag{ background:var(--err); }
+  .pipe .tm-legend .k-busy{ background:var(--act-soft); border:1px solid var(--line); }
+  @media (prefers-reduced-motion: reduce){ .pipe .tm-row{ transition:none; } }
   .pipe svg.mtw{ min-width:700px; }
   .pipe .fwd-sim{ padding:20px; }
   .risks .risk-index{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:22px 0 32px; }
@@ -535,6 +626,8 @@
       </li>
       <li class="grp"><p class="grp-title">Ejecución fuera de orden</p>
         <a href="#s-tomasulo">3.6 Algoritmo de Tomasulo</a>
+        <a href="#s-tomasulo-renombrado">↳ El renombrado en detalle</a>
+        <a href="#s-tomasulo-ejemplo">↳ Ejemplo 2 ciclo a ciclo</a>
         <a href="#s-rob">3.11 Especulación: Tomasulo con ROB</a>
       </li>
       <li class="grp"><p class="grp-title">Más trabajo por ciclo</p>
@@ -774,17 +867,17 @@
         <li><strong>Memoria:</strong> un load y un store solo se intercambian si se puede demostrar que acceden a direcciones distintas.</li>
         <li><strong>Saltos:</strong> dentro de un bloque básico ninguna instrucción cruza un salto.</li>
       </ul>
-      <p>El algoritmo habitual es el <strong>list scheduling</strong>: en cada ciclo ubica, entre las instrucciones cuyas dependencias ya se cumplen, la que tiene el camino más largo hasta el final del bloque. Su límite es el tamaño del bloque: en el ejemplo hay solo una instrucción independiente para mover. Por eso se combina con el desenrollado.</p>
+      <p>El algoritmo habitual es el <strong>list scheduling</strong>: en cada ciclo ubica, entre las instrucciones cuyas dependencias ya se cumplen, la que tiene el camino más largo hasta el final del bloque. Su límite es el tamaño del bloque: en el ejemplo hay solo una instrucción independiente para mover. Por eso se combina con el unrolling.</p>
       <p class="src">Fuente: apuntes, secciones 3.3.2 (p. 92–93) y 3.5.2 (p. 97); list scheduling, Hennessy y Patterson.</p>
     </section>
 
     <section class="block pipe" id="s-loop">
       <h2><span class="num">3.5.3</span> Loop unrolling</h2>
       <p class="sub">Replicar el cuerpo del bucle para ejecutar menos control y exponer instrucciones independientes.</p>
-      <p>Se replica el cuerpo del bucle k veces dentro de una misma vuelta (k es el <strong>factor de desenrollado</strong>), con registros distintos en cada copia. El bucle da k veces menos vueltas, se ejecutan menos instrucciones de control y las copias, al ser independientes, pueden intercalarse para ocupar las esperas.</p>
+      <p>Se replica el cuerpo del bucle k veces dentro de una misma vuelta (k es el <strong>factor de unrolling</strong>), con registros distintos en cada copia. El bucle da k veces menos vueltas, se ejecutan menos instrucciones de control y las copias, al ser independientes, pueden intercalarse para ocupar las esperas.</p>
       <div class="grid2">
         <div class="panel">
-          <h4>Desenrollado ×4 y planificado</h4>
+          <h4>Unrolling ×4 con planificación</h4>
           <div class="table-scroll">
             <table class="asm"><tbody>
               <tr><td class="c">1</td><td class="i">lw   t0, 0(a0)</td><td class="cm">Elemento i</td></tr>
@@ -814,7 +907,7 @@
           </ol>
           <div class="table-scroll">
             <table class="cmp">
-              <thead><tr><th></th><th>Original</th><th>Desenrollado ×4</th></tr></thead>
+              <thead><tr><th></th><th>Original</th><th>Unrolling ×4</th></tr></thead>
               <tbody>
                 <tr><td>Instrucciones cada 4 elementos</td><td>20</td><td>14</td></tr>
                 <tr><td>Esperas cada 4 elementos</td><td>4</td><td>0</td></tr>
@@ -828,9 +921,9 @@
       <div class="note info"><strong>Los apuntes</strong> usan el mismo bucle pero recorrido desde el final y con números de punto flotante de 8 bytes. Por eso sus desplazamientos son 0, −8, −16 y −24 y su puntero se decrementa en 32. El signo del desplazamiento indica el sentido del recorrido y su valor depende del tamaño del elemento.</div>
 
       <div class="sim">
-        <div class="sim-top"><h3>Probá el factor de desenrollado</h3></div>
+        <div class="sim-top"><h3>Probá el factor de unrolling</h3></div>
         <div class="cfg">
-          <div><label for="un-k">Factor de desenrollado: <b id="un-kv">4</b></label><input type="range" id="un-k" min="1" max="8" value="4"></div>
+          <div><label for="un-k">Factor de unrolling: <b id="un-kv">4</b></label><input type="range" id="un-k" min="1" max="8" value="4"></div>
           <div><label for="un-n">Elementos del vector</label><input type="number" id="un-n" min="1" max="200" value="10"></div>
           <div class="opts"><label><input type="checkbox" id="un-ren" checked> Renombrar registros</label><label><input type="checkbox" id="un-sch" checked> Planificar</label></div>
         </div>
@@ -843,13 +936,13 @@
           <div>
             <div class="cards2" id="un-stats"></div>
             <h4 class="tbl-h">Ciclos por elemento según el factor</h4>
-            <svg id="un-chart" class="chart" role="img" aria-label="Ciclos por elemento según el factor de desenrollado"></svg>
+            <svg id="un-chart" class="chart" role="img" aria-label="Ciclos por elemento según el factor de unrolling"></svg>
             <div class="legend"><span><i class="k-act"></i>renombrado y planificado</span><span><i class="k-gray"></i>sin planificar</span></div>
           </div>
         </div>
-        <p class="src">Modelo: pipeline de 5 etapas con cortocircuito; 1 ciclo de espera entre un lw y la instrucción que usa su resultado; salto bien predicho. Las iteraciones sobrantes las ejecuta un bucle de limpieza sin desenrollar (5 ciclos por elemento si se planifica, 6 si no). Hay 7 temporales (t0–t6); a partir de k = 8 el ejemplo toma registros de argumento libres.</p>
+        <p class="src">Modelo: pipeline de 5 etapas con cortocircuito; 1 ciclo de espera entre un lw y la instrucción que usa su resultado; salto bien predicho. Las iteraciones sobrantes las ejecuta un bucle de limpieza sin unrolling (5 ciclos por elemento si se planifica, 6 si no). Hay 7 temporales (t0–t6); a partir de k = 8 el ejemplo toma registros de argumento libres.</p>
       </div>
-      <div class="note"><strong>Para probar:</strong> desmarcá "Renombrar": con todas las copias usando t0, planificar no sirve, porque las copias quedan encadenadas. Desmarcá "Planificar": el desenrollado solo ahorra control. Con 10 elementos y k = 4, fijate cuántas iteraciones quedan para el bucle de limpieza.</div>
+      <div class="note"><strong>Para probar:</strong> desmarcá "Renombrar": con todas las copias usando t0, planificar no sirve, porque las copias quedan encadenadas. Desmarcá "Planificar": el unrolling solo ahorra control. Con 10 elementos y k = 4, fijate cuántas iteraciones quedan para el bucle de limpieza.</div>
 
       <p><strong>Limitaciones:</strong> cada copia ocupa registros, y si no alcanzan hay que guardar valores en memoria; el código crece y puede provocar fallos en la caché de instrucciones; si la cantidad de iteraciones no es múltiplo de k hace falta un bucle de limpieza; y si cada iteración depende de la anterior, se ahorra control pero no aparece paralelismo.</p>
       <p class="src">Fuente: apuntes, secciones 3.3.2 y 3.5.3–3.5.4 (p. 92, 97–99); Hennessy y Patterson.</p>
@@ -858,7 +951,7 @@
     <section class="block pipe" id="s-swp">
       <h2><span class="num">3.5.5</span> Software pipelining</h2>
       <p class="sub">Mezclar en cada vuelta etapas de iteraciones distintas para que ninguna instrucción espere a la anterior.</p>
-      <p>Cada vuelta del bucle nuevo ejecuta el sw de una iteración, el add de la siguiente y el lw de la posterior. Como pertenecen a iteraciones distintas, no dependen entre sí. Un <strong>prólogo</strong> inicia las primeras iteraciones y un <strong>epílogo</strong> completa las últimas. A diferencia del desenrollado, no reduce los saltos: sigue habiendo un addi y un bne por elemento.</p>
+      <p>Cada vuelta del bucle nuevo ejecuta el sw de una iteración, el add de la siguiente y el lw de la posterior. Como pertenecen a iteraciones distintas, no dependen entre sí. Un <strong>prólogo</strong> inicia las primeras iteraciones y un <strong>epílogo</strong> completa las últimas. A diferencia del unrolling, no reduce los saltos: sigue habiendo un addi y un bne por elemento.</p>
       <div class="panel">
         <h4>Núcleo</h4>
         <div class="table-scroll">
@@ -902,13 +995,13 @@
         <div class="legend"><span><i class="k-act"></i>trabajo</span><span><i class="k-warn"></i>control</span><span><i class="k-stall"></i>espera</span></div>
         <p class="src">Ciclos por elemento en régimen, contando también las esperas entre una vuelta y la siguiente. Una latencia larga equivale, por ejemplo, a operaciones de punto flotante o a una caché más lenta.</p>
       </div>
-      <div class="note info"><strong>En una frase:</strong> el desenrollado reduce el control y expone paralelismo a costa de registros y tamaño de código; el software pipelining elimina las esperas por datos manteniendo los saltos y el tamaño del cuerpo.</div>
+      <div class="note info"><strong>En una frase:</strong> el unrolling reduce el control y expone paralelismo a costa de registros y tamaño de código; el software pipelining elimina las esperas por datos manteniendo los saltos y el tamaño del cuerpo.</div>
 
       <div class="sim">
         <div class="sim-top">
           <h3>Comparación de todas las versiones</h3>
           <div class="seg versions" role="group" aria-label="Versión" id="lp-ver">
-            <button type="button" data-v="orig" aria-pressed="true">Original</button><button type="button" data-v="sched" aria-pressed="false">Planificado</button><button type="button" data-v="unroll" aria-pressed="false">Desenrollado ×4</button><button type="button" data-v="unsched" aria-pressed="false">Desenrollado + planificado</button><button type="button" data-v="swp" aria-pressed="false">Software pipelining</button>
+            <button type="button" data-v="orig" aria-pressed="true">Original</button><button type="button" data-v="sched" aria-pressed="false">Planificado</button><button type="button" data-v="unroll" aria-pressed="false">Unrolling ×4</button><button type="button" data-v="unsched" aria-pressed="false">Unrolling + planificación</button><button type="button" data-v="swp" aria-pressed="false">Software pipelining</button>
           </div>
         </div>
         <div class="status" id="lp-what" aria-live="polite" style="margin:0 0 14px"></div>
@@ -946,82 +1039,167 @@
 
     <section class="block pipe" id="s-tomasulo">
       <h2><span class="num">3.6</span> Algoritmo de Tomasulo</h2>
-      <p class="sub">Cómo se implementa la planificación dinámica: estaciones de reserva, renombrado de registros y Common Data Bus.</p>
-      <p>Es la implementación clásica de la planificación dinámica (IBM, 1967). Cada unidad funcional tiene <strong>estaciones de reserva</strong> donde las instrucciones esperan sus operandos. Al emitir, cada operando se copia (campo V) o se reemplaza por la etiqueta de la estación que lo va a producir (campo Q). En el banco de registros, el campo Qi indica qué estación escribirá cada registro: eso es el <strong>renombrado de registros</strong>, y elimina los riesgos EDL y EDE.</p>
-      <p>Tres etapas: <strong>Issue</strong> (si hay estación libre; si no, riesgo estructural y se detiene la emisión), <strong>Ejecución</strong> (cuando Qj y Qk están en cero, lo que resuelve LDE) y <strong>Escritura</strong> (el resultado se difunde por el <strong>Common Data Bus</strong> a todas las estaciones y registros que esperan esa etiqueta). El CDB es el cuello de botella: un resultado por ciclo.</p>
+      <p class="sub">Cómo ejecuta el hardware fuera de orden sin romper el programa: estaciones de reserva, renombrado de registros y Common Data Bus.</p>
+      <p>Es la implementación clásica de la <a href="#s-planificacion">planificación dinámica</a> (Robert Tomasulo, IBM 360/91, 1967). El apunte la presenta en varias pasadas: primero los riesgos, después la estructura, las etapas, tres ejemplos y al final la nomenclatura. Acá está ordenada en el recorrido que conviene seguir para explicarla de corrido: cada paso usa solo lo que ya se explicó antes.</p>
+
+      <div class="panel tm-guion">
+        <h3 id="s-tomasulo-guion">Guion para el coloquio</h3>
+        <ol>
+          <li><a href="#s-tomasulo-problema"><b>El problema.</b></a> En un pipeline en orden, una instrucción que espera un operando frena a todas las que vienen detrás, aunque no dependan de ella. Y dos de los tres tipos de dependencia (EDL y EDE) ni siquiera transportan datos.</li>
+          <li><a href="#s-tomasulo-ideas"><b>Las tres ideas.</b></a> Esperar en estaciones de reserva, nombrar los valores por quién los produce (renombrado) y difundir cada resultado por un bus común (CDB).</li>
+          <li><a href="#s-tomasulo-hw"><b>El hardware.</b></a> Cola FIFO, buffers de carga y almacenamiento, estaciones de reserva con sus campos, registros con su campo Qi y el CDB.</li>
+          <li><a href="#s-tomasulo-etapas"><b>Las tres etapas.</b></a> Issue, Ejecución y Escritura: qué controla cada una y qué riesgo resuelve.</li>
+          <li><a href="#s-tomasulo-renombrado"><b>El renombrado en detalle.</b></a> Por qué copiar valores y guardar etiquetas elimina EDL y EDE, y por qué LDE solo se puede esperar.</li>
+          <li><a href="#s-tomasulo-ejemplo"><b>El ejemplo 2, ciclo a ciclo.</b></a> Las mismas seis instrucciones terminan en un orden distinto del programa.</li>
+          <li><a href="#s-tomasulo-limites"><b>Lo que no resuelve.</b></a> El CDB es un cuello de botella y la terminación fuera de orden da excepciones imprecisas: por eso después se le agrega el ROB.</li>
+        </ol>
+        <p class="tm-frase"><strong>En una frase:</strong> Tomasulo emite en orden, ejecuta cada instrucción apenas tiene sus operandos y escribe fuera de orden; renombra los registros con las etiquetas de las estaciones de reserva para eliminar EDL y EDE, y difunde los resultados por el CDB.</p>
+      </div>
+
+      <h3 id="s-tomasulo-problema">1. El problema que resuelve</h3>
+      <p>En un pipeline en orden, los operandos se leen en ID. Si uno no está, la instrucción se detiene ahí y bloquea a todas las siguientes. En el ejemplo 2 del apunte, la <code>MULTD F0,F2,F4</code> tiene que esperar el F2 que trae el segundo <code>LD</code>; la <code>SUBD F8,F6,F2</code> que viene detrás no usa nada de la MULTD, pero igual quedaría trabada. Con unidades lentas (multiplicación de 10 ciclos, división de 40) se pierden muchos ciclos así.</p>
+      <p>Para dejar pasar a las instrucciones independientes hay que ejecutar fuera de orden, y ahí aparecen los tres riesgos de datos de la <a href="#s-dependencias">sección 3.4</a>:</p>
       <div class="table-scroll">
         <table class="cmp">
-          <thead><tr><th>Riesgo</th><th>Dónde se resuelve</th><th>Cómo</th></tr></thead>
+          <thead><tr><th>Riesgo</th><th>Qué pasa</th><th>¿Transporta un dato?</th></tr></thead>
           <tbody>
-            <tr><td>LDE</td><td>Ejecución</td><td>La instrucción espera en su estación hasta que Qj y Qk queden en cero; los valores que faltan llegan por el CDB con la etiqueta que esperaba.</td></tr>
-            <tr><td>EDL</td><td>Issue (lectura de operandos)</td><td>Si el operando está disponible, se copia a la estación (campo V). Una escritura posterior de ese registro ya no la afecta.</td></tr>
-            <tr><td>EDE</td><td>Issue (decodificación)</td><td>El campo Qi del registro pasa a apuntar a la última estación que lo escribe. Si una escritura anterior llega tarde por el CDB, su etiqueta no coincide y no pisa el registro.</td></tr>
-            <tr><td>Estructural</td><td>Issue</td><td>Si no hay estación libre del tipo que hace falta, se detiene la emisión.</td></tr>
+            <tr><td><b>LDE</b> (lectura después de escritura, RAW)</td><td>j necesita el resultado de i.</td><td>Sí: es una dependencia verdadera. Solo se puede esperar.</td></tr>
+            <tr><td><b>EDL</b> (escritura después de lectura, WAR)</td><td>j escribe un registro que i todavía tiene que leer.</td><td>No: i y j solo comparten el nombre del registro.</td></tr>
+            <tr><td><b>EDE</b> (escritura después de escritura, WAW)</td><td>i y j escriben el mismo registro; tiene que quedar el valor de j.</td><td>No: también es una coincidencia de nombre.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Al escribir, además de difundir el resultado, la estación queda libre para otra instrucción. Varias instrucciones listas a la vez pueden ejecutar en paralelo si usan unidades distintas (una suma y una multiplicación). El apunte lo aplica a la unidad de punto flotante, pero la idea se extiende igual a las operaciones enteras.</p>
-      <div class="note info"><strong>En una frase:</strong> Tomasulo ejecuta apenas hay operandos, renombra con las etiquetas de las estaciones de reserva para eliminar EDL y EDE, y difunde resultados por el CDB; sin ROB, termina fuera de orden y da excepciones imprecisas.</div>
+      <p>EDL y EDE aparecen porque la arquitectura tiene pocos registros y el compilador reutiliza el mismo nombre para valores distintos. Si cada valor tuviera su propio nombre, desaparecerían. Esa es la puerta que usa Tomasulo.</p>
 
-      <div class="sim">
+      <h3 id="s-tomasulo-ideas">2. Las tres ideas</h3>
+      <div class="tm-ideas">
+        <div class="tm-idea"><span class="tm-idea-n">Idea 1</span><b>Esperar en estaciones de reserva</b><p>Cada unidad funcional tiene un conjunto de estaciones donde las instrucciones esperan sus operandos. La emisión ya no se frena por un operando que falta: la instrucción pasa a su estación y la siguiente puede emitirse. Resuelve LDE esperando sin bloquear.</p></div>
+        <div class="tm-idea"><span class="tm-idea-n">Idea 2</span><b>Renombrar con etiquetas</b><p>Un operando que todavía no está no se identifica por el nombre del registro (F2) sino por la estación que lo va a producir (Load2). El nombre del registro solo dice dónde tiene que quedar el valor al final. Elimina EDL y EDE.</p></div>
+        <div class="tm-idea"><span class="tm-idea-n">Idea 3</span><b>Difundir por el CDB</b><p>Cada resultado sale una sola vez por el Common Data Bus, junto con su etiqueta. Todas las estaciones y registros que esperan esa etiqueta lo toman en el mismo ciclo, sin pasar por el banco de registros.</p></div>
+      </div>
+
+      <h3 id="s-tomasulo-hw">3. El hardware</h3>
+      <p>La figura 74 del apunte (p. 106) muestra la unidad de punto flotante. Leela de arriba hacia abajo, siguiendo el camino de una instrucción:</p>
+      <ul>
+        <li><strong>Cola FIFO de instrucciones.</strong> Entran y salen en orden. Salir de la cola es el <em>issue</em>. Los loads y stores van a la unidad de dirección y de ahí a sus buffers; las operaciones de punto flotante van a las estaciones de reserva.</li>
+        <li><strong>Registros de punto flotante.</strong> Cada uno tiene su valor y un campo <b>Qi</b> (TAG en la figura): vacío (cero) si el valor del banco es el vigente, o la etiqueta de la estación que lo va a escribir. Qi es la tabla de renombrado.</li>
+        <li><strong>Estaciones de reserva</strong> (Add1…Add3 para el sumador, Mult1…Mult3 para el multiplicador). Estación más unidad funcional forman una <em>unidad de ejecución</em>.</li>
+        <li><strong>Buffers de carga y de almacenamiento.</strong> Son las estaciones de reserva de la memoria. Sus etiquetas (Load1, Load2…) se usan igual que las de Add y Mult.</li>
+        <li><strong>Common Data Bus.</strong> Sale de la memoria y de cada unidad funcional y llega a todas las estaciones, al buffer de almacenamiento y a los registros. Lleva un resultado por ciclo.</li>
+      </ul>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Estructura</th><th>Campos</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td>Estación de reserva (Add, Mult)</td><td class="mono">Busy, Op, Vj, Vk, Qj, Qk</td><td>Op es la operación. Vj y Vk guardan el <em>valor</em> de cada operando; Qj y Qk, la <em>etiqueta</em> de quien lo va a producir. Para cada operando se usa uno u otro: si está V, Q es cero. Ejecuta cuando Qj = Qk = 0.</td></tr>
+            <tr><td>Buffer de carga</td><td class="mono">Busy, Dir, Valor</td><td>Dirección a leer y, al terminar, el valor leído.</td></tr>
+            <tr><td>Buffer de almacenamiento</td><td class="mono">Busy, Dir, Qi, Vi</td><td>Dirección a escribir y el valor a guardar (Vi), o la etiqueta de quien lo produce (Qi).</td></tr>
+            <tr><td>Registro</td><td class="mono">Qi, Vi</td><td>Qi = 0 si el valor está; si no, la etiqueta de la estación que lo escribirá.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-tomasulo-etapas">4. Las tres etapas</h3>
+      <p>Cada instrucción pasa por tres etapas. En cada una hay una condición para avanzar y una acción.</p>
+      <div class="tm-stages">
+        <div class="tm-stage">
+          <span class="tm-stage-n">Issue</span>
+          <p class="tm-cond"><b>Condición:</b> que haya una estación libre del tipo que hace falta. Si no hay, es un riesgo estructural y se detiene la emisión (la cola es FIFO, así que tampoco salen las siguientes).</p>
+          <p><b>Acción:</b> la instrucción sale de la cola y ocupa la estación (Busy = sí). Después:</p>
+          <ol>
+            <li>Por cada operando fuente se mira el Qi del registro. Si es cero, se <b>copia el valor</b> en V. Si no, se <b>copia la etiqueta</b> en Q.</li>
+            <li>En el registro destino se escribe <b>Qi ← esta estación</b>, reemplazando cualquier etiqueta anterior.</li>
+          </ol>
+          <p class="tm-res">Acá se eliminan EDL (por la copia del valor) y EDE (por el reemplazo de Qi).</p>
+        </div>
+        <div class="tm-stage">
+          <span class="tm-stage-n">Ejecución</span>
+          <p class="tm-cond"><b>Condición:</b> Qj = Qk = 0. Mientras tanto, la estación vigila el CDB: cuando aparece la etiqueta que espera, toma el valor y pone Q en cero.</p>
+          <p><b>Acción:</b> la unidad funcional calcula durante su latencia. Si varias instrucciones están listas en unidades distintas (una suma y una multiplicación), ejecutan a la vez.</p>
+          <p class="tm-res">Acá se resuelve LDE: nadie ejecuta sin sus operandos.</p>
+        </div>
+        <div class="tm-stage">
+          <span class="tm-stage-n">Escritura</span>
+          <p class="tm-cond"><b>Condición:</b> que el CDB esté libre. Si dos unidades terminan a la vez, una espera.</p>
+          <p><b>Acción:</b> el resultado sale por el CDB con la etiqueta de la estación. Lo toman las estaciones con esa etiqueta en Qj o Qk y los registros con esa etiqueta en Qi (que pasan a Qi = 0). La estación queda libre.</p>
+          <p class="tm-res">Un registro cuyo Qi apunta a otra estación ignora el resultado: así el valor viejo de una EDE no pisa al nuevo.</p>
+        </div>
+      </div>
+      <div class="note">Las estaciones copian los operandos, así que una vez emitida la instrucción el banco de registros ya no participa. En ese sentido, las estaciones funcionan como registros extra, ocultos para el programador: guardan los valores renombrados mientras están en tránsito. Por eso la cantidad de estaciones limita cuántos valores pueden estar renombrados a la vez.</div>
+
+      <h3 id="s-tomasulo-renombrado">5. El renombrado en detalle</h3>
+      <p><strong>Renombrar es dejar de identificar un valor por el registro donde se va a guardar y pasar a identificarlo por quién lo produce.</strong> En el ejemplo 2, el nombre F6 tiene dos valores a lo largo del programa:</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Nombre</th><th>Valor</th><th>Lo produce</th><th>Etiqueta</th><th>Lo usan</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">F6</td><td>el dato de memoria <span class="mono">M[34+R2]</span></td><td class="mono">LD F6,34(R2)</td><td class="mono">Load1</td><td class="mono">SUBD, DIVD</td></tr>
+            <tr><td class="mono">F6</td><td>la suma <span class="mono">F8+F2</span></td><td class="mono">ADDD F6,F8,F2</td><td class="mono">Add2</td><td>cualquier instrucción posterior a la ADDD</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Para el hardware son dos valores distintos con dos nombres distintos (Load1 y Add2), aunque el programa los guarde en el mismo registro. Las acciones del issue garantizan que cada instrucción reciba el que le corresponde. Elegí un riesgo y un par de instrucciones del ejemplo para ver cómo se resuelve:</p>
+
+      <div class="sim tm-dep">
+        <div class="seg" role="group" aria-label="Tipo de riesgo">
+          <button type="button" data-t="LDE" aria-pressed="true">LDE · verdadera</button>
+          <button type="button" data-t="EDL" aria-pressed="false">EDL · antidependencia</button>
+          <button type="button" data-t="EDE" aria-pressed="false">EDE · de salida</button>
+        </div>
+        <div class="tm-dep-grid">
+          <div class="tm-prog" id="tm-dprog"></div>
+          <div class="tm-dep-side">
+            <div class="tm-pairs" id="tm-dpairs"></div>
+            <dl class="tm-dinfo" id="tm-dinfo"></dl>
+            <button type="button" class="btn ghost" id="tm-dgo">Ver en el ejemplo</button>
+          </div>
+        </div>
+      </div>
+      <p>La regla de fondo: <strong>el renombrado elimina lo que es solo coincidencia de nombre, pero no puede eliminar un flujo real de datos.</strong> Por eso LDE se sigue esperando (en la estación, sin frenar la emisión), mientras que EDL y EDE dejan de existir.</p>
+
+      <h3 id="s-tomasulo-ejemplo">6. Ejemplo 2 de los apuntes, ciclo a ciclo</h3>
+      <p>Latencias de los apuntes: load 2, suma y resta 2, multiplicación 10 y división 40 ciclos. Cada ciclo se explica en el recuadro, con la idea que se aplica y el riesgo que se resuelve; en las tablas se marcan las celdas que cambiaron. Usá los botones de momentos clave para ir directo a lo importante.</p>
+      <div class="sim tm-sim" id="tm-sim">
         <div class="sim-top">
-          <h3>Ejemplo 2 de los apuntes, ciclo a ciclo</h3>
+          <h4>LD · LD · MULTD · SUBD · DIVD · ADDD</h4>
           <div class="btns"><button type="button" class="btn ghost" id="tm-prev">Ciclo anterior</button><button type="button" class="btn" id="tm-next">Siguiente ciclo</button><button type="button" class="btn ghost" id="tm-jump">Próximo evento</button><button type="button" class="btn ghost" id="tm-rst">Reiniciar</button></div>
         </div>
         <label class="rob-cyc tm-cyc" for="tm-c">Ciclo <b id="tm-cv">0</b><input type="range" id="tm-c" min="0" max="57" value="0"></label>
+        <div class="tm-keys" id="tm-keys" role="group" aria-label="Momentos clave"></div>
+        <div class="tm-say" id="tm-status" aria-live="polite"></div>
+        <div class="tm-cdb" id="tm-cdb"></div>
         <div class="grid2">
           <div><h4 class="tbl-h">Estado de las instrucciones</h4><div class="table-scroll"><table class="cmp tm" id="tm-ins"></table></div></div>
+          <div><h4 class="tbl-h">Registros (Qi y valor)</h4><div class="table-scroll"><table class="cmp tm" id="tm-reg"></table></div></div>
+        </div>
+        <div class="grid2">
           <div><h4 class="tbl-h">Estaciones de reserva</h4><div class="table-scroll"><table class="cmp tm" id="tm-rs"></table></div></div>
+          <div><h4 class="tbl-h">Buffer de carga</h4><div class="table-scroll"><table class="cmp tm" id="tm-lb"></table></div></div>
         </div>
-        <h4 class="tbl-h">Estado de los registros (Qi)</h4>
-        <div class="table-scroll"><table class="cmp tm" id="tm-reg"></table></div>
-        <div class="status" id="tm-status" aria-live="polite"></div>
-        <p class="src">Latencias de los apuntes: load 2, suma y resta 2, multiplicación 10, división 40 ciclos. Estaciones: 3 de load, 3 de suma y 2 de multiplicación, la configuración de Hennessy y Patterson (no la de los apuntes: en p. 105 hablan de 6 de load, 3 de suma, 2 de multiplicación y 3 de store, y la figura de p. 111 muestra 3 de multiplicación). Con este programa no cambia nada: solo hay 2 loads y 2 instrucciones de multiplicación o división. Un resultado por ciclo en el CDB; una instrucción puede empezar a ejecutar el ciclo siguiente al que recibe su último operando.</p>
+        <p class="tm-legend"><span><i class="k-chg"></i>cambió en este ciclo</span><span><i class="k-tag"></i>etiqueta (operando o registro pendiente)</span><span><i class="k-busy"></i>estación ocupada</span></p>
+        <p class="src">Notación: <span class="mono">Regs[F4]</span> es el valor inicial de F4; <span class="mono">M[34+R2]</span>, el dato leído de memoria; <span class="mono">val(SUBD)</span>, el resultado de la SUBD. Estaciones: 3 de load, 3 de suma y 2 de multiplicación, la configuración de Hennessy y Patterson (el apunte habla de 6 de load, 3 de suma, 2 de multiplicación y 3 de store en p. 105, y la figura de p. 111 muestra 3 de multiplicación). Con este programa no cambia nada: solo hay 2 loads y 2 instrucciones de multiplicación o división. Una instrucción empieza a ejecutar el ciclo siguiente al que recibe su último operando, y el CDB lleva un resultado por ciclo.</p>
       </div>
-      <div class="note"><strong>Para mirar:</strong> en el ciclo 6 la ADDD se emite para escribir F6, que la DIVD (emitida en el ciclo 5) todavía necesita, y aun así no hay riesgo EDL porque la DIVD ya copió el valor de F6 en su estación de reserva. Y la ADDD termina en el ciclo 11, mucho antes que la DIVD (57): terminación fuera de orden.</div>
-      <div class="note info">El <a href="tomasulo.html">simulador completo de Tomasulo</a> corre este mismo programa (ejemplo «ejemplo_pdf») con las mismas latencias y da el mismo orden de emisión, ejecución y escritura. Los números de ciclo no coinciden exactamente porque cuenta los ciclos con otra convención: arranca en 0 y los loads ocupan un ciclo más.</div>
-      <details class="card">
-        <summary>Estructura y campos de cada componente</summary>
-        <div class="body">
-          <ul>
-            <li><strong>Cola de instrucciones</strong> de punto flotante, FIFO: entran y salen en orden. Salir de la cola es el <em>issue</em>.</li>
-            <li><strong>Registros</strong> de punto flotante, cada uno con su valor (V) y un campo Q (Qi): cero si el valor está disponible, o la etiqueta de la estación que lo va a producir.</li>
-            <li><strong>Unidades funcionales:</strong> un sumador (sumas y restas) y un multiplicador (multiplicaciones y divisiones). Cada una, con sus estaciones de reserva, forma una <em>unidad de ejecución</em>.</li>
-            <li><strong>Common Data Bus:</strong> lleva cada resultado, con su etiqueta, a las estaciones y registros que lo esperan.</li>
-          </ul>
-          <div class="table-scroll">
-            <table class="cmp">
-              <thead><tr><th>Estructura</th><th>Campos</th><th>Para qué</th></tr></thead>
-              <tbody>
-                <tr><td>Estación de reserva (ADD, MULT)</td><td class="mono">Busy, Op, Vj, Vk, Qj, Qk</td><td>Op es la operación; Vj y Vk, los valores de los operandos; Qj y Qk, la etiqueta de quien los produce (cero si ya están). Ejecuta cuando Qj = Qk = 0.</td></tr>
-                <tr><td>Load buffer</td><td class="mono">Busy, Dir, Valor</td><td>Dirección a leer y, al terminar, el valor leído.</td></tr>
-                <tr><td>Store buffer</td><td class="mono">Busy, Dir, Qi, Vi</td><td>Dirección a escribir y el valor (Vi), o la etiqueta de quien lo produce (Qi).</td></tr>
-                <tr><td>Registro</td><td class="mono">Qi, Vi</td><td>Qi = 0 si el valor está; si no, la etiqueta de la estación que lo escribirá (renombrado).</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="note"><strong>Ojo:</strong> en p. 107 el apunte dice que el Qi del store buffer apunta a "la estación de reserva LOAD" que provee el valor. Puede ser cualquier estación: en el ejemplo 3 el <code>SD F4</code> espera el resultado de la <code>MULTD</code>.</div>
-          <p>La nomenclatura del apunte: <code>ER(x)(Busy, OP, Qj, Vj, Qk, Vk)</code>, <code>Reg(x)(Qi, Vi)</code>, <code>LB(x)(Busy, Dir)</code> y <code>SB(x)(Busy, Dir, Qi, Vi)</code>, donde x es el nombre del resultado que esa estación va a generar.</p>
-          <h3>Ventajas y desventajas</h3>
-          <div class="table-scroll">
-            <table class="cmp">
-              <thead><tr><th>Ventajas</th><th>Desventajas</th></tr></thead>
-              <tbody>
-                <tr><td>Los operandos se copian a las estaciones, así que los registros quedan libres: no son un cuello de botella.</td><td>Complejidad: cada estación compara etiquetas y lee y escribe en los mismos buses.</td></tr>
-                <tr><td>Elimina EDL y EDE por renombrado, sin ayuda del compilador.</td><td>Muchas cargas de registros.</td></tr>
-                <tr><td>Hace el desenrollado de bucles en hardware (ver el ejemplo 3).</td><td>El CDB es compartido y limita el rendimiento: un resultado por ciclo.</td></tr>
-                <tr><td>No se limita a un bloque básico.</td><td>Termina fuera de orden: excepciones imprecisas.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="note"><strong>Ojo:</strong> en p. 104 el apunte lista el "Buffer de Reordenamiento" entre los mecanismos de Tomasulo, y en p. 107–108 le asigna al CDB también el envío de operandos desde el banco de registros y de direcciones de memoria. El Tomasulo original (y el que usa el resto del apunte, p. 125 y 149) no tiene ROB: el ROB se le agrega después para especular (ver <a href="#s-rob">3.11</a>). Por eso Tomasulo solo da excepciones imprecisas.</div>
-          <p class="src">Fuente: apuntes, secciones 3.6.1, 3.6.6 y 3.6.7 (p. 104–108, 122–125).</p>
-        </div>
-      </details>
+      <div class="note"><strong>Para mirar:</strong> la ADDD es la última en emitirse y termina en el ciclo 11, antes que la MULTD (16) y la DIVD (57). El orden de escritura es LD, LD, SUBD, ADDD, MULTD, DIVD: emisión en orden, terminación fuera de orden.</div>
+      <div class="note info">El <a href="tomasulo.html">simulador completo de Tomasulo</a> corre este mismo programa (ejemplo «Ejemplo canónico (PDF)») con las mismas latencias y da el mismo orden de emisión, ejecución y escritura. También narra cada ciclo y permite retroceder. Los números de ciclo no coinciden exactamente porque cuenta con otra convención: arranca en 0 y los loads ocupan un ciclo más.</div>
+
+      <h3 id="s-tomasulo-limites">7. Lo que Tomasulo no resuelve</h3>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Ventajas</th><th>Desventajas</th></tr></thead>
+          <tbody>
+            <tr><td>Los operandos se copian a las estaciones, así que los registros quedan libres: no son un cuello de botella.</td><td>Complejidad: cada estación compara etiquetas y lee y escribe en los mismos buses.</td></tr>
+            <tr><td>Elimina EDL y EDE por renombrado, sin ayuda del compilador.</td><td>Muchas cargas de registros.</td></tr>
+            <tr><td>Permite hacer unrolling en hardware (ver el ejemplo 3, abajo).</td><td>El CDB es compartido y limita el rendimiento: un resultado por ciclo.</td></tr>
+            <tr><td>No se limita a un bloque básico.</td><td>Termina fuera de orden: excepciones imprecisas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La última desventaja es la que motiva el paso siguiente. Una instrucción escribe el banco de registros apenas difunde su resultado, sin esperar a las anteriores. Si una anterior provoca una excepción, o si la instrucción dependía de un salto mal predicho, el estado ya quedó modificado y no hay forma de volver atrás. La solución es separar "terminar de ejecutar" de "modificar el estado": eso hace el <a href="#s-rob">ROB</a>.</p>
+
       <details class="card">
         <summary>Ejemplo 3 de los apuntes: renombrado dinámico en un bucle</summary>
         <div class="body">
-          <p>El bucle <code>LD F0,0(R1) · MULTD F4,F0,F2 · SD F4,0(R1) · SUBI R1,R1,#8 · BNEZ R1,Loop</code> usa siempre F0 y F4. Con Tomasulo, dos iteraciones pueden estar en vuelo a la vez: cada una escribe "F0" y "F4", pero cada escritura queda asociada a una estación de reserva distinta. El resultado de la primera MULTD va directo a la estación del SD que lo espera, aunque la segunda iteración ya haya vuelto a apuntar F4 a otra estación. Es un desenrollado hecho por el hardware, sin más registros de arquitectura.</p>
+          <p>El bucle <code>LD F0,0(R1) · MULTD F4,F0,F2 · SD F4,0(R1) · SUBI R1,R1,#8 · BNEZ R1,Loop</code> usa siempre F0 y F4. Con Tomasulo, dos iteraciones pueden estar en vuelo a la vez: cada una escribe "F0" y "F4", pero cada escritura queda asociada a una estación de reserva distinta (Load1 y Mult1 en la primera vuelta, Load2 y Mult2 en la segunda). El resultado de la primera MULTD va directo a la estación del SD que lo espera, aunque la segunda iteración ya haya vuelto a apuntar F4 a otra estación. Es un ejemplo de unrolling en hardware, sin más registros de arquitectura.</p>
           <p>Supuestos: la multiplicación tarda 4 ciclos, el primer load falla en L1 (8 ciclos) y el segundo acierta. Ciclos de las dos primeras iteraciones (Comp = fin de ejecución, Result = escritura por el CDB):</p>
           <div class="table-scroll">
             <table class="cmp">
@@ -1040,7 +1218,18 @@
           <p class="src">Fuente: apuntes, sección 3.6.5 (p. 115–122; la tabla es el cuadro 5, p. 122).</p>
         </div>
       </details>
-      <p class="src">Fuente: apuntes, secciones 3.6.1 a 3.6.7.</p>
+      <details class="card">
+        <summary>Nomenclatura del apunte y aclaraciones</summary>
+        <div class="body">
+          <p>En la sección 3.6.6 el apunte reescribe las mismas estructuras con esta notación, donde x es el nombre del resultado que esa estación va a generar:</p>
+          <div class="formula">ER(x)(Busy, OP, Qj, Vj, Qk, Vk) · Reg(x)(Qi, Vi) · LB(x)(Busy, Dir) · SB(x)(Busy, Dir, Qi, Vi)</div>
+          <p>Es la misma tabla de la parte 3 con otro formato. Las figuras 110 a 112 (p. 123–124) describen las tres etapas con esta notación; el contenido es el de la parte 4.</p>
+          <div class="note"><strong>Ojo:</strong> en p. 104 el apunte lista el "Buffer de Reordenamiento" entre los mecanismos de Tomasulo, y en p. 107–108 le asigna al CDB también el envío de operandos desde el banco de registros y de direcciones de memoria. El Tomasulo original (y el que usa el resto del apunte, p. 125 y 149) no tiene ROB: el ROB se le agrega después para especular (ver <a href="#s-rob">3.11</a>). Por eso Tomasulo solo da excepciones imprecisas. Y los operandos disponibles se leen del banco de registros en el issue, no viajan por el CDB.</div>
+          <div class="note"><strong>Ojo:</strong> en p. 107 el apunte dice que el Qi del buffer de almacenamiento apunta a "la estación de reserva LOAD" que provee el valor. Puede ser cualquier estación: en el ejemplo 3 el <code>SD F4</code> espera el resultado de la <code>MULTD</code>.</div>
+          <div class="note"><strong>Ojo:</strong> el código del ejemplo 2 en el apunte dice <code>MULTI</code> y <code>ADD</code>; por el resto del ejemplo son <code>MULTD</code> y <code>ADDD</code>, de punto flotante.</div>
+        </div>
+      </details>
+      <p class="src">Fuente: apuntes, secciones 3.6.1 a 3.6.7 (p. 104–125).</p>
     </section>
 
     <section class="block pipe" id="s-rob">
@@ -1168,13 +1357,13 @@
 
       <div class="sim">
         <div class="sim-top">
-          <h3>Empaquetado VLIW del bucle desenrollado</h3>
-          <label class="rob-cyc" for="vw-n">Factor de desenrollado <b id="vw-nv">7</b><input type="range" id="vw-n" min="1" max="10" value="7"></label>
+          <h3>Empaquetado VLIW del bucle con unrolling</h3>
+          <label class="rob-cyc" for="vw-n">Factor de unrolling <b id="vw-nv">7</b><input type="range" id="vw-n" min="1" max="10" value="7"></label>
         </div>
         <div class="scroll"><table class="ptab vw" id="vw-table"></table></div>
         <div class="grid2">
           <div class="cards2" id="vw-stats"></div>
-          <svg id="vw-chart" class="chart" viewBox="0 0 420 200" role="img" aria-label="Ciclos por elemento según desenrollado"></svg>
+          <svg id="vw-chart" class="chart" viewBox="0 0 420 200" role="img" aria-label="Ciclos por elemento según el factor de unrolling"></svg>
         </div>
         <p class="src">Instrucción VLIW de 5 campos: 2 accesos a memoria, 2 operaciones FP y 1 entera o salto. Ese formato es el de Hennessy y Patterson, que da los números del ejemplo de los apuntes (p. 167); en p. 165, en cambio, el apunte describe otro formato: 2 vías de punto flotante, 2 enteras y 1 de load/store. Latencias de punto flotante de Hennessy y Patterson (load → suma 1 ciclo de espera, suma → store 2). Con factor 7 sale el ejemplo clásico de Hennessy y Patterson: 9 ciclos para 7 elementos (1,29 por elemento) usando 23 de 45 campos.</p>
       </div>
@@ -1199,7 +1388,7 @@
             <li>Busca y decodifica dos instrucciones por ciclo; un detector de riesgos decide si la segunda puede salir junto con la primera.</li>
             <li>Regla de emisión: en el mismo ciclo pueden salir una instrucción de punto flotante y una de cualquier otro tipo. Los loads son enteros, así que se mezclan con las ADDD sin conflicto.</li>
             <li>El banco de registros necesita más puertos de lectura; para bajar la presión sobre memoria se puede limitar a un load por ciclo.</li>
-            <li>En el ejemplo de los apuntes (bucle desenrollado con 5 LD, 5 ADDD y 5 SD) una iteración pasa de unos 12 ciclos a unos 2,4.</li>
+            <li>En el ejemplo de los apuntes (unrolling ×5 con 5 LD, 5 ADDD y 5 SD) una iteración pasa de unos 12 ciclos a unos 2,4.</li>
             <li>A favor: los binarios siguen siendo compatibles y, al ejecutar en orden, no hay riesgos nuevos. En contra: el CPI 0,5 solo se alcanza con una mezcla 50 % punto flotante y 50 % enteras, hay bloqueos de emisión mientras se esperan operandos, la planificación es fija (no se adapta a un fallo de caché) y hay que replanificar el código para cada implementación nueva.</li>
           </ul>
           <h3>Superescalar con planificación dinámica y especulación</h3>
@@ -1217,7 +1406,7 @@
       <details class="card">
         <summary>VLIW: más desventajas y su evolución, EPIC (Itanium)</summary>
         <div class="body">
-          <p>Además de lo que dice arriba, los apuntes le anotan al VLIW: necesita un desenrollado muy agresivo; el banco de registros es complejo (muchos puertos, más área y tiempo de acceso); la caché de instrucciones necesita más capacidad y ancho de banda; y todas las operaciones de una instrucción avanzan juntas, de forma síncrona. A favor: hardware y lógica de emisión simples, y puede explotar paralelismo en todo el programa.</p>
+          <p>Además de lo que dice arriba, los apuntes le anotan al VLIW: necesita un factor de unrolling alto; el banco de registros es complejo (muchos puertos, más área y tiempo de acceso); la caché de instrucciones necesita más capacidad y ancho de banda; y todas las operaciones de una instrucción avanzan juntas, de forma síncrona. A favor: hardware y lógica de emisión simples, y puede explotar paralelismo en todo el programa.</p>
           <h3>EPIC: Explicitly Parallel Instruction Computing</h3>
           <p>Desarrollada por Intel y HP para el IA-64 (Itanium). Mantiene la idea del VLIW, el compilador encuentra el paralelismo, pero agrega mecanismos para flexibilizarla:</p>
           <ul>
@@ -1517,7 +1706,7 @@ function stdQuiz(items, wrapId, scoreId) {
   render();
 })();
 
-/* ---------- 3.5.3 desenrollado interactivo y 3.5.5 software pipelining ---------- */
+/* ---------- 3.5.3 unrolling interactivo y 3.5.5 software pipelining ---------- */
 (function () {
   const $ = id => document.getElementById(id);
   const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -1538,7 +1727,7 @@ function stdQuiz(items, wrapId, scoreId) {
   }
   const steady = (code, lld, lal) => run([...code, ...code, ...code], lld, lal).cycles - run([...code, ...code], lld, lal).cycles;
 
-  /* --- Desenrollado --- */
+  /* --- Unrolling --- */
   if ($("un-k")) {
     const REG = ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "a3", "a4", "a5"];
     function gen(k, ren, sch) {
@@ -1560,7 +1749,7 @@ function stdQuiz(items, wrapId, scoreId) {
       const vueltas = Math.floor(N / k), rest = N % k, cleanCyc = sch ? 5 : 6, total = vueltas * R.cycles + rest * cleanCyc;
       $("un-stats").innerHTML = card("Ciclos por vuelta", R.cycles) + card("Ciclos por elemento", fmt(R.cycles / k)) + card("Esperas por vuelta", stalls) + card("Instrucciones del cuerpo", code.length) + card(`Total para ${N} elementos`, total) + card("Iteraciones de limpieza", rest) + card("Temporales usados", ren ? k : 1) + card("Saltos por elemento", fmt(1 / k));
       const st = $("un-status"); st.className = "status";
-      let msg = `<b>k = ${k}:</b> ${vueltas} vuelta${vueltas === 1 ? "" : "s"} del bucle desenrollado` + (rest ? ` y ${rest} ${rest === 1 ? "iteración" : "iteraciones"} en el bucle de limpieza (${N} no es múltiplo de ${k}).` : `, sin iteraciones sobrantes.`);
+      let msg = `<b>k = ${k}:</b> ${vueltas} vuelta${vueltas === 1 ? "" : "s"} del bucle con unrolling` + (rest ? ` y ${rest} ${rest === 1 ? "iteración" : "iteraciones"} en el bucle de limpieza (${N} no es múltiplo de ${k}).` : `, sin iteraciones sobrantes.`);
       if (sch && !ren && k > 1) { st.className = "status bad"; msg += " Sin renombrar no se puede reordenar: todas las copias usan t0, así que cada lw pisaría el valor que la copia anterior todavía necesita. El código queda igual que sin planificar."; }
       else if (!sch && k > 1) msg += " Sin planificar, cada copia conserva su espera: solo se ahorra control.";
       else if (k > 7) { st.className = "status bad"; msg += " Se acabaron los temporales t0–t6: en un programa real habría que usar otros registros o guardar valores en memoria."; }
@@ -1576,7 +1765,7 @@ function stdQuiz(items, wrapId, scoreId) {
         KS.forEach(q => S("circle", { cx: x(q), cy: y(perEl(q, true, s)), r: q === k && s === (sch && ren) ? 6 : 3.5, fill: q === k && s === (sch && ren) ? "var(--err)" : col }, svg));
       });
       KS.forEach(q => { S("text", { x: x(q), y: bt + 16, "text-anchor": "middle" }, svg).textContent = q; });
-      S("text", { x: (W + l) / 2, y: bt + 32, "text-anchor": "middle" }, svg).textContent = "factor de desenrollado";
+      S("text", { x: (W + l) / 2, y: bt + 32, "text-anchor": "middle" }, svg).textContent = "factor de unrolling";
     }
     ["un-k", "un-n", "un-ren", "un-sch"].forEach(id => $(id).addEventListener("input", draw));
     ["un-ren", "un-sch"].forEach(id => $(id).addEventListener("change", draw));
@@ -1643,7 +1832,7 @@ function stdQuiz(items, wrapId, scoreId) {
     const R4 = [0, 1, 2, 3].map(j => "t" + j);
     const UNR = [...R4.map(r => I("", "LD", r, ["a0"])), ...R4.map(r => I("", "ALU", r, [r, "a2"])), ...R4.map(r => I("", "SD", null, [r, "a0"])), I("", "CTL", "a0", ["a0"]), I("", "CTL", null, ["a0", "a1"])];
     const SWP = [I("", "SD", null, ["t2", "a0"]), I("", "ALU", "t2", ["t1", "a2"]), I("", "LD", "t1", ["a0"]), I("", "CTL", "a0", ["a0"]), I("", "CTL", null, ["a0", "a1"])];
-    const V = [["Original", ORIG, 1], ["Planificado", SCH, 1], ["Desenr. ×4 + planif.", UNR, 4], ["Software pipelining", SWP, 1]];
+    const V = [["Original", ORIG, 1], ["Planificado", SCH, 1], ["Unrolling ×4 + planif.", UNR, 4], ["Software pipelining", SWP, 1]];
     function draw() {
       const lld = +$("lt-ld").value, lal = +$("lt-al").value; $("lt-ldv").textContent = lld; $("lt-alv").textContent = lal;
       const svg = $("lt-chart"); svg.innerHTML = ""; const l = 160, W = 620, rh = 36, top = 8, mx = 12, x = v => l + (W - l - 40) * v / mx;
@@ -1676,9 +1865,9 @@ function stdQuiz(items, wrapId, scoreId) {
       code: [I("lw   t0, 0(a0)", "LD", "t0", ["a0"], "Carga el elemento."), I("add  t0, t0, a2", "ALU", "t0", ["t0", "a2"], "Suma la constante."), I("sw   t0, 0(a0)", "SD", null, ["t0", "a0"], "Guarda el resultado."), I("addi a0, a0, 4", "CTL", "a0", ["a0"], "Avanza un elemento."), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "Repite.")] },
     sched: { n: "Planificado", el: 1, what: "El addi sube y ocupa la espera; el sw corrige su desplazamiento a −4. Desaparece la espera, pero el control sigue costando 2 ciclos por elemento.",
       code: [I("lw   t0, 0(a0)", "LD", "t0", ["a0"], ""), I("addi a0, a0, 4", "CTL", "a0", ["a0"], "Sube: ocupa la espera.", 1), I("add  t0, t0, a2", "ALU", "t0", ["t0", "a2"], ""), I("sw   t0, -4(a0)", "SD", null, ["t0", "a0"], "a0 ya avanzó: −4.", 1), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "")] },
-    unroll: { n: "Desenrollado ×4", el: 4, what: "Cuatro copias renombradas, sin reordenar. El control baja a medio ciclo por elemento, pero cada copia conserva su espera.",
+    unroll: { n: "Unrolling ×4", el: 4, what: "Cuatro copias renombradas, sin reordenar. El control baja a medio ciclo por elemento, pero cada copia conserva su espera.",
       code: [...K4.flatMap(k => [I(`lw   t${k}, ${4 * k}(a0)`, "LD", `t${k}`, ["a0"], `Copia ${k}.`, k > 0), I(`add  t${k}, t${k}, a2`, "ALU", `t${k}`, [`t${k}`, "a2"], "", k > 0), I(`sw   t${k}, ${4 * k}(a0)`, "SD", null, [`t${k}`, "a0"], "", k > 0)]), I("addi a0, a0, 16", "CTL", "a0", ["a0"], "Un addi cada 4 elementos.", 1), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "Un salto cada 4 elementos.")] },
-    unsched: { n: "Desenrollado + planificado", el: 4, what: "Las copias se intercalan: entre cada lw y su add median las otras cargas. Sin esperas y con poco control: 3,5 ciclos por elemento.",
+    unsched: { n: "Unrolling + planificación", el: 4, what: "Las copias se intercalan: entre cada lw y su add median las otras cargas. Sin esperas y con poco control: 3,5 ciclos por elemento.",
       code: [...K4.map(k => I(`lw   t${k}, ${4 * k}(a0)`, "LD", `t${k}`, ["a0"], k ? "" : "Primero las 4 cargas.", k > 0)), ...K4.map(k => I(`add  t${k}, t${k}, a2`, "ALU", `t${k}`, [`t${k}`, "a2"], k ? "" : "Su carga terminó hace 4 ciclos.", 1)), ...K4.map(k => I(`sw   t${k}, ${4 * k}(a0)`, "SD", null, [`t${k}`, "a0"], "", 1)), I("addi a0, a0, 16", "CTL", "a0", ["a0"], ""), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "")] },
     swp: { n: "Software pipelining", el: 1, what: "Cada vuelta mezcla tres iteraciones: no hay esperas, pero el control sigue costando 2 ciclos por elemento. Con latencias tan cortas rinde igual que el planificado; gana cuando las latencias son largas.",
       code: [I("sw   t2, -8(a0)", "SD", null, ["t2", "a0"], "Guarda la iteración i.", 1), I("add  t2, t1, a2", "ALU", "t2", ["t1", "a2"], "Suma la iteración i+1.", 1), I("lw   t1, 0(a0)", "LD", "t1", ["a0"], "Carga la iteración i+2.", 1), I("addi a0, a0, 4", "CTL", "a0", ["a0"], ""), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "")] } };
@@ -1730,7 +1919,7 @@ function stdQuiz(items, wrapId, scoreId) {
         }
       });
       S("rect", { x: 0, y: y + 1, width: W, height: rh - 2, rx: 6, fill: sel ? "var(--act-soft)" : "transparent" }, g);
-      const lb = S("text", { x: 8, y: y + rh / 2 + 4 }, g); lb.textContent = LOOPS[k].n.replace("Desenrollado + planificado", "Desenr. + planif."); if (sel) lb.setAttribute("class", "lbl");
+      const lb = S("text", { x: 8, y: y + rh / 2 + 4 }, g); lb.textContent = LOOPS[k].n.replace("planificación", "planif."); if (sel) lb.setAttribute("class", "lbl");
       let x0 = 0;
       [[r.work / e, "var(--act)"], [r.ctl / e, "var(--warn)"], [r.stalls / e, "url(#lp-hatch2)"]].forEach(([v, f]) => { if (v > 0) S("rect", { x: x(x0), y: y + 8, width: x(x0 + v) - x(x0), height: rh - 16, fill: f, stroke: f.startsWith("url") ? "var(--err)" : "var(--bg-panel)", "stroke-width": 1 }, g); x0 += v; });
       S("text", { x: x(x0) + 6, y: y + rh / 2 + 4, "class": "lbl" }, g).textContent = fmt(x0);
@@ -1782,60 +1971,219 @@ function stdQuiz(items, wrapId, scoreId) {
   btns.forEach(b => b.addEventListener("click", () => { mode = b.dataset.m; btns.forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); })); draw();
 })();
 
-/* ---------- 3.6 Tomasulo ---------- */
 (function () {
-  const $ = id => document.getElementById("tm-" + id);
-  if (!$("ins")) return;
-  const TMI = [{ op: "LD", d: "F6", a: "34(R2)", t: "L" }, { op: "LD", d: "F2", a: "45(R3)", t: "L" }, { op: "MULTD", d: "F0", s: ["F2", "F4"], t: "M", lat: 10 }, { op: "SUBD", d: "F8", s: ["F6", "F2"], t: "A", lat: 2 }, { op: "DIVD", d: "F10", s: ["F0", "F6"], t: "M", lat: 40 }, { op: "ADDD", d: "F6", s: ["F8", "F2"], t: "A", lat: 2 }];
-  const TMRS = { L: ["Load1", "Load2", "Load3"], A: ["Add1", "Add2", "Add3"], M: ["Mult1", "Mult2"] };
-  const TMREG = ["F0", "F2", "F4", "F6", "F8", "F10"];
-  const SNAP = (function () {
-    const rs = {}; Object.values(TMRS).flat().forEach(n => rs[n] = { busy: false }); const reg = {}, rv = {}; TMREG.forEach(r => { reg[r] = null; rv[r] = `R[${r}]`; });
-    const st = TMI.map(() => ({})); const val = {}; let next = 0; const snaps = [{ rs: JSON.parse(JSON.stringify(rs)), reg: { ...reg }, st: JSON.parse(JSON.stringify(st)), ev: [] }];
-    for (let c = 1; c <= 60; c++) {
-      const ev = [];
-      const cand = Object.entries(rs).filter(([, r]) => r.busy && r.comp != null && r.comp < c).sort((a, b) => a[1].i - b[1].i);
-      if (cand.length) {
-        const [n, r] = cand[0]; st[r.i].w = c; const v = val[n];
-        Object.values(rs).forEach(o => { if (o.busy) { if (o.Qj === n) { o.Qj = null; o.Vj = v; o.rdy = c; } if (o.Qk === n) { o.Qk = null; o.Vk = v; o.rdy = c; } } });
-        TMREG.forEach(x => { if (reg[x] === n) { reg[x] = null; rv[x] = v; } }); rs[n] = { busy: false }; ev.push(`${TMI[r.i].op} ${TMI[r.i].d} escribe por el CDB (etiqueta ${n}).`);
-      }
-      Object.entries(rs).forEach(([n, r]) => { if (r.busy && r.start == null && !r.Qj && !r.Qk && r.rdy < c) { r.start = c; r.comp = c + r.lat - 1; st[r.i].s = c; st[r.i].c = r.comp; ev.push(`${TMI[r.i].op} ${TMI[r.i].d} empieza a ejecutar (${r.lat} ciclos).`); } });
-      if (next < TMI.length) {
-        const I = TMI[next]; const free = TMRS[I.t].find(n => !rs[n].busy);
-        if (free) {
-          const r = { busy: true, op: I.op, i: next, rdy: c, lat: I.t === "L" ? 2 : I.lat };
-          if (I.t === "L") { r.A = I.a; } else { [["j", I.s[0]], ["k", I.s[1]]].forEach(([k, s]) => { if (reg[s]) r["Q" + k] = reg[s]; else r["V" + k] = rv[s]; }); }
-          rs[free] = r; reg[I.d] = free; val[free] = I.t === "L" ? `M[${I.a}]` : `#${next + 1}`; st[next].i = c; st[next].rs = free; ev.push(`Se emite ${I.op} ${I.d} en ${free}${r.Qj || r.Qk ? `; espera ${[r.Qj, r.Qk].filter(Boolean).join(" y ")}` : ""}.`); next++;
-        } else ev.push(`${I.op} no se puede emitir: no hay estación libre (riesgo estructural).`);
-      }
-      snaps.push({ rs: JSON.parse(JSON.stringify(rs)), reg: { ...reg }, st: JSON.parse(JSON.stringify(st)), ev });
+/* ---------- 3.6 Tomasulo: programa compartido ---------- */
+  const TMI = [
+    { op: "LD", d: "F6", a: "34(R2)", m: "M[34+R2]", t: "L" },
+    { op: "LD", d: "F2", a: "45(R3)", m: "M[45+R3]", t: "L" },
+    { op: "MULTD", d: "F0", s: ["F2", "F4"], t: "M", lat: 10 },
+    { op: "SUBD", d: "F8", s: ["F6", "F2"], t: "A", lat: 2 },
+    { op: "DIVD", d: "F10", s: ["F0", "F6"], t: "M", lat: 40 },
+    { op: "ADDD", d: "F6", s: ["F8", "F2"], t: "A", lat: 2 }
+  ];
+  const tmTxt = I => `${I.op} ${I.d},${I.a || I.s.join(",")}`;
+
+  /* ---------- 3.6 Tomasulo: laboratorio de riesgos ---------- */
+  (function () {
+    const $ = id => document.getElementById("tm-" + id);
+    if (!$("dprog")) return;
+    const root = document.querySelector(".tm-dep");
+    const D = {
+      LDE: { name: "LDE: lectura después de escritura (RAW)", kind: "Dependencia verdadera", ok: false, pairs: [
+        { a: 1, af: "d", b: 2, bf: 0, r: "F2", c: 5,
+          rel: "El segundo LD escribe F2 y la MULTD lo lee.",
+          sin: "Si la MULTD leyera F2 antes de que termine el LD, operaría con un valor viejo.",
+          con: "En el issue (ciclo 3), F2 tiene Qi = Load2, así que la MULTD guarda Qj = Load2 y espera en Mult1. No frena la emisión: SUBD, DIVD y ADDD se emiten detrás. En el ciclo 5 el LD difunde por el CDB, Mult1 toma el valor y en el 6 empieza a ejecutar." },
+        { a: 2, af: "d", b: 4, bf: 0, r: "F0", c: 16,
+          rel: "La MULTD escribe F0 y la DIVD lo lee.",
+          sin: "La DIVD no puede ejecutar sin el producto: no hay forma de evitar la espera.",
+          con: "En el issue (ciclo 5), la DIVD guarda Qj = Mult1. Espera 11 ciclos en Mult2 mientras SUBD y ADDD siguen adelante. En el ciclo 16 Mult1 difunde, Mult2 toma el valor y en el 17 empieza la división." },
+        { a: 3, af: "d", b: 5, bf: 0, r: "F8", c: 8,
+          rel: "La SUBD escribe F8 y la ADDD lo lee.",
+          sin: "La ADDD sumaría un F8 viejo.",
+          con: "En el issue (ciclo 6), la ADDD guarda Qj = Add1. En el ciclo 8 la SUBD difunde, Add2 toma el valor y en el 9 la ADDD empieza a ejecutar." }
+      ] },
+      EDL: { name: "EDL: escritura después de lectura (WAR)", kind: "Dependencia de nombre (antidependencia)", ok: true, pairs: [
+        { a: 4, af: 1, b: 5, bf: "d", r: "F6", c: 6,
+          rel: "La DIVD lee F6 y la ADDD, que viene después, escribe F6.",
+          sin: "La ADDD termina en el ciclo 11 y la DIVD recién empieza en el 17. Si la DIVD leyera F6 del banco al empezar, encontraría la suma de la ADDD en lugar del dato del LD.",
+          con: "La DIVD leyó F6 en su issue (ciclo 5): estaba disponible, así que copió el valor en Vk. Cuando la ADDD se emite en el ciclo 6 y apunta F6 a Add2, la copia de la DIVD ya no depende del registro." },
+        { a: 3, af: 0, b: 5, bf: "d", r: "F6", c: 6,
+          rel: "La SUBD lee F6 y la ADDD, que viene después, escribe F6.",
+          sin: "Si la ADDD escribiera F6 antes de que la SUBD lo lea, la SUBD tomaría un valor futuro.",
+          con: "La SUBD copió F6 en Vj al emitirse (ciclo 4). Lo que pase después con el registro F6 ya no la afecta." }
+      ] },
+      EDE: { name: "EDE: escritura después de escritura (WAW)", kind: "Dependencia de nombre (de salida)", ok: true, pairs: [
+        { a: 0, af: "d", b: 5, bf: "d", r: "F6", c: 6,
+          rel: "El primer LD y la ADDD escriben F6. Al final, F6 tiene que tener la suma de la ADDD.",
+          sin: "Si el LD terminara después que la ADDD (por ejemplo, por un fallo de caché), pisaría F6 con el dato viejo.",
+          con: "Qi(F6) apunta siempre al último que lo escribe: en el issue de la ADDD (ciclo 6) pasa a Add2. Si el resultado de Load1 llegara tarde por el CDB, F6 vería una etiqueta distinta de la suya y lo ignoraría; las estaciones que esperaban Load1 sí lo tomarían. En este ejemplo el LD ya escribió en el ciclo 4, así que el conflicto no llega a darse." }
+      ] }
+    };
+    let t = "LDE", p = 0;
+    const prog = $("dprog");
+    prog.innerHTML = TMI.map((I, k) => {
+      const ops = I.a ? `<span class="tm-r" data-f="d">${I.d}</span>,${I.a}` : `<span class="tm-r" data-f="d">${I.d}</span>,<span class="tm-r" data-f="0">${I.s[0]}</span>,<span class="tm-r" data-f="1">${I.s[1]}</span>`;
+      return `<div class="tm-row" data-k="${k}"><span class="tm-n">I${k + 1}</span><span class="tm-op">${I.op}</span><span class="mono">${ops}</span><span class="tm-role"></span></div>`;
+    }).join("");
+    function draw() {
+      const d = D[t], q = d.pairs[p];
+      root.dataset.t = t;
+      root.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+      prog.querySelectorAll(".tm-row").forEach(row => {
+        const k = +row.dataset.k, inv = k === q.a || k === q.b;
+        row.classList.toggle("dim", !inv);
+        row.querySelectorAll(".tm-r").forEach(s => s.classList.toggle("on", (k === q.a && s.dataset.f === String(q.af)) || (k === q.b && s.dataset.f === String(q.bf))));
+        row.querySelector(".tm-role").textContent = k === q.a ? "anterior" : k === q.b ? "posterior" : "";
+      });
+      $("dpairs").innerHTML = d.pairs.map((x, i) => `<button type="button" class="tm-pair" aria-pressed="${i === p}" data-i="${i}">I${x.a + 1} → I${x.b + 1} · ${x.r}</button>`).join("");
+      $("dpairs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { p = +b.dataset.i; draw(); }));
+      $("dinfo").innerHTML = `<dt>Riesgo</dt><dd><b>${d.name}</b><br>${d.kind}</dd>
+        <dt>Relación</dt><dd>${q.rel}</dd>
+        <dt>Sin Tomasulo</dt><dd>${q.sin}</dd>
+        <dt>Renombrado</dt><dd><span class="tm-verdict ${d.ok ? "yes" : "no"}">${d.ok ? "Lo elimina" : "No lo elimina: hay que esperar"}</span></dd>
+        <dt>Con Tomasulo</dt><dd>${q.con}</dd>`;
+      $("dgo").textContent = `Ver el ciclo ${q.c} en el ejemplo`;
     }
-    return snaps;
+    root.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { t = b.dataset.t; p = 0; draw(); }));
+    $("dgo").addEventListener("click", () => {
+      document.dispatchEvent(new CustomEvent("tm:goto", { detail: D[t].pairs[p].c }));
+      const sim = document.getElementById("tm-sim");
+      if (sim) sim.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+    draw();
   })();
-  const MAX = 57; let cur = 0;
-  function draw() {
-    const s = SNAP[cur]; $("c").value = cur; $("cv").textContent = cur;
-    const f = v => v != null && v <= cur ? v : "";
-    $("ins").innerHTML = "<tr><th>Instrucción</th><th>Issue</th><th>Ejecución</th><th>Escritura</th></tr>" + TMI.map((I, k) => {
-      const x = s.st[k]; const ex = x.s ? (x.c <= cur ? `${x.s}–${x.c}` : `${x.s}–…`) : "";
-      return `<tr><td class="mono">${I.op} ${I.d},${I.a || I.s.join(",")}</td><td>${f(x.i)}</td><td>${ex}</td><td>${f(x.w)}</td></tr>`;
-    }).join("");
-    $("rs").innerHTML = "<tr><th>Estación</th><th>Busy</th><th>Op</th><th>Vj</th><th>Vk</th><th>Qj</th><th>Qk</th></tr>" + Object.values(TMRS).flat().map(n => {
-      const r = s.rs[n];
-      return `<tr${r.busy ? ' class="busy"' : ""}><td>${n}</td><td>${r.busy ? "sí" : "no"}</td><td>${r.op || ""}</td><td>${r.busy ? (r.A ? r.A : (r.Vj || "")) : ""}</td><td>${r.busy ? (r.Vk || "") : ""}</td><td class="q">${r.busy && r.Qj || ""}</td><td class="q">${r.busy && r.Qk || ""}</td></tr>`;
-    }).join("");
-    $("reg").innerHTML = "<tr>" + TMREG.map(r => `<th>${r}</th>`).join("") + "</tr><tr>" + TMREG.map(r => `<td class="qi">${s.reg[r] || "—"}</td>`).join("") + "</tr>";
-    const st = $("status"); st.className = "status";
-    st.innerHTML = cur === 0 ? "Todas las estaciones libres. Avanzá para emitir la primera instrucción." : (s.ev.length ? `<b>Ciclo ${cur}:</b> ${s.ev.join(" ")}` : `<b>Ciclo ${cur}:</b> sin eventos; las instrucciones en curso siguen ejecutando.`);
-    if (cur >= MAX) { st.classList.add("good"); st.innerHTML += " Terminaron todas: orden de escritura LD, LD, SUBD, ADDD, MULTD, DIVD, distinto del orden del programa."; }
-  }
-  $("c").addEventListener("input", () => { cur = +$("c").value; draw(); });
-  $("next").addEventListener("click", () => { if (cur < MAX) cur++; draw(); });
-  $("prev").addEventListener("click", () => { if (cur > 0) cur--; draw(); });
-  $("rst").addEventListener("click", () => { cur = 0; draw(); });
-  $("jump").addEventListener("click", () => { let c = cur + 1; while (c < MAX && !SNAP[c].ev.length) c++; cur = Math.min(c, MAX); draw(); });
-  draw();
+
+  /* ---------- 3.6 Tomasulo: ejemplo 2 ciclo a ciclo ---------- */
+  (function () {
+    const $ = id => document.getElementById("tm-" + id);
+    if (!$("ins")) return;
+    const RSN = { L: ["Load1", "Load2", "Load3"], A: ["Add1", "Add2", "Add3"], M: ["Mult1", "Mult2"] };
+    const ARS = [...RSN.A, ...RSN.M];
+    const REGS = ["F0", "F2", "F4", "F6", "F8", "F10"];
+    const LAT = { L: 2 };
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const short = k => TMI[k].op;
+    const SNAP = (function () {
+      const rs = {}; Object.values(RSN).flat().forEach(n => rs[n] = { busy: false });
+      const reg = {}; REGS.forEach(r => reg[r] = { q: "", v: `Regs[${r}]` });
+      const st = TMI.map(() => ({})); const val = {}; let next = 0;
+      const snaps = [{ rs: clone(rs), reg: clone(reg), st: clone(st), ev: [], cdb: null, act: [] }];
+      for (let c = 1; c <= 60; c++) {
+        const ev = [], act = new Set(); let cdb = null;
+        /* 1. Escritura: un resultado por ciclo en el CDB */
+        const cand = Object.entries(rs).filter(([, r]) => r.busy && r.comp != null && r.comp < c).sort((a, b) => a[1].i - b[1].i);
+        if (cand.length) {
+          const [n, r] = cand[0], I = TMI[r.i], v = val[n]; st[r.i].w = c; act.add(r.i);
+          const got = [];
+          Object.entries(rs).forEach(([on, o]) => { if (o.busy) {
+            if (o.Qj === n) { o.Qj = ""; o.Vj = v; o.rdy = c; got.push(`${short(o.i)} en ${on} (Vj)`); act.add(o.i); }
+            if (o.Qk === n) { o.Qk = ""; o.Vk = v; o.rdy = c; got.push(`${short(o.i)} en ${on} (Vk)`); act.add(o.i); }
+          } });
+          const upd = REGS.filter(x => reg[x].q === n); upd.forEach(x => { reg[x] = { q: "", v }; });
+          const ign = reg[I.d].q && reg[I.d].q !== n ? reg[I.d].q : "";
+          rs[n] = { busy: false };
+          cdb = { tag: n, v, to: got, regs: upd };
+          let txt = `${short(r.i)} difunde su resultado por el CDB con la etiqueta <b>${n}</b>. `;
+          txt += got.length ? `Lo toma${got.length > 1 ? "n" : ""} ${got.join(" y ")}: la etiqueta coincide con la que esperaba${got.length > 1 ? "n" : ""}, así que Q pasa a cero. ` : "Ninguna estación lo esperaba. ";
+          if (upd.length) txt += `${upd.join(", ")} tenía Qi = ${n}: el banco se actualiza y Qi queda en cero. `;
+          if (ign) txt += `${I.d} no se actualiza: su Qi apunta a ${ign}, que lo va a escribir después. `;
+          txt += `${n} queda libre.`;
+          ev.push({ k: "Escritura", ideas: [3], tags: got.length ? ["LDE resuelto"] : [], txt });
+          if (ign) ev[ev.length - 1].tags.push("EDE eliminado");
+          cand.slice(1).forEach(([n2, r2]) => ev.push({ k: "CDB ocupado", ideas: [3], tags: ["Estructural"], txt: `${short(r2.i)} (${n2}) también terminó, pero el CDB lleva un resultado por ciclo: espera al siguiente.` }));
+        }
+        /* 2. Ejecución: empieza quien tiene Qj = Qk = 0 desde el ciclo anterior */
+        Object.entries(rs).forEach(([n, r]) => {
+          if (r.busy && r.start == null && !r.Qj && !r.Qk && r.rdy < c) {
+            r.start = c; r.comp = c + r.lat - 1; st[r.i].s = c; st[r.i].c = r.comp; act.add(r.i);
+            const I = TMI[r.i];
+            const txt = I.t === "L" ? `${short(r.i)} (${n}) empieza el acceso a memoria en ${I.a}: ${r.lat} ciclos.` : `${short(r.i)} (${n}) tiene Qj y Qk en cero: empieza a ejecutar en el ${I.t === "A" ? "sumador" : "multiplicador"}, ${r.lat} ciclos (hasta el ${r.comp}).`;
+            ev.push({ k: "Ejecución", ideas: r.waited ? [1] : [], tags: r.waited ? ["LDE resuelto"] : [], txt: txt + (r.waited ? " Esperó en su estación hasta recibir por el CDB el último operando." : "") });
+          }
+        });
+        Object.entries(rs).forEach(([n, r]) => { if (r.busy && r.comp === c && r.start !== c) { act.add(r.i); ev.push({ k: "Fin de ejecución", ideas: [], tags: [], txt: `${short(r.i)} (${n}) termina de ejecutar. En el ciclo siguiente pide el CDB para escribir.` }); } });
+        /* 3. Issue: sale la primera instrucción de la cola si hay estación libre */
+        if (next < TMI.length) {
+          const I = TMI[next]; const free = RSN[I.t].find(n => !rs[n].busy);
+          if (free) {
+            const r = { busy: true, op: I.op, i: next, rdy: c, lat: I.t === "L" ? LAT.L : I.lat };
+            const parts = [], tags = [], ideas = [1, 2];
+            if (I.t === "L") { r.A = I.a.replace(/(\d+)\((\w+)\)/, "$1+$2"); parts.push(`El buffer guarda la dirección ${r.A}.`); }
+            else {
+              [["j", I.s[0]], ["k", I.s[1]]].forEach(([k, s]) => {
+                r["src" + k] = s;
+                if (reg[s].q) { r["Q" + k] = reg[s].q; r.waited = true; parts.push(`${s} todavía no está: lo va a producir ${reg[s].q}, así que Q${k} = ${reg[s].q} (se guarda quién lo produce, no el nombre ${s}).`); if (!tags.includes("LDE: espera")) tags.push("LDE: espera"); }
+                else { r["V" + k] = reg[s].v; parts.push(`${s} está disponible: su valor se copia en V${k}.`); }
+              });
+            }
+            const prevQ = reg[I.d].q;
+            const readers = Object.entries(rs).filter(([, o]) => o.busy && ((o.srcj === I.d && o.Vj) || (o.srck === I.d && o.Vk)));
+            rs[free] = r; reg[I.d] = { q: free, v: reg[I.d].v }; val[free] = I.t === "L" ? I.m : `val(${I.op})`;
+            st[next].i = c; st[next].rs = free; act.add(next);
+            parts.push(prevQ ? `Qi(${I.d}) pasa de ${prevQ} a ${free}: el resultado de ${prevQ} ya no va a escribir ${I.d}.` : `Qi(${I.d}) ← ${free}: desde ahora, quien lea ${I.d} va a esperar a ${free}.`);
+            if (prevQ) tags.push("EDE eliminado");
+            if (readers.length) { parts.push(`${readers.map(([on, o]) => `${short(o.i)} (${on})`).join(" y ")} ya ${readers.length > 1 ? "copiaron" : "copió"} ${I.d} en su estación, así que esta escritura futura no ${readers.length > 1 ? "las" : "la"} afecta.`); tags.push("EDL eliminado"); readers.forEach(([, o]) => act.add(o.i)); }
+            ev.push({ k: "Issue", ideas, tags, txt: `Se emite <b>${tmTxt(I)}</b> en ${free}. ` + parts.join(" ") });
+            next++;
+          } else ev.push({ k: "Issue detenido", ideas: [], tags: ["Estructural"], txt: `${I.op} no se puede emitir: no hay estación libre de su tipo. Se detiene la emisión.` });
+        }
+        snaps.push({ rs: clone(rs), reg: clone(reg), st: clone(st), ev, cdb, act: [...act] });
+      }
+      return snaps;
+    })();
+    const MAX = SNAP.findIndex(s => s.st.every(x => x.w)) || 57;
+    $("c").max = MAX;
+    const KEYS = [[1, "Primer issue"], [3, "MULTD espera F2"], [5, "Load2 despierta a MULTD"], [6, "ADDD: sin EDL"], [8, "SUBD despierta a ADDD"], [11, "ADDD adelanta a MULTD"], [16, "MULTD despierta a DIVD"], [MAX, "Fin"]];
+    $("keys").innerHTML = '<span class="tm-keys-l">Momentos clave:</span>' + KEYS.map(([c, l]) => `<button type="button" class="tm-key" data-c="${c}"><b>${c}</b> ${l}</button>`).join("");
+    let cur = 0;
+    const IDN = { 1: "Idea 1 · estación", 2: "Idea 2 · renombrado", 3: "Idea 3 · CDB" };
+    function cell(v, prev, cls) {
+      const ch = cur > 0 && (v || "") !== (prev || "");
+      return `<td class="${[cls, ch ? "chg" : ""].filter(Boolean).join(" ")}">${v || ""}</td>`;
+    }
+    function draw() {
+      const s = SNAP[cur], p = SNAP[Math.max(0, cur - 1)];
+      $("c").value = cur; $("cv").textContent = cur;
+      $("prev").disabled = cur === 0; $("next").disabled = cur >= MAX;
+      $("keys").querySelectorAll(".tm-key").forEach(b => b.setAttribute("aria-pressed", +b.dataset.c === cur));
+      const f = v => v != null && v <= cur ? v : "";
+      $("ins").innerHTML = "<tr><th>Instrucción</th><th>Estación</th><th>Issue</th><th>Ejecución</th><th>Escritura</th></tr>" + TMI.map((I, k) => {
+        const x = s.st[k], y = p.st[k]; const ex = x.s ? (x.c <= cur ? `${x.s}–${x.c}` : `${x.s}–…`) : ""; const ey = y.s ? (y.c <= cur - 1 ? `${y.s}–${y.c}` : `${y.s}–…`) : "";
+        return `<tr class="${s.act.includes(k) && cur ? "now" : ""}"><td class="mono">${tmTxt(I)}</td><td>${x.rs || ""}</td>${cell(f(x.i), cur ? (y.i != null && y.i <= cur - 1 ? y.i : "") : "")}${cell(ex, ey)}${cell(f(x.w), y.w != null && y.w <= cur - 1 ? y.w : "")}</tr>`;
+      }).join("");
+      $("rs").innerHTML = "<tr><th>Estación</th><th>Busy</th><th>Op</th><th>Vj</th><th>Vk</th><th>Qj</th><th>Qk</th></tr>" + ARS.map(n => {
+        const r = s.rs[n], o = p.rs[n];
+        return `<tr class="${r.busy ? "busy" : ""}"><td>${n}</td>${cell(r.busy ? "sí" : "no", o.busy ? "sí" : "no")}${cell(r.op, o.op)}${cell(r.Vj, o.Vj, "mono")}${cell(r.Vk, o.Vk, "mono")}${cell(r.Qj, o.Qj, "q")}${cell(r.Qk, o.Qk, "q")}</tr>`;
+      }).join("");
+      $("lb").innerHTML = "<tr><th>Buffer</th><th>Busy</th><th>Dir</th></tr>" + RSN.L.map(n => {
+        const r = s.rs[n], o = p.rs[n];
+        return `<tr class="${r.busy ? "busy" : ""}"><td>${n}</td>${cell(r.busy ? "sí" : "no", o.busy ? "sí" : "no")}${cell(r.A, o.A, "mono")}</tr>`;
+      }).join("");
+      $("reg").innerHTML = "<tr><th>Registro</th><th>Qi</th><th>Valor</th></tr>" + REGS.map(x => {
+        const r = s.reg[x], o = p.reg[x];
+        return `<tr><td>${x}</td>${cell(r.q || "0", o.q || "0", r.q ? "qi" : "")}${cell(r.q ? "—" : r.v, o.q ? "—" : o.v, "mono")}</tr>`;
+      }).join("");
+      const cd = $("cdb");
+      if (s.cdb) { cd.classList.add("live"); cd.innerHTML = `<span class="tm-cdb-l">CDB</span><span><b class="mono">${s.cdb.tag}</b> + <span class="mono">${s.cdb.v}</span> → ${[...s.cdb.to, ...s.cdb.regs.map(x => "registro " + x)].join(", ") || "nadie lo esperaba"}</span>`; }
+      else { cd.classList.remove("live"); cd.innerHTML = `<span class="tm-cdb-l">CDB</span><span class="tm-muted">libre en este ciclo</span>`; }
+      const say = $("status");
+      if (cur === 0) { say.innerHTML = `<p class="tm-say-h">Ciclo 0</p><p>Todas las estaciones están libres y todos los registros tienen Qi = 0: el banco tiene los valores vigentes. Avanzá para emitir la primera instrucción.</p>`; return; }
+      const evs = s.ev.length ? `<ul>${s.ev.map(e => `<li><span class="tm-k">${e.k}</span>${e.ideas.map(i => `<span class="tm-chip idea">${IDN[i]}</span>`).join("")}${e.tags.map(g => `<span class="tm-chip ${/LDE/.test(g) ? "lde" : /EDL/.test(g) ? "edl" : /EDE/.test(g) ? "ede" : "est"}">${g}</span>`).join("")}<p>${e.txt}</p></li>`).join("")}</ul>` : "<p>Sin eventos: las instrucciones en curso siguen ejecutando o esperando operandos.</p>";
+      let fin = "";
+      if (cur >= MAX) fin = `<p class="tm-fin">Terminaron todas. Orden de escritura: LD, LD, SUBD, ADDD, MULTD, DIVD. Se emitieron en orden y terminaron fuera de orden.</p>`;
+      say.innerHTML = `<p class="tm-say-h">Ciclo ${cur}</p>${evs}${fin}`;
+    }
+    const go = c => { cur = Math.max(0, Math.min(MAX, c)); draw(); };
+    $("c").addEventListener("input", () => go(+$("c").value));
+    $("next").addEventListener("click", () => go(cur + 1));
+    $("prev").addEventListener("click", () => go(cur - 1));
+    $("rst").addEventListener("click", () => go(0));
+    $("jump").addEventListener("click", () => { let c = cur + 1; while (c < MAX && !SNAP[c].ev.length) c++; go(c); });
+    $("keys").addEventListener("click", e => { const b = e.target.closest(".tm-key"); if (b) go(+b.dataset.c); });
+    document.addEventListener("tm:goto", e => go(e.detail));
+    draw();
+  })();
 })();
 
 /* ---------- 4.1–4.3 VLIW ---------- */
@@ -1863,7 +2211,7 @@ function stdQuiz(items, wrapId, scoreId) {
     for (let v = 0; v <= mx; v++) { S("line", { x1: l, x2: W - 10, y1: y(v), y2: y(v), stroke: "var(--line)" }, svg); S("text", { x: l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v; }
     S("polyline", { points: vals.map((v, k) => `${x(k)},${y(v)}`).join(" "), fill: "none", stroke: "var(--act)", "stroke-width": 3 }, svg);
     vals.forEach((v, k) => { S("circle", { cx: x(k), cy: y(v), r: k === n - 1 ? 6 : 3.5, fill: k === n - 1 ? "var(--err)" : "var(--act)" }, svg); S("text", { x: x(k), y: bt + 16, "text-anchor": "middle" }, svg).textContent = k + 1; });
-    S("text", { x: (W + l) / 2, y: bt + 34, "text-anchor": "middle" }, svg).textContent = "factor de desenrollado (ciclos por elemento)";
+    S("text", { x: (W + l) / 2, y: bt + 34, "text-anchor": "middle" }, svg).textContent = "factor de unrolling (ciclos por elemento)";
   }
   $("n").addEventListener("input", draw); draw();
 })();
@@ -1937,8 +2285,8 @@ stdQuiz([
     exp: "Cada vuelta del bucle nuevo ejecuta el sw de una iteración, el add de la siguiente y el lw de la posterior. Mantiene los saltos y necesita prólogo y epílogo, pero no multiplica el código ni los registros." },
   { q: "En list scheduling, ¿qué prioridad recibe cada instrucción?",
     opts: ["Su posición en el código original", "La longitud, en ciclos, del camino más largo desde ella hasta el final del bloque", "La cantidad de registros que usa", "Su latencia individual, sin considerar sus sucesoras"], correct: 1,
-    exp: "La prioridad es el camino crítico: una instrucción con un camino largo por delante alarga todo el bloque si se retrasa. Por eso, en el bucle desenrollado, los lw se ubican primero." },
-  { q: "Al desenrollar ×4 sin renombrar (todas las copias usan t0), ¿por qué el compilador no puede intercalar las copias?",
+    exp: "La prioridad es el camino crítico: una instrucción con un camino largo por delante alarga todo el bloque si se retrasa. Por eso, en el bucle con unrolling, los lw se ubican primero." },
+  { q: "Al aplicar unrolling ×4 sin renombrar (todas las copias usan t0), ¿por qué el compilador no puede intercalar las copias?",
     opts: ["Porque las copias tienen dependencias verdaderas entre sí", "Porque el lw de una copia pisaría el t0 que la copia anterior todavía no terminó de usar (antidependencia)", "Porque los sw de distintas copias escriben la misma dirección", "Porque queda un solo salto"], correct: 1,
     exp: "Entre copias no fluye ningún dato: el vínculo es la reutilización del nombre del registro (dependencias EDL y EDE). El renombrado las elimina y deja cuatro cadenas independientes." },
   { q: "En el bucle planificado, el sw que originalmente usaba desplazamiento 0 pasa a usar −4. ¿Por qué?",

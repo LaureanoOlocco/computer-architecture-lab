@@ -42,7 +42,7 @@
         </div>
         <p class="kicker">Arquitectura de Computadoras — Planificación dinámica</p>
         <h1>Simulador de Tomasulo</h1>
-        <p class="lede">Ejecución fuera de orden ciclo a ciclo, con estaciones de reserva y renombrado de registros (Issue → Execute → Write Back). Elegí un programa de ejemplo o cargá el tuyo y avanzá paso a paso.</p>
+        <p class="lede">Ejecución fuera de orden ciclo a ciclo, con estaciones de reserva y renombrado de registros (Issue → Execute → Write Back). Elegí un programa de ejemplo o cargá el tuyo, avanzá o retrocedé ciclo a ciclo y leé qué pasó en cada uno.</p>
       </div>
     </header>
 
@@ -122,6 +122,7 @@
 
         <div class="run-controls">
           <div class="control-group buttons" role="group" aria-label="Ejecución">
+            <button id="btn-prev" type="button">Ciclo anterior</button>
             <button id="btn-step" type="button">Paso (1 ciclo)</button>
             <button id="btn-multi" type="button">Multi-paso</button>
             <button id="btn-run" type="button">Ejecutar todo</button>
@@ -131,8 +132,24 @@
             <label for="multi-num">Ciclos por multi-paso</label>
             <input id="multi-num" type="number" min="1" max="100" value="3" />
           </div>
+          <div class="control-group cycle-range">
+            <label for="cycle-range">Ir al ciclo <b id="cycle-range-val">0</b></label>
+            <input id="cycle-range" type="range" min="0" max="0" value="0" />
+          </div>
           <p id="status" class="status" aria-live="polite" role="status">Ciclo 0</p>
         </div>
+      </section>
+
+      <section aria-label="Explicación del ciclo">
+        <h2>Qué pasó en este ciclo</h2>
+        <div id="narration" class="narration" aria-live="polite">
+          <p>Cargá un programa para ver la explicación de cada ciclo.</p>
+        </div>
+        <p class="hint narr-legend">
+          <span class="tag lde">LDE</span> dependencia verdadera: se espera en la estación.
+          <span class="tag edl">EDL</span> y <span class="tag ede">EDE</span> dependencias de nombre que elimina el renombrado.
+          <span class="tag est">Estructural</span> falta un recurso.
+        </p>
       </section>
 
       <section aria-label="Tabla de tiempos de las instrucciones">
@@ -157,9 +174,25 @@
         </div>
       </section>
 
-      <section aria-label="Registros">
-        <h2>Registros ocupados</h2>
-        <div id="registers" class="registers"></div>
+      <section aria-label="Estado de los registros">
+        <h2>Estado de los registros (Qi)</h2>
+        <p class="hint">
+          Qi es la estación de reserva que va a escribir el registro (renombrado). Qi = 0 significa que el valor del banco es el vigente.
+          Solo se listan los registros que usa el programa.
+        </p>
+        <div class="table-wrap">
+          <table id="qi-table" class="qi-table">
+            <caption class="sr-only">Campo Qi de cada registro usado por el programa</caption>
+            <thead>
+              <tr>
+                <th scope="col">Registro</th>
+                <th scope="col">Qi</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="qi-body"></tbody>
+          </table>
+        </div>
       </section>
     </main>
 

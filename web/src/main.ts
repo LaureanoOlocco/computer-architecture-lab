@@ -18,6 +18,8 @@ import { parseFile } from './engine/parseFile.ts';
 import { drawDiagram } from './diagram.ts';
 import { EXAMPLES } from './examples.ts';
 import { narrate, programRegisters, shortName, snapshot, type CycleEvent, type StepSnap } from './narration.ts';
+import { cdbView, instRows, layoutFrom, stationTables, type ViewTable } from './view.ts';
+import { drawFig74, figLayout, type FigLayout } from './fig74.ts';
 
 const MAX_CYCLES = 500;
 
@@ -37,10 +39,15 @@ const btnMulti = $<HTMLButtonElement>('btn-multi');
 const btnRun = $<HTMLButtonElement>('btn-run');
 const btnReset = $<HTMLButtonElement>('btn-reset');
 const btnPrev = $<HTMLButtonElement>('btn-prev');
+const btnEvent = $<HTMLButtonElement>('btn-event');
+const stationsEl = $<HTMLDivElement>('stations');
+const cdbEl = $<HTMLDivElement>('cdb');
+const figEl = $<HTMLDivElement>('fig74');
 const cycleRange = $<HTMLInputElement>('cycle-range');
 const cycleRangeVal = $<HTMLElement>('cycle-range-val');
 const narrationEl = $<HTMLDivElement>('narration');
 const qiBody = $<HTMLTableSectionElement>('qi-body');
+const qiSummary = $<HTMLDListElement>('qi-summary');
 const multiNum = $<HTMLInputElement>('multi-num');
 const latLd = $<HTMLInputElement>('lat-ld');
 const latSd = $<HTMLInputElement>('lat-sd');
@@ -58,6 +65,8 @@ let textLines: string[] = []; // .text lines of the loaded source
 let latencies: number[] = []; // latencies the loaded simulation was built with
 let trace: StepSnap[] = []; // trace[k] = state after k cycles
 let step = 0; // cycles simulated in `logic`
+let layout: { op: string; rows: number }[] = []; // station tables to show
+let figL: FigLayout | null = null; // figure 74 sizing for the loaded program
 
 function baseUrl(): string {
   return import.meta.env.BASE_URL;
@@ -108,6 +117,8 @@ function loadFromEditor(): void {
   logic = null; // A reload at step 0 must also replace the previous engine.
   goTo(0);
   setEditorStatus(`Simulación cargada: ${lines.length} líneas de .text, ${trace.length - 1} ciclos.`);
+  cycleRange.focus({ preventScroll: true });
+  cycleRange.closest('section')?.scrollIntoView({ block: 'start' });
 }
 
 /** Read the latency inputs in engine order {ld, sd, int, fpAdd, fpMul, fpDiv}. */
@@ -134,6 +145,13 @@ function newEngine(): MainLogic {
 
 const isDone = (engine: MainLogic) => engine.isEnd && engine.allEnded();
 
+/**
+ * Cycle shown to the user. The engine stamps the events of its k-th step with
+ * cycle k - 1 (the first issue happens in cycle 0), so every view (figure,
+ * narration, status, slider, timing table) uses that same number.
+ */
+const cycleLabel = (k: number) => (k === 0 ? 'inicio' : String(k - 1));
+
 /** Run the loaded program once to the end, keeping a snapshot per cycle. */
 function buildTrace(): void {
   const engine = newEngine();
@@ -144,6 +162,8 @@ function buildTrace(): void {
     trace.push(snapshot(engine, k, regs, trace[k - 1]));
   }
   cycleRange.max = String(trace.length - 1);
+  layout = layoutFrom(trace[trace.length - 1], engine.architectureNum);
+  figL = figLayout(trace[trace.length - 1], engine.architectureNum, latencies);
 }
 
 /** Show the state after `target` cycles. Backwards = rebuild and replay. */
@@ -167,6 +187,13 @@ function stepOnce(): void {
 
 function stepBack(): void {
   goTo(step - 1);
+}
+
+/** Jump to the next cycle in which something is issued, starts, ends or writes. */
+function nextEvent(): void {
+  let k = step + 1;
+  while (k < trace.length - 1 && narrate(trace[k - 1], trace[k], latencies).length === 0) k++;
+  goTo(k);
 }
 
 function multiStep(): void {
@@ -198,6 +225,7 @@ function setControlsEnabled(enabled: boolean): void {
   btnMulti.disabled = !enabled || done;
   btnRun.disabled = !enabled || done;
   btnPrev.disabled = !enabled || step === 0;
+  btnEvent.disabled = !enabled || done;
   btnReset.disabled = !enabled;
   cycleRange.disabled = !enabled;
 }
@@ -214,44 +242,137 @@ function render(): void {
   renderTable(active);
   renderRegisters();
   renderNarration(events);
+  renderStations();
+  renderCdb();
+  if (figL) drawFig74(figEl, { cur: trace[step], prev: step > 0 ? trace[step - 1] : null, layout: figL });
   const done = isDone(logic);
   cycleRange.value = String(step);
-  cycleRangeVal.textContent = String(step);
+  cycleRangeVal.textContent = cycleLabel(step);
+  cycleRange.setAttribute('aria-valuetext', step === 0 ? 'Inicio' : `Ciclo ${cycleLabel(step)}`);
   setStatus(
-    `Ciclo ${logic.CycleNumCur} de ${trace.length - 1} · instrucciones emitidas ${logic.totalInstructionNum}` +
+    (step === 0 ? 'Antes del primer ciclo' : `Ciclo ${step - 1} de ${trace.length - 2}`) +
+      ` · instrucciones emitidas ${logic.totalInstructionNum}` +
       (done ? ' · finalizado' : step === MAX_CYCLES ? ' · límite de la traza alcanzado' : '')
   );
   setControlsEnabled(true);
 }
 
+function td(text: string, cls = ''): HTMLTableCellElement {
+  const cell = document.createElement('td');
+  cell.textContent = text;
+  if (cls) cell.className = cls;
+  return cell;
+}
+
+/** Instruction status, in program order, with the cells changed this cycle marked. */
 function renderTable(active: Set<number>): void {
-  if (!logic) return;
   timingBody.innerHTML = '';
-  const insts = logic.OperationInfoStation.slice().reverse();
-  insts.forEach((ii, idx) => {
+  const rows = instRows(trace[step]);
+  const before = new Map(instRows(trace[Math.max(0, step - 1)]).map((r) => [r.abs, r]));
+  rows.forEach((r, idx) => {
     const tr = document.createElement('tr');
-    if (active.has(ii.absoluteIndex)) tr.className = 'now';
-    const exe = ii.exeStart === 0 && ii.exeEnd === 0 ? '—' : ii.exeEnd === 0 ? `${ii.exeStart}–…` : `${ii.exeStart}–${ii.exeEnd}`;
-    const cells = [
-      String(idx + 1),
-      ii.inst,
-      ii.state ? String(ii.issue) : '—', // issue can be cycle 0
-      exe,
-      ii.writeBack ? String(ii.writeBack) : '—',
-      ii.state || '—',
-    ];
-    for (const c of cells) {
-      const td = document.createElement('td');
-      td.textContent = c;
-      tr.appendChild(td);
-    }
+    if (active.has(r.abs)) tr.className = 'now';
+    const p = before.get(r.abs);
+    const mark = (v: string, old: string | undefined) => (step > 0 && v !== (old ?? '') ? 'chg' : '');
+    tr.append(
+      td(String(idx + 1)),
+      td(r.text, 'mono'),
+      td(r.station, 'mono'),
+      td(r.issue, p ? '' : 'chg'),
+      td(r.exe || '—', mark(r.exe, p?.exe)),
+      td(r.wb || '—', mark(r.wb, p?.wb)),
+      td(r.state, 'state'),
+    );
     timingBody.appendChild(tr);
   });
+  if (rows.length === 0) {
+    const tr = document.createElement('tr');
+    const cell = td('Todavía no se emitió ninguna instrucción.');
+    cell.colSpan = 7;
+    tr.appendChild(cell);
+    timingBody.appendChild(tr);
+  }
+}
+
+/** Reservation stations and load/store buffers as tables, like the course figures. */
+function renderStations(): void {
+  stationsEl.innerHTML = '';
+  const now = stationTables(trace[step], layout);
+  const prev = new Map<string, ViewTable>(stationTables(trace[Math.max(0, step - 1)], layout).map((t) => [t.key, t]));
+  for (const t of now) {
+    const box = document.createElement('div');
+    box.className = 'station-box';
+    const h = document.createElement('h3');
+    h.textContent = t.title;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    const table = document.createElement('table');
+    table.className = 'rs-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    for (const col of t.head) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = col;
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+    const tbody = document.createElement('tbody');
+    t.rows.forEach((row, ri) => {
+      const old = prev.get(t.key)?.rows[ri];
+      const tr = document.createElement('tr');
+      if (row.busy) tr.className = 'busy';
+      row.cells.forEach((v, ci) => {
+        const cls = [
+          ci === 0 ? 'name' : ci >= 2 ? 'mono' : '',
+          row.tagCols.includes(ci) && v ? 'tag-cell' : '',
+          step > 0 && ci > 0 && old && old.cells[ci] !== v ? 'chg' : '',
+        ].filter(Boolean).join(' ');
+        tr.appendChild(td(v, cls));
+      });
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    box.append(h, wrap);
+    stationsEl.appendChild(box);
+  }
+  if (now.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'Cargá un programa para ver sus estaciones.';
+    stationsEl.appendChild(p);
+  }
+}
+
+/** What travels on the Common Data Bus this cycle. */
+function renderCdb(): void {
+  cdbEl.innerHTML = '';
+  const label = document.createElement('span');
+  label.className = 'cdb-l';
+  label.textContent = 'CDB';
+  const body = document.createElement('span');
+  const v = step > 0 ? cdbView(trace[step - 1], trace[step]) : null;
+  cdbEl.classList.toggle('live', !!v);
+  if (!v) {
+    body.className = 'cdb-muted';
+    body.textContent = 'libre en este ciclo';
+  } else {
+    const tag = document.createElement('b');
+    tag.className = 'mono';
+    tag.textContent = v.tag;
+    const val = document.createElement('span');
+    val.className = 'mono';
+    val.textContent = v.value;
+    body.append(tag, ' + ', val, ` → ${v.to.length ? v.to.join(', ') : 'nadie lo esperaba'}`);
+  }
+  cdbEl.append(label, body);
 }
 
 /** Register status table: Qi = reservation station that will write it. */
 function renderRegisters(): void {
   qiBody.innerHTML = '';
+  qiSummary.replaceChildren();
   const cur = trace[step];
   const prev = trace[Math.max(0, step - 1)];
   const names = Object.keys(cur.regs);
@@ -280,10 +401,19 @@ function renderRegisters(): void {
     const qi = qiText(cur, r);
     const changed = step > 0 && qi !== qiText(prev, r);
     const pending = qi !== '0';
+    const chip = document.createElement('div');
+    chip.classList.toggle('pending', pending);
+    chip.classList.toggle('chg', changed);
+    const name = document.createElement('dt');
+    name.textContent = r;
+    const tag = document.createElement('dd');
+    tag.textContent = qi;
+    chip.append(name, tag);
+    qiSummary.appendChild(chip);
     const cells: [string, string][] = [
       [r, 'mono'],
       [qi, 'mono' + (pending ? ' qi-busy' : '') + (changed ? ' chg' : '')],
-      [pending ? `lo va a escribir ${producerOf(cur, r)}` : 'valor disponible en el banco', pending ? 'qi-wait' : 'qi-ok'],
+      [pending ? `Espera a ${producerOf(cur, r)}` : 'Disponible', pending ? 'qi-wait' : 'qi-ok'],
     ];
     for (const [text, cls] of cells) {
       const td = document.createElement('td');
@@ -315,7 +445,7 @@ function renderNarration(events: CycleEvent[]): void {
     narrationEl.appendChild(p);
     return;
   }
-  h.textContent = `Qué pasó en el ciclo ${step - 1} de la tabla de tiempos`;
+  h.textContent = `Qué pasó en el ciclo ${step - 1}`;
   narrationEl.appendChild(h);
   if (events.length === 0) {
     const p = document.createElement('p');
@@ -331,6 +461,12 @@ function renderNarration(events: CycleEvent[]): void {
     t.className = 'narr-t';
     t.textContent = e.title;
     li.appendChild(t);
+    for (const n of e.ideas ?? []) {
+      const chip = document.createElement('span');
+      chip.className = `idea-chip i${n}`;
+      chip.textContent = n === 1 ? 'Idea 1 · estación' : n === 2 ? 'Idea 2 · renombrado' : 'Idea 3 · CDB';
+      li.appendChild(chip);
+    }
     for (const tag of e.tags) {
       const chip = document.createElement('span');
       chip.className = tagClass(tag);
@@ -363,6 +499,21 @@ fileInput.addEventListener('change', async () => {
 btnLoad.addEventListener('click', loadFromEditor);
 btnStep.addEventListener('click', stepOnce);
 btnPrev.addEventListener('click', stepBack);
+btnEvent.addEventListener('click', nextEvent);
+$<HTMLInputElement>('fig-zoom').addEventListener('change', (e) => {
+  if (!(e.currentTarget as HTMLInputElement).checked) return;
+  const regs = figEl.querySelector('.f-registers');
+  const panel = figEl.parentElement;
+  if (!regs || !panel) return;
+  const r = regs.getBoundingClientRect(), p = panel.getBoundingClientRect();
+  panel.scrollBy(r.left - p.left - Math.max(0, (p.width - r.width) / 2), r.top - p.top - Math.max(0, (p.height - r.height) / 2));
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target as HTMLElement | null;
+  if (!logic || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || t?.isContentEditable || t?.closest('input, textarea, select, .fig-scroll')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepOnce(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); }
+});
 cycleRange.addEventListener('input', () => goTo(parseInt(cycleRange.value, 10) || 0));
 btnMulti.addEventListener('click', multiStep);
 btnRun.addEventListener('click', runAll);

@@ -47,6 +47,8 @@ export interface StepSnap {
   isEnd: boolean;
   /** Line the engine will try to issue next (before the following step). */
   nextLine: string | null;
+  /** Instructions still waiting in the FIFO, next to issue first (up to 8). */
+  fifo: string[];
   /** Issued instructions in program (issue) order. */
   insts: InstSnap[];
   /** Register status for every register the program mentions. */
@@ -64,6 +66,8 @@ export interface CycleEvent {
   tags: string[];
   /** Instructions involved (absoluteIndex), for highlighting. */
   insts: number[];
+  /** Which of Tomasulo's three ideas the event shows (1 station, 2 renaming, 3 CDB). */
+  ideas?: number[];
 }
 
 const STATION_PREFIX: Record<string, string> = {
@@ -113,11 +117,16 @@ export function programRegisters(lines: string[]): string[] {
   return [...set].sort((a, b) => key(a) - key(b));
 }
 
-function regOf(logic: MainLogic, name: string): RegSnap | null {
-  const n = parseInt(name.slice(1), 10);
-  const bank = name[0] === 'F' ? logic.FloatRegs : logic.IntRegs;
-  const r = bank[n];
-  return r ? { ready: r.ready, occ: r.occupyInstId } : null;
+/**
+ * Register status as the course defines it: Qi names the LAST issued
+ * instruction that writes the register, until that instruction writes back.
+ * (The engine marks a register ready when the producer finishes executing,
+ * one cycle before the CDB write; the tables follow the textbook instead.)
+ */
+function regOf(insts: InstSnap[], name: string): RegSnap {
+  let last: InstSnap | undefined;
+  for (const i of insts) if (i.dest === name && i.op !== 'SAVE' && i.op !== 'BRA') last = i;
+  return last ? { ready: last.writeBack > 0, occ: last.abs } : { ready: true, occ: -1 };
 }
 
 /** Capture the engine state after `step` parseStep() calls. */
@@ -145,12 +154,16 @@ export function snapshot(logic: MainLogic, step: number, regNames: string[], pre
     taken.add(prefix + i);
   }
   const regs: Record<string, RegSnap> = {};
-  for (const r of regNames) {
-    const v = regOf(logic, r);
-    if (v) regs[r] = v;
-  }
+  for (const r of regNames) regs[r] = regOf(insts, r);
   const nextLine = logic.isEnd ? null : logic.InstructionFullList[logic.instructionLineCur] ?? null;
-  return { step, issued: logic.totalInstructionNum, isEnd: logic.isEnd, nextLine, insts, regs, station };
+  const fifo: string[] = [];
+  if (!logic.isEnd) {
+    for (let k = logic.instructionLineCur; k < logic.InstructionFullList.length && fifo.length < 8; k++) {
+      const line = (logic.InstructionFullList[k] ?? '').split(';')[0].trim();
+      if (line && !/^\w+:\s*$/.test(line)) fifo.push(line);
+    }
+  }
+  return { step, issued: logic.totalInstructionNum, isEnd: logic.isEnd, nextLine, fifo, insts, regs, station };
 }
 
 function latencyOf(op: string, cycles: number[]): number {
@@ -292,6 +305,12 @@ export function narrate(prev: StepSnap, cur: StepSnap, cycles: number[]): CycleE
       ev.push({ kind: 'stall', title: 'Issue detenido', tags: ['Estructural'], insts: [],
         text: `No se emite ${line}: hay demasiadas instrucciones en vuelo y la cola de operaciones está llena. Espera a que termine la más antigua.` });
     }
+  }
+  for (const e of ev) {
+    if (e.kind === 'issue') e.ideas = e.title === 'Issue' && !e.text.startsWith('Se emite el salto') ? [1, 2] : [];
+    else if (e.kind === 'exec') e.ideas = e.tags.length ? [1] : [];
+    else if (e.kind === 'cdb') e.ideas = e.title === 'Escritura (CDB)' ? [3] : [];
+    else e.ideas = [];
   }
   return ev;
 }

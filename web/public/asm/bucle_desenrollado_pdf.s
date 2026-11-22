@@ -1,4 +1,4 @@
-; Desenrollado de bucle 4 veces del PDF (renombrado por el compilador)
+; Unrolling ×4 del bucle del PDF (renombrado por el compilador)
 ; Expone mas paralelismo y elimina 3 saltos y 3 decrementos.
 ;
 ; Codigo del PDF:

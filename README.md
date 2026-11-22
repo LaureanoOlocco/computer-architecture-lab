@@ -27,9 +27,13 @@ replicando ciclo a ciclo el comportamiento del original.
 - **Selector de ejemplos**: los programas `.s` incluidos se eligen desde un
   desplegable. También se puede cargar un archivo `.s` propio o editar el código.
 - **Latencias configurables** por unidad funcional.
-- **Controles**: avanzá o retrocedé un ciclo, saltá al que te interesa o ejecutá
-  hasta el final. Cada ciclo tiene una explicación de lo que pasó.
-- **Diagrama en Canvas** con el estado de cada instrucción en el pipeline.
+- **Controles**: avanzá o retrocedé con las flechas ← y →, saltá al próximo evento
+  o elegí un ciclo en la barra. Cada ciclo tiene una explicación de lo que pasó.
+- **Figura 74 interactiva**: el diagrama muestra la cola de instrucciones, estaciones,
+  registros y CDB en el ciclo elegido. Con **Ampliar etiquetas** podés recorrer el
+  dibujo en detalle dentro del recuadro mientras la barra de ciclos sigue a mano.
+- **Estaciones y buffers**: seguí los operandos pendientes y mirá qué resultado
+  difunde el CDB y quién lo recibe. El diagrama original se puede desplegar debajo.
 - **Tablas de tiempos y registros**: consultá Issue / Exe / Write Back y el campo
   Qi de cada registro usado para ver qué estación va a escribirlo.
 
@@ -86,7 +90,7 @@ web/                 # sitio (TypeScript + Vite, multi-page)
   rendimiento.html   # guía interactiva de rendimiento, potencia y costo: unidad 1 (standalone)
   coloquio.html      # modalidad del coloquio y temas frecuentes, con enlaces a cada guía (standalone)
   src/engine/        # port del motor (mainLogic.ts, parseFile.ts)
-  src/               # UI del simulador: main.ts, diagram.ts, narration.ts, examples.ts, style.css
+  src/               # UI del simulador: main.ts, fig74.ts, diagram.ts, narration.ts, view.ts, examples.ts, style.css
   public/asm/        # corpus de ejemplos .s (assets estáticos)
   test/              # test de fidelidad vs golden de Java
 reference-java/      # app original Java Swing (referencia, no se ejecuta en web)

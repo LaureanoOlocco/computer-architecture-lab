@@ -400,7 +400,27 @@
   .pipe table.cmp.tm tr.busy td{ background:var(--act-soft); }
   .pipe table.cmp.tm td.q{ color:var(--err); font-weight:700; }
   .pipe table.cmp.tm td.qi{ color:var(--act); font-weight:700; }
-  .pipe .tm-cyc{ margin:0 0 12px; max-width:420px; }
+  .pipe .tm-sim{ container-type:inline-size; padding:clamp(10px,1.5vw,18px); }
+  .pipe .tm-bar{
+    position:sticky; top:0; z-index:2;
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto auto; align-items:center; gap:6px;
+    padding:5px 0; background:var(--bg-panel); border-block-end:1px solid var(--line);
+  }
+  .pipe .tm-bar button{ min-height:44px; min-width:44px; }
+  .pipe .tm-cyc{ min-width:0; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pipe .tm-cyc input{ display:block; min-width:0; height:24px; margin:0; }
+  .pipe .tm-sim .grid2{ gap:10px; margin:8px 0; }
+  .pipe .tm-sim .tbl-h{ margin:0 0 4px; }
+  .pipe .tm-sim summary{ cursor:pointer; padding:6px 0; font-weight:600; color:var(--accent); scroll-margin-top:64px; }
+  @container (max-width:700px){
+    .pipe .tm-bar{ gap:4px; }
+    .pipe .tm-bar button{ padding:5px 8px; }
+    .pipe .tm-bar .tm-long{ display:none; }
+  }
+  @container (max-width:300px){
+    .pipe .tm-bar{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .pipe .tm-cyc{ grid-column:1/-1; grid-row:1; display:flex; align-items:center; gap:6px; }
+  }
 
   /* Tomasulo (3.6): ideas, etapas, laboratorio de riesgos y ejemplo ciclo a ciclo */
   .pipe .tm-ideas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; margin:10px 0 18px; }
@@ -433,7 +453,7 @@
   .pipe .tm-pairs{ display:flex; flex-wrap:wrap; gap:6px; }
   .pipe .tm-pair{ font:600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text); cursor:pointer; }
   .pipe .tm-pair[aria-pressed="true"]{ border-color:var(--text); }
-  .pipe .tm-pair:focus-visible, .pipe .tm-key:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
+  .pipe .tm-pair:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
   .pipe .tm-dinfo{ margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; font-size:14px; }
   .pipe .tm-dinfo dt{ font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; padding-top:2px; }
   .pipe .tm-dinfo dd{ margin:0; }
@@ -442,11 +462,6 @@
   .pipe .tm-verdict.no{ background:var(--err-soft); color:var(--err); }
   @media (max-width:520px){ .pipe .tm-dinfo{ grid-template-columns:1fr; gap:2px; } .pipe .tm-dinfo dd{ margin-bottom:8px; } }
 
-  .pipe .tm-keys{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 12px; }
-  .pipe .tm-keys-l{ font-size:13px; color:var(--muted); margin-right:4px; }
-  .pipe .tm-key{ font:inherit; font-size:12.5px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text); cursor:pointer; }
-  .pipe .tm-key b{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--act); margin-right:2px; }
-  .pipe .tm-key[aria-pressed="true"]{ border-color:var(--act); background:var(--act-soft); }
   .pipe .tm-say{ border-inline-start:4px solid var(--act); background:var(--bg-panel-2); border-radius:0 10px 10px 0; padding:12px 14px; min-height:96px; font-size:14px; }
   .pipe .tm-say p{ margin:0; }
   .pipe .tm-say-h{ font-weight:700; margin-bottom:6px !important; }
@@ -472,6 +487,18 @@
   .pipe .tm-legend .k-tag{ background:var(--err); }
   .pipe .tm-legend .k-busy{ background:var(--act-soft); border:1px solid var(--line); }
   @media (prefers-reduced-motion: reduce){ .pipe .tm-row{ transition:none; } }
+  .pipe .rb-steps{ display:grid; gap:8px; padding-left:22px; }
+  .pipe .tm-chip.ok{ background:var(--ok-soft); color:var(--ok); }
+  @container (min-width:760px){ .pipe .rb-grid{ grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr); } }
+  .pipe .rb-ptr{ display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:0 6px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+  .pipe .rb-ptr.head{ background:var(--err-soft); color:var(--err); }
+  .pipe .rb-ptr.tail{ background:var(--ok-soft); color:var(--ok); }
+  .pipe table.cmp.tm tr.spec td:not(.chg){ background:var(--hz-edl-soft); }
+  .pipe table.cmp.tm tr.head td:first-child{ box-shadow:inset 3px 0 0 var(--err); font-weight:700; }
+  .pipe table.cmp.tm tr.rb-mem td{ border-top:2px solid var(--line); }
+  .pipe .tm-fin.rb-bad{ color:var(--err); }
+  .pipe .tm-legend .k-spec{ background:var(--hz-edl-soft); border:1px solid var(--hz-edl); }
+  .pipe .tm-legend .k-head{ background:var(--err); }
   .pipe svg.mtw{ min-width:700px; }
   .pipe .fwd-sim{ padding:20px; }
   .risks .risk-index{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:22px 0 32px; }
@@ -610,6 +637,8 @@
         <a href="#s-tomasulo-renombrado">↳ El renombrado en detalle</a>
         <a href="#s-tomasulo-ejemplo">↳ Ejemplo 2 ciclo a ciclo</a>
         <a href="#s-rob">3.11 Especulación: Tomasulo con ROB</a>
+        <a href="#s-rob-cambios">↳ Qué cambia respecto de Tomasulo</a>
+        <a href="#s-rob-ejemplo">↳ Ejemplo ciclo a ciclo</a>
       </li>
       <li class="grp"><p class="grp-title">Más trabajo por ciclo</p>
         <a href="#s-vliw">4.1–4.3 Lanzamiento múltiple: superescalar y VLIW</a>
@@ -1122,25 +1151,29 @@
       <p>La regla de fondo: <strong>el renombrado elimina lo que es solo coincidencia de nombre, pero no puede eliminar un flujo real de datos.</strong> Por eso LDE se sigue esperando (en la estación, sin frenar la emisión), mientras que EDL y EDE dejan de existir.</p>
 
       <h3 id="s-tomasulo-ejemplo">6. Ejemplo 2 de los apuntes, ciclo a ciclo</h3>
-      <p>Latencias de los apuntes: load 2, suma y resta 2, multiplicación 10 y división 40 ciclos. Cada ciclo se explica en el recuadro, con la idea que se aplica y el riesgo que se resuelve; en las tablas se marcan las celdas que cambiaron. Usá los botones de momentos clave para ir directo a lo importante.</p>
+      <p>Latencias de los apuntes: load 2, suma y resta 2, multiplicación 10 y división 40 ciclos. Mové el selector y seguí los cambios resaltados en los registros y las estaciones. Debajo de las tablas podés leer la explicación del ciclo.</p>
       <div class="sim tm-sim" id="tm-sim">
-        <div class="sim-top">
-          <h4>LD · LD · MULTD · SUBD · DIVD · ADDD</h4>
-          <div class="btns"><button type="button" class="btn ghost" id="tm-prev">Ciclo anterior</button><button type="button" class="btn" id="tm-next">Siguiente ciclo</button><button type="button" class="btn ghost" id="tm-jump">Próximo evento</button><button type="button" class="btn ghost" id="tm-rst">Reiniciar</button></div>
+        <div class="tm-bar" role="group" aria-label="Controles del ejemplo de Tomasulo">
+          <button type="button" class="btn ghost" id="tm-prev" aria-label="Ciclo anterior" title="Ciclo anterior">←<span class="tm-long"> Anterior</span></button>
+          <label class="tm-cyc" for="tm-c">Ciclo <b id="tm-cv">0</b><input type="range" id="tm-c" min="0" max="57" value="0"></label>
+          <button type="button" class="btn" id="tm-next" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span class="tm-long">Siguiente </span>→</button>
+          <button type="button" class="btn ghost" id="tm-jump" aria-label="Próximo evento" title="Saltar al próximo evento">Evento<span class="tm-long"> siguiente</span></button>
+          <button type="button" class="btn ghost" id="tm-rst" aria-label="Reiniciar" title="Reiniciar">↺<span class="tm-long"> Reiniciar</span></button>
         </div>
-        <label class="rob-cyc tm-cyc" for="tm-c">Ciclo <b id="tm-cv">0</b><input type="range" id="tm-c" min="0" max="57" value="0"></label>
-        <div class="tm-keys" id="tm-keys" role="group" aria-label="Momentos clave"></div>
-        <div class="tm-say" id="tm-status" aria-live="polite"></div>
-        <div class="tm-cdb" id="tm-cdb"></div>
         <div class="grid2">
-          <div><h4 class="tbl-h">Estado de las instrucciones</h4><div class="table-scroll"><table class="cmp tm" id="tm-ins"></table></div></div>
           <div><h4 class="tbl-h">Registros (Qi y valor)</h4><div class="table-scroll"><table class="cmp tm" id="tm-reg"></table></div></div>
+          <div><h4 class="tbl-h">Estado de las instrucciones</h4><div class="table-scroll"><table class="cmp tm" id="tm-ins"></table></div></div>
         </div>
         <div class="grid2">
           <div><h4 class="tbl-h">Estaciones de reserva</h4><div class="table-scroll"><table class="cmp tm" id="tm-rs"></table></div></div>
           <div><h4 class="tbl-h">Buffer de carga</h4><div class="table-scroll"><table class="cmp tm" id="tm-lb"></table></div></div>
         </div>
+        <div class="tm-cdb" id="tm-cdb"></div>
         <p class="tm-legend"><span><i class="k-chg"></i>cambió en este ciclo</span><span><i class="k-tag"></i>etiqueta (operando o registro pendiente)</span><span><i class="k-busy"></i>estación ocupada</span></p>
+        <details>
+          <summary>Qué pasó en este ciclo</summary>
+          <div class="tm-say" id="tm-status" aria-live="polite"></div>
+        </details>
         <p class="src">Notación: <span class="mono">Regs[F4]</span> es el valor inicial de F4; <span class="mono">M[34+R2]</span>, el dato leído de memoria; <span class="mono">val(SUBD)</span>, el resultado de la SUBD. Estaciones: 3 de load, 3 de suma y 2 de multiplicación, la configuración de Hennessy y Patterson (el apunte habla de 6 de load, 3 de suma, 2 de multiplicación y 3 de store en p. 105, y la figura de p. 111 muestra 3 de multiplicación). Con este programa no cambia nada: solo hay 2 loads y 2 instrucciones de multiplicación o división. Una instrucción empieza a ejecutar el ciclo siguiente al que recibe su último operando, y el CDB lleva un resultado por ciclo.</p>
       </div>
       <div class="note"><strong>Para mirar:</strong> la ADDD es la última en emitirse y termina en el ciclo 11, antes que la MULTD (16) y la DIVD (57). El orden de escritura es LD, LD, SUBD, ADDD, MULTD, DIVD: emisión en orden, terminación fuera de orden.</div>
@@ -1201,19 +1234,40 @@
       <p class="sub">Cómo ejecutar instrucciones que dependen de un salto todavía no resuelto, y deshacerlas si la predicción falla, sin perder las excepciones precisas.</p>
 
       <div class="note info">Las secciones 3.7 a 3.10 del apunte (por qué los saltos son un problema, BTAC, BTB y BHT, predictores de 1 y 2 bits, locales, globales y de torneo, pila de retornos y ejecución predicada) están en <a href="pipeline.html#s-pred-problema">Segmentación y riesgos</a>, a partir de 3.7. Acá se ve qué hace el hardware con la predicción: ejecutar el camino elegido sin comprometer el estado.</div>
-      <details class="card" open>
-        <summary>Por qué Tomasulo solo no alcanza para especular</summary>
-        <div class="body">
-          <p>La predicción de saltos deja instrucciones que dependen de una apuesta: si la predicción falla, no tendrían que haberse ejecutado. Especular es ejecutarlas igual, de forma provisoria. Hay dos tipos de instrucciones: las <strong>independientes</strong> del salto, que se ejecutan siempre, y las <strong>dependientes</strong>, cuyo destino depende de acertar.</p>
-          <p>En el Tomasulo clásico, una instrucción escribe el banco de registros apenas difunde su resultado por el CDB. Si era especulativa y la predicción falla, ya modificó el estado y no hay forma de deshacerlo. Es el mismo problema que hace imprecisas las excepciones: terminar fuera de orden.</p>
-          <p>La solución es <strong>separar terminar de ejecutar y escribir el estado</strong>. Se agrega una etapa nueva, <strong>commit</strong>, y un <strong>buffer de reordenamiento (ROB)</strong>: los resultados quedan en el ROB hasta que la instrucción es la más vieja, y recién ahí se escriben en registros o en memoria, en orden de programa. Una instrucción termina de verdad cuando hace commit.</p>
-          <p class="src">Fuente: apuntes, secciones 3.11 y 3.11.1 (p. 148–149).</p>
-        </div>
-      </details>
-      <div class="note info"><strong>En una frase:</strong> con ROB se ejecuta fuera de orden pero se confirma en orden; mientras una instrucción no hizo commit, sus efectos se pueden tirar sin tocar el estado arquitectónico, y eso sirve tanto para un salto mal predicho como para una excepción.</div>
 
-      <h3 id="s-rob-campos">El ROB: entradas y funcionamiento</h3>
-      <p>El ROB es una cola FIFO: las instrucciones entran en orden de emisión por un puntero de escritura (la cola) y salen por un puntero de lectura (la cabecera, la más vieja). Cada entrada tiene cuatro campos:</p>
+      <h3 id="s-rob-problema">1. El problema</h3>
+      <p>La predicción de saltos deja instrucciones que dependen de una apuesta: si la predicción falla, no tendrían que haberse ejecutado. <strong>Especular</strong> es ejecutarlas igual, de forma provisoria. Hay dos tipos de instrucciones: las <strong>independientes</strong> del salto, que se ejecutan siempre, y las <strong>dependientes</strong>, cuyo resultado solo vale si se acertó.</p>
+      <p>En el <a href="#s-tomasulo">Tomasulo clásico</a>, una instrucción escribe el banco de registros apenas difunde su resultado por el CDB. Si era especulativa y la predicción falla, ya modificó el estado y no hay forma de deshacerlo. Es el mismo problema que hace imprecisas las excepciones: <strong>terminar fuera de orden</strong>.</p>
+
+      <h3 id="s-rob-cambios">2. La idea y qué cambia respecto de Tomasulo</h3>
+      <p>Cada instrucción pasa por dos momentos:</p>
+      <div class="tm-ideas">
+        <div class="tm-idea"><span class="tm-idea-n">Momento 1</span><b>Terminar de ejecutar</b><p>El resultado ya está calculado y otras instrucciones lo pueden usar.</p></div>
+        <div class="tm-idea"><span class="tm-idea-n">Momento 2</span><b>Escribir el estado</b><p>El resultado se copia al registro o a la memoria. Desde ahí es definitivo.</p></div>
+      </div>
+      <p>El <strong>estado</strong> es solo el contenido de los registros y la memoria; lo que hay en estaciones o en el ROB no cuenta. En <strong>Tomasulo</strong> los dos momentos coinciden: el CDB escribe el registro, fuera de orden y sin vuelta atrás. Con <strong>ROB</strong> se separan: la escritura deja el valor en el ROB, y recién el <strong>commit</strong>, cuando la instrucción es la más vieja, lo copia al estado, en orden de programa.</p>
+      <p>Mientras tanto el resultado es <strong>provisorio</strong>: si la instrucción venía después de un salto mal predicho, o una anterior genera una excepción, se borra su entrada del ROB y el estado queda como si nunca se hubiera ejecutado.</p>
+      <div class="note"><strong>En el <a href="#s-rob-ejemplo">ejemplo</a>:</strong> el <code>LD F4,0(R3)</code> termina en el ciclo 8, pero F4 recién cambia en el commit, en el ciclo 52. Con la predicción fallida, no cambia nunca.</div>
+      <p>Lo que cambia respecto de Tomasulo, punto por punto:</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Aspecto</th><th>Tomasulo</th><th>Tomasulo con ROB</th></tr></thead>
+          <tbody>
+            <tr><td>Etapas</td><td>Issue, Ejecución, Escritura</td><td>Issue, Ejecución, Escritura, <b>Commit</b></td></tr>
+            <tr><td>Etiqueta del renombrado (Qj, Qk, Qi)</td><td>La estación de reserva que produce el valor (Add1)</td><td>La <b>entrada del ROB</b> que lo produce (ROB3)</td></tr>
+            <tr><td>Adónde va el resultado por el CDB</td><td>Estaciones y <b>registros</b></td><td>Estaciones y <b>ROB</b>. Los registros no se tocan</td></tr>
+            <tr><td>Quién modifica registros y memoria</td><td>La escritura, fuera de orden</td><td>El commit, en orden, desde la cabecera del ROB</td></tr>
+            <tr><td>Condición del issue</td><td>Estación libre</td><td>Estación libre <b>y</b> entrada libre en el ROB</td></tr>
+            <tr><td>De dónde sale un operando</td><td>Banco de registros o CDB</td><td>Banco de registros, <b>ROB</b> (ya ejecutó, sin commit) o CDB</td></tr>
+            <tr><td>Stores</td><td>Escriben memoria apenas tienen dirección y dato</td><td>Dejan dirección y dato en el ROB; escriben memoria en el commit</td></tr>
+            <tr><td>Excepciones</td><td>Imprecisas</td><td>Precisas</td></tr>
+            <tr><td>Especulación</td><td>No se puede deshacer</td><td>Se tiran las entradas que están detrás del salto</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-rob-campos">3. El ROB: entradas y funcionamiento</h3>
+      <p>El ROB es una cola FIFO: las instrucciones entran en orden de emisión por el <strong>puntero de escritura</strong> (la cola, verde en el apunte) y salen por el <strong>puntero de lectura</strong> (la cabecera, la más vieja, rojo en el apunte). Como solo sale la cabecera, la terminación queda en orden. Cada entrada tiene cuatro campos:</p>
       <div class="table-scroll">
         <table class="cmp">
           <thead><tr><th>Campo</th><th>Contenido</th></tr></thead>
@@ -1225,48 +1279,71 @@
           </tbody>
         </table>
       </div>
-      <p>El renombrado ahora usa números de entrada del ROB en lugar de estaciones de reserva: el registro destino apunta a la entrada del ROB que lo va a escribir. Por ejemplo, si <code>LD F0,10(R2)</code> ocupa la entrada ROB1, F0 queda apuntando a ROB1 y un <code>ADDD F10,F4,F0</code> posterior espera "el valor de ROB1".</p>
+      <p>El renombrado ahora usa números de entrada del ROB en lugar de estaciones de reserva: el registro destino apunta a la entrada del ROB que lo va a escribir. Si <code>LD F0,10(R2)</code> ocupa la entrada ROB1, F0 queda apuntando a ROB1 y un <code>ADDD F10,F4,F0</code> posterior espera "el valor de ROB1". Las estaciones de reserva siguen existiendo; además de Qj y Qk, guardan el número de entrada del ROB donde va su resultado.</p>
 
-      <h3 id="s-rob-etapas">Las cuatro etapas con ROB: del issue al commit</h3>
-      <div class="formula">Issue → Ejecución → Escritura (CDB → estaciones y ROB) → Commit (cabecera → registros o memoria)</div>
-      <div class="table-scroll">
-        <table class="cmp">
-          <thead><tr><th>Etapa</th><th>Qué pasa</th><th>Condición</th></tr></thead>
-          <tbody>
-            <tr><td>1. Issue</td><td>Se toma la instrucción de la cola, se le asigna una estación de reserva y una entrada del ROB, y se buscan los operandos.</td><td>Tiene que haber estación libre <strong>y</strong> entrada libre en el ROB; si no, se detiene la emisión.</td></tr>
-            <tr><td>2. Ejecución</td><td>Se ejecuta en su unidad funcional.</td><td>Todos los operandos disponibles.</td></tr>
-            <tr><td>3. Escritura</td><td>El resultado se difunde por el CDB hacia las estaciones que lo esperan y hacia su entrada del ROB (Listo = sí). <strong>No</strong> se escriben registros ni memoria.</td><td>Terminó de ejecutar.</td></tr>
-            <tr><td>4. Commit</td><td>El valor se escribe en el banco de registros o en memoria y la entrada sale del ROB.</td><td>Está en la cabecera <strong>y</strong> su resultado está listo.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <h3 id="s-rob-etapas">4. Las cuatro etapas con ROB: del issue al commit</h3>
+      <ol class="rb-steps">
+        <li><strong>Issue.</strong> Necesita una estación de reserva libre <strong>y</strong> una entrada libre en el ROB; si falta cualquiera, se detiene la emisión. Ocupa las dos y busca los operandos: del banco si el registro tiene Qi vacío, del ROB si la entrada que lo produce ya está lista, y si no guarda Q = ROBn. El destino queda con Qi ← ROBn. Como en Tomasulo, este renombrado elimina EDL y EDE.</li>
+        <li><strong>Ejecución.</strong> Arranca cuando Qj = Qk = 0; mientras tanto, la estación vigila el CDB. Una instrucción especulativa ejecuta igual que cualquier otra. Resuelve LDE.</li>
+        <li><strong>Escritura.</strong> El resultado sale por el CDB con la etiqueta ROBn hacia las estaciones que lo esperan y hacia su entrada del ROB, que queda con Listo = sí. <strong>No se escriben registros ni memoria.</strong></li>
+        <li><strong>Commit.</strong> Cuando la entrada está en la cabecera del ROB y está lista, se escribe el registro (o la memoria, si es un store) y la entrada sale del ROB. Si es un salto mal predicho, se vacía el ROB; si tiene marcada una excepción, se atiende en ese momento. Así el estado cambia en orden de programa.</li>
+      </ol>
       <p>Un operando puede venir de tres lugares:</p>
       <div class="pill-row"><span class="pill"><b>Registros</b>: la productora ya hizo commit</span><span class="pill"><b>ROB</b>: ya ejecutó pero no hizo commit</span><span class="pill"><b>CDB</b>: está difundiendo el resultado en ese ciclo</span></div>
 
-      <h3 id="s-rob-ejemplo">Ejemplo de los apuntes: el ROB en el primer commit</h3>
-      <p>Secuencia: <code>LD F0,10(R2) · ADDD F10,F4,F0 · DIVD F2,F10,F6 · BNE F2,… · LD F4,0(R3) · ADDD F0,F4,F6 · ST 0(R3),F4</code>. Así está el ROB cuando hace commit el primer load:</p>
-      <div class="table-scroll">
-        <table class="cmp">
-          <thead><tr><th>Entrada</th><th>Instrucción</th><th>Destino</th><th>Valor</th><th>Listo</th></tr></thead>
-          <tbody>
-            <tr><td>1 (cabecera)</td><td class="mono">LD F0,10(R2)</td><td>F0</td><td class="mono">M[20]</td><td>Sí → hace commit</td></tr>
-            <tr><td>2</td><td class="mono">ADDD F10,F4,F0</td><td>F10</td><td class="mono">R(F4)+M[20]</td><td>Sí</td></tr>
-            <tr><td>3</td><td class="mono">DIVD F2,F10,F6</td><td>F2</td><td></td><td>No</td></tr>
-            <tr><td>4</td><td class="mono">BNE F2,…</td><td>—</td><td></td><td>No</td></tr>
-            <tr><td>5</td><td class="mono">LD F4,0(R3)</td><td>F4</td><td class="mono">M[10]</td><td>Sí</td></tr>
-            <tr><td>6</td><td class="mono">ADDD F0,F4,F6</td><td>F0</td><td class="mono">F4+F6</td><td>Sí</td></tr>
-            <tr><td>7 (cola)</td><td class="mono">ST 0(R3),F4</td><td>dirección 10</td><td class="mono">M[10]</td><td>Sí</td></tr>
-          </tbody>
-        </table>
+      <h3 id="s-rob-ejemplo">5. Ejemplo de los apuntes, ciclo a ciclo</h3>
+      <p>Secuencia del apunte: <code>LD F0,10(R2) · ADDD F10,F4,F0 · DIVD F2,F10,F6 · BNE F2,… · LD F4,0(R3) · ADDD F0,F4,F6 · ST 0(R3),F4</code>. El BNE depende de la DIVD (40 ciclos), así que tarda mucho en resolverse; las tres instrucciones que vienen detrás se emiten y ejecutan antes, de forma especulativa. Elegí si la predicción del BNE acierta o falla y avanzá ciclo a ciclo.</p>
+      <div class="sim tm-sim" id="rb-sim">
+        <div class="seg" role="group" aria-label="Resultado de la predicción"><button type="button" id="rb-ok" aria-pressed="true">Predicción correcta</button><button type="button" id="rb-miss" aria-pressed="false">Predicción fallida</button></div>
+        <div class="tm-bar" role="group" aria-label="Controles del ejemplo con ROB">
+          <button type="button" class="btn ghost" id="rb-prev" aria-label="Ciclo anterior" title="Ciclo anterior">←<span class="tm-long"> Anterior</span></button>
+          <label class="tm-cyc" for="rb-c">Ciclo <b id="rb-cv">0</b><input type="range" id="rb-c" min="0" max="54" value="0"></label>
+          <button type="button" class="btn" id="rb-next" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span class="tm-long">Siguiente </span>→</button>
+          <button type="button" class="btn ghost" id="rb-jump" aria-label="Próximo evento" title="Saltar al próximo evento">Evento<span class="tm-long"> siguiente</span></button>
+          <button type="button" class="btn ghost" id="rb-rst" aria-label="Reiniciar" title="Reiniciar">↺<span class="tm-long"> Reiniciar</span></button>
+        </div>
+        <div class="grid2 rb-grid">
+          <div><h4 class="tbl-h">Registros y memoria</h4><div class="table-scroll"><table class="cmp tm" id="rb-reg"></table></div></div>
+          <div><h4 class="tbl-h">Buffer de reordenamiento (ROB)</h4><div class="table-scroll"><table class="cmp tm" id="rb-rob"></table></div></div>
+        </div>
+        <h4 class="tbl-h">Estaciones de reserva</h4>
+        <div class="table-scroll"><table class="cmp tm" id="rb-rs"></table></div>
+        <div class="tm-cdb" id="rb-cdb"></div>
+        <p class="tm-legend"><span><i class="k-chg"></i>cambió en este ciclo</span><span><i class="k-spec"></i>entrada especulativa (detrás del BNE)</span><span><i class="k-head"></i>cabecera del ROB</span></p>
+        <details>
+          <summary>Qué pasó en este ciclo</summary>
+          <div class="tm-say" id="rb-status" aria-live="polite"></div>
+        </details>
+        <p class="src">Supuestos de la simulación: load 2 ciclos, suma 2, división 40, comparación del salto 1; una instrucción emitida y un commit por ciclo; el CDB lleva un resultado por ciclo; los stores y los saltos completan su entrada sin usar el CDB; el BNE se predice <b>no tomado</b> y se resuelve al llegar a la cabecera, como dice el apunte. Notación: <span class="mono">Regs[F4]</span> es el valor inicial de F4; <span class="mono">M[10+R2]</span>, el dato leído; <span class="mono">v(ROB3)</span>, el resultado guardado en la entrada 3.</p>
       </div>
-      <ul>
-        <li>Las entradas 5 a 7 vienen <strong>después del salto</strong>: son especulativas. Ya ejecutaron, pero no pueden hacer commit hasta que salgan la DIVD (larga) y el BNE.</li>
-        <li>El commit de la entrada 1 escribe M[20] en F0, pero F0 sigue apuntando a ROB6, porque la <code>ADDD F0,F4,F6</code> es una escritura posterior del mismo registro. Las instrucciones nuevas que lean F0 van a esperar a ROB6.</li>
-        <li>El ST tampoco escribe memoria hasta su commit: si el BNE resulta mal predicho, la memoria queda intacta.</li>
-      </ul>
-      <p class="src">Fuente: apuntes, secciones 3.11.1 y 3.11.2 (p. 149–156; el estado del ROB sale de la figura de p. 156).</p>
-
+      <div class="note"><strong>Para mirar:</strong> en el ciclo 11 los resultados de las tres instrucciones especulativas ya están en el ROB. F0 todavía guarda el valor del primer LD; F4 y la memoria conservan sus valores iniciales. Si la predicción acierta, esas instrucciones hacen commit en los ciclos 52 a 54. Si falla, en el ciclo 51 se descartan las tres sin modificar ese estado.</div>
       <details class="card">
+        <summary>El ROB en el primer commit, según la figura del apunte</summary>
+        <div class="body">
+          <p>El apunte muestra el ROB cuando hace commit el primer load, con otros tiempos (el load tarda más), así que hay más instrucciones terminadas que en la simulación:</p>
+          <div class="table-scroll">
+            <table class="cmp">
+              <thead><tr><th>Entrada</th><th>Instrucción</th><th>Destino</th><th>Valor</th><th>Listo</th></tr></thead>
+              <tbody>
+                <tr><td>1 (cabecera)</td><td class="mono">LD F0,10(R2)</td><td>F0</td><td class="mono">M[20]</td><td>Sí → hace commit</td></tr>
+                <tr><td>2</td><td class="mono">ADDD F10,F4,F0</td><td>F10</td><td class="mono">R(F4)+M[20]</td><td>Sí</td></tr>
+                <tr><td>3</td><td class="mono">DIVD F2,F10,F6</td><td>F2</td><td></td><td>No</td></tr>
+                <tr><td>4</td><td class="mono">BNE F2,…</td><td>—</td><td></td><td>No</td></tr>
+                <tr><td>5</td><td class="mono">LD F4,0(R3)</td><td>F4</td><td class="mono">M[10]</td><td>Sí</td></tr>
+                <tr><td>6</td><td class="mono">ADDD F0,F4,F6</td><td>F0</td><td class="mono">F4+F6</td><td>Sí</td></tr>
+                <tr><td>7 (cola)</td><td class="mono">ST 0(R3),F4</td><td>dirección 10</td><td class="mono">M[10]</td><td>Sí</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Las entradas 5 a 7 vienen <strong>después del salto</strong>: son especulativas. Ya ejecutaron, pero no pueden hacer commit hasta que salgan la DIVD (larga) y el BNE.</li>
+            <li>El commit de la entrada 1 escribe M[20] en F0, pero F0 sigue apuntando a ROB6, porque la <code>ADDD F0,F4,F6</code> es una escritura posterior del mismo registro. Las instrucciones nuevas que lean F0 van a esperar a ROB6.</li>
+            <li>El ST tampoco escribe memoria hasta su commit: si el BNE resulta mal predicho, la memoria queda intacta.</li>
+          </ul>
+          <p class="src">Fuente: apuntes, secciones 3.11.1 y 3.11.2 (p. 149–156; el estado del ROB sale de la figura de p. 156).</p>
+        </div>
+      </details>
+      <details class="card" open>
         <summary>Salto mal predicho: cómo se recupera</summary>
         <div class="body">
           <p>El salto también ocupa una entrada del ROB y se resuelve recién al llegar a la cabecera:</p>
@@ -1278,25 +1355,22 @@
           <p class="src">Fuente: apuntes, secciones 3.10.2, 3.10.3 y 3.11.3 (p. 146–147, 157–158).</p>
         </div>
       </details>
-      <details class="card">
-        <summary>Riesgos a través de la memoria y ambigüedad</summary>
-        <div class="body">
-          <p>Con registros, el renombrado resuelve todo. Con memoria hay que mirar las direcciones:</p>
-          <ul>
-            <li><strong>EDE y EDL no aparecen:</strong> la memoria solo se escribe en commit, en orden, así que todo load y store anterior ya terminó cuando otro necesita esa posición.</li>
-            <li><strong>LDE sí puede aparecer:</strong> un load a la dirección A cuando en el ROB hay un store anterior a A que todavía no hizo commit. Leer memoria daría el valor viejo.</li>
-          </ul>
-          <p>Para evitarlo, un load no accede a memoria si:</p>
-          <ol>
-            <li>hay en el ROB un store anterior con la misma dirección efectiva, o</li>
-            <li>hay un store anterior cuya dirección efectiva todavía no se calculó (podría ser la misma).</li>
-          </ol>
-          <p>El segundo punto es la <strong>ambigüedad de memoria</strong>: combinaciones distintas de registro y desplazamiento pueden terminar en la misma dirección, y no se sabe hasta calcularla. Resolverla no es trivial; los procesadores que la atacan con hardware hacen <em>desambiguación dinámica de memoria</em> (ver la tabla de <a href="#s-planificacion">estática frente a dinámica</a>).</p>
-          <p class="src">Fuente: apuntes, sección 3.11.3 (p. 157); desambiguación dinámica, sección 3.3.1 (p. 92).</p>
-        </div>
-      </details>
 
-      <h3 id="s-rob-excepciones">Excepciones precisas con el ROB</h3>
+      <h3 id="s-rob-memoria">6. Riesgos a través de la memoria</h3>
+      <p>El renombrado elimina las dependencias de nombre entre registros. Para saber si un load depende de un store anterior, además hay que comparar sus direcciones:</p>
+      <ul>
+        <li><strong>EDE y EDL no aparecen:</strong> la memoria solo se escribe en commit, en orden, así que todo load y store anterior ya terminó cuando otro necesita esa posición.</li>
+        <li><strong>LDE sí puede aparecer:</strong> un load a la dirección A cuando en el ROB hay un store anterior a A que todavía no hizo commit. Leer memoria daría el valor viejo.</li>
+      </ul>
+      <p>Para evitarlo, un load no accede a memoria si:</p>
+      <ol>
+        <li>hay en el ROB un store anterior con la misma dirección efectiva, o</li>
+        <li>hay un store anterior cuya dirección efectiva todavía no se calculó (podría ser la misma).</li>
+      </ol>
+      <p>El segundo punto es la <strong>ambigüedad de memoria</strong>: combinaciones distintas de registro y desplazamiento pueden terminar en la misma dirección, y no se sabe hasta calcularla. Resolverla no es trivial; los procesadores que la atacan con hardware hacen <em>desambiguación dinámica de memoria</em> (ver la tabla de <a href="#s-planificacion">estática frente a dinámica</a>).</p>
+      <p class="src">Fuente: apuntes, sección 3.11.3 (p. 157); desambiguación dinámica, sección 3.3.1 (p. 92).</p>
+
+      <h3 id="s-rob-excepciones">7. Excepciones precisas con el ROB</h3>
       <p>El mismo mecanismo resuelve las excepciones. Sin ROB, cada instrucción escribe su registro apenas termina: cuando una genera una excepción, puede haber posteriores que ya escribieron y anteriores que todavía no (las dos situaciones que definen una excepción <strong>imprecisa</strong>; ver <a href="pipeline.html#s-excepciones">2.5</a>). Con ROB, la excepción se marca con un flag en la entrada y se reconoce solo cuando esa entrada llega a la cabecera, y solo si la instrucción no era especulativa. En ese momento todas las anteriores ya hicieron commit y ninguna posterior lo hizo.</p>
       <div class="sim">
         <div class="sim-top">
@@ -1975,8 +2049,6 @@
     root.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { t = b.dataset.t; p = 0; draw(); }));
     $("dgo").addEventListener("click", () => {
       document.dispatchEvent(new CustomEvent("tm:goto", { detail: D[t].pairs[p].c }));
-      const sim = document.getElementById("tm-sim");
-      if (sim) sim.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
     draw();
   })();
@@ -2061,8 +2133,6 @@
     })();
     const MAX = SNAP.findIndex(s => s.st.every(x => x.w)) || 57;
     $("c").max = MAX;
-    const KEYS = [[1, "Primer issue"], [3, "MULTD espera F2"], [5, "Load2 despierta a MULTD"], [6, "ADDD: sin EDL"], [8, "SUBD despierta a ADDD"], [11, "ADDD adelanta a MULTD"], [16, "MULTD despierta a DIVD"], [MAX, "Fin"]];
-    $("keys").innerHTML = '<span class="tm-keys-l">Momentos clave:</span>' + KEYS.map(([c, l]) => `<button type="button" class="tm-key" data-c="${c}"><b>${c}</b> ${l}</button>`).join("");
     let cur = 0;
     const IDN = { 1: "Idea 1 · estación", 2: "Idea 2 · renombrado", 3: "Idea 3 · CDB" };
     function cell(v, prev, cls) {
@@ -2072,8 +2142,8 @@
     function draw() {
       const s = SNAP[cur], p = SNAP[Math.max(0, cur - 1)];
       $("c").value = cur; $("cv").textContent = cur;
-      $("prev").disabled = cur === 0; $("next").disabled = cur >= MAX;
-      $("keys").querySelectorAll(".tm-key").forEach(b => b.setAttribute("aria-pressed", +b.dataset.c === cur));
+      $("prev").disabled = $("rst").disabled = cur === 0;
+      $("next").disabled = $("jump").disabled = cur >= MAX;
       const f = v => v != null && v <= cur ? v : "";
       $("ins").innerHTML = "<tr><th>Instrucción</th><th>Estación</th><th>Issue</th><th>Ejecución</th><th>Escritura</th></tr>" + TMI.map((I, k) => {
         const x = s.st[k], y = p.st[k]; const ex = x.s ? (x.c <= cur ? `${x.s}–${x.c}` : `${x.s}–…`) : ""; const ey = y.s ? (y.c <= cur - 1 ? `${y.s}–${y.c}` : `${y.s}–…`) : "";
@@ -2102,13 +2172,206 @@
       say.innerHTML = `<p class="tm-say-h">Ciclo ${cur}</p>${evs}${fin}`;
     }
     const go = c => { cur = Math.max(0, Math.min(MAX, c)); draw(); };
+    function showAtControls(c) {
+      go(c);
+      $("c").focus({ preventScroll: true });
+      $("sim").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
     $("c").addEventListener("input", () => go(+$("c").value));
     $("next").addEventListener("click", () => go(cur + 1));
     $("prev").addEventListener("click", () => go(cur - 1));
     $("rst").addEventListener("click", () => go(0));
     $("jump").addEventListener("click", () => { let c = cur + 1; while (c < MAX && !SNAP[c].ev.length) c++; go(c); });
-    $("keys").addEventListener("click", e => { const b = e.target.closest(".tm-key"); if (b) go(+b.dataset.c); });
-    document.addEventListener("tm:goto", e => go(e.detail));
+    document.addEventListener("tm:goto", e => showAtControls(e.detail));
+    draw();
+  })();
+})();
+
+(function () {
+  /* ---------- 3.11 Tomasulo con ROB: ejemplo de los apuntes, ciclo a ciclo ---------- */
+  const RBI = [
+    { op: "LD", txt: "LD F0,10(R2)", d: "F0", base: "R2", off: 10, t: "L", val: "M[10+R2]" },
+    { op: "ADDD", txt: "ADDD F10,F4,F0", d: "F10", s: ["F4", "F0"], t: "A", lat: 2 },
+    { op: "DIVD", txt: "DIVD F2,F10,F6", d: "F2", s: ["F10", "F6"], t: "M", lat: 40 },
+    { op: "BNE", txt: "BNE F2,R0,dest", s: ["F2", null], t: "B", lat: 1 },
+    { op: "LD", txt: "LD F4,0(R3)", d: "F4", base: "R3", off: 0, t: "L", val: "M[0+R3]" },
+    { op: "ADDD", txt: "ADDD F0,F4,F6", d: "F0", s: ["F4", "F6"], t: "A", lat: 2 },
+    { op: "ST", txt: "ST 0(R3),F4", base: "R3", off: 0, s: ["F4", null], t: "S", lat: 1 }
+  ];
+  const RB_RS = { L: ["Load1", "Load2"], S: ["Store1"], A: ["Add1", "Add2"], M: ["Mult1"], B: ["Int1"] };
+  const RB_REGS = ["F0", "F2", "F4", "F6", "F10"];
+  const RB_LAT_L = 2;
+
+  function rbSimulate(miss) {
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const rs = {}; Object.values(RB_RS).flat().forEach(n => rs[n] = { busy: false });
+    const reg = {}; RB_REGS.forEach(r => reg[r] = { q: 0, v: `Regs[${r}]` });
+    const rob = []; // { n, i, st, dest, val, ready, w, spec }
+    let mem = "valor original";
+    let next = 0, head = 1, nextN = 1, flushed = false;
+    const snaps = [{ rs: clone(rs), reg: clone(reg), rob: [], mem, ev: [], cdb: null, head, c: 0 }];
+    const brOpen = () => rob.some(e => e.i === 3 && e.st !== "Commit");
+    for (let c = 1; c <= 80; c++) {
+      const ev = []; let cdb = null;
+      /* 1. Commit: la cabecera, si está lista desde un ciclo anterior */
+      const h = rob.find(e => e.n === head);
+      if (h && h.ready && h.w < c) {
+        const I = RBI[h.i];
+        if (I.t === "B") {
+          if (miss) {
+            const gone = rob.filter(e => e.n > h.n);
+            ev.push({ k: "Commit", tags: ["Predicción fallida"], txt: `El BNE llega a la cabecera y resulta <b>mal predicho</b>. Se borra todo el ROB detrás de él (${gone.map(e => "ROB" + e.n).join(", ")}), se limpian las estaciones y se borran los tags de los registros que apuntaban a esas entradas. Ninguna de esas instrucciones había escrito registros ni memoria, así que el estado queda exactamente como si nunca se hubieran emitido. La búsqueda sigue en el destino del salto.` });
+            rob.length = 0; Object.keys(rs).forEach(n => rs[n] = { busy: false });
+            RB_REGS.forEach(r => { if (reg[r].q) reg[r].q = 0; });
+            head = nextN; next = RBI.length; flushed = true;
+          } else {
+            ev.push({ k: "Commit", tags: ["Predicción correcta"], txt: `El BNE llega a la cabecera y resulta <b>bien predicho</b>: se saca del ROB y se sigue. Las instrucciones de atrás dejan de ser especulativas.` });
+            h.st = "Commit"; head++;
+          }
+        } else if (I.t === "S") {
+          mem = `${h.val} (escrito por el ST)`; h.st = "Commit"; head++;
+          ev.push({ k: "Commit", tags: ["Memoria"], txt: `ROB${h.n} (ST) está en la cabecera y listo: recién ahora se escribe la memoria, M[0+R3] ← ${h.val}.` });
+        } else {
+          const r = reg[h.dest]; r.v = h.val; const keep = r.q && r.q !== h.n;
+          if (!keep) r.q = 0;
+          h.st = "Commit"; head++;
+          ev.push({ k: "Commit", tags: keep ? ["EDE"] : [], txt: `ROB${h.n} (${I.op}) está en la cabecera y listo: se escribe ${h.dest} ← ${h.val} y la entrada sale del ROB.` + (keep ? ` El Qi de ${h.dest} no se borra: apunta a ROB${r.q}, que lo escribe después.` : ` Qi(${h.dest}) queda vacío.`) });
+        }
+      }
+      /* 2. Escritura: un resultado por ciclo en el CDB; stores y saltos completan su entrada sin CDB */
+      const done = Object.entries(rs).filter(([, r]) => r.busy && r.comp != null && r.comp < c).sort((a, b) => a[1].n - b[1].n);
+      const viaCdb = done.filter(([, r]) => RBI[r.i].t !== "S" && RBI[r.i].t !== "B");
+      if (viaCdb.length) {
+        const [n, r] = viaCdb[0], e = rob.find(x => x.n === r.n), v = RBI[r.i].t === "L" ? RBI[r.i].val : `v(ROB${r.n})`;
+        e.val = v; e.ready = true; e.w = c; e.st = "Write";
+        const got = [];
+        Object.entries(rs).forEach(([on, o]) => { if (o.busy) {
+          if (o.Qj === r.n) { o.Qj = 0; o.Vj = v; o.rdy = c; got.push(`${on} (Vj)`); }
+          if (o.Qk === r.n) { o.Qk = 0; o.Vk = v; o.rdy = c; got.push(`${on} (Vk)`); }
+        } });
+        rs[n] = { busy: false };
+        cdb = { tag: "ROB" + r.n, v, to: [...got, "ROB" + r.n] };
+        ev.push({ k: "Escritura", tags: ["CDB"], txt: `${RBI[r.i].op} difunde su resultado por el CDB con la etiqueta <b>ROB${r.n}</b>. Lo ${got.length ? "toman " + got.join(" y ") + " y" : "toma"} su entrada del ROB (Listo = sí). <b>No se escribe ningún registro:</b> eso queda para el commit. ${n} queda libre.` });
+        viaCdb.slice(1).forEach(([n2]) => ev.push({ k: "CDB ocupado", tags: ["Estructural"], txt: `${n2} también terminó, pero el CDB lleva un resultado por ciclo: espera.` }));
+      }
+      done.filter(([, r]) => RBI[r.i].t === "S" || RBI[r.i].t === "B").forEach(([n, r]) => {
+        const e = rob.find(x => x.n === r.n), I = RBI[r.i];
+        e.ready = true; e.w = c; e.st = "Write";
+        if (I.t === "S") { e.val = r.Vj; e.dest = "M[0+R3]"; ev.push({ k: "Escritura", tags: [], txt: `El ST tiene la dirección (0+R3) y el valor (${r.Vj}): los deja en ROB${r.n}. La memoria todavía no cambia.` }); }
+        else { e.val = miss ? "tomado (falló)" : "no tomado (acertó)"; ev.push({ k: "Escritura", tags: [], txt: `El BNE compara F2 y deja el resultado en ROB${r.n}: ${miss ? "el salto se toma, así que la predicción (no tomado) falló" : "el salto no se toma, como se predijo"}. Todavía no se actúa: se espera a que llegue a la cabecera.` }); }
+        rs[n] = { busy: false };
+      });
+      /* 3. Ejecución */
+      Object.entries(rs).forEach(([n, r]) => {
+        if (r.busy && r.start == null && !r.Qj && !r.Qk && r.rdy < c) {
+          r.start = c; r.comp = c + r.lat - 1;
+          const e = rob.find(x => x.n === r.n); e.st = "Exec";
+          const I = RBI[r.i];
+          ev.push({ k: "Ejecución", tags: r.waited ? ["LDE resuelto"] : [], txt: `${I.op} (${n}, ROB${r.n}) empieza a ejecutar: ${r.lat} ciclo${r.lat > 1 ? "s" : ""}${r.lat > 1 ? ` (hasta el ${r.comp})` : ""}.` + (e.spec ? " Es especulativa: depende del BNE." : "") });
+        }
+      });
+      /* 4. Issue: necesita estación libre y entrada libre en el ROB */
+      if (next < RBI.length) {
+        const I = RBI[next], free = RB_RS[I.t].find(n => !rs[n].busy);
+        if (!free) ev.push({ k: "Issue detenido", tags: ["Estructural"], txt: `${I.txt} no se puede emitir: no hay estación libre.` });
+        else {
+          const n = nextN++, spec = brOpen();
+          const r = { busy: true, op: I.op, i: next, n, rdy: c, lat: I.t === "L" ? RB_LAT_L : I.lat };
+          const parts = [`Se emite <b>${I.txt}</b> en ${free} y en la entrada <b>ROB${n}</b>.`];
+          const tags = [];
+          const src = (s, k) => {
+            r["src" + k] = s;
+            const q = reg[s].q;
+            if (!q) { r["V" + k] = reg[s].v; parts.push(`${s}: Qi vacío, el valor sale del <b>banco de registros</b>.`); return; }
+            const p = rob.find(x => x.n === q);
+            if (p && p.ready) { r["V" + k] = p.val; parts.push(`${s}: lo produce ROB${q}, que ya tiene el valor; se toma <b>del ROB</b> aunque todavía no hizo commit.`); return; }
+            r["Q" + k] = q; r.waited = true; parts.push(`${s}: lo produce ROB${q}, que no terminó; Q${k} = ROB${q}.`); if (!tags.includes("LDE: espera")) tags.push("LDE: espera");
+          };
+          if (I.s) { if (I.s[0]) src(I.s[0], "j"); if (I.s[1]) src(I.s[1], "k"); }
+          if (I.t === "L") parts.push(`Dirección ${I.off}+${I.base}.`);
+          const e = { n, i: next, st: "Issue", dest: I.d || (I.t === "S" ? "M[0+R3]" : "—"), val: "", ready: false, w: 0, spec };
+          rob.push(e);
+          if (I.d) {
+            const readers = Object.entries(rs).filter(([, o]) => o.busy && ((o.srcj === I.d && o.Vj) || (o.srck === I.d && o.Vk)));
+            if (readers.length) { parts.push(`${readers.map(([on, o]) => `${RBI[o.i].op} (${on})`).join(" y ")} ya copió ${I.d}: esta escritura futura no la afecta.`); tags.push("EDL eliminado"); }
+            const prevQ = reg[I.d].q; reg[I.d].q = n;
+            parts.push(prevQ ? `Qi(${I.d}) pasa de ROB${prevQ} a ROB${n}.` : `Qi(${I.d}) ← ROB${n}: el destino ya no es el registro sino la entrada del ROB.`);
+            if (prevQ) tags.push("EDE eliminado");
+          }
+          if (spec) { parts.push("Va <b>después del BNE</b>, que no se resolvió: es especulativa."); tags.push("Especulativa"); }
+          if (I.t === "B") parts.push("Se predice <b>no tomado</b>: se sigue emitiendo en secuencia.");
+          rs[free] = r;
+          ev.push({ k: "Issue", tags, txt: parts.join(" ") });
+          next++;
+        }
+      }
+      rob.forEach(e => { if (e.spec && !brOpen()) e.spec = false; });
+      snaps.push({ rs: clone(rs), reg: clone(reg), rob: clone(rob.filter(e => e.st !== "Commit")), mem, ev, cdb, head, c, flushed });
+      if (flushed || (next >= RBI.length && rob.every(e => e.st === "Commit"))) break;
+    }
+    return snaps;
+  }
+  (function () {
+    const $ = id => document.getElementById("rb-" + id);
+    if (!$("rob")) return;
+    const RUNS = { ok: rbSimulate(false), miss: rbSimulate(true) };
+    let mode = "ok", cur = 0;
+    const STATE = { Issue: "emitida", Exec: "ejecutando", Write: "lista, espera commit" };
+    const tagCls = g => /fallida|LDE/.test(g) ? "lde" : /correcta/.test(g) ? "ok" : /Especulativa|EDL/.test(g) ? "edl" : /EDE/.test(g) ? "ede" : /CDB|Memoria/.test(g) ? "idea" : "est";
+    function cell(v, p, cls) {
+      const ch = cur > 0 && String(v ?? "") !== String(p ?? "");
+      return `<td class="${[cls, ch ? "chg" : ""].filter(Boolean).join(" ")}">${v ?? ""}</td>`;
+    }
+    function draw() {
+      const S = RUNS[mode], max = S.length - 1;
+      cur = Math.max(0, Math.min(max, cur));
+      const s = S[cur], p = S[Math.max(0, cur - 1)];
+      $("c").max = max; $("c").value = cur; $("cv").textContent = cur;
+      $("prev").disabled = $("rst").disabled = cur === 0;
+      $("next").disabled = $("jump").disabled = cur >= max;
+      $("ok").setAttribute("aria-pressed", mode === "ok"); $("miss").setAttribute("aria-pressed", mode === "miss");
+      /* ROB */
+      const prevRob = new Map(p.rob.map(e => [e.n, e]));
+      const rows = s.rob.map((e, k) => {
+        const o = prevRob.get(e.n) || {};
+        const role = k === 0 ? ' <span class="rb-ptr head">cabecera</span>' : "";
+        const tail = k === s.rob.length - 1 && s.rob.length > 1 ? ' <span class="rb-ptr tail">cola</span>' : "";
+        return `<tr class="${e.spec ? "spec" : ""}${k === 0 ? " head" : ""}"><td>ROB${e.n}${role}${tail}</td><td class="mono">${RBI[e.i].txt}</td>${cell(STATE[e.st], o.st ? STATE[o.st] : "")}<td class="mono">${e.dest}</td>${cell(e.val, o.val, "mono")}${cell(e.ready ? "sí" : "no", o.n ? (o.ready ? "sí" : "no") : "")}</tr>`;
+      }).join("");
+      $("rob").innerHTML = "<tr><th>Entrada</th><th>Instrucción</th><th>Estado</th><th>Destino</th><th>Valor</th><th>Listo</th></tr>" + (rows || `<tr><td colspan="6" class="tm-muted">${s.flushed ? "Vacío: se borró todo lo que estaba detrás del salto mal predicho." : cur === 0 ? "Vacío." : "Vacío: todas hicieron commit."}</td></tr>`);
+      /* Registros y memoria */
+      $("reg").innerHTML = "<tr><th>Registro</th><th>Qi</th><th>Valor en el banco</th></tr>" + Object.keys(s.reg).map(r => {
+        const a = s.reg[r], b = p.reg[r];
+        return `<tr><td>${r}</td>${cell(a.q ? "ROB" + a.q : "0", b.q ? "ROB" + b.q : "0", a.q ? "qi" : "")}${cell(a.v, b.v, "mono")}</tr>`;
+      }).join("") + `<tr class="rb-mem"><td>Memoria M[0+R3]</td><td>—</td>${cell(s.mem, p.mem, "mono")}</tr>`;
+      /* Estaciones */
+      $("rs").innerHTML = "<tr><th>Estación</th><th>Busy</th><th>Op</th><th>Vj</th><th>Vk</th><th>Qj</th><th>Qk</th><th>Dest</th></tr>" + Object.keys(s.rs).map(n => {
+        const r = s.rs[n], o = p.rs[n];
+        const q = v => v ? "ROB" + v : "";
+        return `<tr class="${r.busy ? "busy" : ""}"><td>${n}</td>${cell(r.busy ? "sí" : "no", o.busy ? "sí" : "no")}${cell(r.op, o.op)}${cell(r.Vj, o.Vj, "mono")}${cell(r.Vk, o.Vk, "mono")}${cell(q(r.Qj), q(o.Qj), "q")}${cell(q(r.Qk), q(o.Qk), "q")}${cell(r.busy ? "ROB" + r.n : "", o.busy ? "ROB" + o.n : "")}</tr>`;
+      }).join("");
+      /* CDB */
+      const cd = $("cdb");
+      if (s.cdb) { cd.classList.add("live"); cd.innerHTML = `<span class="tm-cdb-l">CDB</span><span><b class="mono">${s.cdb.tag}</b> + <span class="mono">${s.cdb.v}</span> → ${s.cdb.to.join(", ")}</span>`; }
+      else { cd.classList.remove("live"); cd.innerHTML = '<span class="tm-cdb-l">CDB</span><span class="tm-muted">libre en este ciclo</span>'; }
+      /* Narración */
+      const say = $("status");
+      if (cur === 0) { say.innerHTML = `<p class="tm-say-h">Ciclo 0</p><p>El ROB está vacío, todas las estaciones están libres y ningún registro tiene Qi. El BNE se va a predecir no tomado; en este recorrido la predicción ${mode === "ok" ? "acierta" : "falla"}.</p>`; return; }
+      const evs = s.ev.length ? `<ul>${s.ev.map(e => `<li><span class="tm-k">${e.k}</span>${e.tags.map(g => `<span class="tm-chip ${tagCls(g)}">${g}</span>`).join("")}<p>${e.txt}</p></li>`).join("")}</ul>` : "<p>Sin eventos: la DIVD sigue ejecutando y todo lo demás espera detrás de ella en el ROB.</p>";
+      let fin = "";
+      if (cur === max) fin = mode === "ok"
+        ? '<p class="tm-fin">Terminaron todas, en orden de programa. Las tres especulativas ejecutaron 40 ciclos antes de que el salto se resolviera y, como la predicción acertó, ese trabajo se aprovechó.</p>'
+        : '<p class="tm-fin rb-bad">Se descartó el trabajo especulativo: F4, F0 y la memoria conservan los valores de antes del salto, como si esas instrucciones nunca se hubieran emitido. La emisión sigue en el destino del salto.</p>';
+      say.innerHTML = `<p class="tm-say-h">Ciclo ${cur}</p>${evs}${fin}`;
+    }
+    const go = c => { cur = c; draw(); };
+    $("c").addEventListener("input", () => go(+$("c").value));
+    $("next").addEventListener("click", () => go(cur + 1));
+    $("prev").addEventListener("click", () => go(cur - 1));
+    $("rst").addEventListener("click", () => go(0));
+    $("jump").addEventListener("click", () => { const S = RUNS[mode]; let c = cur + 1; while (c < S.length - 1 && !S[c].ev.length) c++; go(c); });
+    $("ok").addEventListener("click", () => { mode = "ok"; draw(); });
+    $("miss").addEventListener("click", () => { mode = "miss"; draw(); });
     draw();
   })();
 })();

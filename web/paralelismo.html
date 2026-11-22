@@ -402,11 +402,7 @@
   .pipe table.cmp.tm td.qi{ color:var(--act); font-weight:700; }
   .pipe .tm-cyc{ margin:0 0 12px; max-width:420px; }
 
-  /* Tomasulo (3.6): guion, ideas, etapas, laboratorio de riesgos y ejemplo ciclo a ciclo */
-  .pipe .tm-guion h3{ margin:0 0 8px; font-size:16px; }
-  .pipe .tm-guion ol{ margin:0; padding-left:22px; display:grid; gap:6px; }
-  .pipe .tm-guion li a b{ color:var(--text); }
-  .pipe .tm-frase{ margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line-soft); }
+  /* Tomasulo (3.6): ideas, etapas, laboratorio de riesgos y ejemplo ciclo a ciclo */
   .pipe .tm-ideas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; margin:10px 0 18px; }
   .pipe .tm-idea, .pipe .tm-stage{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; min-width:0; }
   .pipe .tm-idea p, .pipe .tm-stage p{ margin:0; font-size:14px; }
@@ -1022,21 +1018,7 @@
     <section class="block pipe" id="s-tomasulo">
       <h2><span class="num">3.6</span> Algoritmo de Tomasulo</h2>
       <p class="sub">Cómo ejecuta el hardware fuera de orden sin romper el programa: estaciones de reserva, renombrado de registros y Common Data Bus.</p>
-      <p>Es la implementación clásica de la <a href="#s-planificacion">planificación dinámica</a> (Robert Tomasulo, IBM 360/91, 1967). El apunte la presenta en varias pasadas: primero los riesgos, después la estructura, las etapas, tres ejemplos y al final la nomenclatura. Acá está ordenada en el recorrido que conviene seguir para explicarla de corrido: cada paso usa solo lo que ya se explicó antes.</p>
-
-      <div class="panel tm-guion">
-        <h3 id="s-tomasulo-guion">Guion para el coloquio</h3>
-        <ol>
-          <li><a href="#s-tomasulo-problema"><b>El problema.</b></a> En un pipeline en orden, una instrucción que espera un operando frena a todas las que vienen detrás, aunque no dependan de ella. Y dos de los tres tipos de dependencia (EDL y EDE) ni siquiera transportan datos.</li>
-          <li><a href="#s-tomasulo-ideas"><b>Las tres ideas.</b></a> Esperar en estaciones de reserva, nombrar los valores por quién los produce (renombrado) y difundir cada resultado por un bus común (CDB).</li>
-          <li><a href="#s-tomasulo-hw"><b>El hardware.</b></a> Cola FIFO, buffers de carga y almacenamiento, estaciones de reserva con sus campos, registros con su campo Qi y el CDB.</li>
-          <li><a href="#s-tomasulo-etapas"><b>Las tres etapas.</b></a> Issue, Ejecución y Escritura: qué controla cada una y qué riesgo resuelve.</li>
-          <li><a href="#s-tomasulo-renombrado"><b>El renombrado en detalle.</b></a> Por qué copiar valores y guardar etiquetas elimina EDL y EDE, y por qué LDE solo se puede esperar.</li>
-          <li><a href="#s-tomasulo-ejemplo"><b>El ejemplo 2, ciclo a ciclo.</b></a> Las mismas seis instrucciones terminan en un orden distinto del programa.</li>
-          <li><a href="#s-tomasulo-limites"><b>Lo que no resuelve.</b></a> El CDB es un cuello de botella y la terminación fuera de orden da excepciones imprecisas: por eso después se le agrega el ROB.</li>
-        </ol>
-        <p class="tm-frase"><strong>En una frase:</strong> Tomasulo emite en orden, ejecuta cada instrucción apenas tiene sus operandos y escribe fuera de orden; renombra los registros con las etiquetas de las estaciones de reserva para eliminar EDL y EDE, y difunde los resultados por el CDB.</p>
-      </div>
+      <p>En la <a href="#s-planificacion">planificación dinámica</a> del IBM 360/91 (Robert Tomasulo, 1967), las instrucciones se emiten en orden. Una instrucción que ya tiene sus operandos puede ejecutar y escribir su resultado antes que otra más antigua que todavía espera un dato.</p>
 
       <h3 id="s-tomasulo-problema">1. El problema que resuelve</h3>
       <p>En un pipeline en orden, los operandos se leen en ID. Si uno no está, la instrucción se detiene ahí y bloquea a todas las siguientes. En el ejemplo 2 del apunte, la <code>MULTD F0,F2,F4</code> tiene que esperar el F2 que trae el segundo <code>LD</code>; la <code>SUBD F8,F6,F2</code> que viene detrás no usa nada de la MULTD, pero igual quedaría trabada. Con unidades lentas (multiplicación de 10 ciclos, división de 40) se pierden muchos ciclos así.</p>
@@ -1082,7 +1064,7 @@
       </div>
 
       <h3 id="s-tomasulo-etapas">4. Las tres etapas</h3>
-      <p>Cada instrucción pasa por tres etapas. En cada una hay una condición para avanzar y una acción.</p>
+      <p>El Tomasulo clásico termina en la escritura del resultado. La <a href="#s-rob-etapas">variante con ROB</a> agrega una cuarta etapa, <strong>commit</strong>, para confirmar los resultados en orden.</p>
       <div class="tm-stages">
         <div class="tm-stage">
           <span class="tm-stage-n">Issue</span>
@@ -1245,7 +1227,7 @@
       </div>
       <p>El renombrado ahora usa números de entrada del ROB en lugar de estaciones de reserva: el registro destino apunta a la entrada del ROB que lo va a escribir. Por ejemplo, si <code>LD F0,10(R2)</code> ocupa la entrada ROB1, F0 queda apuntando a ROB1 y un <code>ADDD F10,F4,F0</code> posterior espera "el valor de ROB1".</p>
 
-      <h3 id="s-rob-etapas">Las cuatro etapas</h3>
+      <h3 id="s-rob-etapas">Las cuatro etapas con ROB: del issue al commit</h3>
       <div class="formula">Issue → Ejecución → Escritura (CDB → estaciones y ROB) → Commit (cabecera → registros o memoria)</div>
       <div class="table-scroll">
         <table class="cmp">
@@ -1324,7 +1306,7 @@
         <div class="scroll"><svg id="rob-svg" class="wide" viewBox="0 0 760 250" role="img" aria-label="Línea de tiempo de ejecución"></svg></div>
         <div class="regs" id="rob-regs"></div>
         <div class="status" id="rob-status" aria-live="polite"></div>
-        <div class="legend"><span><i class="k-act"></i>ejecución</span><span><i class="k-ok"></i>escribe registro / commit</span><span><i class="k-err"></i>excepción</span></div>
+        <div class="legend"><span><i class="k-act"></i>ejecución</span><span><i class="k-ok"></i><span id="rob-write-label">escritura del registro</span></span><span><i class="k-err"></i>excepción</span></div>
       </div>
       <div class="note"><strong>Con varios hilos:</strong> los apuntes dan dos respuestas. En la unidad 3 (p. 158) dicen que un ROB por hilo desperdicia lugar cuando un hilo no ejecuta, y proponen un ROB compartido más grande con salidas hacia los bancos de registros de cada hilo. En la unidad 4 (p. 183) hablan de un ROB por hilo, que puede ser lógico (punteros de cabecera y cola por hilo dentro de una estructura compartida) o físico (un bit de hilo en cada entrada). Las dos ideas son compatibles: es una sola estructura compartida, con commit independiente por hilo.</div>
       <p class="src">Fuente: apuntes, secciones 3.6 (excepciones imprecisas, p. 103–104) y 3.11 a 3.11.3 (p. 148–158).</p>
@@ -1639,7 +1621,12 @@
     if (rob) { st.classList.add("good"); st.innerHTML = "<b>Ciclo " + excAt + ": I2 llega a la cabecera del ROB con la marca de excepción.</b> I1 ya hizo commit (F0 escrito). I3 e I4 terminaron de ejecutar, pero nunca hicieron commit: se vacía el ROB y F12, F18 quedan intactos. <b>Excepción precisa.</b>"; }
     else { st.classList.add("bad"); st.innerHTML = "<b>Ciclo " + excAt + ": I2 termina y genera la excepción.</b> I1, que es anterior, todavía no terminó (F0 sin escribir), e I3, que es posterior, ya escribió F12. Se dan las dos situaciones que definen una <b>excepción imprecisa</b>."; }
   }
-  function setRob(v) { rob = v; $("no").setAttribute("aria-pressed", !v); $("yes").setAttribute("aria-pressed", v); render(); }
+  function setRob(v) {
+    rob = v;
+    $("no").setAttribute("aria-pressed", !v); $("yes").setAttribute("aria-pressed", v);
+    $("write-label").textContent = v ? "commit en orden" : "escritura del registro";
+    render();
+  }
   $("c").addEventListener("input", render);
   $("no").addEventListener("click", function () { setRob(false); });
   $("yes").addEventListener("click", function () { setRob(true); });

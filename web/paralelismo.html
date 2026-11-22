@@ -307,8 +307,8 @@
     --bank-path: #f0ad4e;
   }
 
-  /* ==== PAGE ==== diagramas temporales y simuladores de excepciones (todo bajo .pipe) */
-  section.block h2 .num{ font-size:inherit; font-family:inherit; font-weight:inherit; }
+  /* ==== PAGE ==== notas, comparaciones y simuladores de paralelismo */
+  .pipe .note{ max-width:none; border-inline-start:4px solid var(--note-c); }
   .pipe .src{ font-size:13px; color:var(--muted); }
   .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .pipe .sim-top h3, .pipe .sim-top h4{ margin:0; font-size:16px; }
@@ -356,6 +356,18 @@
   .pipe .out small{ display:block; font-size:13px; font-weight:400; color:var(--muted); }
   .pipe .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:18px; align-items:start; margin:12px 0; }
   .pipe .simgrid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:20px; align-items:start; }
+  .pipe :is(.grid2,.simgrid) > *{ min-width:0; }
+  .pipe .grid2 > .panel{ align-self:stretch; margin:0; }
+  .pipe .status + .simgrid{ margin-top:16px; }
+  .pipe .versions{ width:100%; border-radius:10px; gap:4px; }
+  .pipe .versions button{ flex:1 1 9rem; border-radius:6px; }
+  @media (max-width:640px){
+    .pipe.block h2{ display:block; }
+    .pipe.block h2 .num{ display:block; margin-bottom:2px; }
+    .pipe :is(.panel,.sim){ padding:16px; }
+    .pipe .seg{ border-radius:10px; }
+    .pipe .seg button{ border-radius:6px; }
+  }
   @media (max-width:1000px){ .pipe .simgrid{ grid-template-columns:minmax(0,1fr); } }
   .pipe .panel h3, .pipe .panel h4{ margin:0 0 10px; font-size:15px; }
   .pipe .tbl-h{ margin:14px 0 6px; font-size:14.5px; }
@@ -449,6 +461,38 @@
   .pipe .bb-fig .cap-err{ fill:var(--err); font-weight:600; font-size:12px; }
   .pipe .bb-fig .br{ fill:var(--warn); }
 
+
+  /* ==== PAGE:ASM ==== listados de ensamblador anotados y simulador de list scheduling */
+  .pipe table.asm{ width:100%; border-collapse:collapse; font-size:13px; margin:6px 0 10px; }
+  .pipe table.asm td{ padding:4px 10px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+  .pipe table.asm td.c{ width:2.6em; text-align:right; color:var(--muted); font:600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pipe table.asm td.i{ font:600 13px ui-monospace, SFMono-Regular, Menlo, monospace; white-space:pre; }
+  .pipe table.asm td.cm{ color:var(--muted); font-size:13px; }
+  .pipe table.asm td.cm b{ color:var(--text); }
+  .pipe table.asm tr.stall td{ background:var(--err-soft); color:var(--err); }
+  .pipe table.asm tr.stall td.i{ font-weight:500; font-style:italic; }
+  .pipe table.asm tr.chg td.i{ color:var(--ok); box-shadow:inset 3px 0 0 var(--ok); }
+  .pipe svg.lpstrip{ display:block; width:100%; height:auto; margin-bottom:14px; }
+  .pipe #lp-chart{ min-width:440px; }
+  .pipe #lt-chart{ min-width:570px; }
+  .pipe table.asm tr.sep td{ border-top:2px solid var(--line); }
+  .pipe table.asm tr.now td{ background:var(--act-soft); }
+  .pipe .panel > p:last-child{ margin-bottom:0; }
+  .pipe svg.lsg{ width:100%; min-width:520px; }
+  .pipe svg.lsg .nd{ stroke:var(--line); stroke-width:1.5; fill:var(--bg-panel-2); }
+  .pipe svg.lsg .nd.ready{ stroke:var(--warn); stroke-width:3; fill:var(--warn-soft); }
+  .pipe svg.lsg .nd.done{ fill:var(--act); stroke:var(--act); }
+  .pipe svg.lsg .nd.pick{ stroke:var(--warn); stroke-width:3; }
+  .pipe svg.lsg .nt{ font:600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; text-anchor:middle; dominant-baseline:central; fill:var(--text); }
+  .pipe svg.lsg .nt.on{ fill:var(--on-fill); }
+  .pipe svg.lsg .pr{ font:700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill:var(--muted); }
+  .pipe svg.lsg .cy{ font:700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill:var(--act); }
+  .pipe svg.lsg .e-raw{ stroke:var(--err); stroke-width:1.75; fill:none; }
+  .pipe svg.lsg .e-war{ stroke:var(--gray); stroke-width:1.75; stroke-dasharray:5 4; fill:none; }
+  .pipe svg.lsg .el{ font:700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill:var(--err); }
+  .pipe svg.lsg .el.w{ fill:var(--gray); }
+  .pipe svg.lsg .colh{ font-size:11.5px; fill:var(--muted); text-anchor:middle; }
+
 </style>
 </head>
 <body>
@@ -485,7 +529,9 @@
         <a href="#s-ilp">Intro · ILP y bloque básico</a>
         <a href="#s-dependencias">3.4 Dependencias y paralelismo de instrucciones</a>
         <a href="#s-planificacion">3.2–3.3 Planificación estática y dinámica</a>
-        <a href="#s-loop">3.5 Loop unrolling y software pipelining</a>
+        <a href="#s-compsched">3.3.2 · 3.5.2 Planificación del compilador</a>
+        <a href="#s-loop">3.5.3 Loop unrolling</a>
+        <a href="#s-swp">3.5.5 Software pipelining</a>
       </li>
       <li class="grp"><p class="grp-title">Ejecución fuera de orden</p>
         <a href="#s-tomasulo">3.6 Algoritmo de Tomasulo</a>
@@ -606,7 +652,7 @@
       <p>Buscar trabajo en otros bloques también obliga a considerar los saltos que los separan: ¿se va a ejecutar ese bloque? Además de respetar los datos que necesita cada instrucción, hay que preservar las condiciones bajo las cuales debe ejecutarse. Eso nos lleva a las <strong>dependencias de datos, de nombre y de control</strong>.</p>
       <div class="note"><strong>Ojo:</strong> el apunte dice que las instrucciones de bloques distintos "serán independientes". Es solo más probable, no está garantizado; por eso el compilador o el hardware tienen que verificar las dependencias antes de reordenar. Además, el apunte da dos cifras que no cierran entre sí: bloques de unas 4 instrucciones (p. 90) y un salto cada 7 u 8 instrucciones (p. 126), que daría bloques de 7 u 8. Hennessy y Patterson ubican los saltos entre el 15 % y el 25 % de las instrucciones, es decir, bloques de entre 4 y 7 instrucciones. La conclusión es la misma: son bloques chicos.</div>
 
-      <div class="note info"><strong>Cómo seguir:</strong> primero identificá las <a href="#s-dependencias">dependencias</a> que hay que respetar; después compará quién organiza la ejecución en <a href="#s-planificacion">planificación estática y dinámica</a>. Con esa base, pasá a las técnicas concretas: <a href="#s-loop">unrolling y software pipelining</a>, <a href="#s-tomasulo">Tomasulo</a> y <a href="#s-rob">especulación con ROB</a>. Los números de los títulos remiten a las secciones del apunte; el recorrido de esta guía prioriza entender las dependencias antes de planificar.</div>
+      <div class="note info"><strong>Cómo seguir:</strong> primero identificá las <a href="#s-dependencias">dependencias</a> que hay que respetar; después compará quién organiza la ejecución en <a href="#s-planificacion">planificación estática y dinámica</a>. Con esa base, pasá a las técnicas concretas: <a href="#s-compsched">planificación del compilador</a>, <a href="#s-loop">unrolling</a>, <a href="#s-swp">software pipelining</a>, <a href="#s-tomasulo">Tomasulo</a> y <a href="#s-rob">especulación con ROB</a>. Los números de los títulos remiten a las secciones del apunte; el recorrido de esta guía prioriza entender las dependencias antes de planificar.</div>
       <p class="src">Fuente: apuntes, introducción de la unidad 3 y secciones 3.1 a 3.3.2 (p. 89–93); frecuencia de saltos, sección 3.7 (p. 125–126).</p>
     </section>
 
@@ -686,83 +732,216 @@
       <p class="src">Fuente: apuntes, secciones 3.2, 3.3 y 3.6.</p>
     </section>
 
-    <section class="block pipe" id="s-loop">
-      <h2><span class="num">3.5</span> Loop unrolling y software pipelining</h2>
-      <p class="sub">Dos técnicas del compilador para sacar paralelismo entre iteraciones de un bucle.</p>
-      <p>Son técnicas estáticas: las hace el compilador. Las dos parten del mismo bucle, <code>x[i] = x[i] + s</code>, cuyo cuerpo tiene instrucciones muy dependientes entre sí (un bloque básico tiene en promedio unas cuatro instrucciones), así que hay que buscar paralelismo entre iteraciones.</p>
-      
-      <details class="card" open>
-        <summary>Loop unrolling</summary>
-        <div class="body">
-          <p>Se replica el cuerpo k veces (k es el <strong>factor de desenrollado</strong>), con registros distintos en cada copia, y se ajustan los desplazamientos: el bucle da k veces menos vueltas. Gana por dos lados: hay menos saltos y decrementos por elemento, y las copias son independientes, así que el compilador puede intercalarlas (primero los LD, después los ADDD, después los SD) para separar cada productora de su consumidora.</p>
-          <ul>
-            <li>Si la cantidad de iteraciones no es múltiplo de k, hace falta un bucle de limpieza para las sobrantes.</li>
-            <li>Cada copia necesita sus registros; si no alcanzan, el compilador tiene que derramar valores a memoria. Por eso no se puede desenrollar todo: con 32 registros FP y 2 por copia hay un tope.</li>
-            <li>El código crece y puede provocar fallos en la caché de instrucciones; a partir de cierto factor la ganancia se achica.</li>
-            <li>Si cada iteración depende de la anterior, se ahorran saltos pero no aparece paralelismo.</li>
-          </ul>
-        </div>
-      </details>
-      <details class="card" open>
-        <summary>Software pipelining</summary>
-        <div class="body">
-          <p>Cada vuelta del bucle nuevo ejecuta una etapa de iteraciones distintas: el SD de la i, el ADDD de la i+1 y el LD de la i+2. Es la superposición del pipeline de hardware, armada con el orden de las instrucciones. Tiene tres partes: el <strong>prólogo</strong> arranca las primeras iteraciones, el <strong>núcleo</strong> trabaja con todas las etapas a la vez sobre elementos distintos y el <strong>epílogo</strong> termina las últimas.</p>
-          <p>Las dependencias verdaderas no desaparecen: pasan a estar entre vueltas, porque cada valor se usa en la vuelta siguiente a la que se produjo. Dentro de una vuelta solo quedan antidependencias, que se respetan con el orden de las instrucciones o con renombrado.</p>
-          <ul>
-            <li>No reduce la cantidad de saltos.</li>
-            <li>Los valores que viven de una vuelta a la otra ocupan registros: menos que en el unrolling, pero no cero (IA-64 agrega registros rotativos para eso). El apunte (p. 99) dice que no requiere registros adicionales; vale para el ejemplo de 3.5, no en general.</li>
-            <li>Una dependencia entre iteraciones (cada una usa un resultado de la anterior) limita cuánto se pueden superponer.</li>
-            <li>Necesita suficientes iteraciones para amortizar prólogo y epílogo, y es difícil de implementar en el compilador; el algoritmo habitual es el <em>modulo scheduling</em>, que busca el menor intervalo entre el inicio de una iteración y el de la siguiente.</li>
-          </ul>
-        </div>
-      </details>
-      <div class="note info"><strong>En una frase:</strong> unrolling ataca los saltos y expone paralelismo a costa de registros y tamaño de código; software pipelining ataca las paradas por datos manteniendo los saltos y el tamaño del cuerpo.</div>
+    <section class="block pipe" id="s-compsched">
+      <h2><span class="num">3.3.2 · 3.5.2</span> Planificación del compilador (compiler scheduling)</h2>
+      <p class="sub">El compilador reordena las instrucciones para ocupar las esperas sin cambiar el resultado.</p>
+      <p>Es la planificación estática: el procesador ejecuta en orden y el compilador decide ese orden a partir de las dependencias y las latencias del procesador. No requiere hardware adicional, pero no conoce los eventos de ejecución, como un fallo de caché.</p>
 
-      <div class="sim">
-        <div class="sim-top">
-          <h4>Ciclos del bucle según la versión</h4>
-          <div class="seg" role="group" aria-label="Versión" id="lp-ver">
-            <button type="button" data-v="orig" aria-pressed="true">Original</button><button type="button" data-v="sched" aria-pressed="false">Planificado</button><button type="button" data-v="unroll" aria-pressed="false">Desenrollado ×4</button><button type="button" data-v="unsched" aria-pressed="false">Desenrollado + planificado</button><button type="button" data-v="swp" aria-pressed="false">Software pipelining</button>
-          </div>
-        </div>
-        <div class="simgrid">
-          <div class="log" id="lp-list"></div>
-          <div>
-            <div class="cards2" id="lp-stats"></div>
-            <svg id="lp-chart" class="chart" viewBox="0 0 520 230" role="img" aria-label="Ciclos por elemento según la versión"></svg>
-          </div>
-        </div>
-        <p class="src">Latencias usadas (ciclos de espera entre productora y consumidora, modelo clásico de Hennessy y Patterson): suma FP → suma FP 3; suma FP → store 2; load → suma FP 1; load → store 0; entera → salto 1. Salto retardado con un delay slot: si no hay una instrucción útil se pierde un ciclo. Con este modelo salen 10, 6 y 3,5 ciclos, los valores que dan los apuntes.</p>
-        <div class="note"><strong>Ojo:</strong> el apunte no es consistente con estas cifras. En p. 96 dice que el bucle original tarda 10 ciclos, "una instrucción cada dos ciclos, lo que implica un CPI = 0.5"; con 5 instrucciones en 10 ciclos el CPI es 2 (lo que vale 0,5 es el IPC). En p. 97 dice que la versión original "tardaba 9 ciclos" y en p. 98 que se pasa "de ∼8 ciclos por iteración a ∼3,5". Las cifras que cierran con su propia tabla de p. 96 son 10, 6 y 3,5.</div>
-      </div>
-
+      <h3 id="s-ej-bucle">Ejemplo: sumar una constante a un vector</h3>
+      <p class="src">Registros: <code>a0</code> dirección del elemento actual; <code>a1</code> dirección de fin; <code>a2</code> constante; <code>t0</code>–<code>t3</code> temporales. Enteros de 32 bits (4 bytes). Pipeline de 5 etapas con cortocircuito: un <code>lw</code> seguido de una instrucción que usa su resultado genera 1 ciclo de espera.</p>
       <div class="grid2">
         <div class="panel">
-          <h4>Cómo se superponen las iteraciones</h4>
-          <svg id="swp-svg" class="chart" viewBox="0 0 420 250" role="img" aria-label="Superposición de iteraciones en software pipelining"></svg>
-          <p class="src">Cada columna es una vuelta del bucle nuevo. Las columnas grises son el prólogo y el epílogo; en el núcleo, cada vuelta ejecuta un LD, un ADDD y un SD de tres iteraciones distintas, que no dependen entre sí.</p>
+          <h4>Original: 6 ciclos por elemento</h4>
+          <div class="table-scroll">
+            <table class="asm"><tbody>
+              <tr><td class="c">1</td><td class="i">lw   t0, 0(a0)</td><td class="cm">Carga el elemento.</td></tr>
+              <tr class="stall"><td class="c">2</td><td class="i">espera</td><td class="cm">add necesita t0.</td></tr>
+              <tr><td class="c">3</td><td class="i">add  t0, t0, a2</td><td class="cm">Suma la constante.</td></tr>
+              <tr><td class="c">4</td><td class="i">sw   t0, 0(a0)</td><td class="cm">Guarda el resultado.</td></tr>
+              <tr><td class="c">5</td><td class="i">addi a0, a0, 4</td><td class="cm">Avanza al siguiente elemento.</td></tr>
+              <tr><td class="c">6</td><td class="i">bne  a0, a1, loop</td><td class="cm">Repite si no llegó al final.</td></tr>
+            </tbody></table>
+          </div>
         </div>
         <div class="panel">
-          <h4>Comparación</h4>
+          <h4>Planificado: 5 ciclos por elemento</h4>
+          <div class="table-scroll">
+            <table class="asm"><tbody>
+              <tr><td class="c">1</td><td class="i">lw   t0, 0(a0)</td><td class="cm"></td></tr>
+              <tr class="chg"><td class="c">2</td><td class="i">addi a0, a0, 4</td><td class="cm"><b>Sube</b> y ocupa la espera: no depende del lw.</td></tr>
+              <tr><td class="c">3</td><td class="i">add  t0, t0, a2</td><td class="cm">t0 ya está disponible.</td></tr>
+              <tr class="chg"><td class="c">4</td><td class="i">sw   t0, -4(a0)</td><td class="cm">a0 ya avanzó 4 bytes: el desplazamiento pasa de 0 a −4 para seguir apuntando al mismo elemento.</td></tr>
+              <tr><td class="c">5</td><td class="i">bne  a0, a1, loop</td><td class="cm"></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <h3>Restricciones</h3>
+      <ul>
+        <li><strong>Dependencias verdaderas:</strong> se respetan siempre, con la separación que exige la latencia.</li>
+        <li><strong>Antidependencias y de salida:</strong> se eliminan renombrando, si hay registros libres.</li>
+        <li><strong>Memoria:</strong> un load y un store solo se intercambian si se puede demostrar que acceden a direcciones distintas.</li>
+        <li><strong>Saltos:</strong> dentro de un bloque básico ninguna instrucción cruza un salto.</li>
+      </ul>
+      <p>El algoritmo habitual es el <strong>list scheduling</strong>: en cada ciclo ubica, entre las instrucciones cuyas dependencias ya se cumplen, la que tiene el camino más largo hasta el final del bloque. Su límite es el tamaño del bloque: en el ejemplo hay solo una instrucción independiente para mover. Por eso se combina con el desenrollado.</p>
+      <p class="src">Fuente: apuntes, secciones 3.3.2 (p. 92–93) y 3.5.2 (p. 97); list scheduling, Hennessy y Patterson.</p>
+    </section>
+
+    <section class="block pipe" id="s-loop">
+      <h2><span class="num">3.5.3</span> Loop unrolling</h2>
+      <p class="sub">Replicar el cuerpo del bucle para ejecutar menos control y exponer instrucciones independientes.</p>
+      <p>Se replica el cuerpo del bucle k veces dentro de una misma vuelta (k es el <strong>factor de desenrollado</strong>), con registros distintos en cada copia. El bucle da k veces menos vueltas, se ejecutan menos instrucciones de control y las copias, al ser independientes, pueden intercalarse para ocupar las esperas.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h4>Desenrollado ×4 y planificado</h4>
+          <div class="table-scroll">
+            <table class="asm"><tbody>
+              <tr><td class="c">1</td><td class="i">lw   t0, 0(a0)</td><td class="cm">Elemento i</td></tr>
+              <tr><td class="c">2</td><td class="i">lw   t1, 4(a0)</td><td class="cm">Elemento i+1</td></tr>
+              <tr><td class="c">3</td><td class="i">lw   t2, 8(a0)</td><td class="cm">Elemento i+2</td></tr>
+              <tr><td class="c">4</td><td class="i">lw   t3, 12(a0)</td><td class="cm">Elemento i+3</td></tr>
+              <tr><td class="c">5</td><td class="i">add  t0, t0, a2</td><td class="cm">t0 ya está disponible: sin espera.</td></tr>
+              <tr><td class="c">6</td><td class="i">add  t1, t1, a2</td><td class="cm"></td></tr>
+              <tr><td class="c">7</td><td class="i">add  t2, t2, a2</td><td class="cm"></td></tr>
+              <tr><td class="c">8</td><td class="i">add  t3, t3, a2</td><td class="cm"></td></tr>
+              <tr><td class="c">9</td><td class="i">sw   t0, 0(a0)</td><td class="cm"></td></tr>
+              <tr><td class="c">10</td><td class="i">sw   t1, 4(a0)</td><td class="cm"></td></tr>
+              <tr><td class="c">11</td><td class="i">sw   t2, 8(a0)</td><td class="cm"></td></tr>
+              <tr><td class="c">12</td><td class="i">sw   t3, 12(a0)</td><td class="cm"></td></tr>
+              <tr><td class="c">13</td><td class="i">addi a0, a0, 16</td><td class="cm">Avanza 4 elementos de una vez.</td></tr>
+              <tr><td class="c">14</td><td class="i">bne  a0, a1, loop</td><td class="cm"></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>Qué cambió</h4>
+          <ol>
+            <li><strong>Replicación:</strong> el cuerpo aparece 4 veces. Cada copia llega a su elemento con un desplazamiento distinto respecto de a0: 0, 4, 8 y 12 bytes.</li>
+            <li><strong>Renombrado:</strong> cada copia usa su propio temporal. Si todas usaran t0, cada una pisaría el valor que la anterior todavía necesita y no podrían reordenarse.</li>
+            <li><strong>Reordenamiento:</strong> primero las 4 cargas, luego las 4 sumas y por último los 4 almacenamientos. Cuando se ejecuta <code>add t0</code>, su carga terminó varios ciclos antes.</li>
+            <li><strong>Control amortizado:</strong> un solo addi y un solo bne cada 4 elementos.</li>
+          </ol>
           <div class="table-scroll">
             <table class="cmp">
-              <thead><tr><th></th><th>Unrolling</th><th>Software pipelining</th></tr></thead>
+              <thead><tr><th></th><th>Original</th><th>Desenrollado ×4</th></tr></thead>
               <tbody>
-                <tr><td>Saltos</td><td>Los reduce</td><td>Los mantiene</td></tr>
-                <tr><td>Paradas por datos</td><td>Las reduce si se planifica</td><td>Las elimina en el núcleo</td></tr>
-                <tr><td>Tamaño de código</td><td>Crece con el factor</td><td>Cuerpo igual, más prólogo y epílogo</td></tr>
-                <tr><td>Registros</td><td>Muchos más, crecen con el factor</td><td>Pocos extra, por los valores vivos entre vueltas</td></tr>
-                <tr><td>Código adicional</td><td>Bucle de limpieza para las iteraciones sobrantes</td><td>Prólogo y epílogo</td></tr>
-                <tr><td>Complejidad del compilador</td><td>Baja</td><td>Alta</td></tr>
-                <tr><td>Overhead</td><td>Llenado y vaciado en cada vuelta</td><td>Llenado y vaciado una sola vez</td></tr>
+                <tr><td>Instrucciones cada 4 elementos</td><td>20</td><td>14</td></tr>
+                <tr><td>Esperas cada 4 elementos</td><td>4</td><td>0</td></tr>
+                <tr><td>Saltos cada 4 elementos</td><td>4</td><td>1</td></tr>
+                <tr><td>Ciclos por elemento</td><td>6</td><td class="hi">3,5</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
-      <div class="note"><strong>Ojo:</strong> la fila "Overhead" sigue a Hennessy y Patterson (no está así en los apuntes). El apunte (p. 101) lo pone al revés: le atribuye al unrolling "llenado y vaciado del pipeline solo una vez, al inicio y al final del bucle" y "menor tamaño del código", lo que contradice sus propias desventajas ("incremento en el tamaño del código"). Lo correcto es lo de la tabla: el bucle desenrollado arranca de nuevo en cada vuelta, así que paga el llenado y el vaciado cada vez que vuelve a entrar al cuerpo (con 100 iteraciones desenrolladas ×4, 25 veces); el software pipelining los paga una sola vez, en el prólogo y el epílogo.</div>
-      <div class="note info"><strong>Cuándo conviene cada una:</strong> unrolling, cuando el cuerpo es chico y el control del bucle pesa; software pipelining, cuando las latencias son largas y no se quiere agrandar mucho el código, sobre todo en procesadores en orden y <a href="#s-vliw">VLIW</a>, donde toda la planificación es del compilador. En un procesador fuera de orden el hardware ya superpone iteraciones (ver el ejemplo 3 de <a href="#s-tomasulo">Tomasulo</a>), así que las dos ganan menos. No compiten: los compiladores suelen desenrollar primero y aplicar software pipelining sobre el cuerpo resultante.</div>
-      <p class="src">Fuente: apuntes, secciones 3.1, 3.3.2 y 3.5 a 3.5.5; criterios de elección, registros rotativos y modulo scheduling, Hennessy y Patterson.</p>
+      <div class="note info"><strong>Los apuntes</strong> usan el mismo bucle pero recorrido desde el final y con números de punto flotante de 8 bytes. Por eso sus desplazamientos son 0, −8, −16 y −24 y su puntero se decrementa en 32. El signo del desplazamiento indica el sentido del recorrido y su valor depende del tamaño del elemento.</div>
+
+      <div class="sim">
+        <div class="sim-top"><h3>Probá el factor de desenrollado</h3></div>
+        <div class="cfg">
+          <div><label for="un-k">Factor de desenrollado: <b id="un-kv">4</b></label><input type="range" id="un-k" min="1" max="8" value="4"></div>
+          <div><label for="un-n">Elementos del vector</label><input type="number" id="un-n" min="1" max="200" value="10"></div>
+          <div class="opts"><label><input type="checkbox" id="un-ren" checked> Renombrar registros</label><label><input type="checkbox" id="un-sch" checked> Planificar</label></div>
+        </div>
+        <div class="status" id="un-status" aria-live="polite"></div>
+        <div class="simgrid">
+          <div>
+            <h4 class="tbl-h">Código generado (una vuelta)</h4>
+            <div class="table-scroll"><table class="asm" id="un-code"></table></div>
+          </div>
+          <div>
+            <div class="cards2" id="un-stats"></div>
+            <h4 class="tbl-h">Ciclos por elemento según el factor</h4>
+            <svg id="un-chart" class="chart" role="img" aria-label="Ciclos por elemento según el factor de desenrollado"></svg>
+            <div class="legend"><span><i class="k-act"></i>renombrado y planificado</span><span><i class="k-gray"></i>sin planificar</span></div>
+          </div>
+        </div>
+        <p class="src">Modelo: pipeline de 5 etapas con cortocircuito; 1 ciclo de espera entre un lw y la instrucción que usa su resultado; salto bien predicho. Las iteraciones sobrantes las ejecuta un bucle de limpieza sin desenrollar (5 ciclos por elemento si se planifica, 6 si no). Hay 7 temporales (t0–t6); a partir de k = 8 el ejemplo toma registros de argumento libres.</p>
+      </div>
+      <div class="note"><strong>Para probar:</strong> desmarcá "Renombrar": con todas las copias usando t0, planificar no sirve, porque las copias quedan encadenadas. Desmarcá "Planificar": el desenrollado solo ahorra control. Con 10 elementos y k = 4, fijate cuántas iteraciones quedan para el bucle de limpieza.</div>
+
+      <p><strong>Limitaciones:</strong> cada copia ocupa registros, y si no alcanzan hay que guardar valores en memoria; el código crece y puede provocar fallos en la caché de instrucciones; si la cantidad de iteraciones no es múltiplo de k hace falta un bucle de limpieza; y si cada iteración depende de la anterior, se ahorra control pero no aparece paralelismo.</p>
+      <p class="src">Fuente: apuntes, secciones 3.3.2 y 3.5.3–3.5.4 (p. 92, 97–99); Hennessy y Patterson.</p>
+    </section>
+
+    <section class="block pipe" id="s-swp">
+      <h2><span class="num">3.5.5</span> Software pipelining</h2>
+      <p class="sub">Mezclar en cada vuelta etapas de iteraciones distintas para que ninguna instrucción espere a la anterior.</p>
+      <p>Cada vuelta del bucle nuevo ejecuta el sw de una iteración, el add de la siguiente y el lw de la posterior. Como pertenecen a iteraciones distintas, no dependen entre sí. Un <strong>prólogo</strong> inicia las primeras iteraciones y un <strong>epílogo</strong> completa las últimas. A diferencia del desenrollado, no reduce los saltos: sigue habiendo un addi y un bne por elemento.</p>
+      <div class="panel">
+        <h4>Núcleo</h4>
+        <div class="table-scroll">
+          <table class="asm"><tbody>
+            <tr><td class="i">loop: sw t2, -8(a0)</td><td class="cm">Guarda la suma de la iteración i.</td></tr>
+            <tr><td class="i">add  t2, t1, a2</td><td class="cm">Suma el elemento de la iteración i+1, cargado en la vuelta anterior.</td></tr>
+            <tr><td class="i">lw   t1, 0(a0)</td><td class="cm">Carga el elemento de la iteración i+2.</td></tr>
+            <tr><td class="i">addi a0, a0, 4</td><td class="cm"></td></tr>
+            <tr><td class="i">bne  a0, a1, loop</td><td class="cm"></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="sim">
+        <div class="sim-top">
+          <h3>Seguí los valores vuelta a vuelta</h3>
+          <div class="btns"><button type="button" class="btn ghost" id="sp-prev">Vuelta anterior</button><button type="button" class="btn" id="sp-next">Siguiente vuelta</button><button type="button" class="btn ghost" id="sp-rst">Reiniciar</button></div>
+        </div>
+        <div class="cfg">
+          <div><label for="sp-n">Elementos del vector: <b id="sp-nv">5</b></label><input type="range" id="sp-n" min="3" max="8" value="5"></div>
+          <div><label for="sp-c">Constante (a2)</label><input type="number" id="sp-c" value="10"></div>
+        </div>
+        <div class="scroll"><svg id="sp-grid" class="chart" role="img" aria-label="Etapas de cada iteración en cada vuelta"></svg></div>
+        <div class="status" id="sp-status" aria-live="polite"></div>
+        <div class="grid2">
+          <div><h4 class="tbl-h">Lo que ejecuta esta vuelta</h4><div class="table-scroll"><table class="asm" id="sp-code"></table></div></div>
+          <div><h4 class="tbl-h">Registros y memoria</h4><div class="regs" id="sp-regs"></div><div class="table-scroll" style="margin-top:10px"><table class="cmp tm" id="sp-mem"></table></div></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--t-multi)"></i>lw</span><span><i class="k-act"></i>add</span><span><i style="background:var(--t-pipe)"></i>sw</span><span><i class="k-warn"></i>vuelta actual</span></div>
+      </div>
+
+      <h3>¿Cuándo conviene?</h3>
+      <p>Con esperas cortas, la planificación simple ya las elimina y el software pipelining no agrega nada. Su ventaja aparece cuando las latencias son largas: en el núcleo, cada valor se consume en la vuelta siguiente, así que la latencia queda cubierta por toda una vuelta.</p>
+      <div class="sim">
+        <div class="sim-top"><h3>Aumentá las latencias</h3></div>
+        <div class="cfg">
+          <div><label for="lt-ld">Espera después de un lw: <b id="lt-ldv">1</b> ciclo(s)</label><input type="range" id="lt-ld" min="0" max="4" value="1"></div>
+          <div><label for="lt-al">Espera después de un add: <b id="lt-alv">0</b> ciclo(s)</label><input type="range" id="lt-al" min="0" max="3" value="0"></div>
+        </div>
+        <div class="scroll"><svg id="lt-chart" class="chart" role="img" aria-label="Ciclos por elemento según la latencia"></svg></div>
+        <div class="legend"><span><i class="k-act"></i>trabajo</span><span><i class="k-warn"></i>control</span><span><i class="k-stall"></i>espera</span></div>
+        <p class="src">Ciclos por elemento en régimen, contando también las esperas entre una vuelta y la siguiente. Una latencia larga equivale, por ejemplo, a operaciones de punto flotante o a una caché más lenta.</p>
+      </div>
+      <div class="note info"><strong>En una frase:</strong> el desenrollado reduce el control y expone paralelismo a costa de registros y tamaño de código; el software pipelining elimina las esperas por datos manteniendo los saltos y el tamaño del cuerpo.</div>
+
+      <div class="sim">
+        <div class="sim-top">
+          <h3>Comparación de todas las versiones</h3>
+          <div class="seg versions" role="group" aria-label="Versión" id="lp-ver">
+            <button type="button" data-v="orig" aria-pressed="true">Original</button><button type="button" data-v="sched" aria-pressed="false">Planificado</button><button type="button" data-v="unroll" aria-pressed="false">Desenrollado ×4</button><button type="button" data-v="unsched" aria-pressed="false">Desenrollado + planificado</button><button type="button" data-v="swp" aria-pressed="false">Software pipelining</button>
+          </div>
+        </div>
+        <div class="status" id="lp-what" aria-live="polite" style="margin:0 0 14px"></div>
+        <h4 class="tbl-h">Una vuelta, ciclo a ciclo</h4>
+        <div class="scroll"><svg id="lp-strip" class="lpstrip" role="img" aria-label="Uso de cada ciclo de una vuelta"></svg></div>
+        <div class="simgrid">
+          <div class="table-scroll"><table class="asm" id="lp-list"></table></div>
+          <div>
+            <h4 class="tbl-h">¿En qué se gasta cada elemento?</h4>
+            <div class="scroll"><svg id="lp-chart" class="chart" role="group" aria-label="Ciclos por elemento de cada versión, divididos en trabajo, control y espera"></svg></div>
+            <p class="src">Hacé clic en una barra para ver esa versión. El trabajo útil (lw, add, sw) es siempre de 3 ciclos por elemento: las técnicas solo recortan el control y las esperas.</p>
+          </div>
+        </div>
+        <div class="legend"><span><i class="k-act"></i>trabajo (lw, add, sw)</span><span><i class="k-warn"></i>control (addi, bne)</span><span><i class="k-stall"></i>espera</span><span><i class="k-ok"></i>instrucción que cambió respecto de la versión anterior</span></div>
+        <p class="src">Mismo modelo que antes: 1 ciclo de espera entre un lw y su consumidora. En software pipelining se muestra solo el núcleo.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th></th><th>Unrolling</th><th>Software pipelining</th></tr></thead>
+          <tbody>
+            <tr><td>Saltos</td><td>Los reduce</td><td>Los mantiene</td></tr>
+            <tr><td>Paradas por datos</td><td>Las reduce si se planifica</td><td>Las elimina en el núcleo</td></tr>
+            <tr><td>Tamaño de código</td><td>Crece con el factor</td><td>Cuerpo igual, más prólogo y epílogo</td></tr>
+            <tr><td>Registros</td><td>Muchos más, crecen con el factor</td><td>Pocos extra, por los valores vivos entre vueltas</td></tr>
+            <tr><td>Código adicional</td><td>Bucle de limpieza para las iteraciones sobrantes</td><td>Prólogo y epílogo</td></tr>
+            <tr><td>Complejidad del compilador</td><td>Baja</td><td>Alta</td></tr>
+            <tr><td>Overhead</td><td>Llenado y vaciado en cada vuelta</td><td>Llenado y vaciado una sola vez</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><strong>Ojo:</strong> los apuntes (p. 101) le atribuyen al unrolling "llenado y vaciado del pipeline solo una vez" y "menor tamaño del código", lo que contradice sus propias desventajas. Lo correcto es lo de la tabla, que sigue a Hennessy y Patterson. Las cifras de ciclos de los apuntes (10, 6 y 3,5) corresponden a otro modelo: punto flotante y salto retardado.</div>
+      <p class="src">Fuente: apuntes, sección 3.5.5 (p. 99–101); Hennessy y Patterson.</p>
     </section>
 
     <section class="block pipe" id="s-tomasulo">
@@ -997,7 +1176,7 @@
           <div class="cards2" id="vw-stats"></div>
           <svg id="vw-chart" class="chart" viewBox="0 0 420 200" role="img" aria-label="Ciclos por elemento según desenrollado"></svg>
         </div>
-        <p class="src">Instrucción VLIW de 5 campos: 2 accesos a memoria, 2 operaciones FP y 1 entera o salto. Ese formato es el de Hennessy y Patterson, que da los números del ejemplo de los apuntes (p. 167); en p. 165, en cambio, el apunte describe otro formato: 2 vías de punto flotante, 2 enteras y 1 de load/store. Latencias como en <a href="#s-loop">loop unrolling</a> (load → suma 1 ciclo de espera, suma → store 2). Con factor 7 sale el ejemplo clásico de Hennessy y Patterson: 9 ciclos para 7 elementos (1,29 por elemento) usando 23 de 45 campos.</p>
+        <p class="src">Instrucción VLIW de 5 campos: 2 accesos a memoria, 2 operaciones FP y 1 entera o salto. Ese formato es el de Hennessy y Patterson, que da los números del ejemplo de los apuntes (p. 167); en p. 165, en cambio, el apunte describe otro formato: 2 vías de punto flotante, 2 enteras y 1 de load/store. Latencias de punto flotante de Hennessy y Patterson (load → suma 1 ciclo de espera, suma → store 2). Con factor 7 sale el ejemplo clásico de Hennessy y Patterson: 9 ciclos para 7 elementos (1,29 por elemento) usando 23 de 45 campos.</p>
       </div>
 
       <div class="table-scroll">
@@ -1203,7 +1382,7 @@
 
     <section class="block" id="s-quiz">
       <h2><span class="num">✓</span> Quiz de repaso</h2>
-      <p class="sub">Diez preguntas sobre ILP, planificación, especulación y paralelismo. Elegí una opción por pregunta.</p>
+      <p class="sub">Trece preguntas sobre ILP, planificación, especulación y paralelismo. Elegí una opción por pregunta.</p>
       <div id="quizWrap"></div>
       <p class="quiz-score" id="quizScore"></p>
     </section>
@@ -1338,82 +1517,230 @@ function stdQuiz(items, wrapId, scoreId) {
   render();
 })();
 
-/* ---------- Unrolling y software pipelining ---------- */
+/* ---------- 3.5.3 desenrollado interactivo y 3.5.5 software pipelining ---------- */
+(function () {
+  const $ = id => document.getElementById(id);
+  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = v => (+v.toFixed(2)).toLocaleString("es-AR");
+  const card = (t, v) => `<div class="statc"><div class="l">${t}</div><div class="n">${v}</div></div>`;
+  const I = (txt, cls, dst, srcs, cm) => ({ txt, cls, dst, srcs, cm: cm || "" });
+  // Ejecución en orden. lld: espera después de un lw (salvo hacia un sw, por cortocircuito); lal: espera después de un add.
+  function run(code, lld, lal) {
+    const out = []; let c = 0; const iss = [];
+    code.forEach(o => {
+      let at = c + 1, why = null;
+      o.srcs.forEach((s, si) => { for (let q = iss.length - 1; q >= 0; q--) { const p = iss[q]; if (p.o.dst === s) { const w = p.o.cls === "LD" ? (o.cls === "SD" && si === 0 ? 0 : lld) : p.o.cls === "ALU" ? lal : 0; if (p.c + w + 1 > at) { at = p.c + w + 1; why = `necesita ${s}`; } break; } } });
+      for (let x = c + 1; x < at; x++) out.push({ c: x, stall: true, why });
+      out.push({ c: at, o }); iss.push({ o, c: at }); c = at;
+    });
+    return { out, cycles: c };
+  }
+  const steady = (code, lld, lal) => run([...code, ...code, ...code], lld, lal).cycles - run([...code, ...code], lld, lal).cycles;
+
+  /* --- Desenrollado --- */
+  if ($("un-k")) {
+    const REG = ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "a3", "a4", "a5"];
+    function gen(k, ren, sch) {
+      const r = j => ren ? REG[j] : "t0";
+      if (sch && k === 1) return [I("lw   t0, 0(a0)", "LD", "t0", ["a0"]), I("addi a0, a0, 4", "CTL", "a0", ["a0"], "Sube: ocupa la espera."), I("add  t0, t0, a2", "ALU", "t0", ["t0", "a2"]), I("sw   t0, -4(a0)", "SD", null, ["t0", "a0"], "a0 ya avanzó: −4."), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"])];
+      const L = j => I(`lw   ${r(j)}, ${4 * j}(a0)`, "LD", r(j), ["a0"], `Elemento i+${j}`.replace("i+0", "i"));
+      const A = j => I(`add  ${r(j)}, ${r(j)}, a2`, "ALU", r(j), [r(j), "a2"]);
+      const W = j => I(`sw   ${r(j)}, ${4 * j}(a0)`, "SD", null, [r(j), "a0"]);
+      const J = [...Array(k).keys()];
+      const body = sch && ren ? [...J.map(L), ...J.map(A), ...J.map(W)] : J.flatMap(j => [L(j), A(j), W(j)]);
+      return [...body, I(`addi a0, a0, ${4 * k}`, "CTL", "a0", ["a0"], k > 1 ? `Avanza ${k} elementos.` : "Avanza un elemento."), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"])];
+    }
+    const perEl = (k, ren, sch) => run(gen(k, ren, sch), 1, 0).cycles / k;
+    function draw() {
+      const k = +$("un-k").value, N = Math.max(1, Math.min(200, +$("un-n").value || 1)), ren = $("un-ren").checked, sch = $("un-sch").checked;
+      $("un-kv").textContent = k;
+      const code = gen(k, ren, sch), R = run(code, 1, 0), stalls = R.out.filter(x => x.stall).length;
+      $("un-code").innerHTML = R.out.map(x => x.stall ? `<tr class="stall"><td class="c">${x.c}</td><td class="i">espera</td><td class="cm">${esc(x.why)}.</td></tr>` : `<tr class="${x.o.cls === "CTL" ? "chg" : ""}"><td class="c">${x.c}</td><td class="i">${esc(x.o.txt)}</td><td class="cm">${esc(x.o.cm)}</td></tr>`).join("");
+      const vueltas = Math.floor(N / k), rest = N % k, cleanCyc = sch ? 5 : 6, total = vueltas * R.cycles + rest * cleanCyc;
+      $("un-stats").innerHTML = card("Ciclos por vuelta", R.cycles) + card("Ciclos por elemento", fmt(R.cycles / k)) + card("Esperas por vuelta", stalls) + card("Instrucciones del cuerpo", code.length) + card(`Total para ${N} elementos`, total) + card("Iteraciones de limpieza", rest) + card("Temporales usados", ren ? k : 1) + card("Saltos por elemento", fmt(1 / k));
+      const st = $("un-status"); st.className = "status";
+      let msg = `<b>k = ${k}:</b> ${vueltas} vuelta${vueltas === 1 ? "" : "s"} del bucle desenrollado` + (rest ? ` y ${rest} ${rest === 1 ? "iteración" : "iteraciones"} en el bucle de limpieza (${N} no es múltiplo de ${k}).` : `, sin iteraciones sobrantes.`);
+      if (sch && !ren && k > 1) { st.className = "status bad"; msg += " Sin renombrar no se puede reordenar: todas las copias usan t0, así que cada lw pisaría el valor que la copia anterior todavía necesita. El código queda igual que sin planificar."; }
+      else if (!sch && k > 1) msg += " Sin planificar, cada copia conserva su espera: solo se ahorra control.";
+      else if (k > 7) { st.className = "status bad"; msg += " Se acabaron los temporales t0–t6: en un programa real habría que usar otros registros o guardar valores en memoria."; }
+      else if (stalls === 0 && k > 1) { st.className = "status good"; msg += " Las copias intercaladas cubren todas las esperas."; }
+      st.innerHTML = msg;
+      // Gráfico
+      const svg = $("un-chart"); svg.innerHTML = ""; const W = 420, l = 34, top = 12, bt = 150, KS = [1, 2, 3, 4, 5, 6, 7, 8];
+      svg.setAttribute("viewBox", `0 0 ${W} ${bt + 34}`);
+      const x = q => l + (W - l - 16) * (q - 1) / 7, y = v => bt - (bt - top) * v / 6;
+      for (let v = 0; v <= 6; v++) { S("line", { x1: l, x2: W - 10, y1: y(v), y2: y(v), stroke: "var(--line)" }, svg); S("text", { x: l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v; }
+      [[false, "var(--gray)"], [true, "var(--act)"]].forEach(([s, col]) => {
+        S("polyline", { points: KS.map(q => `${x(q)},${y(perEl(q, true, s))}`).join(" "), fill: "none", stroke: col, "stroke-width": 3 }, svg);
+        KS.forEach(q => S("circle", { cx: x(q), cy: y(perEl(q, true, s)), r: q === k && s === (sch && ren) ? 6 : 3.5, fill: q === k && s === (sch && ren) ? "var(--err)" : col }, svg));
+      });
+      KS.forEach(q => { S("text", { x: x(q), y: bt + 16, "text-anchor": "middle" }, svg).textContent = q; });
+      S("text", { x: (W + l) / 2, y: bt + 32, "text-anchor": "middle" }, svg).textContent = "factor de desenrollado";
+    }
+    ["un-k", "un-n", "un-ren", "un-sch"].forEach(id => $(id).addEventListener("input", draw));
+    ["un-ren", "un-sch"].forEach(id => $(id).addEventListener("change", draw));
+    draw();
+  }
+
+  /* --- Software pipelining: traza de valores --- */
+  if ($("sp-grid")) {
+    const VALS = [3, 8, 1, 5, 7, 2, 9, 4];
+    let cur = 0;
+    function steps(N, c) {
+      const snaps = [{ t1: null, t2: null, mem: VALS.slice(0, N), acts: [], upd: -1 }];
+      for (let s = 0; s <= N + 1; s++) {
+        const p = snaps[snaps.length - 1], mem = p.mem.slice(); let t1 = p.t1, t2 = p.t2; const acts = []; let upd = -1;
+        if (s - 2 >= 0 && s - 2 < N) { mem[s - 2] = t2; upd = s - 2; acts.push({ k: "sw", it: s - 2, txt: "sw   t2, -8(a0)", cm: `x[${s - 2}] ← t2 = ${t2}` }); }
+        if (s - 1 >= 0 && s - 1 < N) { const nv = t1 + c; acts.push({ k: "add", it: s - 1, txt: "add  t2, t1, a2", cm: `t2 ← ${t1} + ${c} = ${nv}` }); t2 = nv; }
+        if (s < N) { t1 = mem[s]; acts.push({ k: "lw", it: s, txt: "lw   t1, 0(a0)", cm: `t1 ← x[${s}] = ${t1}` }); }
+        snaps.push({ t1, t2, mem, acts, upd, s });
+      }
+      return snaps;
+    }
+    const COL = { lw: "var(--t-multi)", add: "var(--act)", sw: "var(--t-pipe)" };
+    function draw() {
+      const N = +$("sp-n").value, c = +$("sp-c").value || 0; $("sp-nv").textContent = N;
+      const SN = steps(N, c), T = N + 2; cur = Math.min(cur, T);
+      const svg = $("sp-grid"); svg.innerHTML = ""; const l = 56, cw = 52, rh = 30, top = 30;
+      svg.setAttribute("viewBox", `0 0 ${l + T * cw + 4} ${top + N * rh + 6}`); svg.style.width = (l + T * cw + 4) + "px";
+      for (let s = 0; s < T; s++) {
+        const ph = s < 2 ? "pról." : s >= N ? "epíl." : "núcleo", now = s === cur - 1;
+        S("rect", { x: l + s * cw, y: top - 6, width: cw - 2, height: N * rh + 6, rx: 4, fill: ph !== "núcleo" ? "var(--bg-panel-2)" : "transparent", stroke: now ? "var(--warn)" : "var(--line)", "stroke-width": now ? 3 : 1 }, svg);
+        S("text", { x: l + s * cw + cw / 2 - 1, y: top - 11, "text-anchor": "middle", "font-size": "11", fill: now ? "var(--warn)" : "var(--muted)", "font-weight": now ? "700" : "400" }, svg).textContent = ph;
+      }
+      for (let i = 0; i < N; i++) {
+        const y = top + i * rh; S("text", { x: 0, y: y + 16, "font-size": "12", fill: "var(--muted)" }, svg).textContent = "iter " + i;
+        ["lw", "add", "sw"].forEach((n, k) => { const s = i + k, done = s < cur; S("rect", { x: l + s * cw + 3, y: y + 2, width: cw - 8, height: rh - 7, rx: 4, fill: COL[n], opacity: done ? 1 : .22 }, svg); S("text", { x: l + s * cw + cw / 2 - 1, y: y + rh / 2 + 2, "text-anchor": "middle", "font-size": "11", "font-weight": "700", "class": "on-fill", opacity: done ? 1 : .6 }, svg).textContent = n; });
+      }
+      const snap = SN[cur];
+      $("sp-code").innerHTML = cur === 0 ? `<tr><td class="cm">Todavía no se ejecutó ninguna vuelta.</td></tr>` : snap.acts.map(a => `<tr><td class="i" style="color:${COL[a.k]}">${esc(a.txt)}</td><td class="cm">iteración ${a.it}: ${esc(a.cm)}</td></tr>`).join("");
+      $("sp-regs").innerHTML = [["t1", snap.t1], ["t2", snap.t2]].map(([r, v]) => `<span class="reg${cur && snap.acts.some(a => (a.k === "lw" && r === "t1") || (a.k === "add" && r === "t2")) ? " w" : ""}">${r} = ${v == null ? "—" : v}</span>`).join("");
+      $("sp-mem").innerHTML = `<tr><th>Elemento</th>${snap.mem.map((_, i) => `<th>x[${i}]</th>`).join("")}</tr><tr><td>Original</td>${VALS.slice(0, N).map(v => `<td>${v}</td>`).join("")}</tr><tr><td>Actual</td>${snap.mem.map((v, i) => `<td class="${i === snap.upd ? "qi" : ""}">${v}</td>`).join("")}</tr>`;
+      const st = $("sp-status"); st.className = "status";
+      if (cur === 0) st.innerHTML = `Vector de ${N} elementos y constante ${c}. Avanzá para ejecutar el prólogo.`;
+      else {
+        const s = cur - 1, its = snap.acts.map(a => a.it);
+        st.innerHTML = s < 2 ? `<b>Prólogo, vuelta ${cur}.</b> Se ponen en marcha las primeras iteraciones; todavía no hay nada para guardar.`
+          : s >= N ? `<b>Epílogo, vuelta ${cur}.</b> Ya no quedan elementos por cargar: se terminan las últimas iteraciones.`
+          : `<b>Núcleo, vuelta ${cur}.</b> Las tres instrucciones pertenecen a iteraciones distintas (${its.join(", ")}): ninguna usa un resultado producido en esta misma vuelta. El add usa el t1 cargado en la vuelta anterior.`;
+        if (cur === T) { st.className = "status good"; st.innerHTML += ` <b>Listo:</b> todos los elementos quedaron sumados con ${c}. El núcleo dio ${N - 2} vuelta${N - 2 === 1 ? "" : "s"}, dos menos que el bucle original.`; }
+      }
+      $("sp-prev").disabled = cur === 0; $("sp-next").disabled = cur === T;
+    }
+    $("sp-next").addEventListener("click", () => { cur++; draw(); });
+    $("sp-prev").addEventListener("click", () => { cur--; draw(); });
+    $("sp-rst").addEventListener("click", () => { cur = 0; draw(); });
+    $("sp-n").addEventListener("input", () => { cur = 0; draw(); });
+    $("sp-c").addEventListener("input", draw);
+    draw();
+  }
+
+  /* --- Software pipelining: efecto de la latencia --- */
+  if ($("lt-chart")) {
+    const ORIG = [I("", "LD", "t0", ["a0"]), I("", "ALU", "t0", ["t0", "a2"]), I("", "SD", null, ["t0", "a0"]), I("", "CTL", "a0", ["a0"]), I("", "CTL", null, ["a0", "a1"])];
+    const SCH = [I("", "LD", "t0", ["a0"]), I("", "CTL", "a0", ["a0"]), I("", "ALU", "t0", ["t0", "a2"]), I("", "SD", null, ["t0", "a0"]), I("", "CTL", null, ["a0", "a1"])];
+    const R4 = [0, 1, 2, 3].map(j => "t" + j);
+    const UNR = [...R4.map(r => I("", "LD", r, ["a0"])), ...R4.map(r => I("", "ALU", r, [r, "a2"])), ...R4.map(r => I("", "SD", null, [r, "a0"])), I("", "CTL", "a0", ["a0"]), I("", "CTL", null, ["a0", "a1"])];
+    const SWP = [I("", "SD", null, ["t2", "a0"]), I("", "ALU", "t2", ["t1", "a2"]), I("", "LD", "t1", ["a0"]), I("", "CTL", "a0", ["a0"]), I("", "CTL", null, ["a0", "a1"])];
+    const V = [["Original", ORIG, 1], ["Planificado", SCH, 1], ["Desenr. ×4 + planif.", UNR, 4], ["Software pipelining", SWP, 1]];
+    function draw() {
+      const lld = +$("lt-ld").value, lal = +$("lt-al").value; $("lt-ldv").textContent = lld; $("lt-alv").textContent = lal;
+      const svg = $("lt-chart"); svg.innerHTML = ""; const l = 160, W = 620, rh = 36, top = 8, mx = 12, x = v => l + (W - l - 40) * v / mx;
+      svg.setAttribute("viewBox", `0 0 ${W} ${top + V.length * rh + 24}`);
+      const d = S("defs", {}, svg); const p = S("pattern", { id: "lt-h", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d); S("rect", { width: 6, height: 6, fill: "var(--err-soft)" }, p); S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--err)", "stroke-width": 2 }, p);
+      for (let v = 0; v <= mx; v += 2) { S("line", { x1: x(v), x2: x(v), y1: top - 2, y2: top + V.length * rh, stroke: "var(--line)" }, svg); S("text", { x: x(v), y: top + V.length * rh + 16, "text-anchor": "middle" }, svg).textContent = v; }
+      V.forEach(([n, code, e], i) => {
+        const cyc = steady(code, lld, lal), ctl = code.filter(o => o.cls === "CTL").length, work = code.length - ctl, stall = cyc - code.length, y = top + i * rh;
+        S("text", { x: 8, y: y + rh / 2 + 4, "class": n === "Software pipelining" ? "lbl" : "" }, svg).textContent = n;
+        let x0 = 0;
+        [[work / e, "var(--act)"], [ctl / e, "var(--warn)"], [stall / e, "url(#lt-h)"]].forEach(([v, f]) => { if (v > 0) S("rect", { x: x(x0), y: y + 8, width: x(x0 + v) - x(x0), height: rh - 16, fill: f, stroke: f.startsWith("url") ? "var(--err)" : "var(--bg-panel)" }, svg); x0 += v; });
+        S("text", { x: x(x0) + 6, y: y + rh / 2 + 4, "class": "lbl" }, svg).textContent = fmt(x0);
+      });
+    }
+    ["lt-ld", "lt-al"].forEach(id => $(id).addEventListener("input", draw)); draw();
+  }
+})();
+
+/* ---------- 3.5 versiones del bucle ---------- */
 (function () {
   const $ = id => document.getElementById(id);
   if (!$("lp-list")) return;
   const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  function parseIns(txt) {
-    const t = txt.trim(); if (!t) return null; const m = t.match(/^([A-Za-z.]+)\s*(.*)$/); if (!m) return { err: t };
-    const op = m[1].toUpperCase(), args = m[2].split(",").map(a => a.trim()).filter(Boolean); const R = a => (a || "").toLowerCase();
-    const mem = a => { const mm = (a || "").match(/\(\s*([A-Za-z]\w*)\s*\)/); return mm ? R(mm[1]) : null; };
-    const o = { txt: t, op, dst: null, srcs: [], load: false, store: false, branch: false };
-    if (["LW", "LD", "L.D", "LB"].includes(op)) { o.dst = R(args[0]); o.srcs = [mem(args[1])]; o.load = true; }
-    else if (["SW", "SD", "S.D", "SB"].includes(op)) { o.srcs = [R(args[0]), mem(args[1])]; o.store = true; o.data = R(args[0]); }
-    else if (["BEQ", "BNE"].includes(op)) { o.srcs = [R(args[0]), R(args[1])]; o.branch = true; }
-    else if (["BEQZ", "BNEZ"].includes(op)) { o.srcs = [R(args[0])]; o.branch = true; }
-    else if (/I$|IU$/.test(op) && args.length === 3) { o.dst = R(args[0]); o.srcs = [R(args[1])]; }
-    else if (args.length === 3) { o.dst = R(args[0]); o.srcs = [R(args[1]), R(args[2])]; }
-    else if (op === "NOP") { }
-    else return { err: t };
-    o.srcs = o.srcs.filter(s => s && s !== "r0" && !s.startsWith("#")); if (o.dst === "r0") o.dst = null; return o;
-  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  /* 3.5 loop unrolling / software pipelining */
-  const U4 = [0, 1, 2, 3];
+  // I(texto, clase, destino, fuentes, comentario, cambió). Clases: LD, ALU, SD (trabajo); CTL (control).
+  const I = (txt, cls, dst, srcs, cm, chg) => ({ txt, cls, dst, srcs, cm: cm || "", chg: !!chg });
+  const K4 = [0, 1, 2, 3];
   const LOOPS = {
-    orig: { n: "Original", el: 1, code: ["LD F0,0(R1)", "ADDD F4,F0,F2", "SD F4,0(R1)", "SUBI R1,R1,#8", "BNEZ R1,Loop"] },
-    sched: { n: "Planificado", el: 1, code: ["LD F0,0(R1)", "SUBI R1,R1,#8", "ADDD F4,F0,F2", "BNEZ R1,Loop", "SD F4,8(R1)"] },
-    unroll: { n: "Desenrollado ×4", el: 4, code: [...U4.flatMap(k => [`LD F${k * 6 ? k * 4 + 2 : 0},${-8 * k}(R1)`, `ADDD F${k * 4 + 4},F${k * 6 ? k * 4 + 2 : 0},F2`, `SD F${k * 4 + 4},${-8 * k}(R1)`]), "SUBI R1,R1,#32", "BNEZ R1,Loop"] },
-    unsched: { n: "Desenr. + planif.", el: 4, code: [...U4.map(k => `LD F${k ? k * 4 + 2 : 0},${-8 * k}(R1)`), ...U4.map(k => `ADDD F${k * 4 + 4},F${k ? k * 4 + 2 : 0},F2`), "SUBI R1,R1,#32", "SD F4,32(R1)", "SD F8,24(R1)", "SD F12,16(R1)", "BNEZ R1,Loop", "SD F16,8(R1)"] },
-    swp: { n: "Software pipelining", el: 1, code: ["SD F4,16(R1)", "SUBI R1,R1,#8", "ADDD F4,F0,F2", "BNEZ R1,Loop", "LD F0,8(R1)"] } };
-  const lpType = o => o.op === "LD" ? "LD" : o.op === "SD" ? "SD" : o.op === "ADDD" ? "FP" : o.op === "BNEZ" ? "BR" : "INT";
-  function lpLat(p, c, isData) { if (p === "FP" && c === "FP") return 3; if (p === "FP" && c === "SD" && isData) return 2; if (p === "LD" && c === "FP") return 1; if (p === "INT" && c === "BR") return 1; return 0; }
-  function lpRun(code) {
-    const ins = code.map(t => { const o = parseIns(t); o.dst = o.dst && o.dst.toLowerCase(); return o; }); const out = []; let c = 0; const issued = []; let brAt = -1;
-    ins.forEach((o, k) => {
-      let at = c + 1, why = null; const ty = lpType(o);
-      o.srcs.forEach(s => { for (let q = issued.length - 1; q >= 0; q--) { const p = issued[q]; if (p.o.dst === s) { const lat = lpLat(lpType(p.o), ty, o.store && s === o.data); const need = p.c + lat + 1; if (need > at) { at = need; why = `${lpType(p.o) === "LD" ? "LD" : lpType(p.o) === "FP" ? "ADDD" : "SUBI"} → ${o.op}`; } break; } } });
-      for (let s = c + 1; s < at; s++) out.push({ c: s, stall: true, why });
-      out.push({ c: at, txt: o.txt, slot: brAt >= 0 && k === brAt + 1 }); issued.push({ o, c: at }); c = at; if (o.branch) brAt = k;
+    orig: { n: "Original", el: 1, what: "El add espera al lw (1 ciclo perdido) y cada elemento paga 2 instrucciones de control.",
+      code: [I("lw   t0, 0(a0)", "LD", "t0", ["a0"], "Carga el elemento."), I("add  t0, t0, a2", "ALU", "t0", ["t0", "a2"], "Suma la constante."), I("sw   t0, 0(a0)", "SD", null, ["t0", "a0"], "Guarda el resultado."), I("addi a0, a0, 4", "CTL", "a0", ["a0"], "Avanza un elemento."), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "Repite.")] },
+    sched: { n: "Planificado", el: 1, what: "El addi sube y ocupa la espera; el sw corrige su desplazamiento a −4. Desaparece la espera, pero el control sigue costando 2 ciclos por elemento.",
+      code: [I("lw   t0, 0(a0)", "LD", "t0", ["a0"], ""), I("addi a0, a0, 4", "CTL", "a0", ["a0"], "Sube: ocupa la espera.", 1), I("add  t0, t0, a2", "ALU", "t0", ["t0", "a2"], ""), I("sw   t0, -4(a0)", "SD", null, ["t0", "a0"], "a0 ya avanzó: −4.", 1), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "")] },
+    unroll: { n: "Desenrollado ×4", el: 4, what: "Cuatro copias renombradas, sin reordenar. El control baja a medio ciclo por elemento, pero cada copia conserva su espera.",
+      code: [...K4.flatMap(k => [I(`lw   t${k}, ${4 * k}(a0)`, "LD", `t${k}`, ["a0"], `Copia ${k}.`, k > 0), I(`add  t${k}, t${k}, a2`, "ALU", `t${k}`, [`t${k}`, "a2"], "", k > 0), I(`sw   t${k}, ${4 * k}(a0)`, "SD", null, [`t${k}`, "a0"], "", k > 0)]), I("addi a0, a0, 16", "CTL", "a0", ["a0"], "Un addi cada 4 elementos.", 1), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "Un salto cada 4 elementos.")] },
+    unsched: { n: "Desenrollado + planificado", el: 4, what: "Las copias se intercalan: entre cada lw y su add median las otras cargas. Sin esperas y con poco control: 3,5 ciclos por elemento.",
+      code: [...K4.map(k => I(`lw   t${k}, ${4 * k}(a0)`, "LD", `t${k}`, ["a0"], k ? "" : "Primero las 4 cargas.", k > 0)), ...K4.map(k => I(`add  t${k}, t${k}, a2`, "ALU", `t${k}`, [`t${k}`, "a2"], k ? "" : "Su carga terminó hace 4 ciclos.", 1)), ...K4.map(k => I(`sw   t${k}, ${4 * k}(a0)`, "SD", null, [`t${k}`, "a0"], "", 1)), I("addi a0, a0, 16", "CTL", "a0", ["a0"], ""), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "")] },
+    swp: { n: "Software pipelining", el: 1, what: "Cada vuelta mezcla tres iteraciones: no hay esperas, pero el control sigue costando 2 ciclos por elemento. Con latencias tan cortas rinde igual que el planificado; gana cuando las latencias son largas.",
+      code: [I("sw   t2, -8(a0)", "SD", null, ["t2", "a0"], "Guarda la iteración i.", 1), I("add  t2, t1, a2", "ALU", "t2", ["t1", "a2"], "Suma la iteración i+1.", 1), I("lw   t1, 0(a0)", "LD", "t1", ["a0"], "Carga la iteración i+2.", 1), I("addi a0, a0, 4", "CTL", "a0", ["a0"], ""), I("bne  a0, a1, loop", "CTL", null, ["a0", "a1"], "")] } };
+  // Único riesgo del modelo: lw seguido de una instrucción que usa su resultado.
+  function run(code) {
+    const out = []; let c = 0; const issued = [];
+    code.forEach(o => {
+      let at = c + 1, why = null;
+      o.srcs.forEach(s => { for (let q = issued.length - 1; q >= 0; q--) { const p = issued[q]; if (p.o.dst === s) { const need = p.c + (p.o.cls === "LD" && o.cls !== "SD" ? 1 : 0) + 1; if (need > at) { at = need; why = `necesita ${s}, que carga el lw del ciclo ${p.c}`; } break; } } });
+      for (let x = c + 1; x < at; x++) out.push({ c: x, stall: true, why });
+      out.push({ c: at, o }); issued.push({ o, c: at }); c = at;
     });
-    if (brAt === ins.length - 1) { c++; out.push({ c, stall: true, why: "delay slot vacío" }); }
-    return { out, cycles: c };
+    return { out, cycles: c, stalls: out.filter(r => r.stall).length, ctl: code.filter(o => o.cls === "CTL").length, work: code.filter(o => o.cls !== "CTL").length };
   }
-  let lpCur = "orig"; const LPRES = {}; Object.keys(LOOPS).forEach(k => LPRES[k] = lpRun(LOOPS[k].code));
-  const card = (t, v) => `<div class="statc"><div class="l">${t}</div><div class="n">${v}</div></div>`;
-  function lp() {
-    const L = LOOPS[lpCur], R = LPRES[lpCur];
-    $("lp-list").innerHTML = R.out.map(r => r.stall ? `<div class="t-err">${String(r.c).padStart(2, " ")}  · espera (${r.why})</div>` : `<div>${String(r.c).padStart(2, " ")}  ${r.txt}${r.slot ? '  <span class="tx">← delay slot</span>' : ""}</div>`).join("") + (lpCur === "swp" ? `<div class="src">Falta el prólogo (2 LD y 1 ADDD) y el epílogo (1 ADDD y 2 SD), que se ejecutan una sola vez.</div>` : "");
-    const fr = new Set(L.code.join(" ").match(/F\d+/g)); const stalls = R.out.filter(r => r.stall).length;
-    $("lp-stats").innerHTML = card("Ciclos por vuelta", R.cycles) + card("Ciclos por elemento", (R.cycles / L.el).toLocaleString("es-AR")) + card("Ciclos perdidos por vuelta", stalls) + card("Saltos por elemento", (1 / L.el).toLocaleString("es-AR")) + card("Instrucciones en el cuerpo", L.code.length) + card("Registros FP usados", fr.size);
-    const svg = $("lp-chart"); svg.innerHTML = ""; const ks = Object.keys(LOOPS), W = 520, top = 34, bt = 180, l = 10, gw = (W - l) / ks.length; const vals = ks.map(k => LPRES[k].cycles / LOOPS[k].el), mx = Math.max(...vals);
-    vals.forEach((v, i) => {
-      const h = (bt - top) * v / mx, x = l + i * gw + 18; S("rect", { x, y: bt - h, width: gw - 36, height: h, rx: 4, fill: ks[i] === lpCur ? "var(--act)" : "var(--gray)" }, svg);
-      S("text", { x: x + (gw - 36) / 2, y: bt - h - 6, "text-anchor": "middle", "class": "lbl" }, svg).textContent = v.toLocaleString("es-AR");
-      LOOPS[ks[i]].n.split(" ").reduce((acc, w) => { const lst = acc[acc.length - 1]; if (lst && (lst + " " + w).length < 13) acc[acc.length - 1] = lst + " " + w; else acc.push(w); return acc; }, []).forEach((ln, j) => { S("text", { x: x + (gw - 36) / 2, y: bt + 16 + j * 14, "text-anchor": "middle" }, svg).textContent = ln; });
+  const KEYS = Object.keys(LOOPS), RES = {}; KEYS.forEach(k => RES[k] = run(LOOPS[k].code));
+  const fmt = v => (+v.toFixed(2)).toLocaleString("es-AR");
+  let cur = "orig";
+  function draw() {
+    const L = LOOPS[cur], R = RES[cur];
+    $("lp-what").innerHTML = `<b>${L.n}: ${fmt(R.cycles / L.el)} ciclos por elemento.</b> ${L.what}`;
+    // Tira de ciclos
+    const st = $("lp-strip"); st.innerHTML = ""; const cw = 44, ch = 34, n = R.out.length;
+    st.setAttribute("viewBox", `0 0 ${Math.max(n * cw, 300) + 2} ${ch + 22}`); st.style.maxWidth = (n * cw + 2) + "px"; st.style.minWidth = Math.min(n * cw, 700) + "px";
+    R.out.forEach((r, i) => {
+      const fill = r.stall ? "url(#lp-hatch)" : r.o.cls === "CTL" ? "var(--warn)" : "var(--act)";
+      if (i === 0) { const d = S("defs", {}, st); const p = S("pattern", { id: "lp-hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d); S("rect", { width: 6, height: 6, fill: "var(--err-soft)" }, p); S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--err)", "stroke-width": 2 }, p); }
+      S("rect", { x: i * cw + 1, y: 1, width: cw - 4, height: ch, rx: 5, fill, stroke: r.stall ? "var(--err)" : "none" }, st);
+      const t = S("text", { x: i * cw + cw / 2 - 1, y: ch / 2 + 5, "text-anchor": "middle", "font-size": "11", "font-weight": "700", "class": r.stall ? "" : "on-fill" }, st);
+      t.textContent = r.stall ? "—" : r.o.txt.split(/\s+/)[0]; if (r.stall) t.setAttribute("fill", "var(--err)");
+      S("text", { x: i * cw + cw / 2 - 1, y: ch + 16, "text-anchor": "middle", "font-size": "10.5", fill: "var(--muted)" }, st).textContent = r.c;
     });
-    S("text", { x: l, y: 12 }, svg).textContent = "Ciclos por elemento del vector";
-  }
-  const lpBtns = document.querySelectorAll("#lp-ver button");
-  lpBtns.forEach(b => b.addEventListener("click", () => { lpCur = b.dataset.v; lpBtns.forEach(x => x.setAttribute("aria-pressed", x === b)); lp(); })); lp();
-
-  (function () {
-    const svg = $("swp-svg"), l = 60, cw = 44, rh = 34, top = 26, NI = 6, NT = 8;
-    for (let t = 0; t < NT; t++) {
-      const pro = t < 2 || t >= NT - 2; S("rect", { x: l + t * cw, y: top - 6, width: cw - 2, height: NI * rh + 6, rx: 4, fill: pro ? "var(--bg-panel-2)" : "transparent", stroke: "var(--line)" }, svg);
-      S("text", { x: l + t * cw + cw / 2 - 1, y: top - 10, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, svg).textContent = t < 2 ? "pról." : t >= NT - 2 ? "epíl." : "núcleo";
-    }
-    for (let i = 0; i < NI; i++) {
-      const y = top + i * rh; S("text", { x: 0, y: y + 18, "font-size": "12", fill: "var(--muted)" }, svg).textContent = "iter " + i;
-      [["LD", "var(--t-multi)"], ["ADD", "var(--act)"], ["SD", "var(--t-pipe)"]].forEach(([n, col], s) => {
-        const t = i + s; if (t >= NT) return; S("rect", { x: l + t * cw + 3, y: y + 2, width: cw - 8, height: rh - 8, rx: 4, fill: col }, svg);
-        S("text", { x: l + t * cw + cw / 2 - 1, y: y + rh / 2 + 2, "text-anchor": "middle", "font-size": "11", "font-weight": "700", "class": "on-fill" }, svg).textContent = n;
+    // Listado
+    $("lp-list").innerHTML = R.out.map(r => r.stall
+      ? `<tr class="stall"><td class="c">${r.c}</td><td class="i">espera</td><td class="cm">${esc(r.why)}.</td></tr>`
+      : `<tr class="${r.o.chg ? "chg" : ""}"><td class="c">${r.c}</td><td class="i">${esc(r.o.txt)}</td><td class="cm">${esc(r.o.cm)}</td></tr>`).join("");
+    // Barras apiladas: trabajo, control y espera por elemento
+    const svg = $("lp-chart"); svg.innerHTML = ""; const l = 150, W = 470, rh = 34, top = 8, mx = 6, x = v => l + (W - l - 30) * v / mx;
+    svg.setAttribute("viewBox", `0 0 ${W} ${top + KEYS.length * rh + 24}`);
+    for (let v = 0; v <= mx; v++) { S("line", { x1: x(v), x2: x(v), y1: top - 2, y2: top + KEYS.length * rh, stroke: "var(--line)" }, svg); S("text", { x: x(v), y: top + KEYS.length * rh + 16, "text-anchor": "middle" }, svg).textContent = v; }
+    KEYS.forEach((k, i) => {
+      const r = RES[k], e = LOOPS[k].el, y = top + i * rh, sel = k === cur;
+      const g = S("g", { style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": LOOPS[k].n, "aria-pressed": sel }, svg);
+      g.addEventListener("click", () => select(k));
+      g.addEventListener("keydown", ev => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          select(k);
+          svg.querySelector('[aria-pressed="true"]').focus();
+        }
       });
-    }
-    svg.setAttribute("viewBox", `0 0 ${l + NT * cw + 4} ${top + NI * rh + 6}`);
-  })();
+      S("rect", { x: 0, y: y + 1, width: W, height: rh - 2, rx: 6, fill: sel ? "var(--act-soft)" : "transparent" }, g);
+      const lb = S("text", { x: 8, y: y + rh / 2 + 4 }, g); lb.textContent = LOOPS[k].n.replace("Desenrollado + planificado", "Desenr. + planif."); if (sel) lb.setAttribute("class", "lbl");
+      let x0 = 0;
+      [[r.work / e, "var(--act)"], [r.ctl / e, "var(--warn)"], [r.stalls / e, "url(#lp-hatch2)"]].forEach(([v, f]) => { if (v > 0) S("rect", { x: x(x0), y: y + 8, width: x(x0 + v) - x(x0), height: rh - 16, fill: f, stroke: f.startsWith("url") ? "var(--err)" : "var(--bg-panel)", "stroke-width": 1 }, g); x0 += v; });
+      S("text", { x: x(x0) + 6, y: y + rh / 2 + 4, "class": "lbl" }, g).textContent = fmt(x0);
+    });
+    const d = S("defs", {}, svg); const p = S("pattern", { id: "lp-hatch2", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d); S("rect", { width: 6, height: 6, fill: "var(--err-soft)" }, p); S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--err)", "stroke-width": 2 }, p);
+  }
+  const btns = document.querySelectorAll("#lp-ver button");
+  function select(k) { cur = k; btns.forEach(x => x.setAttribute("aria-pressed", x.dataset.v === k)); draw(); }
+  btns.forEach(b => b.addEventListener("click", () => select(b.dataset.v))); draw();
+
 })();
 
 /* ---------- 3.2–3.3 planificación estática vs. dinámica ---------- */
@@ -1607,7 +1934,16 @@ stdQuiz([
     exp: "Con el ROB solo se escribe el banco de registros en commit, en orden. La excepción se reconoce cuando su entrada llega a la cabecera; lo que está detrás se descarta." },
   { q: "¿Qué hace software pipelining que loop unrolling no?",
     opts: ["Reduce la cantidad de saltos", "Elimina las paradas por datos sin agrandar el cuerpo del bucle, mezclando instrucciones de iteraciones distintas", "Usa muchos más registros", "Elimina el prólogo y el epílogo"], correct: 1,
-    exp: "Cada vuelta del bucle nuevo ejecuta el SD de una iteración, el ADDD de la siguiente y el LD de la otra. Mantiene los saltos y necesita prólogo y epílogo, pero no multiplica el código ni los registros." },
+    exp: "Cada vuelta del bucle nuevo ejecuta el sw de una iteración, el add de la siguiente y el lw de la posterior. Mantiene los saltos y necesita prólogo y epílogo, pero no multiplica el código ni los registros." },
+  { q: "En list scheduling, ¿qué prioridad recibe cada instrucción?",
+    opts: ["Su posición en el código original", "La longitud, en ciclos, del camino más largo desde ella hasta el final del bloque", "La cantidad de registros que usa", "Su latencia individual, sin considerar sus sucesoras"], correct: 1,
+    exp: "La prioridad es el camino crítico: una instrucción con un camino largo por delante alarga todo el bloque si se retrasa. Por eso, en el bucle desenrollado, los lw se ubican primero." },
+  { q: "Al desenrollar ×4 sin renombrar (todas las copias usan t0), ¿por qué el compilador no puede intercalar las copias?",
+    opts: ["Porque las copias tienen dependencias verdaderas entre sí", "Porque el lw de una copia pisaría el t0 que la copia anterior todavía no terminó de usar (antidependencia)", "Porque los sw de distintas copias escriben la misma dirección", "Porque queda un solo salto"], correct: 1,
+    exp: "Entre copias no fluye ningún dato: el vínculo es la reutilización del nombre del registro (dependencias EDL y EDE). El renombrado las elimina y deja cuatro cadenas independientes." },
+  { q: "En el bucle planificado, el sw que originalmente usaba desplazamiento 0 pasa a usar −4. ¿Por qué?",
+    opts: ["Porque ahora guarda otro elemento", "Porque se ubicó después del addi que avanza a0 en 4 bytes, y el desplazamiento compensa ese cambio", "Porque RISC-V exige desplazamientos negativos", "Porque el vector se recorre hacia atrás"], correct: 1,
+    exp: "Mover un acceso a memoria a través de la instrucción que modifica su registro base obliga a corregir el desplazamiento para que siga apuntando a la misma dirección." },
   { q: "¿Cuál es una desventaja de la planificación estática frente a la dinámica?",
     opts: ["Necesita más hardware y consume más", "No conoce lo que pasa en ejecución, como un fallo de caché, y el código optimizado para un procesador puede rendir mal en otro", "Termina las instrucciones fuera de orden", "No puede usar loop unrolling"], correct: 1,
     exp: "El compilador decide con lo que ve en el código. La dinámica se adapta a la ejecución real, pero paga en área, consumo y complejidad." },

@@ -566,9 +566,11 @@
 </style>
 <script>
   (function () {
-    var moved = ["lp-chart", "lp-list", "lp-stats", "lp-ver", "mt-shuffle", "mt-svg", "rob-c", "rob-cv", "rob-no", "rob-regs", "rob-status", "rob-svg", "rob-yes", "s-dependencias", "s-dlp", "s-loop", "s-mt", "s-planificacion", "s-rob", "s-rob-campos", "s-rob-ejemplo", "s-rob-etapas", "s-rob-excepciones", "s-tomasulo", "s-vliw", "sd-mode", "sd-status", "sd-svg", "swp-svg", "tm-c", "tm-cv", "tm-ins", "tm-jump", "tm-next", "tm-prev", "tm-reg", "tm-rs", "tm-rst", "tm-status", "vw-chart", "vw-n", "vw-nv", "vw-stats", "vw-table"];
+    var moved = ["lp-chart", "lp-list", "lp-stats", "lp-ver", "rob-c", "rob-cv", "rob-no", "rob-regs", "rob-status", "rob-svg", "rob-yes", "s-dependencias", "s-dlp", "s-loop", "s-planificacion", "s-rob", "s-rob-campos", "s-rob-ejemplo", "s-rob-etapas", "s-rob-excepciones", "s-tomasulo", "sd-mode", "sd-status", "sd-svg", "swp-svg", "tm-c", "tm-cv", "tm-ins", "tm-jump", "tm-next", "tm-prev", "tm-reg", "tm-rs", "tm-rst", "tm-status"];
+    var unidad4 = ["s-vliw", "s-mt", "vw-chart", "vw-n", "vw-nv", "vw-stats", "vw-table", "mt-shuffle", "mt-svg"];
     var target = location.hash.slice(1);
-    if (moved.includes(target)) location.replace('paralelismo.html' + location.search + location.hash);
+    if (unidad4.includes(target)) location.replace('lanzamiento.html' + location.search + location.hash);
+    else if (moved.includes(target)) location.replace('paralelismo.html' + location.search + location.hash);
   })();
 </script>
 </head>
@@ -594,7 +596,7 @@
   <p class="kicker">Arquitectura de Computadoras — Segmentación y predicción de saltos</p>
   <h1>Segmentación y riesgos</h1>
   <p class="lede">Del monociclo al pipeline: etapas, riesgos, predicción de saltos y excepciones precisas.</p>
-  <p class="lede">Procesador y paralelismo · Paso 1 de 2. Después seguí con <a href="paralelismo.html">Paralelismo y ejecución avanzada →</a></p>
+  <p class="lede">Procesador y paralelismo · Paso 1 de 3. Después seguí con <a href="paralelismo.html">Paralelismo y ejecución avanzada →</a></p>
 </header>
 
 <div class="shell">

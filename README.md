@@ -11,7 +11,8 @@ estudiar tocando: todo corre en el navegador y se despliega en **GitHub Pages**.
 | [Coloquio](web/coloquio.html) | Modalidad del coloquio y una lista de posibles temas recopilada, no oficial (marcando los que más salen), cada uno con resumen y enlace a la sección donde se desarrolla. |
 | [Rendimiento y consumo](web/rendimiento.html) | Unidad 1: escalado tecnológico, potencia y energía (power wall, técnicas power aware), tiempo de CPU, CPI y MIPS, benchmarks, ley de Amdahl, multicore heterogéneo y costo del chip, con calculadoras. |
 | [Segmentación y riesgos](web/pipeline.html) | Monociclo y multiciclo, pipeline y rendimiento, riesgos estructurales y de datos, cortocircuito y load-use, predicción de saltos (estática, contadores, historia local y global, híbridos) y excepciones precisas en orden. |
-| [Paralelismo y ejecución avanzada](web/paralelismo.html) | Dependencias, planificación estática y dinámica, unrolling y software pipelining, renombrado en Tomasulo con un ejemplo interactivo, especulación y excepciones precisas con ROB, superescalares/VLIW, multithreading y paralelismo de datos. |
+| [Paralelismo y ejecución avanzada](web/paralelismo.html) | Dependencias, planificación estática y dinámica, unrolling y software pipelining, renombrado en Tomasulo con un ejemplo interactivo, especulación y excepciones precisas con ROB y paralelismo de datos. |
+| [Lanzamiento múltiple y multithreading](web/lanzamiento.html) | Unidad 4: superescalares, VLIW, EPIC, límites del ILP y paralelismo entre hilos. Incluye simuladores de emisión en dos vías, empaquetado VLIW y ocupación por hilos, con ejemplos en RISC-V. |
 | [Simulador de Tomasulo](web/tomasulo.html) | Planificación dinámica fuera de orden, ciclo a ciclo (Issue → Execute → Write Back). |
 | [Coherencia de caché](web/coherencia.html) | Unidad 6: snoopy (dos estados, MSI, MESI, con diagrama de estados y saturación del bus) y coherencia con directorio (red de cuatro nodos, mensajes y sobrecarga), más consistencia de memoria y sincronización (primitivas atómicas, LL/SC, spin locks), con simuladores. |
 | [Jerarquía de memoria y caché](web/cache.html) | Unidad 5 completa: emplazamiento directo / N-way / totalmente asociativo, simulador de caché con caché de víctima, simulador de tipos de fallo (las 3 C), políticas, rendimiento, caché y memoria virtual (física, parcial y total) y memoria principal. |
@@ -54,15 +55,16 @@ temporización (que es lo relevante para Tomasulo).
 
 ## Guías interactivas
 
-`coloquio.html`, `pipeline.html`, `paralelismo.html`, `cache.html`, `coherencia.html` y `rendimiento.html` son páginas HTML **autocontenidas** (CSS y JS
+`coloquio.html`, `pipeline.html`, `paralelismo.html`, `lanzamiento.html`, `cache.html`, `coherencia.html` y `rendimiento.html` son páginas HTML **autocontenidas** (CSS y JS
 inline, sin dependencias externas): se pueden abrir directamente sin compilar.
 Comparten con el resto del sitio el tema claro/oscuro (`localStorage['tw-theme']`).
 
-El recorrido **Procesador y paralelismo** se divide en dos guías: primero
-Segmentación y riesgos, incluida la [predicción de saltos](web/pipeline.html#s-pred-problema),
-y después Paralelismo y ejecución avanzada. `predictores.html` conserva las
+El recorrido **Procesador y paralelismo** tiene tres guías: Segmentación y riesgos
+(incluida la [predicción de saltos](web/pipeline.html#s-pred-problema)), Paralelismo
+y ejecución avanzada, y Lanzamiento múltiple y multithreading. `predictores.html` conserva las
 direcciones anteriores y redirige a la sección correspondiente; los enlaces
-históricos `pipeline.html#s-tomasulo`, `#s-rob`, `#s-loop`, etc. llevan a la nueva guía avanzada.
+históricos `pipeline.html#s-tomasulo`, `#s-rob` y `#s-loop` llevan a Paralelismo.
+Los enlaces a `#s-vliw` y `#s-mt` desde Pipeline o Paralelismo llevan a la guía de la unidad 4.
 
 La sección de **caché y memoria virtual** (`cache.html#s-virtual`) incluye tres
 widgets:
@@ -86,7 +88,8 @@ web/                 # sitio (TypeScript + Vite, multi-page)
   cache.html         # guía interactiva de jerarquía de memoria y caché (standalone)
   coherencia.html    # guía interactiva de coherencia de caché: snoopy y directorios (standalone)
   pipeline.html      # segmentación, riesgos, predicción de saltos y excepciones en orden
-  paralelismo.html   # planificación, Tomasulo, ROB, VLIW, multithreading y DLP
+  paralelismo.html   # planificación, Tomasulo, ROB y DLP
+  lanzamiento.html  # unidad 4: superescalares, VLIW, EPIC, límites del ILP y multithreading
   rendimiento.html   # guía interactiva de rendimiento, potencia y costo: unidad 1 (standalone)
   coloquio.html      # modalidad del coloquio y temas frecuentes, con enlaces a cada guía (standalone)
   src/engine/        # port del motor (mainLogic.ts, parseFile.ts)

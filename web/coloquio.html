@@ -379,8 +379,8 @@
             <tr><td><a href="#t-excepciones">Excepciones precisas</a></td><td>Segmentación y riesgos · Paralelismo y ejecución avanzada</td><td>Vector de estado y ROB</td><td><span class="st ok">sale seguido</span></td></tr>
             <tr><td><a href="#t-tomasulo">Tomasulo</a></td><td>Paralelismo y ejecución avanzada · Simulador de Tomasulo</td><td>Ejemplo de los apuntes y simulador completo</td><td><span class="st ok">sale seguido</span></td></tr>
             <tr><td><a href="#t-predictores">Predictores de salto</a></td><td>Predicción de saltos</td><td>1 bit vs. 2 bits, local, global, híbrido</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-vliw">Superescalar y VLIW</a></td><td>Paralelismo y ejecución avanzada</td><td>Empaquetado VLIW</td><td><span class="st">puede salir</span></td></tr>
-            <tr><td><a href="#t-mt">Multithreading</a></td><td>Paralelismo y ejecución avanzada</td><td>Ocupación de vías por modelo</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><a href="#t-vliw">Superescalar y VLIW</a></td><td>Lanzamiento múltiple y multithreading</td><td>Emisión en dos vías y empaquetado VLIW</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><a href="#t-mt">Multithreading</a></td><td>Lanzamiento múltiple y multithreading</td><td>Ocupación de vías por modelo</td><td><span class="st">puede salir</span></td></tr>
             <tr><td><a href="#t-cache">Memoria caché</a></td><td>Jerarquía de memoria y caché</td><td>Simulador de caché, tipos de fallo</td><td><span class="st">puede salir</span></td></tr>
             <tr><td><a href="#t-consistencia">Consistencia de memoria</a></td><td>Coherencia de caché</td><td>Órdenes posibles con y sin SC</td><td><span class="st">puede salir</span></td></tr>
             <tr><td><a href="#t-rendimiento">Rendimiento, Amdahl y potencia</a></td><td>Rendimiento y consumo</td><td>—</td><td><span class="st">puede salir</span></td></tr>
@@ -526,14 +526,14 @@
       <p class="sub">Unidad 4: bajar el CPI de 1 emitiendo varias instrucciones o varios hilos por ciclo.</p>
       <div class="topics">
         <article class="topic" id="t-vliw">
-          <h3><a href="paralelismo.html#s-vliw">Superescalar y VLIW</a><span class="st">puede salir</span></h3>
+          <h3><a href="lanzamiento.html#s-alternativas">Superescalar y VLIW</a><span class="st">puede salir</span></h3>
           <p>El superescalar emite varias instrucciones por ciclo y el hardware decide cuántas puede lanzar; según la variante, la planificación es estática (en orden, la arma el compilador) o dinámica, con o sin especulación. El VLIW lo encuentra en compilación, con un campo por unidad funcional, y rellena con NOP lo que no pudo llenar: hardware simple, compilador complejo y menos densidad de código.</p>
-          <div class="links"><a href="paralelismo.html#s-vliw">Empaquetado VLIW →</a></div>
+          <div class="links"><a href="lanzamiento.html#s-conceptos">Vocabulario →</a><a href="lanzamiento.html#s-ss-simple">Superescalar de 2 vías →</a><a href="lanzamiento.html#s-vliw">Empaquetado VLIW →</a></div>
         </article>
         <article class="topic" id="t-mt">
-          <h3><a href="paralelismo.html#s-mt">Multithreading</a><span class="st">puede salir</span></h3>
+          <h3><a href="lanzamiento.html#s-mt">Multithreading</a><span class="st">puede salir</span></h3>
           <p>El ILP de un hilo tiene un límite; varios hilos comparten las unidades funcionales. Grano fino cambia de hilo cada ciclo, grano grueso solo ante paradas largas, y SMT mezcla hilos en el mismo ciclo y llena también las vías vacías.</p>
-          <div class="links"><a href="paralelismo.html#s-mt">Ocupación por modelo →</a></div>
+          <div class="links"><a href="lanzamiento.html#s-mt">Ocupación por modelo →</a></div>
         </article>
       </div>
       <p class="more-title">Para repasar más</p>
@@ -546,7 +546,7 @@
             <li>Duplicar el ancho de emisión pide más puertos a la caché de datos, mejor predicción, renombrar más registros y buscar más instrucciones por ciclo: la complejidad y el consumo crecen más que el rendimiento, así que la emisión múltiple es poco eficiente en energía.</li>
             <li>La salida es buscar paralelismo en otro nivel: entre hilos (multithreading, multicore) o entre datos (SIMD).</li>
           </ul>
-          <div class="links"><a href="paralelismo.html#s-mt">Límites del ILP y multithreading →</a></div>
+          <div class="links"><a href="lanzamiento.html#s-limites">Límites del ILP →</a></div>
           <p class="src">Fuente: apuntes, unidad 4, "Límites de ILP" (p. 175–177) y "Conclusiones sobre el límite de ILP" (p. 184–185).</p>
         </div>
       </details>
@@ -559,7 +559,7 @@
             <li>Agrega 128 registros enteros y 128 de punto flotante, 64 registros de predicado de 1 bit y cargas especulativas con una instrucción que verifica si la carga fue correcta.</li>
           </ul>
           <div class="note">Ojo: el apunte dice que cada operación tiene "un bit de predicado". Con 64 registros de predicado, el campo necesita 6 bits para elegir cuál; lo que es de 1 bit es cada registro.</div>
-          <div class="links"><a href="paralelismo.html#s-vliw">Superescalar y VLIW →</a></div>
+          <div class="links"><a href="lanzamiento.html#s-epic">EPIC →</a></div>
           <p class="src">Fuente: apuntes, unidad 3, "Ejecución con predicados" (p. 147–148); unidad 4, "Arquitectura EPIC" (p. 168–170).</p>
         </div>
       </details>

@@ -44,6 +44,8 @@
     --c-mem-soft: #e6f4f2;
     --c-coh: #be185d;
     --c-coh-soft: #fce7f3;
+    --c-ilp: #6d28d9;
+    --c-ilp-soft: #f1ebfd;
     --c-pipe: #1d4ed8;
     --c-pipe-soft: #e8eefc;
     --c-col: #137a3a;
@@ -75,6 +77,8 @@
     --c-mem-soft: #163431;
     --c-coh: #f472b6;
     --c-coh-soft: #3b1a2c;
+    --c-ilp: #b79cf5;
+    --c-ilp-soft: #261c3d;
     --c-pipe: #7ba6f2;
     --c-pipe-soft: #17243d;
     --c-col: #4ade80;
@@ -162,6 +166,7 @@
   .card.pred{ --c: var(--c-pred); --c-soft: var(--c-pred-soft); }
   .card.mem{ --c: var(--c-mem); --c-soft: var(--c-mem-soft); }
   .card.coh{ --c: var(--c-coh); --c-soft: var(--c-coh-soft); }
+  .card.ilp{ --c: var(--c-ilp); --c-soft: var(--c-ilp-soft); }
   .card.pipe{ --c: var(--c-pipe); --c-soft: var(--c-pipe-soft); }
   .card.col{ --c: var(--c-col); --c-soft: var(--c-col-soft); }
   .card.rend{ --c: var(--c-rend); --c-soft: var(--c-rend-soft); }
@@ -171,6 +176,7 @@
   .dot.pred{ background:var(--c-pred-soft); color:var(--c-pred); }
   .dot.mem{ background:var(--c-mem-soft); color:var(--c-mem); }
   .dot.coh{ background:var(--c-coh-soft); color:var(--c-coh); }
+  .dot.ilp{ background:var(--c-ilp-soft); color:var(--c-ilp); }
   .dot.pipe{ background:var(--c-pipe-soft); color:var(--c-pipe); }
   .dot.rend{ background:var(--c-rend-soft); color:var(--c-rend); }
 
@@ -240,7 +246,7 @@
         <span class="theme-label-dark">Modo claro</span>
       </button>
     </div>
-    <p class="lede">Seis piezas para ver por dentro un procesador moderno: cómo se mide su rendimiento y por qué la potencia limita la frecuencia, y cómo evita quedarse esperando: segmenta la ejecución en etapas, ejecuta fuera de orden, adivina hacia dónde van los saltos, esconde la lentitud de la memoria detrás de la caché y, cuando hay varios procesadores, mantiene coherentes sus copias. Cada una se puede tocar: simuladores paso a paso, no solo texto. Si estás preparando el examen, empezá por la guía del <a href="coloquio.html">coloquio</a>.</p>
+    <p class="lede">Siete piezas para ver por dentro un procesador moderno: cómo se mide su rendimiento y por qué la potencia limita la frecuencia, y cómo evita quedarse esperando: segmenta la ejecución en etapas, ejecuta fuera de orden, adivina hacia dónde van los saltos, emite varias instrucciones por ciclo, esconde la lentitud de la memoria detrás de la caché y, cuando hay varios procesadores, mantiene coherentes sus copias. Cada una se puede tocar: simuladores paso a paso, no solo texto. Si estás preparando el examen, empezá por la guía del <a href="coloquio.html">coloquio</a>.</p>
     <p class="disclaimer" role="note"><b>Aviso:</b> el contenido no está validado de punta a punta y puede tener errores. Usalo como apoyo para estudiar y contrastalo con los apuntes y la bibliografía de la cátedra.</p>
 
     <nav class="path" aria-label="Recorrido sugerido">
@@ -252,9 +258,11 @@
       <span class="arrow" aria-hidden="true">→</span>
       <a class="stop" href="#p-tomasulo"><span class="dot tomasulo">4</span><span class="txt"><b>Simulador de Tomasulo</b><span>Probá tu propio programa</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-mem"><span class="dot mem">5</span><span class="txt"><b>Jerarquía de memoria</b><span>Caché y memoria virtual</span></span></a>
+      <a class="stop" href="#p-ilp"><span class="dot ilp">5</span><span class="txt"><b>Lanzamiento múltiple</b><span>Superescalar, VLIW y multithreading</span></span></a>
       <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-coh"><span class="dot coh">6</span><span class="txt"><b>Coherencia de caché</b><span>Varios procesadores, un dato</span></span></a>
+      <a class="stop" href="#p-mem"><span class="dot mem">6</span><span class="txt"><b>Jerarquía de memoria</b><span>Caché y memoria virtual</span></span></a>
+      <span class="arrow" aria-hidden="true">→</span>
+      <a class="stop" href="#p-coh"><span class="dot coh">7</span><span class="txt"><b>Coherencia de caché</b><span>Varios procesadores, un dato</span></span></a>
     </nav>
     <p id="p-pred">Acceso directo: <a href="pipeline.html#s-pred-problema">Predicción de saltos, dentro de Segmentación y riesgos →</a></p>
   </header>
@@ -306,7 +314,7 @@
       </article>
 
       <article class="card pipe" id="p-pipe">
-        <span class="tag">Procesador y paralelismo · 1 de 2</span>
+        <span class="tag">Procesador y paralelismo · 1 de 3</span>
         <h2><a href="pipeline.html">Segmentación y riesgos</a></h2>
         <p class="desc">Pipeline, rendimiento, riesgos estructurales y de datos, saltos y predictores estáticos, locales, globales e híbridos, más excepciones precisas. Todo en un mismo recorrido.</p>
         <h3>Contenido</h3>
@@ -331,9 +339,9 @@
       </article>
 
       <article class="card pred" id="p-paralelismo">
-        <span class="tag">Procesador y paralelismo · 2 de 2</span>
+        <span class="tag">Procesador y paralelismo · 2 de 3</span>
         <h2><a href="paralelismo.html">Paralelismo y ejecución avanzada</a></h2>
-        <p class="desc">ILP y bloque básico, dependencias, planificación estática y dinámica, unrolling, Tomasulo, especulación con ROB, superescalares y VLIW, multithreading y paralelismo de datos.</p>
+        <p class="desc">ILP y bloque básico, dependencias, planificación estática y dinámica, unrolling, Tomasulo, especulación con ROB y paralelismo de datos.</p>
         <h3>Contenido</h3>
         <ul class="toc">
           <li><a href="paralelismo.html#s-ilp"><span class="n">Intro</span>ILP y bloque básico</a></li>
@@ -348,8 +356,7 @@
           <li><a href="paralelismo.html#s-rob"><span class="n">3.11</span>Especulación: Tomasulo con ROB</a></li>
           <li><a href="paralelismo.html#s-rob-cambios"><span class="n">↳</span>Qué cambia al agregar el ROB</a></li>
           <li><a href="paralelismo.html#s-rob-ejemplo"><span class="n">↳</span>Predicción correcta o fallida, ciclo a ciclo</a></li>
-          <li><a href="paralelismo.html#s-vliw"><span class="n">4.1–4.3</span>Lanzamiento múltiple: superescalar y VLIW</a></li>
-          <li><a href="paralelismo.html#s-mt"><span class="n">4.5–4.14</span>Límites del ILP y multithreading</a></li>
+          <li><a href="paralelismo.html#s-unidad4"><span class="n">4</span>Lanzamiento múltiple (guía aparte)</a></li>
           <li><a href="paralelismo.html#s-dlp"><span class="n">7</span>Paralelismo de datos (DLP)</a></li>
         </ul>
         <a class="open" href="paralelismo.html">Abrir la guía →</a>
@@ -370,6 +377,26 @@
       </article>
 
 
+
+      <article class="card ilp" id="p-ilp">
+        <span class="tag">Procesador y paralelismo · 3 de 3</span>
+        <h2><a href="lanzamiento.html">Lanzamiento múltiple y multithreading</a></h2>
+        <p class="desc">Unidad 4: el vocabulario desde cero (unidad funcional, emisión, vías, slots), superescalar estático y dinámico, VLIW y EPIC, límites del ILP y multithreading. Simuladores de emisión en un superescalar de 2 vías, empaquetado VLIW y ocupación por hilos; ejemplos en RISC-V.</p>
+        <h3>Contenido</h3>
+        <ul class="toc">
+          <li><a href="lanzamiento.html#s-conceptos"><span class="n">0</span>Vocabulario de la unidad</a></li>
+          <li><a href="lanzamiento.html#s-alternativas"><span class="n">4.1</span>Por qué emitir más de una</a></li>
+          <li><a href="lanzamiento.html#s-superescalar"><span class="n">4.2</span>El procesador superescalar</a></li>
+          <li><a href="lanzamiento.html#s-ss-simple"><span class="n">4.2.1–4.2.2</span>Superescalar simple</a></li>
+          <li><a href="lanzamiento.html#s-vliw"><span class="n">4.3–4.3.3</span>VLIW</a></li>
+          <li><a href="lanzamiento.html#s-epic"><span class="n">4.3.4</span>EPIC (Itanium)</a></li>
+          <li><a href="lanzamiento.html#s-dinamico"><span class="n">4.3.5–4.4</span>Superescalar dinámico</a></li>
+          <li><a href="lanzamiento.html#s-limites"><span class="n">4.5–4.6</span>Límites del ILP</a></li>
+          <li><a href="lanzamiento.html#s-tlp"><span class="n">4.7–4.10</span>Del ILP al TLP</a></li>
+          <li><a href="lanzamiento.html#s-mt"><span class="n">4.11–4.13</span>Multithreading</a></li>
+        </ul>
+        <a class="open" href="lanzamiento.html">Abrir la guía →</a>
+      </article>
 
       <article class="card mem" id="p-mem">
         <span class="tag">Guía interactiva</span>

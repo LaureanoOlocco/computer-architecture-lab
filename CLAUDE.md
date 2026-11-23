@@ -21,21 +21,24 @@ falta regenerar el golden de referencia.
 
 ## Páginas del sitio y cómo agregar una nueva
 
-El sitio tiene ocho páginas de contenido y una redirección HTML, servidas como multi-page app de Vite:
+El sitio tiene nueve páginas de contenido y una redirección HTML, servidas como multi-page app de Vite:
 
 - `web/index.html`: el home/índice del sitio (autocontenido, igual que las
   guías). Una tarjeta por página con enlaces directos a sus secciones.
 - `web/tomasulo.html`: el simulador de Tomasulo (usa `src/main.ts`, `diagram.ts`,
   `examples.ts` — requiere el bundle de Vite).
-- `web/coloquio.html`, `web/pipeline.html`, `web/paralelismo.html`, `web/cache.html`,
+- `web/coloquio.html`, `web/pipeline.html`, `web/paralelismo.html`, `web/lanzamiento.html`, `web/cache.html`,
   `web/coherencia.html` y `web/rendimiento.html`: guías interactivas
   **autocontenidas** — CSS y JS inline en el propio archivo, sin imports de
   `src/`, sin dependencias externas (ni siquiera fuentes de Google Fonts).
 - `web/pipeline.html`: segmentación y riesgos, predicción de saltos integrada
   (anclas `s-pred-*`) y excepciones en orden.
-- `web/paralelismo.html`: dependencias, planificación, unrolling, Tomasulo, ROB,
-  superescalares/VLIW, multithreading y DLP. Los enlaces históricos a estos temas
+- `web/paralelismo.html`: dependencias, planificación, unrolling, Tomasulo, ROB
+  y DLP. Los enlaces históricos a estos temas
   dentro de `pipeline.html` redirigen conservando el fragmento.
+- `web/lanzamiento.html`: unidad 4, superescalares, VLIW/EPIC, límites del ILP
+  y multithreading. Los enlaces anteriores a estas secciones y sus simuladores
+  desde `pipeline.html` o `paralelismo.html` redirigen conservando el fragmento.
 - `web/predictores.html`: redirección de compatibilidad con enlaces de respaldo;
   conserva los fragmentos `s-*` y las pestañas antiguas `t0`…`t5`.
 
@@ -68,14 +71,14 @@ su registro en Vite y su enlace de respaldo sin JavaScript.
 
 ## Contrato de tema claro/oscuro
 
-Las ocho páginas comparten el mismo mecanismo:
+Las nueve páginas de contenido comparten el mismo mecanismo:
 
 - Atributo `data-theme` (`"light"` / `"dark"`) en `<html>`, persistido en
   `localStorage['tw-theme']`.
 - Script inline en `<head>` que aplica el tema guardado (o el de
   `prefers-color-scheme`) *antes* del primer render, para evitar el
   parpadeo de tema equivocado.
-- Botón `#theme-toggle` con el mismo marcado en las ocho páginas.
+- Botón `#theme-toggle` con el mismo marcado en las nueve páginas.
 - En las guías los tokens base viven en el bloque `STD:TOKENS` (nombres canónicos
   `--bg-panel`, `--line`, `--text`, `--highlight`, `--ok`/`--err`/`--warn`…) y los
   semánticos de cada página en `PAGE:TOKENS`, siempre con par claro/oscuro.
@@ -108,6 +111,6 @@ Pages deja de servirse, GitHub no la redirige).
 - El proyecto (código y prosa de las guías) está en voseo — mantenerlo al
   editar contenido existente o agregar secciones nuevas a las guías, para
   no mezclar registros dentro de la misma página.
-- Sin build step ni TypeScript en `index.html` y las guías (`coloquio.html`, `pipeline.html`, `paralelismo.html`, `cache.html`, `coherencia.html`, `rendimiento.html`) — es
+- Sin build step ni TypeScript en `index.html` y las guías (`coloquio.html`, `pipeline.html`, `paralelismo.html`, `lanzamiento.html`, `cache.html`, `coherencia.html`, `rendimiento.html`) — es
   intencional (son documentos autocontenidos, fáciles de abrir sin
   compilar). No migrarlas a `src/` sin que se pida explícitamente.

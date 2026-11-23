@@ -6,7 +6,7 @@
 <title>Paralelismo y ejecución avanzada | Computer Architecture Lab</title>
 <meta
   name="description"
-  content="Cómo aprovechar trabajo independiente: planificación estática y dinámica, Tomasulo, especulación con ROB, lanzamiento múltiple, multithreading y paralelismo de datos. Cada mecanismo se acompaña con ejemplos y simuladores."
+  content="Cómo aprovechar trabajo independiente: planificación estática y dinámica, Tomasulo, especulación con ROB y paralelismo de datos. Cada mecanismo se acompaña con ejemplos y simuladores."
 />
 <script>
   // Aplica el tema guardado/del sistema antes del render para evitar parpadeo.
@@ -352,7 +352,7 @@
   .pipe .reg{ font:600 13px ui-monospace, SFMono-Regular, Menlo, monospace; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg-panel-2); }
   .pipe .reg.w{ background:var(--ok); color:var(--on-fill); border-color:var(--ok); }
 
-  /* Riesgos, bucles, planificación, Tomasulo, VLIW y multithreading */
+  /* Riesgos, bucles, planificación y Tomasulo */
   .pipe .out{ font-size:22px; font-weight:700; margin-bottom:10px; }
   .pipe .out small{ display:block; font-size:13px; font-weight:400; color:var(--muted); }
   .pipe .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:18px; align-items:start; margin:12px 0; }
@@ -383,12 +383,8 @@
   .pipe .k-stall{ background:repeating-linear-gradient(45deg, var(--err) 0 3px, transparent 3px 6px); }
   .pipe .k-gray{ background:var(--gray); }
   .pipe .k-warn{ background:var(--warn); }
-  .pipe .k-empty{ background:var(--bg-panel-2); border:1px solid var(--line); }
-  .pipe .k-flush{ background:repeating-linear-gradient(45deg, var(--gray) 0 3px, transparent 3px 6px); }
   .pipe table.ptab td.stall{ background:repeating-linear-gradient(45deg, var(--err-soft) 0 3px, transparent 3px 6px); box-shadow:inset 0 0 0 1px var(--err); color:var(--muted); }
   .pipe table.ptab td.flush{ background:var(--gray); color:var(--on-fill); }
-  .pipe table.ptab.vw td.op{ width:auto; padding:0 8px; white-space:nowrap; }
-  .pipe table.ptab.vw td.nop{ width:auto; padding:0 8px; color:var(--muted); background:repeating-linear-gradient(45deg, var(--bg-panel-2) 0 3px, transparent 3px 6px); }
   .pipe .log{ font:12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg-panel-2); border-radius:10px; padding:10px 12px; white-space:pre; overflow-x:auto; }
   .pipe .log .src{ white-space:normal; font-family:inherit; margin-top:8px; }
   .pipe .cards2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -499,7 +495,6 @@
   .pipe .tm-fin.rb-bad{ color:var(--err); }
   .pipe .tm-legend .k-spec{ background:var(--hz-edl-soft); border:1px solid var(--hz-edl); }
   .pipe .tm-legend .k-head{ background:var(--err); }
-  .pipe svg.mtw{ min-width:700px; }
   .pipe .fwd-sim{ padding:20px; }
   .risks .risk-index{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:22px 0 32px; }
   .risks .risk-index a{ display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--bg-panel); color:var(--text); text-decoration:none; font-size:13px; }
@@ -593,6 +588,12 @@
   .pipe svg.lsg .colh{ font-size:11.5px; fill:var(--muted); text-anchor:middle; }
 
 </style>
+<script>
+  (function () {
+    var unidad4 = ["s-vliw", "s-mt", "vw-chart", "vw-n", "vw-nv", "vw-stats", "vw-table", "mt-shuffle", "mt-svg"];
+    if (unidad4.includes(location.hash.slice(1))) location.replace('lanzamiento.html' + location.search + location.hash);
+  })();
+</script>
 </head>
 <body>
 
@@ -613,16 +614,16 @@
       <span class="theme-label-dark">Modo claro</span>
     </button>
   </div>
-  <p class="kicker">Arquitectura de Computadoras — Unidades 3 y 4 y anexo DLP</p>
+  <p class="kicker">Arquitectura de Computadoras — Unidad 3 y anexo DLP</p>
   <h1>Paralelismo y ejecución avanzada</h1>
-  <p class="lede">Cómo aprovechar trabajo independiente: planificación estática y dinámica, Tomasulo, especulación con ROB, lanzamiento múltiple, multithreading y paralelismo de datos. Cada mecanismo se acompaña con ejemplos y simuladores.</p>
-  <p class="lede">Procesador y paralelismo · Paso 2 de 2. Antes de empezar, repasá <a href="pipeline.html">Segmentación y riesgos</a>.</p>
+  <p class="lede">Cómo aprovechar trabajo independiente: planificación estática y dinámica, Tomasulo, especulación con ROB y paralelismo de datos. Cada mecanismo se acompaña con ejemplos y simuladores.</p>
+  <p class="lede">Procesador y paralelismo · Paso 2 de 3. Antes de empezar, repasá <a href="pipeline.html">Segmentación y riesgos</a>. Después seguí con <a href="lanzamiento.html">Lanzamiento múltiple y multithreading →</a></p>
 </header>
 
 <div class="shell">
 
 <nav class="side" id="sidenav" aria-label="Secciones de la guía">
-    <div class="brand">Paralelismo y ejecución avanzada<small>ILP, especulación, TLP y DLP</small></div>
+    <div class="brand">Paralelismo y ejecución avanzada<small>ILP, especulación y DLP</small></div>
     <ol>
       <li class="grp"><p class="grp-title">Encontrar paralelismo</p>
         <a href="#s-ilp">Intro · ILP y bloque básico</a>
@@ -641,8 +642,7 @@
         <a href="#s-rob-ejemplo">↳ Ejemplo ciclo a ciclo</a>
       </li>
       <li class="grp"><p class="grp-title">Más trabajo por ciclo</p>
-        <a href="#s-vliw">4.1–4.3 Lanzamiento múltiple: superescalar y VLIW</a>
-        <a href="#s-mt">4.5–4.14 Límites del ILP y multithreading</a>
+        <a href="#s-unidad4">4 Lanzamiento múltiple (guía aparte)</a>
         <a href="#s-dlp">7 Paralelismo de datos (DLP)</a>
       </li>
     </ol>
@@ -1396,153 +1396,12 @@
       <p class="src">Fuente: apuntes, secciones 3.6 (excepciones imprecisas, p. 103–104) y 3.11 a 3.11.3 (p. 148–158).</p>
     </section>
 
-    <section class="block pipe" id="s-vliw">
-      <h2><span class="num">4.1–4.3</span> Lanzamiento múltiple: superescalar y VLIW</h2>
-      <p class="sub">Cómo bajar el CPI de 1: emitir varias instrucciones por ciclo, decidiendo en hardware o en el compilador.</p>
-      <p>Para bajar el CPI de 1 hay que emitir más de una instrucción por ciclo. Un <strong>superescalar</strong> duplica unidades funcionales, puertos del banco de registros, buses y control, y el hardware decide en cada ciclo cuántas instrucciones emitir; si no encuentra suficientes, emite menos. Con dos vías el CPI ideal sería 0,5, pero los saltos, los loads y las dependencias verdaderas lo impiden. Los apuntes distinguen tres variantes: estático (en orden), dinámico sin especulación y dinámico con especulación.</p>
-      <p>Un <strong>VLIW</strong> deja todo en manos del compilador: cada instrucción larga tiene un campo por unidad funcional y todas sus operaciones se ejecutan juntas. Si no hay operaciones independientes para un campo, se rellena con NOP. El hardware es simple, pero el compilador es muy complejo, la densidad de código baja, es sensible a fallos de caché y los binarios no son compatibles entre implementaciones. EPIC (Itanium) es su evolución.</p>
-      <div class="note info"><strong>En una frase:</strong> el superescalar encuentra el paralelismo en hardware y emite lo que puede; el VLIW lo encuentra en compilación y paga con NOP lo que no pudo llenar.</div>
-
-      <div class="sim">
-        <div class="sim-top">
-          <h3>Empaquetado VLIW del bucle con unrolling</h3>
-          <label class="rob-cyc" for="vw-n">Factor de unrolling <b id="vw-nv">7</b><input type="range" id="vw-n" min="1" max="10" value="7"></label>
-        </div>
-        <div class="scroll"><table class="ptab vw" id="vw-table"></table></div>
-        <div class="grid2">
-          <div class="cards2" id="vw-stats"></div>
-          <svg id="vw-chart" class="chart" viewBox="0 0 420 200" role="img" aria-label="Ciclos por elemento según el factor de unrolling"></svg>
-        </div>
-        <p class="src">Instrucción VLIW de 5 campos: 2 accesos a memoria, 2 operaciones FP y 1 entera o salto. Ese formato es el de Hennessy y Patterson, que da los números del ejemplo de los apuntes (p. 167); en p. 165, en cambio, el apunte describe otro formato: 2 vías de punto flotante, 2 enteras y 1 de load/store. Latencias de punto flotante de Hennessy y Patterson (load → suma 1 ciclo de espera, suma → store 2). Con factor 7 sale el ejemplo clásico de Hennessy y Patterson: 9 ciclos para 7 elementos (1,29 por elemento) usando 23 de 45 campos.</p>
-      </div>
-
-      <div class="table-scroll">
-        <table class="cmp">
-          <thead><tr><th></th><th>Superescalar estático</th><th>Superescalar dinámico</th><th>Superescalar especulativo</th><th>VLIW</th></tr></thead>
-          <tbody>
-            <tr><td>Emisión</td><td>Dinámica (hardware)</td><td>Dinámica (hardware)</td><td>Dinámica (hardware)</td><td>Estática (software)</td></tr>
-            <tr><td>Detección de riesgos</td><td>Hardware</td><td>Hardware</td><td>Hardware</td><td>Básicamente software</td></tr>
-            <tr><td>Planificación</td><td>Estática, en orden</td><td>Dinámica, fuera de orden</td><td>Dinámica, fuera de orden, con especulación</td><td>Estática</td></tr>
-            <tr><td>Ejemplos</td><td>MIPS y ARM embebidos</td><td>Ninguno</td><td>Pentium 4, Core 2, Power5, SPARC VI</td><td>TI C6x, Itanium</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="note"><strong>Ojo:</strong> en p. 161 el apunte dice que el superescalar dinámico con especulación "suele ser más teórico que real" por su complejidad, pero su propia tabla (p. 162) le pone como ejemplos Pentium 4, Core 2, Power5 y SPARC VI, y la sección 4.3.8 describe el Alpha EV7. Es la forma que usan los procesadores de propósito general.</div>
-      <details class="card">
-        <summary>Superescalar estático simple y superescalar dinámico</summary>
-        <div class="body">
-          <h3>Superescalar simple (estático, en orden)</h3>
-          <ul>
-            <li>Busca y decodifica dos instrucciones por ciclo; un detector de riesgos decide si la segunda puede salir junto con la primera.</li>
-            <li>Regla de emisión: en el mismo ciclo pueden salir una instrucción de punto flotante y una de cualquier otro tipo. Los loads son enteros, así que se mezclan con las ADDD sin conflicto.</li>
-            <li>El banco de registros necesita más puertos de lectura; para bajar la presión sobre memoria se puede limitar a un load por ciclo.</li>
-            <li>En el ejemplo de los apuntes (unrolling ×5 con 5 LD, 5 ADDD y 5 SD) una iteración pasa de unos 12 ciclos a unos 2,4.</li>
-            <li>A favor: los binarios siguen siendo compatibles y, al ejecutar en orden, no hay riesgos nuevos. En contra: el CPI 0,5 solo se alcanza con una mezcla 50 % punto flotante y 50 % enteras, hay bloqueos de emisión mientras se esperan operandos, la planificación es fija (no se adapta a un fallo de caché) y hay que replanificar el código para cada implementación nueva.</li>
-          </ul>
-          <h3>Superescalar con planificación dinámica y especulación</h3>
-          <p>Es el superescalar más Tomasulo con commit en orden (<a href="#s-rob">ROB</a>). El recorrido de una instrucción: búsqueda con predicción de saltos → decodificación y renombrado → estación de reserva → ejecución → ROB → commit en orden. Detalles de los apuntes:</p>
-          <ul>
-            <li>Estaciones de reserva separadas para enteros y punto flotante; dos instrucciones emitidas por ciclo, partiendo el ciclo de emisión en dos subciclos.</li>
-            <li>Solo los loads de punto flotante crean dependencias entre la parte entera y la de punto flotante.</li>
-            <li>Los accesos a memoria van por colas: un load compara su dirección con la cola de escrituras (evita LDE) y un store, con la cola de lecturas (evita EDL).</li>
-            <li>Es compatible con los binarios existentes, aunque recompilar mejora el rendimiento; el costo es una complejidad de hardware muy alta.</li>
-          </ul>
-          <p>Ejemplo real, el <strong>Alpha 21364 (EV7, 2003)</strong>: emite hasta 4 instrucciones por ciclo; renombra con mapas separados para enteros y punto flotante; colas de emisión (estaciones de reserva) de 20 entradas enteras y 15 de punto flotante; 80 registros enteros y 72 de punto flotante; hasta 80 instrucciones en vuelo, más 32 loads y 32 stores.</p>
-          <p class="src">Fuente: apuntes, secciones 4.2 a 4.2.2 y 4.3.5 a 4.3.8 (p. 161–165, 170–173).</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>VLIW: más desventajas y su evolución, EPIC (Itanium)</summary>
-        <div class="body">
-          <p>Además de lo que dice arriba, los apuntes le anotan al VLIW: necesita un factor de unrolling alto; el banco de registros es complejo (muchos puertos, más área y tiempo de acceso); la caché de instrucciones necesita más capacidad y ancho de banda; y todas las operaciones de una instrucción avanzan juntas, de forma síncrona. A favor: hardware y lógica de emisión simples, y puede explotar paralelismo en todo el programa.</p>
-          <h3>EPIC: Explicitly Parallel Instruction Computing</h3>
-          <p>Desarrollada por Intel y HP para el IA-64 (Itanium). Mantiene la idea del VLIW, el compilador encuentra el paralelismo, pero agrega mecanismos para flexibilizarla:</p>
-          <ul>
-            <li><strong>Paquetes de 128 bits</strong> con hasta 3 operaciones de 41 bits y un campo <em>template</em>, que dice cómo están organizadas y marca con <strong>stop bits</strong> los límites entre grupos de instrucciones independientes.</li>
-            <li>Cada operación tiene código de operación, tres registros y un <strong>predicado</strong> que decide si se ejecuta.</li>
-            <li>Muchos registros: 128 enteros de 64 bits, 128 de punto flotante de 82 bits y 64 registros de predicado de 1 bit, para ejecutar condicionalmente sin saltos.</li>
-            <li><strong>Cargas especulativas</strong>, que adelantan un acceso a memoria antes de saber si hace falta, más instrucciones que verifican después si fueron correctas, y hardware que detecta dependencias de memoria.</li>
-            <li>Itanium (2001): 6 operaciones por ciclo, 10 etapas, 800 MHz. Itanium 2 (2005): 6 operaciones por ciclo, 8 etapas, hasta 1,66 GHz.</li>
-          </ul>
-          <p class="src">Fuente: apuntes, secciones 4.3.3 y 4.3.4 (p. 168–170).</p>
-        </div>
-      </details>
-      <p class="src">Fuente: apuntes, secciones 4.1 a 4.3.8. La tabla es la de los apuntes (p. 162).</p>
-    </section>
-
-    <section class="block pipe" id="s-mt">
-      <h2><span class="num">4.5–4.14</span> Límites del ILP y multithreading</h2>
-      <p class="sub">Qué hacer cuando un solo hilo no alcanza para llenar todas las vías del procesador.</p>
-      <p>Aun con emisión múltiple, un solo hilo no tiene suficientes instrucciones independientes para llenar todas las vías: el ILP tiene un límite. El <strong>multithreading</strong> aprovecha el paralelismo entre hilos (TLP): varios hilos comparten las unidades funcionales de un procesador, que replica el estado de cada uno (banco de registros, PC).</p>
-      <div class="table-scroll">
-        <table class="cmp">
-          <thead><tr><th>Modelo</th><th>Cuándo cambia de hilo</th><th>Qué oculta</th></tr></thead>
-          <tbody>
-            <tr><td>Grano fino</td><td>En cada ciclo (round-robin, salteando los bloqueados)</td><td>Paradas cortas y largas, pero retrasa a cada hilo</td></tr>
-            <tr><td>Grano grueso</td><td>Solo ante paradas largas, como un fallo de L2</td><td>Paradas largas; no las cortas, y al cambiar vacía y llena el pipeline</td></tr>
-            <tr><td>SMT</td><td>Mezcla instrucciones de varios hilos en el mismo ciclo (superescalar fuera de orden, con renombrado y commit independiente por hilo: un ROB por hilo, lógico o físico)</td><td>Ciclos vacíos y también vías vacías dentro de un ciclo</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="note info"><strong>En una frase:</strong> grano fino y grueso eliminan ciclos vacíos completos (desperdicio vertical); solo SMT también llena las vías vacías dentro de un ciclo (desperdicio horizontal).</div>
-
-      <div class="sim">
-        <div class="sim-top"><h3>Ocupación de un procesador de 4 vías con tres hilos</h3><button type="button" class="btn ghost" id="mt-shuffle">Otro escenario</button></div>
-        <div class="scroll"><svg id="mt-svg" class="wide mtw" viewBox="0 0 900 420" role="img" aria-label="Ocupación de vías por modelo"></svg></div>
-        <div class="legend"><span><i class="k-ok"></i>hilo 1</span><span><i class="k-err"></i>hilo 2</span><span><i class="k-warn"></i>hilo 3</span><span><i class="k-empty"></i>vía desaprovechada</span><span><i class="k-flush"></i>vaciado por cambio de hilo</span></div>
-        <p class="src">Cada hilo tiene ráfagas de 1 a 3 instrucciones independientes y paradas cortas (1 ciclo) y largas (fallos de caché). Grano grueso cambia de hilo solo ante paradas largas y pierde un ciclo en el cambio. En multiprocesamiento, dos núcleos de 2 vías corren los hilos 1 y 2.</p>
-      </div>
-      <div class="note">"Desperdicio vertical" y "horizontal" son nombres de Hennessy y Patterson, no de los apuntes; los apuntes hablan de ciclos perdidos y de vías (slots) desaprovechadas.</div>
-      <details class="card">
-        <summary>Límites del ILP: el procesador ideal y lo que cuesta acercarse</summary>
-        <div class="body">
-          <p>Desde mediados de los 90 el ancho de emisión de los superescalares casi no creció, y la distancia entre el rendimiento teórico y el real aumentó. Para medir cuánto ILP tienen los programas, los apuntes parten de un procesador ideal, fuera de orden y con especulación, sin ningún límite:</p>
-          <ul>
-            <li>registros de renombrado infinitos;</li>
-            <li>predicción de saltos perfecta;</li>
-            <li>cachés perfectas, sin fallos;</li>
-            <li>emisión de instrucciones sin límite;</li>
-            <li>desambiguación de memoria perfecta (sabe siempre si dos accesos van a la misma dirección).</li>
-          </ul>
-          <p>Después se mide cuánto IPC se pierde al limitar, uno por uno, la cantidad de instrucciones emitidas por ciclo, la ventana de instrucciones (cuántas puede manejar a la vez), los registros de renombrado, el predictor, la caché y el análisis de alias de memoria. La configuración "realizable" que proponen:</p>
-          <div class="table-scroll">
-            <table class="cmp">
-              <thead><tr><th>Característica</th><th>Valor</th></tr></thead>
-              <tbody>
-                <tr><td>Instrucciones emitidas por ciclo</td><td>64, sin restricciones</td></tr>
-                <tr><td>Ventana de instrucciones</td><td>Infinita frente a 256, 128, 32 o 16</td></tr>
-                <tr><td>Registros de renombrado</td><td>64 enteros + 64 de punto flotante</td></tr>
-                <tr><td>Predicción de saltos</td><td>1K entradas de 2 bits</td></tr>
-                <tr><td>Caché</td><td>Perfecta</td></tr>
-                <tr><td>Alias de memoria</td><td>Desambiguación por hardware</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <h3>Conclusiones</h3>
-          <ul>
-            <li>Duplicar el ancho de emisión obliga a más accesos a la caché de datos, mejor predicción y resolución de saltos, renombrar más registros y buscar más instrucciones por ciclo: mucha más complejidad y consumo.</li>
-            <li>Una técnica es eficiente en energía solo si el rendimiento sube más que el consumo; la emisión múltiple, en general, no lo es.</li>
-            <li>Por eso el diseño se desplaza al paralelismo entre hilos (TLP): el ILP aprovecha el paralelismo implícito de un tramo de código o un bucle; el TLP, el de varios hilos que ya son paralelos, y puede salir más barato.</li>
-          </ul>
-          <p class="src">Fuente: apuntes, secciones 4.5 a 4.9 y 4.14 (p. 175–179, 184–185).</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Qué necesita el hardware para hacer SMT</summary>
-        <div class="body">
-          <p>SMT aprovecha que un superescalar fuera de orden tiene más unidades funcionales de las que un hilo llena. Como la planificación dinámica y el renombrado ya separan las instrucciones de sus nombres de registro, mezclar hilos cuesta relativamente poco:</p>
-          <ul>
-            <li><strong>Muchos registros físicos</strong>, para mapear los registros de arquitectura de todos los hilos.</li>
-            <li><strong>Renombrado:</strong> cada operando recibe un identificador único, así que las instrucciones de hilos distintos no se confunden. Por hilo solo hace falta una tabla de renombrado y un PC.</li>
-            <li><strong>Commit independiente por hilo</strong>, con un ROB por hilo: lógico (punteros de cabecera y cola por hilo, como listas enlazadas dentro de un mismo ROB) o físico (un bit en cada entrada que indica el hilo).</li>
-            <li>Puede hacer falta una <strong>TLB por hilo</strong> para que no choquen sus traducciones de memoria.</li>
-            <li>El sistema operativo ve el procesador como un multiprocesador simétrico (SMP) y le reparte hilos como si fueran varios procesadores.</li>
-          </ul>
-          <p>Límite del multithreading en general: sube el trabajo total por unidad de tiempo, pero un programa individual puede tardar más que si corriera solo.</p>
-          <p class="src">Fuente: apuntes, secciones 4.11, 4.12 y 4.13.3 (p. 180, 183–184).</p>
-        </div>
-      </details>
-      <p class="src">Fuente: apuntes, secciones 4.5 a 4.14.</p>
+    <!-- ============ 4 LANZAMIENTO MÚLTIPLE (guía aparte) ============ -->
+    <section class="block pipe" id="s-unidad4">
+      <h2><span class="num">4</span> Lanzamiento múltiple y multithreading</h2>
+      <p class="sub">La unidad 4 tiene ahora su propia guía, con el vocabulario explicado desde cero.</p>
+      <p>Seguí con <a href="lanzamiento.html">Lanzamiento múltiple y multithreading</a> para ver cómo se emiten varias instrucciones por ciclo. Podés comparar un escalar con un superescalar de dos vías, empaquetar el mismo bucle en VLIW y ver qué vías ocupan los distintos hilos.</p>
+      <div class="note info"><strong>Atajos:</strong> <a href="lanzamiento.html#s-conceptos">vocabulario</a> · <a href="lanzamiento.html#s-ss-simple">superescalar simple</a> · <a href="lanzamiento.html#s-vliw">VLIW</a> · <a href="lanzamiento.html#s-dinamico">superescalar dinámico</a> · <a href="lanzamiento.html#s-limites">límites del ILP</a> · <a href="lanzamiento.html#s-mt">multithreading</a></div>
     </section>
 
     <section class="block pipe" id="s-dlp">
@@ -2401,92 +2260,6 @@
     draw();
   })();
 })();
-
-/* ---------- 4.1–4.3 VLIW ---------- */
-(function () {
-  const $ = id => document.getElementById("vw-" + id);
-  if (!$("table")) return;
-  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  function sched(n) {
-    const cyc = []; const get = c => (cyc[c] = cyc[c] || { m: [], f: [], i: [] }); const ld = [], ad = [];
-    for (let k = 0; k < n; k++) { let c = 1; while (get(c).m.length >= 2) c++; get(c).m.push(`LD F${2 * k + 4},${-8 * k}(R1)`); ld[k] = c; }
-    for (let k = 0; k < n; k++) { let c = ld[k] + 2; while (get(c).f.length >= 2) c++; get(c).f.push(`ADDD F${2 * k + 4},F${2 * k + 4},F2`); ad[k] = c; }
-    let last = 0; for (let k = 0; k < n; k++) { let c = ad[k] + 3; while (get(c).m.length >= 2) c++; get(c).m.push(`SD F${2 * k + 4},${-8 * k}(R1)`); last = Math.max(last, c); }
-    last = Math.max(last, 3); get(last).i.push("BNEZ R1,Loop"); let sc = Math.max(1, last - 2); while (get(sc).i.length) sc++; get(sc).i.push(`SUBI R1,R1,#${8 * n}`);
-    for (let c = 1; c <= last; c++) get(c); return { cyc: cyc.slice(1, last + 1), last, ops: 3 * n + 2 };
-  }
-  const card = (t, v) => `<div class="statc"><div class="l">${t}</div><div class="n">${v}</div></div>`;
-  function draw() {
-    const n = +$("n").value; $("nv").textContent = n; const r = sched(n);
-    let h = "<tr><th>Ciclo</th><th>Mem 1</th><th>Mem 2</th><th>FP 1</th><th>FP 2</th><th>Entera / salto</th></tr>";
-    r.cyc.forEach((c, i) => { const td = v => v ? `<td class="st op">${v}</td>` : `<td class="nop">nop</td>`; h += `<tr><td class="ins">${i + 1}</td>${td(c.m[0])}${td(c.m[1])}${td(c.f[0])}${td(c.f[1])}${td(c.i[0])}</tr>`; });
-    $("table").innerHTML = h; const slots = 5 * r.last;
-    $("stats").innerHTML = card("Ciclos por vuelta", r.last) + card("Ciclos por elemento", (r.last / n).toFixed(2).replace(".", ",")) + card("Campos útiles", `${r.ops} de ${slots}`) + card("Densidad de código", Math.round(100 * r.ops / slots) + " %") + card("Registros FP", n + 1) + card("NOP en el código", slots - r.ops);
-    const svg = $("chart"); svg.innerHTML = ""; const W = 420, l = 36, top = 14, bt = 160, N = 10; const vals = Array.from({ length: N }, (_, k) => sched(k + 1).last / (k + 1)); const mx = Math.ceil(Math.max(...vals));
-    const x = k => l + (W - l - 14) * k / (N - 1), y = v => bt - (bt - top) * v / mx;
-    for (let v = 0; v <= mx; v++) { S("line", { x1: l, x2: W - 10, y1: y(v), y2: y(v), stroke: "var(--line)" }, svg); S("text", { x: l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v; }
-    S("polyline", { points: vals.map((v, k) => `${x(k)},${y(v)}`).join(" "), fill: "none", stroke: "var(--act)", "stroke-width": 3 }, svg);
-    vals.forEach((v, k) => { S("circle", { cx: x(k), cy: y(v), r: k === n - 1 ? 6 : 3.5, fill: k === n - 1 ? "var(--err)" : "var(--act)" }, svg); S("text", { x: x(k), y: bt + 16, "text-anchor": "middle" }, svg).textContent = k + 1; });
-    S("text", { x: (W + l) / 2, y: bt + 34, "text-anchor": "middle" }, svg).textContent = "factor de unrolling (ciclos por elemento)";
-  }
-  $("n").addEventListener("input", draw); draw();
-})();
-
-/* ---------- 4.5–4.14 multithreading ---------- */
-(function () {
-  const $ = id => document.getElementById("mt-" + id);
-  if (!$("svg")) return;
-  const S = (tag, attrs, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  let seed = 7;
-  function rng(sd) { let s = sd; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
-  function threads(sd) { const R = rng(sd); return [0, 1, 2].map(() => { const L = []; for (let i = 0; i < 30; i++) { const x = R(); if (x < 0.1) L.push({ s: 3 + Math.floor(R() * 3) }); else if (x < 0.25) L.push({ s: 1 }); else L.push({ g: 1 + Math.floor(R() * 2.6) }); } return L.map(e => e.g ? { g: Math.min(4, e.g) } : e); }); }
-  function sim(model, TH, C) {
-    const grid = []; const st = TH.map(() => ({ p: 0, ready: 0, left: 0 }));
-    const ready = (t, c) => { const s = st[t]; while (s.p < TH[t].length && TH[t][s.p].s && s.left === 0) { s.ready = Math.max(s.ready, c) + TH[t][s.p].s; s.p++; } return s.ready <= c && s.p < TH[t].length; };
-    const take = (t, c, max) => { const s = st[t]; if (!ready(t, c)) return 0; if (s.left === 0) s.left = TH[t][s.p].g; const n = Math.min(max, s.left); s.left -= n; if (s.left === 0) s.p++; return n; };
-    let cur = 0, rr = 0, switchPen = 0;
-    for (let c = 0; c < C; c++) {
-      const row = [];
-      if (model === "ss") { const n = take(0, c, 4); for (let k = 0; k < n; k++) row.push(0); }
-      else if (model === "fine") { for (let q = 0; q < 3; q++) { const t = (rr + q) % 3; if (ready(t, c)) { const n = take(t, c, 4); for (let k = 0; k < n; k++) row.push(t); rr = t + 1; break; } } }
-      else if (model === "coarse") {
-        if (switchPen > 0) { switchPen--; row.flush = true; }
-        else {
-          const s = st[cur]; ready(cur, c); const blockedLong = s.ready - c >= 2;
-          if (blockedLong) { const nx = [1, 2].map(d => (cur + d) % 3).find(t => { ready(t, c); return st[t].ready - c < 2; }); if (nx != null) { cur = nx; row.flush = true; } }
-          else { const n = take(cur, c, 4); for (let k = 0; k < n; k++) row.push(cur); }
-        }
-      }
-      else if (model === "smt") { let left = 4; for (let q = 0; q < 3 && left > 0; q++) { const t = (rr + q) % 3; const n = take(t, c, left); for (let k = 0; k < n; k++) row.push(t); left -= n; } rr = (rr + 1) % 3; }
-      else if (model === "mp") { const a = take(0, c, 2), b = take(1, c, 2); for (let k = 0; k < a; k++) row.push(0); while (row.length < 2) row.push(null); for (let k = 0; k < b; k++) row.push(1); }
-      grid.push(row);
-    }
-    return grid;
-  }
-  function draw() {
-    const TH = threads(seed), C = 14; const models = [["ss", "Superescalar (1 hilo)"], ["fine", "Grano fino"], ["coarse", "Grano grueso"], ["smt", "SMT"], ["mp", "Multiprocesador 2×2"]];
-    const svg = $("svg"); svg.innerHTML = ""; const cw = 34, ch = 22, gap = 40, l = 30, top = 44; const cols = ["var(--ok)", "var(--err)", "var(--warn)"];
-    const d = S("defs", {}, svg); const pat = S("pattern", { id: "mt-hatch", width: "6", height: "6", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
-    S("rect", { width: 6, height: 6, fill: "var(--bg-panel-2)" }, pat); S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--gray)", "stroke-width": 2 }, pat);
-    models.forEach(([m, name], mi) => {
-      const g = sim(m, TH, C); const x0 = l + mi * (4 * cw + gap); let used = 0;
-      for (let c = 0; c < C; c++) {
-        const row = g[c];
-        for (let k = 0; k < 4; k++) {
-          const v = row[k]; const fill = row.flush ? "url(#mt-hatch)" : (v == null ? "var(--bg-panel-2)" : cols[v]); if (v != null && !row.flush) used++;
-          S("rect", { x: x0 + k * cw + (m === "mp" && k >= 2 ? 6 : 0), y: top + c * ch, width: cw - 4, height: ch - 4, rx: 3, fill, stroke: v == null ? "var(--line)" : "none" }, svg);
-        }
-      }
-      S("text", { x: x0, y: 16, "font-weight": "700", "font-size": "13" }, svg).textContent = name;
-      S("text", { x: x0, y: 34, "font-size": "12", fill: "var(--muted)" }, svg).textContent = `ocupación ${Math.round(100 * used / (4 * C))} %`;
-    });
-    for (let c = 0; c < C; c++) S("text", { x: 0, y: top + c * ch + 13, "font-size": "10", fill: "var(--muted)" }, svg).textContent = "c" + (c + 1);
-    svg.setAttribute("viewBox", `0 0 ${l + 5 * (4 * cw + gap)} ${top + C * ch + 6}`);
-  }
-  $("shuffle").addEventListener("click", () => { seed = (seed * 7 + 3) % 997; draw(); }); draw();
-})();
-
-
 </script>
 </body>
 </html>

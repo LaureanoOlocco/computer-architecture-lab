@@ -81,7 +81,7 @@ revisarla en claro y oscuro.
 
 - `id="s-<slug>"`, slug corto en minúsculas y sin tildes (`s-nway`, `s-virtual`).
   Sub-anclas dentro de una sección: `h3 id="s-<slug>-<sub>"`.
-- `<h2><span class="num">N</span> Título</h2>`. `N` es:
+- `<h2><span class="num">N</span> Título</h2>`. El número hereda el tamaño del título, tanto en la guía como en el índice. `N` es:
   - el número del programa de la materia si existe (`5.3`, `5.12–5.14`);
   - si no, un ordinal simple (`1`, `2`, …);
   - `↳` para un simulador que cuelga de la sección anterior.

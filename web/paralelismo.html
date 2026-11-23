@@ -1304,8 +1304,18 @@
         </div>
         <div class="grid2 rb-grid">
           <div><h4 class="tbl-h">Registros y memoria</h4><div class="table-scroll"><table class="cmp tm" id="rb-reg"></table></div></div>
-          <div><h4 class="tbl-h">Buffer de reordenamiento (ROB)</h4><div class="table-scroll"><table class="cmp tm" id="rb-rob"></table></div></div>
+          <div>
+            <h4 class="tbl-h" id="rb-ins-title">Estado de las instrucciones</h4>
+            <div class="table-scroll">
+              <table class="cmp tm" aria-labelledby="rb-ins-title">
+                <thead><tr><th>Instrucción</th><th>Estación</th><th>ROB</th><th>Issue</th><th>Ejecución</th><th>Escritura</th><th>Commit</th></tr></thead>
+                <tbody id="rb-ins"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
+        <h4 class="tbl-h">Buffer de reordenamiento (ROB)</h4>
+        <div class="table-scroll"><table class="cmp tm" id="rb-rob"></table></div>
         <h4 class="tbl-h">Estaciones de reserva</h4>
         <div class="table-scroll"><table class="cmp tm" id="rb-rs"></table></div>
         <div class="tm-cdb" id="rb-cdb"></div>
@@ -2207,9 +2217,10 @@
     const rs = {}; Object.values(RB_RS).flat().forEach(n => rs[n] = { busy: false });
     const reg = {}; RB_REGS.forEach(r => reg[r] = { q: 0, v: `Regs[${r}]` });
     const rob = []; // { n, i, st, dest, val, ready, w, spec }
+    const timing = RBI.map(() => ({})); // Permanece visible después del commit o del descarte.
     let mem = "valor original";
     let next = 0, head = 1, nextN = 1, flushed = false;
-    const snaps = [{ rs: clone(rs), reg: clone(reg), rob: [], mem, ev: [], cdb: null, head, c: 0 }];
+    const snaps = [{ rs: clone(rs), reg: clone(reg), rob: [], timing: clone(timing), mem, ev: [], cdb: null, head, c: 0 }];
     const brOpen = () => rob.some(e => e.i === 3 && e.st !== "Commit");
     for (let c = 1; c <= 80; c++) {
       const ev = []; let cdb = null;
@@ -2217,9 +2228,11 @@
       const h = rob.find(e => e.n === head);
       if (h && h.ready && h.w < c) {
         const I = RBI[h.i];
+        timing[h.i].commit = c;
         if (I.t === "B") {
           if (miss) {
             const gone = rob.filter(e => e.n > h.n);
+            gone.forEach(e => { timing[e.i].discard = c; });
             ev.push({ k: "Commit", tags: ["Predicción fallida"], txt: `El BNE llega a la cabecera y resulta <b>mal predicho</b>. Se borra todo el ROB detrás de él (${gone.map(e => "ROB" + e.n).join(", ")}), se limpian las estaciones y se borran los tags de los registros que apuntaban a esas entradas. Ninguna de esas instrucciones había escrito registros ni memoria, así que el estado queda exactamente como si nunca se hubieran emitido. La búsqueda sigue en el destino del salto.` });
             rob.length = 0; Object.keys(rs).forEach(n => rs[n] = { busy: false });
             RB_REGS.forEach(r => { if (reg[r].q) reg[r].q = 0; });
@@ -2244,6 +2257,7 @@
       if (viaCdb.length) {
         const [n, r] = viaCdb[0], e = rob.find(x => x.n === r.n), v = RBI[r.i].t === "L" ? RBI[r.i].val : `v(ROB${r.n})`;
         e.val = v; e.ready = true; e.w = c; e.st = "Write";
+        timing[r.i].write = c;
         const got = [];
         Object.entries(rs).forEach(([on, o]) => { if (o.busy) {
           if (o.Qj === r.n) { o.Qj = 0; o.Vj = v; o.rdy = c; got.push(`${on} (Vj)`); }
@@ -2257,6 +2271,7 @@
       done.filter(([, r]) => RBI[r.i].t === "S" || RBI[r.i].t === "B").forEach(([n, r]) => {
         const e = rob.find(x => x.n === r.n), I = RBI[r.i];
         e.ready = true; e.w = c; e.st = "Write";
+        timing[r.i].write = c;
         if (I.t === "S") { e.val = r.Vj; e.dest = "M[0+R3]"; ev.push({ k: "Escritura", tags: [], txt: `El ST tiene la dirección (0+R3) y el valor (${r.Vj}): los deja en ROB${r.n}. La memoria todavía no cambia.` }); }
         else { e.val = miss ? "tomado (falló)" : "no tomado (acertó)"; ev.push({ k: "Escritura", tags: [], txt: `El BNE compara F2 y deja el resultado en ROB${r.n}: ${miss ? "el salto se toma, así que la predicción (no tomado) falló" : "el salto no se toma, como se predijo"}. Todavía no se actúa: se espera a que llegue a la cabecera.` }); }
         rs[n] = { busy: false };
@@ -2265,10 +2280,12 @@
       Object.entries(rs).forEach(([n, r]) => {
         if (r.busy && r.start == null && !r.Qj && !r.Qk && r.rdy < c) {
           r.start = c; r.comp = c + r.lat - 1;
+          timing[r.i].start = c;
           const e = rob.find(x => x.n === r.n); e.st = "Exec";
           const I = RBI[r.i];
           ev.push({ k: "Ejecución", tags: r.waited ? ["LDE resuelto"] : [], txt: `${I.op} (${n}, ROB${r.n}) empieza a ejecutar: ${r.lat} ciclo${r.lat > 1 ? "s" : ""}${r.lat > 1 ? ` (hasta el ${r.comp})` : ""}.` + (e.spec ? " Es especulativa: depende del BNE." : "") });
         }
+        if (r.busy && r.comp === c) timing[r.i].end = c;
       });
       /* 4. Issue: necesita estación libre y entrada libre en el ROB */
       if (next < RBI.length) {
@@ -2276,6 +2293,7 @@
         if (!free) ev.push({ k: "Issue detenido", tags: ["Estructural"], txt: `${I.txt} no se puede emitir: no hay estación libre.` });
         else {
           const n = nextN++, spec = brOpen();
+          timing[next] = { station: free, tag: `ROB${n}`, issue: c };
           const r = { busy: true, op: I.op, i: next, n, rdy: c, lat: I.t === "L" ? RB_LAT_L : I.lat };
           const parts = [`Se emite <b>${I.txt}</b> en ${free} y en la entrada <b>ROB${n}</b>.`];
           const tags = [];
@@ -2306,7 +2324,7 @@
         }
       }
       rob.forEach(e => { if (e.spec && !brOpen()) e.spec = false; });
-      snaps.push({ rs: clone(rs), reg: clone(reg), rob: clone(rob.filter(e => e.st !== "Commit")), mem, ev, cdb, head, c, flushed });
+      snaps.push({ rs: clone(rs), reg: clone(reg), rob: clone(rob.filter(e => e.st !== "Commit")), timing: clone(timing), mem, ev, cdb, head, c, flushed });
       if (flushed || (next >= RBI.length && rob.every(e => e.st === "Commit"))) break;
     }
     return snaps;
@@ -2330,6 +2348,14 @@
       $("prev").disabled = $("rst").disabled = cur === 0;
       $("next").disabled = $("jump").disabled = cur >= max;
       $("ok").setAttribute("aria-pressed", mode === "ok"); $("miss").setAttribute("aria-pressed", mode === "miss");
+      /* Tiempos por instrucción, en orden de programa. */
+      const exec = t => t.start ? `${t.start}–${t.end ?? "…"}` : "";
+      const retire = t => t.discard ? `Descartada (${t.discard})` : t.commit;
+      $("ins").innerHTML = RBI.map((I, i) => {
+        const t = s.timing[i], prev = p.timing[i];
+        const active = [t.issue, t.start, t.end, t.write, t.commit, t.discard].includes(cur);
+        return `<tr class="${active ? "now" : ""}"><td class="mono">${I.txt}</td>${cell(t.station, prev.station)}${cell(t.tag, prev.tag)}${cell(t.issue, prev.issue)}${cell(exec(t), exec(prev))}${cell(t.write, prev.write)}${cell(retire(t), retire(prev))}</tr>`;
+      }).join("");
       /* ROB */
       const prevRob = new Map(p.rob.map(e => [e.n, e]));
       const rows = s.rob.map((e, k) => {

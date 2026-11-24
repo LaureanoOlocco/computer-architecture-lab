@@ -307,9 +307,12 @@
   .lz svg .b-mem{ fill:var(--u-mem-soft); stroke:var(--u-mem); }
   .lz svg .b-acc{ fill:var(--bg-panel); stroke:var(--accent); stroke-width:1.5; }
   .lz svg .ln{ stroke:var(--muted); stroke-width:1.5; fill:none; }
-  .lz svg .ln-acc{ stroke:var(--accent); stroke-width:1.8; fill:none; }
   .lz svg .ah{ fill:var(--muted); }
-  .lz svg .ah-acc{ fill:var(--accent); }
+  .lz .issue-flow{ fill:none; stroke:var(--muted); stroke-width:2.2; stroke-linejoin:round; }
+  .lz .issue-flow.emit{ stroke:var(--act); }
+  .lz .issue-tip{ fill:var(--act); }
+  .lz > ul, .lz > ol{ max-width:72ch; padding-inline-start:24px; }
+  .lz > ul > li + li, .lz > ol > li + li{ margin-top:6px; }
   .lz svg .br{ stroke:var(--muted); stroke-width:1.2; fill:none; }
   .lz .cap{ font-size:13px; color:var(--muted); margin:8px 0 0; }
   .lz pre.code{ font:12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; padding:10px 14px; overflow-x:auto; margin:8px 0 12px; }
@@ -362,7 +365,7 @@
   </div>
   <p class="kicker">Arquitectura de Computadoras — Unidad 4: lanzamiento múltiple, límites del ILP y multithreading</p>
   <h1>Lanzamiento múltiple y multithreading</h1>
-  <p class="lede">Un procesador escalar, aun con pipeline, Tomasulo y especulación, termina como mucho una instrucción por ciclo. Esta guía arranca por el vocabulario (unidad funcional, emisión, vías, slots), sigue con las dos formas de emitir varias instrucciones por ciclo, superescalar y VLIW, y termina en hasta dónde llega el ILP y cómo el multithreading usa las vías que un solo hilo deja vacías. Los ejemplos de código están en RISC-V.</p>
+  <p class="lede">Un procesador escalar emite como máximo una instrucción por ciclo. ¿Qué hace falta para emitir dos? Compará cómo arman los paquetes un superescalar y un VLIW, y cómo el multithreading aprovecha las vías que un solo hilo deja vacías. Los ejemplos están en RISC-V.</p>
   <p class="lede">Procesador y paralelismo · Paso 3 de 3. Antes de empezar, repasá <a href="paralelismo.html">Paralelismo y ejecución avanzada</a>.</p>
 </header>
 
@@ -399,27 +402,45 @@
     <section class="block lz" id="s-conceptos">
       <h2><span class="num">0</span> Vocabulario: unidad funcional, emisión, vías y slots</h2>
       <p class="sub">Qué significan las palabras que usa toda la unidad, antes de usarlas.</p>
-      <p>Toda la unidad 4 gira alrededor de una pregunta: cuántas instrucciones pueden empezar a ejecutarse en un mismo ciclo y quién decide cuáles. Para responderla hacen falta unos pocos términos que los apuntes usan sin definir. El diagrama muestra un procesador de dos vías con todos ellos en su lugar.</p>
+      <p>Seguí dos instrucciones desde la caché hasta las unidades que las ejecutan. La clave del diagrama es distinguir cuántas instrucciones pueden salir por ciclo de cuántos destinos tienen para elegir.</p>
 
-      <div class="panel">
-        <svg class="dg" viewBox="0 0 760 320" role="img" aria-label="Procesador de dos vías: búsqueda, dos decodificadores, lógica de emisión, cuatro unidades funcionales y banco de registros">
+      <figure class="panel">
+        <div class="scroll" tabindex="0" role="region" aria-label="Diagrama del procesador de dos vías, desplazable en pantallas chicas">
+         <svg class="wide" viewBox="0 0 804 340" role="img" aria-label="La búsqueda trae hasta dos instrucciones de la caché, una por decodificador. La lógica de emisión recibe ambas vías y elige a qué unidades funcionales enviarlas. El banco de registros entrega operandos y recibe resultados.">
+          <defs>
+            <marker id="lz-punta-flujo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 Z"/></marker>
+            <marker id="lz-punta-emision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="issue-tip" d="M0 0 L10 5 L0 10 Z"/></marker>
+          </defs>
+          <g class="issue-flow" marker-end="url(#lz-punta-flujo)">
+            <path d="M120 160 H144"/>
+            <path d="M250 148 H260 V106 H274"/>
+            <path d="M250 172 H260 V214 H274"/>
+            <path d="M380 106 H404"/>
+            <path d="M380 214 H404"/>
+          </g>
+          <g class="issue-flow emit" marker-end="url(#lz-punta-emision)">
+            <path d="M528 106 H550 V60 H576"/>
+            <path d="M528 140 H550 V116 H576"/>
+            <path d="M528 172 H576"/>
+            <path d="M528 208 H550 V228 H576"/>
+          </g>
+          <g class="issue-flow">
+            <path d="M742 116 H772 M742 172 H772 M742 228 H772"/>
+            <path d="M742 60 H772 V286" marker-end="url(#lz-punta-flujo)"/>
+            <path d="M467 288 V238" stroke-dasharray="5 3" marker-end="url(#lz-punta-flujo)"/>
+          </g>
           <rect class="box" x="16" y="128" width="104" height="64" rx="8"/>
           <text class="t-md" x="68" y="156" text-anchor="middle">Caché de</text>
           <text class="t-md" x="68" y="174" text-anchor="middle">instrucciones</text>
-          <path class="ln" d="M120,160 H144"/><polygon class="ah" points="144,160 135.0,155.5 135.0,164.5"/>
           <rect class="box" x="146" y="128" width="104" height="64" rx="8"/>
           <text class="t-md t-b" x="198" y="156" text-anchor="middle">Búsqueda</text>
           <text class="t-sm" x="198" y="174" text-anchor="middle">2 instr. por ciclo</text>
-          <path class="ln" d="M250,148 C262,148 262,106 274,106"/><polygon class="ah" points="274,106 265.0,101.5 265.0,110.5"/>
-          <path class="ln" d="M250,172 C262,172 262,214 274,214"/><polygon class="ah" points="274,214 265.0,209.5 265.0,218.5"/>
           <rect class="box" x="276" y="84" width="104" height="44" rx="8"/>
           <text class="t-md" x="328" y="104" text-anchor="middle">Decodificador</text>
           <text class="t-sm" x="328" y="120" text-anchor="middle">vía 1</text>
           <rect class="box" x="276" y="192" width="104" height="44" rx="8"/>
           <text class="t-md" x="328" y="212" text-anchor="middle">Decodificador</text>
           <text class="t-sm" x="328" y="228" text-anchor="middle">vía 2</text>
-          <path class="ln" d="M380,106 H404"/><polygon class="ah" points="404,106 395.0,101.5 395.0,110.5"/>
-          <path class="ln" d="M380,214 H404"/><polygon class="ah" points="404,214 395.0,209.5 395.0,218.5"/>
           <rect class="b-acc" x="406" y="84" width="122" height="152" rx="8"/>
           <text class="t-md t-b" x="467" y="112" text-anchor="middle">Lógica de</text>
           <text class="t-md t-b" x="467" y="129" text-anchor="middle">emisión</text>
@@ -428,11 +449,6 @@
           <text class="t-sm" x="467" y="186" text-anchor="middle">que están en vuelo;</text>
           <text class="t-sm" x="467" y="201" text-anchor="middle">decide cuántas salen</text>
           <text class="t-sm" x="467" y="216" text-anchor="middle">(0, 1 o 2)</text>
-          <text class="t-sm t-b" x="554" y="34" text-anchor="middle">emitir</text>
-          <path class="ln-acc" d="M528,120 C548,120 548,60 576,60"/><polygon class="ah-acc" points="576,60 567.0,55.5 567.0,64.5"/>
-          <path class="ln-acc" d="M528,140 C550,140 550,116 576,116"/><polygon class="ah-acc" points="576,116 567.0,111.5 567.0,120.5"/>
-          <path class="ln-acc" d="M528,180 C550,180 550,172 576,172"/><polygon class="ah-acc" points="576,172 567.0,167.5 567.0,176.5"/>
-          <path class="ln-acc" d="M528,200 C548,200 548,228 576,228"/><polygon class="ah-acc" points="576,228 567.0,223.5 567.0,232.5"/>
           <text class="t-sm t-b" x="660" y="28" text-anchor="middle">unidades funcionales (UF)</text>
           <rect class="b-int" x="578" y="40" width="164" height="40" rx="8"/>
           <text class="t-md" x="660" y="65" text-anchor="middle">ALU entera</text>
@@ -442,20 +458,24 @@
           <text class="t-md" x="660" y="177" text-anchor="middle">Sumador FP</text>
           <rect class="b-fp" x="578" y="208" width="164" height="40" rx="8"/>
           <text class="t-md" x="660" y="233" text-anchor="middle">Multiplicador FP</text>
-          <path class="ln" d="M660,248 V268"/><polygon class="ah" points="660,268 664.5,259.0 655.5,259.0"/>
-          <rect class="box" x="146" y="270" width="596" height="38" rx="8"/>
-          <text class="t-md" x="444" y="294" text-anchor="middle">Banco de registros: puertos para leer 4 operandos y escribir 2 resultados por ciclo</text>
-          <path class="ln" stroke-dasharray="4 3" d="M440,270 V238"/><polygon class="ah" points="440,238 435.5,247.0 444.5,247.0"/>
-        </svg>
-        <p class="cap">Dos vías: hasta dos instrucciones pueden pasar por ciclo de la decodificación a una unidad funcional. Las flechas de color son la emisión.</p>
-      </div>
+          <text class="t-sm" x="458" y="267" text-anchor="end">lectura de operandos</text>
+          <text class="t-sm" x="762" y="267" text-anchor="end">escritura de resultados</text>
+          <rect class="box" x="146" y="288" width="642" height="38" rx="8"/>
+          <text class="t-md" x="467" y="312" text-anchor="middle">Banco de registros: puertos para leer 4 operandos y escribir 2 resultados por ciclo</text>
+         </svg>
+        </div>
+        <figcaption class="cap">Las cuatro flechas que salen de la lógica de emisión indican destinos posibles. Como hay dos vías, a lo sumo se emiten dos instrucciones por ciclo; si la segunda depende de la primera, no salen juntas.</figcaption>
+      </figure>
 
       <details class="card" open>
         <summary>Unidad funcional (UF)</summary>
         <div class="body">
-          <p>Una <strong>unidad funcional</strong> es el bloque de hardware que hace la operación de una instrucción: la ALU entera (sumas, restas, lógicas, comparaciones), la unidad de acceso a memoria (calcula la dirección y lee o escribe la caché de datos en un load o un store), el sumador de punto flotante, el multiplicador, el divisor. Es la etapa EX del pipeline vista por dentro: el pipeline básico de cinco etapas tiene una sola ALU; un procesador con lanzamiento múltiple tiene varias UF, de distintos tipos.</p>
-          <p>Cada UF tiene una <strong>latencia</strong>, la cantidad de ciclos que tarda en dar el resultado, y puede estar <strong>segmentada</strong> o no. Una UF segmentada acepta una operación nueva por ciclo aunque cada operación tarde varios ciclos (un sumador FP de 3 ciclos puede tener tres sumas en vuelo); una no segmentada queda ocupada hasta terminar, como suele pasar con el divisor y la raíz cuadrada. Si dos instrucciones necesitan la misma UF en el mismo ciclo y hay una sola, es un <a href="pipeline.html#s-riesgos">riesgo estructural</a>.</p>
-          <p>Las UF son lo primero que se replica para emitir más de una instrucción por ciclo: con una sola ALU, dos sumas enteras no pueden ejecutarse juntas, por más ancho que sea el resto del procesador.</p>
+          <p>Una <strong>unidad funcional</strong> es el bloque que ejecuta una operación. En el diagrama, la ALU hace operaciones enteras y comparaciones; la unidad de memoria calcula la dirección de un load o store y accede a la caché de datos; el sumador y el multiplicador trabajan en punto flotante (FP).</p>
+          <ul>
+            <li><strong>Latencia: ¿cuándo está el resultado?</strong> Un sumador FP de tres ciclos entrega cada resultado tres ciclos después de aceptar sus operandos.</li>
+            <li><strong>Segmentación: ¿cuándo puede entrar otra operación?</strong> Si ese sumador acepta una suma por ciclo, puede tener tres sumas en vuelo. Una UF no segmentada queda ocupada hasta terminar, como suele pasar con el divisor o la unidad de raíz cuadrada.</li>
+            <li><strong>Cantidad de unidades: ¿cuántas operaciones pueden empezar juntas?</strong> Con dos vías pero una sola ALU, dos sumas enteras no pueden empezar en el mismo ciclo. Compiten por la ALU: es un <a href="pipeline.html#s-riesgos">riesgo estructural</a>.</li>
+          </ul>
         </div>
       </details>
       <details class="card" open>
@@ -505,7 +525,12 @@
       <h2><span class="num">4.1</span> Por qué emitir más de una instrucción por ciclo</h2>
       <p class="sub">Qué techo tiene un procesador escalar y qué alternativas hay para superarlo.</p>
       <p>El rendimiento depende de tres factores: la frecuencia de reloj, la cantidad de instrucciones y el <a href="rendimiento.html#s-cpi">CPI</a>. La frecuencia está frenada por el <a href="rendimiento.html#s-potencia">consumo y la disipación</a>, y la cantidad de instrucciones la fija el software. Queda el CPI. Las técnicas de las unidades 2 y 3 (cortocircuito, predicción de saltos, unrolling, Tomasulo, especulación) lo acercan a 1, pero no lo pueden bajar de 1, porque todas emiten de a una instrucción por ciclo.</p>
-      <p>Para bajar de 1 hay que emitir varias instrucciones independientes en el mismo ciclo. Según los apuntes, los recursos para lograrlo son tres: <strong>área de silicio</strong> (para replicar unidades funcionales), técnicas para resolver las <strong>dependencias de datos</strong> (planificación) y técnicas para resolver las <strong>dependencias de control</strong> (especulación).</p>
+      <p>Para bajar el CPI de 1 hay que emitir varias instrucciones independientes en un mismo ciclo. Los apuntes distinguen tres recursos para lograrlo:</p>
+      <ul>
+        <li><strong>Área de silicio</strong> para replicar las unidades que se necesitan al mismo tiempo.</li>
+        <li><strong>Planificación</strong> para elegir instrucciones que puedan avanzar sin esperar el resultado de otra.</li>
+        <li><strong>Especulación</strong> para aprovechar instrucciones posteriores a un salto mientras todavía no se conoce su destino.</li>
+      </ul>
       <p>Hay dos grandes formas de hacerlo, y se diferencian en quién arma el paquete de emisión:</p>
       <div class="table-scroll">
         <table class="cmp">
@@ -789,8 +814,13 @@
     <section class="block lz" id="s-dinamico">
       <h2><span class="num">4.3.5–4.4</span> Superescalar dinámico con especulación</h2>
       <p class="sub">Qué pasa cuando al superescalar se le suman Tomasulo y el ROB, y por qué es la forma de los procesadores de propósito general.</p>
-      <p>El superescalar estático depende de que el compilador haya ordenado bien el código: si la primera instrucción del paquete tiene que esperar, se traba todo lo que viene detrás. El superescalar con <strong>planificación dinámica</strong> es el superescalar más el <a href="paralelismo.html#s-tomasulo">algoritmo de Tomasulo</a> modificado para terminar en orden: las instrucciones entran en orden a las estaciones de reserva, se ejecutan fuera de orden a medida que tienen sus operandos y hacen commit en orden en el <a href="paralelismo.html#s-rob">ROB</a>.</p>
-      <p>Con una <strong>predicción de saltos agresiva</strong> suma especulación: ejecuta instrucciones de después de un salto que todavía no se resolvió. Si la predicción falla, el ROB las descarta sin que hayan escrito nada (el "undo" por hardware de los apuntes), y las excepciones quedan precisas por la misma razón. Una instrucción deja de ser especulativa cuando se resuelve el salto del que depende.</p>
+      <p>En el superescalar estático, si la primera instrucción del paquete espera un dato, también espera la segunda. Con <a href="paralelismo.html#s-tomasulo">Tomasulo</a> y un <a href="paralelismo.html#s-rob">buffer de reordenamiento (ROB)</a>, cada etapa sigue una regla distinta:</p>
+      <ol>
+        <li><strong>Emisión en orden.</strong> Las instrucciones entran a las estaciones de reserva en el orden del programa.</li>
+        <li><strong>Ejecución fuera de orden.</strong> Una instrucción con operandos y unidad disponibles puede adelantarse a otra que sigue esperando.</li>
+        <li><strong>Commit en orden.</strong> Solo la instrucción más antigua del ROB puede confirmar su resultado. Si hay una excepción, ninguna instrucción posterior habrá cambiado todavía el estado visible del programa.</li>
+      </ol>
+      <p>La <strong>predicción de saltos</strong> permite ejecutar instrucciones del camino predicho antes de resolver el salto. Si se acertó, dejan de depender de esa predicción; si no, se descartan antes de que cambien los registros o la memoria visibles para el programa.</p>
       <div class="panel">
         <svg class="dg" viewBox="0 0 760 180" role="img" aria-label="Recorrido de una instrucción: búsqueda con predicción, decodificación y renombrado, estaciones de reserva, unidades funcionales, ROB y commit; en orden, fuera de orden y en orden">
           <text class="t-sm t-b" x="134" y="22" text-anchor="middle">en orden</text>
@@ -874,7 +904,10 @@
       addi   x13,x13,-1    # cuenta un elemento menos
       addi   x12,x12,8     # avanza el puntero de x
       bnez   x13,loop      # sigue si quedan</pre>
-      <p>En orden, una iteración tarda 11 ciclos: cada instrucción espera a que salga la anterior, aunque no dependa de ella. Fuera de orden, las instrucciones enteras que manejan punteros y el contador (las 6, 10, 12, 13 y 14 del apunte) no dependen de las operaciones FP, así que se adelantan y usan la UF entera mientras las multiplicaciones y sumas esperan sus operandos.</p>
+      <ul>
+        <li><strong>En orden:</strong> una iteración tarda 11 ciclos. Si una instrucción se traba, ninguna de las siguientes puede adelantarse, aunque sea independiente.</li>
+        <li><strong>Fuera de orden:</strong> las instrucciones de control del bucle (6, 10, 12, 13 y 14 del apunte) no dependen de las operaciones FP. Pueden usar la UF entera mientras las multiplicaciones y sumas esperan sus operandos.</li>
+      </ul>
       <div class="note">En el apunte el último <code>ADDI</code> está en el delay slot del <code>BNE</code>; en RISC-V va antes del salto. El orden de los dos últimos cambia, pero lo que se adelanta es lo mismo.</div>
       <p class="src">Fuente: apuntes, secciones 4.3.5 a 4.4 (p. 170–175).</p>
     </section>
@@ -977,7 +1010,12 @@
     <section class="block lz" id="s-mt">
       <h2><span class="num">4.11–4.13</span> Multithreading: grano fino, grano grueso y SMT</h2>
       <p class="sub">Cómo varios hilos comparten las unidades funcionales de un único procesador y qué desperdicio ataca cada variante.</p>
-      <p>En el <strong>multithreading</strong>, varios hilos comparten las unidades funcionales de un único procesador, de forma solapada. El procesador guarda por separado el estado de cada hilo: una copia del banco de registros y una del PC por hilo, entre otras estructuras; las UF, las cachés y el resto del pipeline se comparten. El cambio de hilo lo hace el hardware y tiene que ser rápido (no es el cambio de contexto del sistema operativo). Así sube el trabajo hecho por unidad de tiempo, y si los hilos son de la misma tarea, baja su tiempo total.</p>
+      <p>El <strong>multithreading</strong> permite que otro hilo use los recursos que uno deja libres. Así puede aumentar el trabajo total por ciclo, aunque un hilo individual no termine antes.</p>
+      <ul>
+        <li><strong>Estado propio:</strong> cada hilo conserva su contador de programa (PC) y sus registros.</li>
+        <li><strong>Recursos compartidos:</strong> los hilos usan las mismas unidades funcionales, cachés y etapas del pipeline.</li>
+        <li><strong>Selección por hardware:</strong> el procesador decide de qué hilo emitir, sin pedirle un cambio de contexto al sistema operativo. Los tres modelos difieren en cuándo toma esa decisión.</li>
+      </ul>
       <div class="table-scroll">
         <table class="cmp">
           <thead><tr><th>Modelo</th><th>Cuándo cambia de hilo</th><th>A favor</th><th>En contra</th></tr></thead>

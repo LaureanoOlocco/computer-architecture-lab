@@ -126,16 +126,17 @@ Una página nueva no existe hasta que:
 
 1. está en `rollupOptions.input` de `web/vite.config.ts` (si no, Vite no la copia a
    `dist/` y no se despliega — falla silenciosa);
-2. tiene tarjeta en `web/index.html`: `article.card.<clave>#p-<clave>` con `span.tag`,
-   `h2 > a`, `p.desc`, `h3 Contenido`, `ul.toc` con **un link por cada sección de
-   nivel superior** (`<a href="pagina.html#s-x"><span class="n">N</span>Título</a>`) y
-   `a.open`. Color propio: par `--c-<clave>`/`--c-<clave>-soft` en ambos temas y la
-   regla `.card.<clave>{ --c:…; --c-soft:… }` + `.dot.<clave>` si entra en el recorrido;
-3. si es parte del recorrido del procesador, suma un `.stop` en `nav.path`;
-4. el README (tabla de páginas + árbol de `web/`) y el `CLAUDE.md` del repo la mencionan.
+2. tiene una tarjeta `article.card.<clave>#p-<clave>` en `web/index.html`, en orden de
+   unidad o dentro de «Práctica y examen». El enlace principal `a.open` apunta directo a
+   la página y contiene `span.tag`, `h3` (referido por `aria-labelledby`) y `p.desc`.
+   Debajo del enlace principal va una lista siempre visible `ul.toc`
+   con **un link por cada sección de nivel superior**
+   (`<a href="pagina.html#s-x"><span class="n">N</span>Título</a>`).
+   La clase de la tarjeta asigna `--c` al token `--c-<clave>`, definido en ambos temas;
+3. el README (tabla de páginas + árbol de `web/`) y el `CLAUDE.md` del repo la mencionan.
 
 Una sección nueva dentro de una guía existente: nav lateral + link en la tarjeta del
-home (`span.new` "nuevo" opcional, sacarlo en la siguiente modificación).
+home.
 
 ## 8. Chrome del simulador de Tomasulo
 

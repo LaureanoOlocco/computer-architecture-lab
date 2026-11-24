@@ -33,27 +33,16 @@
     --accent: #1a62d6;
     --accent-ink: #ffffff;
     --focus: #0a4bce;
-    --shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06);
     --shadow-sm: 0 1px 2px rgba(16,24,40,0.05);
     /* Color propio de cada página del sitio (para las tarjetas del índice) */
     --c-tomasulo: #6d4fd1;
-    --c-tomasulo-soft: #ede9fb;
     --c-pred: #a84d08;
-    --c-pred-soft: #fdf2e3;
     --c-mem: #0f766e;
-    --c-mem-soft: #e6f4f2;
     --c-coh: #be185d;
-    --c-coh-soft: #fce7f3;
     --c-ilp: #6d28d9;
-    --c-ilp-soft: #f1ebfd;
     --c-pipe: #1d4ed8;
-    --c-pipe-soft: #e8eefc;
     --c-col: #137a3a;
-    --c-col-soft: #e7f6ec;
     --c-rend: #475569;
-    --c-rend-soft: #eef1f5;
-    --warn: #a84d08;
-    --warn-soft: #fdf2e3;
   }
   html[data-theme='dark']{
     /* ---- Tema oscuro (navy), tokens compartidos con predictores.html / cache.html ---- */
@@ -67,26 +56,15 @@
     --accent: #4d9fff;
     --accent-ink: #06121f;
     --focus: #7bb8ff;
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35);
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
     --c-tomasulo: #9b8cf2;
-    --c-tomasulo-soft: #241c3a;
     --c-pred: #e2a640;
-    --c-pred-soft: #3a2c17;
     --c-mem: #4fc9b8;
-    --c-mem-soft: #163431;
     --c-coh: #f472b6;
-    --c-coh-soft: #3b1a2c;
     --c-ilp: #b79cf5;
-    --c-ilp-soft: #261c3d;
     --c-pipe: #7ba6f2;
-    --c-pipe-soft: #17243d;
     --c-col: #4ade80;
-    --c-col-soft: #14301f;
     --c-rend: #a9b8cc;
-    --c-rend-soft: #1e2736;
-    --warn: #e2a640;
-    --warn-soft: #3a2c17;
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
@@ -132,94 +110,42 @@
   html[data-theme='dark'] .theme-toggle .theme-label-light{ display:none; }
   html[data-theme='dark'] .theme-toggle .theme-label-dark{ display:inline; }
 
-  /* ---------- Recorrido: dónde cae cada página en el procesador ---------- */
-  .path{
-    display:flex; align-items:stretch; gap:10px; flex-wrap:wrap; margin:28px 0 8px;
-  }
-  .path .stop{
-    flex:1 1 0; min-width:0; display:flex; gap:10px; align-items:center;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
-    box-shadow:var(--shadow-sm); text-decoration:none; color:var(--text);
-  }
-  .path .stop:hover{ border-color:var(--muted); }
-  .path .stop .dot{
-    flex:0 0 auto; width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center;
-    font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700; font-size:13px;
-  }
-  .path .stop b{ display:block; font-size:.95rem; }
-  .path .stop .txt span{ display:block; color:var(--muted); font-size:.82rem; }
-  .path .arrow{ align-self:center; color:var(--muted); font-size:18px; }
-
-  /* ---------- Tarjetas por página ---------- */
-  main{ padding:18px 0 60px; }
-  .cards{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin-top:18px; align-items:start; }
-  /* Las guías van en dos columnas que se leen de arriba abajo, en el orden del recorrido, sin huecos entre tarjetas de distinto alto */
-  .cards.cards-cols{ display:block; columns:2; column-gap:18px; }
-  .cards.cards-cols .card{ break-inside:avoid; margin:0 0 18px; }
+  main{ padding:0 0 48px; }
+  main h2{ margin:28px 0 12px; font-size:1.35rem; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:16px; align-items:start; }
   .card{
-    --c: var(--accent); --c-soft: var(--panel-2);
-    display:flex; flex-direction:column;
-    background:var(--panel); border:1px solid var(--line);
-    border-radius:14px; padding:22px 22px 20px; box-shadow:var(--shadow);
+    min-width:0; overflow-wrap:anywhere; background:var(--panel);
+    border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-sm);
   }
-  .card.tomasulo{ --c: var(--c-tomasulo); --c-soft: var(--c-tomasulo-soft); }
-  .card.pred{ --c: var(--c-pred); --c-soft: var(--c-pred-soft); }
-  .card.mem{ --c: var(--c-mem); --c-soft: var(--c-mem-soft); }
-  .card.coh{ --c: var(--c-coh); --c-soft: var(--c-coh-soft); }
-  .card.ilp{ --c: var(--c-ilp); --c-soft: var(--c-ilp-soft); }
-  .card.pipe{ --c: var(--c-pipe); --c-soft: var(--c-pipe-soft); }
-  .card.col{ --c: var(--c-col); --c-soft: var(--c-col-soft); }
-  .card.rend{ --c: var(--c-rend); --c-soft: var(--c-rend-soft); }
-  .card.wide{ grid-column:1 / -1; }
-  .card.wide ul.toc{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:2px 24px; }
-  .dot.tomasulo{ background:var(--c-tomasulo-soft); color:var(--c-tomasulo); }
-  .dot.pred{ background:var(--c-pred-soft); color:var(--c-pred); }
-  .dot.mem{ background:var(--c-mem-soft); color:var(--c-mem); }
-  .dot.coh{ background:var(--c-coh-soft); color:var(--c-coh); }
-  .dot.ilp{ background:var(--c-ilp-soft); color:var(--c-ilp); }
-  .dot.pipe{ background:var(--c-pipe-soft); color:var(--c-pipe); }
-  .dot.rend{ background:var(--c-rend-soft); color:var(--c-rend); }
-
-  .card .tag{
-    align-self:flex-start; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
-    color:var(--c); background:var(--c-soft); border-radius:999px; padding:3px 10px;
-  }
-  .card h2{ font-size:1.3rem; margin:12px 0 6px; letter-spacing:-.01em; }
-  .card h2 a{ color:var(--text); text-decoration:none; }
-  .card h2 a:hover{ color:var(--accent); }
-  .card p.desc{ color:var(--muted); font-size:.93rem; margin:0 0 16px; }
-  .card h3{ font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:6px 0 8px; }
-  .card ul.toc{ list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:2px; }
-  .card ul.toc a{
-    display:flex; gap:10px; align-items:baseline; padding:5px 8px; margin:0 -8px; border-radius:6px;
-    color:var(--text); text-decoration:none; font-size:.9rem;
-  }
-  .card ul.toc a:hover{ background:var(--panel-2); }
-  .card ul.toc .n{ flex:0 0 auto; min-width:66px; color:var(--c); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:600; }
-  .card ul.toc .new{ margin-left:auto; font-size:10.5px; font-weight:700; color:var(--c); border:1px solid var(--c); border-radius:999px; padding:0 7px; }
-  .card ul.feats{ margin:0 0 18px; padding-left:18px; font-size:.9rem; }
-  .card ul.feats li{ margin-bottom:5px; }
+  .tomasulo{ --c:var(--c-tomasulo); } .pred{ --c:var(--c-pred); }
+  .mem{ --c:var(--c-mem); } .coh{ --c:var(--c-coh); }
+  .ilp{ --c:var(--c-ilp); } .pipe{ --c:var(--c-pipe); }
+  .col{ --c:var(--c-col); } .rend{ --c:var(--c-rend); }
   .card .open{
-    margin-top:auto; align-self:flex-start;
-    display:inline-block; padding:9px 16px; border-radius:8px;
-    background:var(--accent); color:var(--accent-ink); font-weight:600; font-size:.9rem; text-decoration:none;
+    display:block; position:relative; padding:16px 50px 16px 20px;
+    border-radius:inherit; color:var(--text); text-decoration:none;
   }
-  .card .open:hover{ filter:brightness(1.08); }
+  .card .open::after{
+    content:""; position:absolute; right:22px; top:50%; width:9px; height:9px;
+    border-top:2px solid var(--accent); border-right:2px solid var(--accent); transform:translateY(-50%) rotate(45deg);
+  }
+  .card .open:hover, .card .toc a:hover{ background:var(--panel-2); }
+  .card .tag{ color:var(--c); font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .card h3{ margin:4px 0; font-size:1.2rem; line-height:1.3; }
+  .card .desc{ margin:0; color:var(--muted); font-size:.92rem; }
+  .card .toc{ list-style:none; border-top:1px solid var(--line); padding:8px 12px 12px; margin:0; }
+  .card .toc a{
+    display:grid; grid-template-columns:min(12ch,35%) minmax(0,1fr); gap:10px;
+    padding:6px 8px; border-radius:6px; color:var(--text); text-decoration:none; font-size:.9rem;
+  }
+  .card .n{ color:var(--c); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  .disclaimer{ max-width:68ch; margin:16px 0 0; padding:10px 14px; border:1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius:10px; background:var(--warn-soft); color:var(--text); font-size:.9rem; }
-  .disclaimer b{ color:var(--warn); }
   footer.pagefoot{ color:var(--muted); font-size:.85rem; padding:10px 0 40px; border-top:1px solid var(--line); }
   footer.pagefoot p{ margin:16px 0 0; max-width:80ch; }
 
-  @media (min-width:761px){ .path .stop{ flex-direction:column; align-items:flex-start; gap:8px; } }
-  @media (max-width:980px){ .path .arrow{ display:none; } }
-  @media (max-width:760px){ .path .stop{ flex:1 1 200px; } }
   @media (max-width:680px){
     .wrap{ padding:0 16px; }
-    .cards{ grid-template-columns:1fr; }
-    .cards.cards-cols{ columns:1; }
     .site-top{ flex-direction:column-reverse; }
-    .path .arrow{ display:none; }
   }
 </style>
 </head>
@@ -246,56 +172,18 @@
         <span class="theme-label-dark">Modo claro</span>
       </button>
     </div>
-    <p class="lede">Siete piezas para ver por dentro un procesador moderno: cómo se mide su rendimiento y por qué la potencia limita la frecuencia, y cómo evita quedarse esperando: segmenta la ejecución en etapas, ejecuta fuera de orden, adivina hacia dónde van los saltos, emite varias instrucciones por ciclo, esconde la lentitud de la memoria detrás de la caché y, cuando hay varios procesadores, mantiene coherentes sus copias. Cada una se puede tocar: simuladores paso a paso, no solo texto. Si estás preparando el examen, empezá por la guía del <a href="coloquio.html">coloquio</a>.</p>
-    <p class="disclaimer" role="note"><b>Aviso:</b> el contenido no está validado de punta a punta y puede tener errores. Usalo como apoyo para estudiar y contrastalo con los apuntes y la bibliografía de la cátedra.</p>
-
-    <nav class="path" aria-label="Recorrido sugerido">
-      <a class="stop" href="#p-rend"><span class="dot rend">1</span><span class="txt"><b>Rendimiento y consumo</b><span>CPI, Amdahl y potencia</span></span></a>
-      <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-pipe"><span class="dot pipe">2</span><span class="txt"><b>Segmentación y riesgos</b><span>Pipeline y predicción de saltos</span></span></a>
-      <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-paralelismo"><span class="dot pred">3</span><span class="txt"><b>Paralelismo y ejecución avanzada</b><span>Planificación, Tomasulo y ROB</span></span></a>
-      <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-tomasulo"><span class="dot tomasulo">4</span><span class="txt"><b>Simulador de Tomasulo</b><span>Probá tu propio programa</span></span></a>
-      <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-ilp"><span class="dot ilp">5</span><span class="txt"><b>Lanzamiento múltiple</b><span>Superescalar, VLIW y multithreading</span></span></a>
-      <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-mem"><span class="dot mem">6</span><span class="txt"><b>Jerarquía de memoria</b><span>Caché y memoria virtual</span></span></a>
-      <span class="arrow" aria-hidden="true">→</span>
-      <a class="stop" href="#p-coh"><span class="dot coh">7</span><span class="txt"><b>Coherencia de caché</b><span>Varios procesadores, un dato</span></span></a>
-    </nav>
-    <p id="p-pred">Acceso directo: <a href="pipeline.html#s-pred-problema">Predicción de saltos, dentro de Segmentación y riesgos →</a></p>
+    <p class="lede">Elegí una guía para empezar o entrá directo a un tema desde su número de sección.</p>
   </header>
 
   <main id="main">
+    <h2>Guías por unidad</h2>
     <div class="cards">
-
-      <article class="card col wide" id="p-col">
-        <span class="tag">Examen</span>
-        <h2><a href="coloquio.html">Coloquio</a></h2>
-        <p class="desc">Cómo se toma el coloquio (papel y lápiz, tres temas, tiempo para preparar y presentar) y una lista de posibles temas recopilada (no oficial), marcando los que más salen, cada uno con un resumen y el enlace a la sección donde se desarrolla.</p>
-        <h3>Contenido</h3>
-        <ul class="toc">
-          <li><a href="coloquio.html#s-modalidad"><span class="n">1</span>Modalidad</a></li>
-          <li><a href="coloquio.html#s-temas"><span class="n">2</span>Temas del coloquio</a></li>
-          <li><a href="coloquio.html#s-multiproc"><span class="n">3</span>Coherencia de caché</a></li>
-          <li><a href="coloquio.html#s-segmentado"><span class="n">4</span>Procesador segmentado</a></li>
-          <li><a href="coloquio.html#s-planificacion"><span class="n">5</span>Planificación de instrucciones</a></li>
-          <li><a href="coloquio.html#s-paralelismo"><span class="n">6</span>Lanzamiento múltiple y multithreading</a></li>
-          <li><a href="coloquio.html#s-memoria"><span class="n">7</span>Caché y consistencia</a></li>
-          <li><a href="coloquio.html#s-rendimiento"><span class="n">8</span>Rendimiento y consumo</a></li>
-        </ul>
-        <a class="open" href="coloquio.html">Abrir la guía →</a>
-      </article>
-    </div>
-
-    <div class="cards cards-cols">
-
       <article class="card rend" id="p-rend">
-        <span class="tag">Guía interactiva</span>
-        <h2><a href="rendimiento.html">Rendimiento y consumo</a></h2>
-        <p class="desc">Unidad 1: tiempo de CPU y CPI, MIPS, benchmarks, ley de Amdahl, potencia y energía, y costo del chip, con calculadoras interactivas.</p>
-        <h3>Contenido</h3>
+        <a class="open" href="rendimiento.html" aria-labelledby="titulo-rend">
+          <span class="tag">Unidad 1</span>
+          <h3 id="titulo-rend">Rendimiento y consumo</h3>
+          <p class="desc">Calculá tiempo de CPU, CPI y mejoras de rendimiento con la ley de Amdahl.</p>
+        </a>
         <ul class="toc">
           <li><a href="rendimiento.html#s-arquitectura"><span class="n">1.1–1.3</span>Arquitectura, microarquitectura y niveles</a></li>
           <li><a href="rendimiento.html#s-moore"><span class="n">1.4–1.6</span>Escalado tecnológico y ley de Moore</a></li>
@@ -310,20 +198,20 @@
           <li><a href="rendimiento.html#s-heterogeneos"><span class="n">1.8.7–1.8.8</span>Multicore heterogéneo y Pollack</a></li>
           <li><a href="rendimiento.html#s-costo"><span class="n">1.8.9</span>Costo del circuito integrado</a></li>
         </ul>
-        <a class="open" href="rendimiento.html">Abrir la guía →</a>
       </article>
 
       <article class="card pipe" id="p-pipe">
-        <span class="tag">Procesador y paralelismo · 1 de 3</span>
-        <h2><a href="pipeline.html">Segmentación y riesgos</a></h2>
-        <p class="desc">Pipeline, rendimiento, riesgos estructurales y de datos, saltos y predictores estáticos, locales, globales e híbridos, más excepciones precisas. Todo en un mismo recorrido.</p>
-        <h3>Contenido</h3>
+        <a class="open" href="pipeline.html" aria-labelledby="titulo-pipe">
+          <span class="tag">Unidad 2</span>
+          <h3 id="titulo-pipe">Segmentación y riesgos</h3>
+          <p class="desc">Seguí las etapas del pipeline y probá cómo la predicción de saltos evita esperas.</p>
+        </a>
         <ul class="toc">
           <li><a href="pipeline.html#s-ciclos"><span class="n">2.1</span>Monociclo y multiciclo</a></li>
           <li><a href="pipeline.html#s-ciclos-calc"><span class="n">↳</span>Calculadora de tiempo total</a></li>
           <li><a href="pipeline.html#s-pipeline"><span class="n">2.2–2.3</span>Pipeline segmentado</a></li>
           <li><a href="pipeline.html#s-riesgos"><span class="n">2.4</span>Riesgos en la segmentación</a></li>
-          <li><a href="pipeline.html#s-pred-problema"><span class="n">3.7</span>Predicción: planteo y cuadro comparativo</a></li>
+          <li id="p-pred"><a href="pipeline.html#s-pred-problema"><span class="n">3.7</span>Predicción de saltos: planteo y cuadro comparativo</a></li>
           <li><a href="pipeline.html#s-pred-estatica"><span class="n">3.8.2</span>Predicción estática: reglas fijas</a></li>
           <li><a href="pipeline.html#s-pred-contador"><span class="n">3.8.4</span>Dinámica: contadores de 1 y 2 bits</a></li>
           <li><a href="pipeline.html#s-pred-bits"><span class="n">↳</span>1 bit vs. 2 bits en bucles</a></li>
@@ -335,14 +223,14 @@
           <li><a href="pipeline.html#s-pred-fallos"><span class="n">3.10.1–4</span>Fallos de predicción y recuperación</a></li>
           <li><a href="pipeline.html#s-excepciones"><span class="n">2.5</span>Excepciones precisas en el pipeline</a></li>
         </ul>
-        <a class="open" href="pipeline.html">Abrir la guía →</a>
       </article>
 
       <article class="card pred" id="p-paralelismo">
-        <span class="tag">Procesador y paralelismo · 2 de 3</span>
-        <h2><a href="paralelismo.html">Paralelismo y ejecución avanzada</a></h2>
-        <p class="desc">ILP y bloque básico, dependencias, planificación estática y dinámica, unrolling, Tomasulo, especulación con ROB y paralelismo de datos.</p>
-        <h3>Contenido</h3>
+        <a class="open" href="paralelismo.html" aria-labelledby="titulo-paralelismo">
+          <span class="tag">Unidad 3</span>
+          <h3 id="titulo-paralelismo">Paralelismo y ejecución avanzada</h3>
+          <p class="desc">Explorá dependencias, planificación, Tomasulo y especulación con ROB.</p>
+        </a>
         <ul class="toc">
           <li><a href="paralelismo.html#s-ilp"><span class="n">Intro</span>ILP y bloque básico</a></li>
           <li><a href="paralelismo.html#s-dependencias"><span class="n">3.4</span>Dependencias y paralelismo de instrucciones</a></li>
@@ -359,30 +247,14 @@
           <li><a href="paralelismo.html#s-unidad4"><span class="n">4</span>Lanzamiento múltiple (guía aparte)</a></li>
           <li><a href="paralelismo.html#s-dlp"><span class="n">7</span>Paralelismo de datos (DLP)</a></li>
         </ul>
-        <a class="open" href="paralelismo.html">Abrir la guía →</a>
       </article>
-
-      <article class="card tomasulo" id="p-tomasulo">
-        <span class="tag">Simulador</span>
-        <h2><a href="tomasulo.html">Algoritmo de Tomasulo</a></h2>
-        <p class="desc">Planificación dinámica ciclo a ciclo con estaciones de reserva y renombrado de registros. El motor es un port del Tomasulo-Visual original (Java) y coincide exactamente en la temporización.</p>
-        <h3>Qué podés hacer</h3>
-        <ul class="feats">
-          <li>Elegir uno de los 7 programas de ejemplo o cargar tu propio <code>.s</code>.</li>
-          <li>Editar el código y las latencias de cada unidad funcional.</li>
-          <li>Avanzar o retroceder a cualquier ciclo y leer qué instrucciones se emitieron, ejecutaron o escribieron su resultado.</li>
-          <li>Seguir el ciclo en la figura 74: qué estaciones esperan operandos, qué registros cambian y cuándo transmite el CDB.</li>
-        </ul>
-        <a class="open" href="tomasulo.html">Abrir el simulador →</a>
-      </article>
-
-
 
       <article class="card ilp" id="p-ilp">
-        <span class="tag">Procesador y paralelismo · 3 de 3</span>
-        <h2><a href="lanzamiento.html">Lanzamiento múltiple y multithreading</a></h2>
-        <p class="desc">Unidad 4: el vocabulario desde cero (unidad funcional, emisión, vías, slots), superescalar estático y dinámico, VLIW y EPIC, límites del ILP y multithreading. Simuladores de emisión en un superescalar de 2 vías, empaquetado VLIW y ocupación por hilos; ejemplos en RISC-V.</p>
-        <h3>Contenido</h3>
+        <a class="open" href="lanzamiento.html" aria-labelledby="titulo-ilp">
+          <span class="tag">Unidad 4</span>
+          <h3 id="titulo-ilp">Lanzamiento múltiple y multithreading</h3>
+          <p class="desc">Compará la emisión superescalar y VLIW, y la ocupación de las vías con varios hilos.</p>
+        </a>
         <ul class="toc">
           <li><a href="lanzamiento.html#s-conceptos"><span class="n">0</span>Vocabulario de la unidad</a></li>
           <li><a href="lanzamiento.html#s-alternativas"><span class="n">4.1</span>Por qué emitir más de una</a></li>
@@ -395,16 +267,17 @@
           <li><a href="lanzamiento.html#s-tlp"><span class="n">4.7–4.10</span>Del ILP al TLP</a></li>
           <li><a href="lanzamiento.html#s-mt"><span class="n">4.11–4.13</span>Multithreading</a></li>
         </ul>
-        <a class="open" href="lanzamiento.html">Abrir la guía →</a>
       </article>
 
       <article class="card mem" id="p-mem">
-        <span class="tag">Guía interactiva</span>
-        <h2><a href="cache.html">Jerarquía de memoria y caché</a></h2>
-        <p class="desc">Toda la Unidad 5: emplazamiento, políticas, rendimiento, caché con memoria virtual y memoria principal, con simulador de caché.</p>
-        <h3>Contenido</h3>
+        <a class="open" href="cache.html" aria-labelledby="titulo-mem">
+          <span class="tag">Unidad 5</span>
+          <h3 id="titulo-mem">Jerarquía de memoria y caché</h3>
+          <p class="desc">Probá políticas de caché y medí cómo cambian los aciertos, los fallos y el tiempo de acceso.</p>
+        </a>
         <ul class="toc">
-          <li><a href="cache.html#s-fundamentos"><span class="n">5.1–5.2</span>Jerarquía y terminología</a></li>
+          <li><a href="cache.html#s-fundamentos"><span class="n">5.0.1–5.1.4</span>Jerarquía de memoria</a></li>
+          <li><a href="cache.html#s-terminologia"><span class="n">5.2</span>Terminología</a></li>
           <li><a href="cache.html#s-directa"><span class="n">5.2.2</span>Emplazamiento directo</a></li>
           <li><a href="cache.html#s-nway"><span class="n">5.3</span>Asociativa por conjuntos</a></li>
           <li><a href="cache.html#s-full"><span class="n">5.4</span>Totalmente asociativa</a></li>
@@ -415,18 +288,23 @@
           <li><a href="cache.html#s-rendimiento"><span class="n">5.15</span>Rendimiento y calculadora</a></li>
           <li><a href="cache.html#s-mejoras"><span class="n">5.16</span>Reducir la tasa de fallos</a></li>
           <li><a href="cache.html#s-tiposfallo"><span class="n">↳</span>Simulador: las 3 C</a></li>
-          <li><a href="cache.html#s-penalizacion"><span class="n">5.17–5.19</span>Reducir la penalización</a></li>
-          <li><a href="cache.html#s-virtual"><span class="n">5.19.4–7</span>Caché y memoria virtual</a></li>
+          <li><a href="cache.html#s-compilador"><span class="n">5.16.8</span>Optimizar en compilación</a></li>
+          <li><a href="cache.html#s-penalizacion"><span class="n">5.17</span>Reducir la penalización</a></li>
+          <li><a href="cache.html#s-penalizacion-palabra"><span class="n">5.18</span>Envío de la palabra solicitada</a></li>
+          <li><a href="cache.html#s-penalizacion-nobloqueo"><span class="n">5.19</span>Caché sin bloqueo</a></li>
+          <li><a href="cache.html#s-multinivel"><span class="n">5.19.2</span>Caché multinivel y TAMA</a></li>
+          <li><a href="cache.html#s-aciertos"><span class="n">5.19.3</span>Reducir el tiempo de acierto</a></li>
+          <li><a href="cache.html#s-virtual"><span class="n">5.19.4–5.19.7</span>Caché y memoria virtual</a></li>
           <li><a href="cache.html#s-principal"><span class="n">5.20</span>Memoria principal</a></li>
         </ul>
-        <a class="open" href="cache.html">Abrir la guía →</a>
       </article>
 
       <article class="card coh" id="p-coh">
-        <span class="tag">Guía interactiva</span>
-        <h2><a href="coherencia.html">Coherencia de caché</a></h2>
-        <p class="desc">Unidad 6: cómo varias cachés mantienen coherente un mismo dato, espiando el bus (dos estados, MSI y MESI, con diagrama de estados) o con un directorio, qué orden garantiza la consistencia de memoria y cómo se sincroniza con cerrojos atómicos, con simuladores.</p>
-        <h3>Contenido</h3>
+        <a class="open" href="coherencia.html" aria-labelledby="titulo-coh">
+          <span class="tag">Unidad 6</span>
+          <h3 id="titulo-coh">Coherencia de caché</h3>
+          <p class="desc">Seguí una escritura entre núcleos con MSI, MESI y protocolos de directorio.</p>
+        </a>
         <ul class="toc">
           <li><a href="coherencia.html#s-problema"><span class="n">1</span>Copias que se desincronizan</a></li>
           <li><a href="coherencia.html#s-idea"><span class="n">2</span>Todos escuchan el bus</a></li>
@@ -438,9 +316,35 @@
           <li><a href="coherencia.html#s-consistencia"><span class="n">8</span>Consistencia de memoria</a></li>
           <li><a href="coherencia.html#s-sincronizacion"><span class="n">9</span>Sincronización y cerrojos</a></li>
         </ul>
-        <a class="open" href="coherencia.html">Abrir la guía →</a>
       </article>
+    </div>
 
+    <h2>Práctica y examen</h2>
+    <div class="cards">
+      <article class="card tomasulo" id="p-tomasulo">
+        <a class="open" href="tomasulo.html" aria-labelledby="titulo-tomasulo">
+          <span class="tag">Simulador</span>
+          <h3 id="titulo-tomasulo">Simulador de Tomasulo</h3>
+          <p class="desc">Cargá tu programa o elegí un ejemplo para seguir la ejecución ciclo a ciclo.</p>
+        </a>
+      </article>
+      <article class="card col" id="p-col">
+        <a class="open" href="coloquio.html" aria-labelledby="titulo-col">
+          <span class="tag">Examen</span>
+          <h3 id="titulo-col">Coloquio</h3>
+          <p class="desc">Revisá la modalidad del examen y repasá los temas más frecuentes.</p>
+        </a>
+        <ul class="toc">
+          <li><a href="coloquio.html#s-modalidad"><span class="n">1</span>Modalidad</a></li>
+          <li><a href="coloquio.html#s-temas"><span class="n">2</span>Temas del coloquio</a></li>
+          <li><a href="coloquio.html#s-multiproc"><span class="n">3</span>Coherencia de caché</a></li>
+          <li><a href="coloquio.html#s-segmentado"><span class="n">4</span>Procesador segmentado</a></li>
+          <li><a href="coloquio.html#s-planificacion"><span class="n">5</span>Planificación de instrucciones</a></li>
+          <li><a href="coloquio.html#s-paralelismo"><span class="n">6</span>Lanzamiento múltiple y multithreading</a></li>
+          <li><a href="coloquio.html#s-memoria"><span class="n">7</span>Caché y consistencia</a></li>
+          <li><a href="coloquio.html#s-rendimiento"><span class="n">8</span>Rendimiento y consumo</a></li>
+        </ul>
+      </article>
     </div>
   </main>
 

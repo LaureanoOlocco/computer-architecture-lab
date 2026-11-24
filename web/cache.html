@@ -289,6 +289,12 @@
   }
 
   /* ==== PAGE ==== hero de bits, simulador de caché, diagramas y memoria virtual */
+  main .block > ul, main .block > ol{ max-width:72ch; padding-inline-start:24px; }
+  main .block > ul > li + li, main .block > ol > li + li{ margin-top:6px; }
+  @media (max-width:640px){
+    main .block h2{ display:block; }
+    main .block h2 .num{ display:block; }
+  }
   .addr-hero{
     display:flex; gap:2px; align-items:stretch; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
     max-width:640px; flex-wrap:wrap;
@@ -493,7 +499,7 @@
   </div>
   <p class="kicker">Arquitectura de Computadoras — Unidad 5: Jerarquía de Memoria</p>
   <h1>Cómo la caché decide dónde vive cada dato</h1>
-  <p class="lede">Toda la Unidad 5 —de la jerarquía de memoria a la memoria principal— condensada en un recorrido con simulador incluido. El foco está puesto en <b style="color:var(--text)">5.2.2 Emplazamiento Directo</b> y <b style="color:var(--text)">5.3 Asociativa por Conjuntos (N-way)</b>, pero podés bajar y encontrar el resto de los temas de la unidad.</p>
+  <p class="lede">Seguí un acceso desde la CPU hasta la memoria principal: dónde se busca el bloque, qué pasa si no está y cuánto cuesta traerlo. Los números corresponden a los puntos del apunte de la Unidad 5 (p. 187–213).</p>
   <div class="addr-hero" id="heroBits"></div>
 </header>
 
@@ -504,7 +510,8 @@
     <ol>
       <li class="grp">
         <p class="grp-title">Fundamentos</p>
-        <a href="#s-fundamentos">5.1–5.2 Jerarquía y terminología</a>
+        <a href="#s-fundamentos">5.0.1–5.1.4 Jerarquía de memoria</a>
+        <a href="#s-terminologia">5.2 Terminología</a>
       </li>
       <li class="grp">
         <p class="grp-title">Emplazamiento</p>
@@ -524,14 +531,19 @@
         <a href="#s-rendimiento">5.15 Rendimiento y calculadora</a>
         <a href="#s-mejoras">5.16 Reducir la tasa de fallos</a>
         <a href="#s-tiposfallo">↳ Simulador: las 3 C</a>
-        <a href="#s-penalizacion">5.17–5.19.3 Reducir penalización</a>
+        <a href="#s-compilador">5.16.8 Optimizar en compilación</a>
+        <a href="#s-penalizacion">5.17 Reducir la penalización</a>
+        <a href="#s-penalizacion-palabra">5.18 Envío de la palabra solicitada</a>
+        <a href="#s-penalizacion-nobloqueo">5.19 Caché sin bloqueo</a>
+        <a href="#s-multinivel">5.19.2 Caché multinivel y TAMA</a>
+        <a href="#s-aciertos">5.19.3 Reducir el tiempo de acierto</a>
       </li>
       <li class="grp">
         <p class="grp-title">Memoria virtual y principal</p>
         <a href="#s-virtual">5.19.4–5.19.7 Caché y mem. virtual</a>
         <a href="#s-virtual-tiempo">↳ Física, parcial y total en el tiempo</a>
-        <a href="#s-virtual-total">↳ Virtual total: homónimos y sinónimos</a>
-        <a href="#s-virtual-parcial">↳ Virtual parcial: solapamiento</a>
+        <a href="#s-virtual-parcial">5.19.5 Virtual parcial: solapamiento</a>
+        <a href="#s-virtual-total">5.19.6 Virtual total: homónimos y sinónimos</a>
         <a href="#s-principal">5.20 Memoria principal</a>
       </li>
     </ol>
@@ -539,68 +551,57 @@
 
   <main id="main">
 
-    <!-- ============ 5.1-5.2 FUNDAMENTOS ============ -->
+    <!-- ============ FUNDAMENTOS ============ -->
     <section class="block" id="s-fundamentos">
-      <h2><span class="num">5.1–5.2</span> Jerarquía de memoria y terminología</h2>
-      <p class="sub">La base de todo lo que sigue: por qué existen niveles de memoria y el vocabulario que se usa para describir sus aciertos y fallos.</p>
+      <h2><span class="num">5.0.1–5.1.4</span> Características y jerarquía de memoria</h2>
+      <p class="sub">¿Cómo se combinan tecnologías distintas para tener mucha memoria sin pagar el costo de que toda sea tan rápida como la caché?</p>
 
-      <details class="card" open>
-        <summary>¿Por qué una jerarquía y no una sola memoria?</summary>
-        <div class="body">
-          <p>Ninguna tecnología de memoria es simultáneamente grande, barata y rápida. La jerarquía combina niveles pequeños y veloces (registros, caché) con niveles grandes y económicos (memoria principal, disco) para que el sistema se comporte, en promedio, casi como si tuviera la velocidad del nivel más rápido al costo del más barato.</p>
-          <p>Esto funciona gracias al <strong>principio de localidad</strong>:</p>
-          <ul>
-            <li><strong>Localidad temporal</strong>: un dato accedido recientemente tiene alta probabilidad de volver a accederse pronto.</li>
-            <li><strong>Localidad espacial</strong>: si se accede a una dirección, es probable que se acceda pronto a direcciones cercanas.</li>
-            <li><strong>Localidad secuencial</strong>: las direcciones usadas suelen ser contiguas, porque las instrucciones se ejecutan una detrás de otra.</li>
-          </ul>
-          <p class="note">Ojo: el apunte (p. 188) tiene invertidas las definiciones de localidad espacial y temporal (llama "espacial" a volver a usar la misma posición y "temporal" a usar las posiciones cercanas). Lo correcto es lo de arriba: <em>temporal</em> = la misma posición otra vez, pronto; <em>espacial</em> = posiciones vecinas.</p>
-          <p>Además, la jerarquía respeta dos propiedades: <strong>inclusión</strong> (todo lo que está en un nivel rápido también existe en el nivel siguiente, más lento) y <strong>coherencia</strong> (las copias de un mismo dato en distintos niveles deben mantenerse consistentes, vía políticas como write-through o write-back).</p>
-        </div>
-      </details>
+      <h3>5.0.1–5.0.2 · Capacidad, velocidad y costo</h3>
+      <p>Ninguna tecnología de memoria es simultáneamente grande, barata y rápida. La jerarquía combina niveles pequeños y veloces (registros, caché) con niveles grandes y económicos (memoria principal, disco) para que el sistema se comporte, en promedio, casi como si tuviera la velocidad del nivel más rápido al costo del más barato.</p>
+      <h3>5.1–5.1.1 · Por qué funciona la jerarquía</h3>
+      <p>La jerarquía aprovecha el <strong>principio de localidad</strong>:</p>
+      <ul>
+        <li><strong>Localidad temporal</strong>: un dato accedido recientemente tiene alta probabilidad de volver a accederse pronto.</li>
+        <li><strong>Localidad espacial</strong>: si se accede a una dirección, es probable que se acceda pronto a direcciones cercanas.</li>
+        <li><strong>Localidad secuencial</strong>: las direcciones usadas suelen ser contiguas, porque las instrucciones se ejecutan una detrás de otra.</li>
+      </ul>
+      <p class="note">Ojo: el apunte (p. 188) tiene invertidas las definiciones de localidad espacial y temporal (llama "espacial" a volver a usar la misma posición y "temporal" a usar las posiciones cercanas). Lo correcto es lo de arriba: <em>temporal</em> = la misma posición otra vez, pronto; <em>espacial</em> = posiciones vecinas.</p>
+      <p>En una jerarquía <strong>inclusiva</strong>, cada bloque presente en el nivel rápido también tiene un lugar en el siguiente. Eso se refiere a qué bloques están presentes, no a si ambas copias están actualizadas: con <em>write-back</em>, por ejemplo, la copia rápida puede ser la única que tenga el último valor escrito.</p>
 
-      <details class="card">
-        <summary>Los niveles de la jerarquía y quién gestiona cada uno</summary>
-        <div class="body">
-          <p>El problema de fondo es una brecha: según el apunte, hasta 1999 el ancho de banda de las memorias creció alrededor de un 9 % anual, mientras que la demanda de la CPU sobre la memoria creció cerca de un 50 % anual. Además, a menor tiempo de acceso y a mayor capacidad, mayor costo, y a mayor capacidad, menor velocidad.</p>
-          <div class="table-scroll">
-            <table class="cmp">
-              <thead><tr><th>Nivel</th><th>Memoria</th><th>Quién la gestiona</th></tr></thead>
-              <tbody>
-                <tr><td>0</td><td>Registros de la CPU</td><td>El compilador, en tiempo de compilación</td></tr>
-                <tr><td>1</td><td>Caché</td><td>Hardware específico, en tiempo de ejecución (el apunte lo atribuye a la MMU)</td></tr>
-                <tr><td>2</td><td>Memoria principal</td><td>En tiempo de ejecución: con la caché por hardware y con el disco vía memoria virtual</td></tr>
-                <tr><td>3</td><td>Memoria secundaria (disco, con memoria virtual)</td><td>Memoria virtual: en parte el sistema operativo y en parte la MMU</td></tr>
-                <tr><td>4</td><td>Cintas magnéticas (y CD-ROM)</td><td>Copias de seguridad, fuera de la gestión dinámica</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>La gestión dinámica (en tiempo de ejecución) abarca solo la caché, la memoria principal y la memoria secundaria. El objetivo es crear la ilusión de una memoria con el tiempo de acceso del nivel más rápido y el costo por bit del más barato. El costo del sistema de memoria suele superar al de la CPU, así que optimizar su uso importa.</p>
-          <p class="note">Ojo: el apunte (p. 189) dice que la gestión dinámica abarca la caché (nivel 1), la principal (nivel 2) y la "memoria secundaria (nivel 4)". Según su propia lista de niveles, la memoria secundaria es el nivel 3; el nivel 4 son las cintas, que se usan para respaldo.</p>
-          <p class="src">Fuente: apuntes, secciones 5.0 a 5.1.4 (p. 187–189).</p>
-        </div>
-      </details>
+      <h3>5.1.2–5.1.4 · Los niveles y quién los gestiona</h3>
+      <p>El problema de fondo es una brecha: según el apunte, hasta 1999 el ancho de banda de las memorias creció alrededor de un 9 % anual, mientras que la demanda de la CPU sobre la memoria creció cerca de un 50 % anual. Además, a menor tiempo de acceso y a mayor capacidad, mayor costo, y a mayor capacidad, menor velocidad.</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Nivel</th><th>Memoria</th><th>Quién la gestiona</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Registros de la CPU</td><td>El compilador, en tiempo de compilación</td></tr>
+            <tr><td>1</td><td>Caché</td><td>Hardware específico, en tiempo de ejecución (el apunte lo atribuye a la MMU)</td></tr>
+            <tr><td>2</td><td>Memoria principal</td><td>En tiempo de ejecución: con la caché por hardware y con el disco vía memoria virtual</td></tr>
+            <tr><td>3</td><td>Memoria secundaria (disco, con memoria virtual)</td><td>Memoria virtual: en parte el sistema operativo y en parte la MMU</td></tr>
+            <tr><td>4</td><td>Cintas magnéticas (y CD-ROM)</td><td>Copias de seguridad, fuera de la gestión dinámica</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La gestión dinámica (en tiempo de ejecución) abarca solo la caché, la memoria principal y la memoria secundaria. El objetivo es crear la ilusión de una memoria con el tiempo de acceso del nivel más rápido y el costo por bit del más barato. El costo del sistema de memoria suele superar al de la CPU, así que optimizar su uso importa.</p>
+      <p class="note">Ojo: el apunte (p. 189) dice que la gestión dinámica abarca la caché (nivel 1), la principal (nivel 2) y la "memoria secundaria (nivel 4)". Según su propia lista de niveles, la memoria secundaria es el nivel 3; el nivel 4 son las cintas, que se usan para respaldo.</p>
+      <p class="src">Fuente: apuntes, secciones 5.0.1–5.1.4 (p. 187–189).</p>
 
-      <details class="card">
-        <summary>Vocabulario base: bloque, acierto (hit), fallo (miss)</summary>
-        <div class="body">
-          <p><strong>Bloque</strong>: unidad mínima de transferencia entre dos niveles de la jerarquía. No se mueve un byte a la vez, se mueve un bloque completo.</p>
-          <p><strong>Acierto (hit)</strong>: el dato pedido ya está en el nivel consultado. Se mide con la <em>tasa de aciertos</em> (aciertos / accesos totales) y el <em>tiempo de acierto</em> (acceso + detección de acierto).</p>
-          <p><strong>Fallo (miss)</strong>: el dato no está y hay que buscarlo en el nivel siguiente. Se mide con la <em>tasa de fallos</em> (1 − tasa de aciertos) y el <em>tiempo de penalización por fallo</em>, siempre mayor al tiempo de acierto porque incluye traer y ubicar el bloque nuevo.</p>
-        </div>
-      </details>
+    </section>
 
-      <details class="card">
-        <summary>Políticas de emplazamiento: las tres familias</summary>
-        <div class="body">
-          <p>El <strong>emplazamiento</strong> es la regla que decide en qué línea o conjunto de la caché puede ubicarse un bloque traído de memoria principal. Determina directamente cuántos conflictos habrá y qué tan alta será la tasa de fallos. Hay tres familias, que son exactamente las tres secciones siguientes:</p>
-          <ul>
-            <li><strong>Directo</strong>: cada bloque tiene una única línea posible.</li>
-            <li><strong>Asociativo por conjuntos</strong>: cada bloque puede ir a cualquiera de las N líneas dentro de un conjunto.</li>
-            <li><strong>Totalmente asociativo</strong>: cada bloque puede ir a cualquier línea de la caché.</li>
-          </ul>
-        </div>
-      </details>
+    <section class="block" id="s-terminologia">
+      <h2><span class="num">5.2</span> Terminología: bloque, acierto y fallo</h2>
+      <p class="sub">Cuando la CPU pide un dato, ¿qué se cuenta como un acierto y qué se transfiere si falla?</p>
+      <p><strong>Bloque</strong>: unidad mínima de transferencia entre dos niveles de la jerarquía. No se mueve un byte a la vez, se mueve un bloque completo.</p>
+      <p><strong>Acierto (hit)</strong>: el dato pedido ya está en el nivel consultado. Se mide con la <em>tasa de aciertos</em> (aciertos / accesos totales) y el <em>tiempo de acierto</em> (acceso + detección de acierto).</p>
+      <p><strong>Fallo (miss)</strong>: el dato no está y hay que buscarlo en el nivel siguiente. Se mide con la <em>tasa de fallos</em> (1 − tasa de aciertos) y el <em>tiempo de penalización por fallo</em>, siempre mayor al tiempo de acierto porque incluye traer y ubicar el bloque nuevo.</p>
+
+      <h3>5.2.1 · Políticas de emplazamiento: las tres familias</h3>
+      <p>El <strong>emplazamiento</strong> es la regla que decide en qué línea o conjunto de la caché puede ubicarse un bloque traído de memoria principal. Determina directamente cuántos conflictos habrá y qué tan alta será la tasa de fallos. Hay tres familias, que son exactamente las tres secciones siguientes:</p>
+      <ul>
+        <li><strong>Directo</strong>: cada bloque tiene una única línea posible.</li>
+        <li><strong>Asociativo por conjuntos</strong>: cada bloque puede ir a cualquiera de las N líneas dentro de un conjunto.</li>
+        <li><strong>Totalmente asociativo</strong>: cada bloque puede ir a cualquier línea de la caché.</li>
+      </ul>
     </section>
 
     <!-- ============ 5.2.2 DIRECTA ============ -->
@@ -608,82 +609,66 @@
       <h2><span class="num">5.2.2</span> Emplazamiento Directo (Caché Directa)</h2>
       <p class="sub">Cada bloque de memoria principal tiene un único marco posible en la caché.</p>
 
-      <details class="card" open>
-        <summary>La regla de emplazamiento</summary>
-        <div class="body">
-          <p>En caché directa, el número de bloque de memoria principal <code>B</code> se ubica siempre en el mismo marco <code>MB</code> de la caché, calculado como:</p>
-          <div class="formula">MB = B mod M &nbsp;&nbsp;·&nbsp;&nbsp; M = cantidad de marcos en la caché</div>
-          <p>Cada marco guarda un <strong>tag</strong> (los bits más significativos de la dirección, que identifican cuál de los tantos bloques candidatos está efectivamente presente) y un <strong>bit de validez</strong>. Acceder a la caché no requiere recorrer nada: se va directo al marco indicado por el índice y se compara el tag. Por eso el dato es accesible <em>antes</em> de confirmar el acierto — se puede asumir el hit y seguir, corrigiendo si resulta fallo.</p>
-        </div>
-      </details>
+      <h3>La regla de emplazamiento</h3>
+      <p>En caché directa, el número de bloque de memoria principal <code>B</code> se ubica siempre en el mismo marco <code>MB</code> de la caché, calculado como:</p>
+      <div class="formula">MB = B mod M &nbsp;&nbsp;·&nbsp;&nbsp; M = cantidad de marcos en la caché</div>
+      <p>Cada marco guarda un <strong>tag</strong> (los bits más significativos de la dirección, que identifican cuál de los tantos bloques candidatos está efectivamente presente) y un <strong>bit de validez</strong>. Acceder a la caché no requiere recorrer nada: se va directo al marco indicado por el índice y se compara el tag. Por eso el dato es accesible <em>antes</em> de confirmar el acierto — se puede asumir el hit y seguir, corrigiendo si resulta fallo.</p>
 
-      <details class="card">
-        <summary>Ejemplo mínimo (memoria de 16 B, caché de 4 B)</summary>
-        <div class="body">
-          <p>Con bloques de 1 byte, una caché de 4 marcos solo puede contener 4 de los 16 bytes de memoria principal a la vez. El marco 0 de la caché termina representando a las posiciones de memoria 0, 4, 8 y 12 — todas comparten el mismo índice porque sus 2 bits menos significativos de dirección son iguales. Los bits altos de la dirección (el tag) son los que distinguen cuál de esas cuatro posiciones está realmente cargada en un momento dado.</p>
-          <p class="note">Ojo: el texto del apunte (p. 190) se contradice. Dice que "los dos bits más significativos indican el número de grupo, y los menos significativos ... el byte dentro del grupo", pero en la misma página pone "Dirección &lt;1:0&gt; ⇒ Índice de Caché" y la figura manda 0, 4, 8 y C al marco 0. Lo correcto es lo de la figura: con bloques de 1 byte, los 2 bits <em>menos</em> significativos son el índice y los 2 más significativos son el tag. En el ejemplo siguiente (1 KB) también mezcla "caché de 2<sup>N</sup> direcciones" con "dividida en N bloques": el tag son los 32 − N bits altos cuando la caché tiene 2<sup>N</sup> bytes.</p>
-        </div>
-      </details>
+      <h3>Ejemplo mínimo (memoria de 16 B, caché de 4 B)</h3>
+      <p>Con bloques de 1 byte, una caché de 4 marcos solo puede contener 4 de los 16 bytes de memoria principal a la vez. El marco 0 de la caché termina representando a las posiciones de memoria 0, 4, 8 y 12 — todas comparten el mismo índice porque sus 2 bits menos significativos de dirección son iguales. Los bits altos de la dirección (el tag) son los que distinguen cuál de esas cuatro posiciones está realmente cargada en un momento dado.</p>
+      <p class="note">Ojo: el texto del apunte (p. 190) se contradice. Dice que "los dos bits más significativos indican el número de grupo, y los menos significativos ... el byte dentro del grupo", pero en la misma página pone "Dirección &lt;1:0&gt; ⇒ Índice de Caché" y la figura manda 0, 4, 8 y C al marco 0. Lo correcto es lo de la figura: con bloques de 1 byte, los 2 bits <em>menos</em> significativos son el índice y los 2 más significativos son el tag. En el ejemplo siguiente (1 KB) también mezcla "caché de 2<sup>N</sup> direcciones" con "dividida en N bloques": el tag son los 32 − N bits altos cuando la caché tiene 2<sup>N</sup> bytes.</p>
 
-      <details class="card">
-        <summary>El problema del aliasing</summary>
-        <div class="body">
-          <p>Como muchos bloques de memoria compiten por el mismo marco, alternar accesos entre dos direcciones que comparten índice (aunque tengan tags distintos) produce un fallo en cada acceso: cada una desaloja a la otra. Esto se llama <strong>aliasing</strong> y es la principal debilidad de la caché directa — probalo en el simulador de abajo poniendo asociatividad "Directa (1-way)" y accediendo alternadamente a dos direcciones separadas exactamente por el tamaño de la caché.</p>
-        </div>
-      </details>
+      <h3>El problema del aliasing</h3>
+      <p>Como muchos bloques de memoria compiten por el mismo marco, alternar accesos entre dos direcciones que comparten índice (aunque tengan tags distintos) produce un fallo en cada acceso: cada una desaloja a la otra. Esto se llama <strong>aliasing</strong> y es la principal debilidad de la caché directa — probalo en el simulador de abajo poniendo asociatividad "Directa (1-way)" y accediendo alternadamente a dos direcciones separadas exactamente por el tamaño de la caché.</p>
 
-      <details class="card" open>
-        <summary>Diagrama clásico: por qué la línea de datos tiene "N" bytes</summary>
-        <div class="body">
-          <p>Ejemplo típico: caché de <strong>1 KB</strong> con bloques de <strong>32 bytes</strong>, direcciones de 32 bits. El <em>Byte Select</em> son los 5 bits menos significativos (2⁵ = 32 bytes por bloque); el resto se reparte entre índice y tag según cuántas líneas tenga la caché.</p>
-          <div class="diagram-wrap">
-            <div class="addr-split">
-              <div class="aseg atag">
-                <span class="albl">Cache Tag</span>
-                <span class="aex">ej: 0x50</span>
-              </div>
-              <div class="aseg aidx">
-                <span class="albl">Cache Index</span>
-                <span class="aex">ej: 0x01</span>
-              </div>
-              <div class="aseg aoff">
-                <span class="albl">Byte Select</span>
-                <span class="aex">ej: 0x00</span>
-              </div>
-            </div>
-            <div class="addr-bits-row"><span>31</span><span>···</span><span>bit N</span><span>···</span><span>4</span><span>0</span></div>
-
-            <div class="diagram-tables">
-              <div class="dtable">
-                <div class="dt-head">
-                  <div class="dcell dv-h">Valid</div>
-                  <div class="dcell dt-h">Cache Tag</div>
-                </div>
-                <div class="dt-row hi-row">
-                  <div class="dcell dv">1</div>
-                  <div class="dcell dtag">0x50</div>
-                </div>
-                <div class="dt-row"><div class="dcell dv">0</div><div class="dcell dtag empty">—</div></div>
-                <div class="dt-row"><div class="dcell dv">0</div><div class="dcell dtag empty">—</div></div>
-                <div class="dt-row dots">⋮</div>
-              </div>
-
-              <div class="dtable wide">
-                <div class="dt-head">
-                  <div class="dcell dd-h" style="flex:1">Cache Data (bloque de 32 bytes)</div>
-                </div>
-                <div class="dt-row hi-row">
-                  <div class="dcell dbyte">Byte 31</div><div class="dcell ddots">··</div><div class="dcell dbyte">Byte 1</div><div class="dcell dbyte hl">Byte 0</div>
-                </div>
-                <div class="dt-row"><div class="dcell dbyte empty">—</div><div class="dcell ddots">··</div><div class="dcell dbyte empty">—</div><div class="dcell dbyte empty">—</div></div>
-                <div class="dt-row"><div class="dcell dbyte empty">—</div><div class="dcell ddots">··</div><div class="dcell dbyte empty">—</div><div class="dcell dbyte empty">—</div></div>
-                <div class="dt-row dots">⋮</div>
-              </div>
-            </div>
+      <h3>Diagrama clásico: por qué la línea de datos tiene "N" bytes</h3>
+      <p>Ejemplo típico: caché de <strong>1 KB</strong> con bloques de <strong>32 bytes</strong>, direcciones de 32 bits. El <em>Byte Select</em> son los 5 bits menos significativos (2⁵ = 32 bytes por bloque); el resto se reparte entre índice y tag según cuántas líneas tenga la caché.</p>
+      <div class="diagram-wrap">
+        <div class="addr-split">
+          <div class="aseg atag">
+            <span class="albl">Cache Tag</span>
+            <span class="aex">ej: 0x50</span>
           </div>
-          <p class="note info">La <strong>línea 0x01</strong> guarda el bloque completo (los 32 bytes consecutivos) que empieza en la dirección física indicada por <code>Tag 0x50 + Index 0x01</code>. El <code>Byte Select = 0x00</code> apunta al <strong>Byte 0</strong> dentro de esa línea — el byte exacto que el procesador pidió. Si el procesador después pide el byte contiguo, ya está ahí, sin nuevo acceso a memoria: <b>ese es el ahorro que justifica traer 32 bytes de una sola vez</b>.</p>
+          <div class="aseg aidx">
+            <span class="albl">Cache Index</span>
+            <span class="aex">ej: 0x01</span>
+          </div>
+          <div class="aseg aoff">
+            <span class="albl">Byte Select</span>
+            <span class="aex">ej: 0x00</span>
+          </div>
         </div>
-      </details>
+        <div class="addr-bits-row"><span>31</span><span>···</span><span>bit N</span><span>···</span><span>4</span><span>0</span></div>
+
+        <div class="diagram-tables">
+          <div class="dtable">
+            <div class="dt-head">
+              <div class="dcell dv-h">Valid</div>
+              <div class="dcell dt-h">Cache Tag</div>
+            </div>
+            <div class="dt-row hi-row">
+              <div class="dcell dv">1</div>
+              <div class="dcell dtag">0x50</div>
+            </div>
+            <div class="dt-row"><div class="dcell dv">0</div><div class="dcell dtag empty">—</div></div>
+            <div class="dt-row"><div class="dcell dv">0</div><div class="dcell dtag empty">—</div></div>
+            <div class="dt-row dots">⋮</div>
+          </div>
+
+          <div class="dtable wide">
+            <div class="dt-head">
+              <div class="dcell dd-h" style="flex:1">Cache Data (bloque de 32 bytes)</div>
+            </div>
+            <div class="dt-row hi-row">
+              <div class="dcell dbyte">Byte 31</div><div class="dcell ddots">··</div><div class="dcell dbyte">Byte 1</div><div class="dcell dbyte hl">Byte 0</div>
+            </div>
+            <div class="dt-row"><div class="dcell dbyte empty">—</div><div class="dcell ddots">··</div><div class="dcell dbyte empty">—</div><div class="dcell dbyte empty">—</div></div>
+            <div class="dt-row"><div class="dcell dbyte empty">—</div><div class="dcell ddots">··</div><div class="dcell dbyte empty">—</div><div class="dcell dbyte empty">—</div></div>
+            <div class="dt-row dots">⋮</div>
+          </div>
+        </div>
+      </div>
+      <p class="note info">La <strong>línea 0x01</strong> guarda el bloque completo (los 32 bytes consecutivos) que empieza en la dirección física indicada por <code>Tag 0x50 + Index 0x01</code>. El <code>Byte Select = 0x00</code> apunta al <strong>Byte 0</strong> dentro de esa línea — el byte exacto que el procesador pidió. Si el procesador después pide el byte contiguo, ya está ahí, sin nuevo acceso a memoria: <b>ese es el ahorro que justifica traer 32 bytes de una sola vez</b>.</p>
     </section>
 
     <!-- ============ 5.3 N-WAY ============ -->
@@ -691,125 +676,109 @@
       <h2><span class="num">5.3</span> Memoria Asociativa por Conjuntos (N-way)</h2>
       <p class="sub">La solución al aliasing: dar más de una ubicación posible por conjunto.</p>
 
-      <details class="card" open>
-        <summary>Cómo funciona</summary>
-        <div class="body">
-          <p>Una caché N-way usa N bancos operando en paralelo (típicamente 2, 4 u 8), cada uno con su propio bloque, tag y bit de validez. El índice ya no selecciona un marco único sino un <strong>conjunto</strong> de N marcos:</p>
-          <ul>
-            <li>El índice de caché selecciona el conjunto.</li>
-            <li>Los N tags del conjunto se comparan <strong>en paralelo</strong>.</li>
-            <li>El dato se selecciona según cuál comparación dio acierto.</li>
-          </ul>
-          <p>Al tener N candidatos por conjunto en vez de uno solo, dos direcciones que antes competían por el mismo marco ahora pueden convivir — siempre que no sean más de N compitiendo a la vez por el mismo conjunto.</p>
+      <h3>Cómo funciona</h3>
+      <p>Una caché N-way usa N bancos operando en paralelo (típicamente 2, 4 u 8), cada uno con su propio bloque, tag y bit de validez. El índice ya no selecciona un marco único sino un <strong>conjunto</strong> de N marcos:</p>
+      <ul>
+        <li>El índice de caché selecciona el conjunto.</li>
+        <li>Los N tags del conjunto se comparan <strong>en paralelo</strong>.</li>
+        <li>El dato se selecciona según cuál comparación dio acierto.</li>
+      </ul>
+      <p>Al tener N candidatos por conjunto en vez de uno solo, dos direcciones que antes competían por el mismo marco ahora pueden convivir — siempre que no sean más de N compitiendo a la vez por el mismo conjunto.</p>
+
+      <h3>5.3.1 — Caché Directa vs. Asociativa por Conjuntos</h3>
+      <div class="table-scroll">
+        <table class="cmp">
+          <tr><th>Parámetro</th><th>Caché Directa</th><th>Asociativa por Conjuntos</th></tr>
+          <tr><td>Comparadores necesarios</td><td>1</td><td class="hi">N</td></tr>
+          <tr><td>Retardo</td><td>Ninguno extra</td><td>Retardo extra por el multiplexor que elige entre las N vías</td></tr>
+          <tr><td>¿Cuándo llega el dato?</td><td>Antes del hit — se puede asumir acierto y continuar</td><td>Después del hit, ya que primero hay que resolver cuál vía acertó</td></tr>
+        </table>
+      </div>
+      <p>La asociatividad no es gratis: baja la tasa de fallos por conflicto, pero sube la complejidad de hardware y el tiempo de acceso.</p>
+
+      <h3>Diagrama: caché 2-way asociativa (comparación en paralelo)</h3>
+      <p>El mismo <strong>Cache Index</strong> selecciona simultáneamente una fila en las dos vías. A partir de ahí, cada vía compara su propio tag contra el tag de la dirección <em>en paralelo</em> — nadie espera a nadie.</p>
+      <div class="diagram-wrap">
+        <div class="addr-split" style="max-width:420px;margin:0 auto 6px;">
+          <div class="aseg atag"><span class="albl">Adr Tag</span></div>
+          <div class="aseg aidx"><span class="albl">Cache Index</span></div>
+          <div class="aseg aoff"><span class="albl">Offset</span></div>
         </div>
-      </details>
+        <div style="text-align:center;color:var(--muted);font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;margin-bottom:6px;">↓ el índice llega a las dos vías al mismo tiempo ↓</div>
 
-      <details class="card">
-        <summary>5.3.1 — Caché Directa vs. Asociativa por Conjuntos</summary>
-        <div class="body">
-          <table class="cmp">
-            <tr><th>Parámetro</th><th>Caché Directa</th><th>Asociativa por Conjuntos</th></tr>
-            <tr><td>Comparadores necesarios</td><td>1</td><td class="hi">N</td></tr>
-            <tr><td>Retardo</td><td>Ninguno extra</td><td>Retardo extra por el multiplexor que elige entre las N vías</td></tr>
-            <tr><td>¿Cuándo llega el dato?</td><td>Antes del hit — se puede asumir acierto y continuar</td><td>Después del hit, ya que primero hay que resolver cuál vía acertó</td></tr>
-          </table>
-          <p>La asociatividad no es gratis: baja la tasa de fallos por conflicto, pero sube la complejidad de hardware y el tiempo de acceso.</p>
-        </div>
-      </details>
-
-      <details class="card" open>
-        <summary>Diagrama: caché 2-way asociativa (comparación en paralelo)</summary>
-        <div class="body">
-          <p>El mismo <strong>Cache Index</strong> selecciona simultáneamente una fila en las dos vías. A partir de ahí, cada vía compara su propio tag contra el tag de la dirección <em>en paralelo</em> — nadie espera a nadie.</p>
-          <div class="diagram-wrap">
-            <div class="addr-split" style="max-width:420px;margin:0 auto 6px;">
-              <div class="aseg atag"><span class="albl">Adr Tag</span></div>
-              <div class="aseg aidx"><span class="albl">Cache Index</span></div>
-              <div class="aseg aoff"><span class="albl">Offset</span></div>
+        <div class="circuit-row">
+          <div class="way-col">
+            <div class="way-label">VÍA 0</div>
+            <div class="dtable" style="width:100%;">
+              <div class="dt-head"><div class="dcell dv-h">Valid</div><div class="dcell dt-h">Tag</div><div class="dcell dt-h" style="flex:1.4">Data (bloque)</div></div>
+              <div class="dt-row hi-row"><div class="dcell dv">1</div><div class="dcell dtag">0x50</div><div class="dcell dbyte" style="flex:1.4">···</div></div>
+              <div class="dt-row dots">⋮</div>
             </div>
-            <div style="text-align:center;color:var(--muted);font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;margin-bottom:6px;">↓ el índice llega a las dos vías al mismo tiempo ↓</div>
-
-            <div class="circuit-row">
-              <div class="way-col">
-                <div class="way-label">VÍA 0</div>
-                <div class="dtable" style="width:100%;">
-                  <div class="dt-head"><div class="dcell dv-h">Valid</div><div class="dcell dt-h">Tag</div><div class="dcell dt-h" style="flex:1.4">Data (bloque)</div></div>
-                  <div class="dt-row hi-row"><div class="dcell dv">1</div><div class="dcell dtag">0x50</div><div class="dcell dbyte" style="flex:1.4">···</div></div>
-                  <div class="dt-row dots">⋮</div>
-                </div>
-                <div class="wire-arrow">↓</div>
-                <div class="gate cmp">Compare<small>tag == Adr Tag?</small></div>
-                <div class="wire-arrow">↓</div>
-                <div class="gate and">AND con Valid → <b>match₀</b></div>
-              </div>
-              <div class="way-col">
-                <div class="way-label">VÍA 1</div>
-                <div class="dtable" style="width:100%;">
-                  <div class="dt-head"><div class="dcell dv-h">Valid</div><div class="dcell dt-h">Tag</div><div class="dcell dt-h" style="flex:1.4">Data (bloque)</div></div>
-                  <div class="dt-row"><div class="dcell dv">1</div><div class="dcell dtag">0x12</div><div class="dcell dbyte" style="flex:1.4">···</div></div>
-                  <div class="dt-row dots">⋮</div>
-                </div>
-                <div class="wire-arrow">↓</div>
-                <div class="gate cmp">Compare<small>tag == Adr Tag?</small></div>
-                <div class="wire-arrow">↓</div>
-                <div class="gate and">AND con Valid → <b>match₁</b></div>
-              </div>
-            </div>
-
-            <div class="merge-stack">
-              <div style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;color:var(--muted);">match₀ &nbsp;·&nbsp; match₁</div>
-              <div class="wire-arrow">↓</div>
-              <div class="gate or">OR ( match₀ , match₁ ) → Hit</div>
-              <div class="wire-arrow">↓</div>
-              <div class="gate mux">MUX de 2 entradas — usa match₀/match₁ como selector → entrega el <b>Cache Block</b> de la vía que acertó</div>
-            </div>
+            <div class="wire-arrow">↓</div>
+            <div class="gate cmp">Compare<small>tag == Adr Tag?</small></div>
+            <div class="wire-arrow">↓</div>
+            <div class="gate and">AND con Valid → <b>match₀</b></div>
           </div>
-          <p class="note info">Nada se hace "primero una vía, después la otra": los dos comparadores existen como hardware separado y trabajan a la vez. Lo único secuencial es el último paso, el <b>MUX</b>, que recién puede elegir el dato una vez que sabe cuál de las dos comparaciones dio positivo — ese es exactamente el "retardo extra por multiplexor" de la tabla de arriba.</p>
+          <div class="way-col">
+            <div class="way-label">VÍA 1</div>
+            <div class="dtable" style="width:100%;">
+              <div class="dt-head"><div class="dcell dv-h">Valid</div><div class="dcell dt-h">Tag</div><div class="dcell dt-h" style="flex:1.4">Data (bloque)</div></div>
+              <div class="dt-row"><div class="dcell dv">1</div><div class="dcell dtag">0x12</div><div class="dcell dbyte" style="flex:1.4">···</div></div>
+              <div class="dt-row dots">⋮</div>
+            </div>
+            <div class="wire-arrow">↓</div>
+            <div class="gate cmp">Compare<small>tag == Adr Tag?</small></div>
+            <div class="wire-arrow">↓</div>
+            <div class="gate and">AND con Valid → <b>match₁</b></div>
+          </div>
         </div>
-      </details>
+
+        <div class="merge-stack">
+          <div style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;color:var(--muted);">match₀ &nbsp;·&nbsp; match₁</div>
+          <div class="wire-arrow">↓</div>
+          <div class="gate or">OR ( match₀ , match₁ ) → Hit</div>
+          <div class="wire-arrow">↓</div>
+          <div class="gate mux">MUX de 2 entradas — usa match₀/match₁ como selector → entrega el <b>Cache Block</b> de la vía que acertó</div>
+        </div>
+      </div>
+      <p class="note info">Nada se hace "primero una vía, después la otra": los dos comparadores existen como hardware separado y trabajan a la vez. Lo único secuencial es el último paso, el <b>MUX</b>, que recién puede elegir el dato una vez que sabe cuál de las dos comparaciones dio positivo — ese es exactamente el "retardo extra por multiplexor" de la tabla de arriba.</p>
     </section>
 
     <!-- ============ 5.4 FULLY ============ -->
     <section class="block" id="s-full">
       <h2><span class="num">5.4</span> Caché Totalmente Asociativa</h2>
       <p class="sub">El extremo opuesto a la caché directa: cualquier bloque puede ir a cualquier marco.</p>
-      <details class="card">
-        <summary>Ventajas, desventajas y cuándo se usa</summary>
-        <div class="body">
-          <p>El tag pasa a ser la dirección completa, y para buscar un dato hay que recorrer (o comparar en paralelo) toda la tabla de tags, que no está ordenada. Es el límite superior de la asociatividad N-way cuando N = cantidad total de marcos.</p>
-          <table class="cmp">
-            <tr><th>Ventajas</th><th>Desventajas</th></tr>
-            <tr><td class="hi">Tasa de fallos baja — cada bloque puede ubicarse en cualquier marco libre</td><td>Alta complejidad de hardware</td></tr>
-            <tr><td></td><td>Directorio grande, por etiquetas largas (tag = dirección completa)</td></tr>
-            <tr><td></td><td>Requiere algoritmos de reemplazo, con su propia sobrecarga</td></tr>
-          </table>
-          <p>Por su costo, se reserva para cachés muy pequeñas (4 u 8 entradas), como las cachés víctima que se ven más adelante. (Las TLB suelen ser otro ejemplo, pero eso no lo dice el apunte.)</p>
+      <h3>Ventajas, desventajas y cuándo se usa</h3>
+      <p>El tag pasa a ser la dirección completa, y para buscar un dato hay que recorrer (o comparar en paralelo) toda la tabla de tags, que no está ordenada. Es el límite superior de la asociatividad N-way cuando N = cantidad total de marcos.</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <tr><th>Ventajas</th><th>Desventajas</th></tr>
+          <tr><td class="hi">Tasa de fallos baja — cada bloque puede ubicarse en cualquier marco libre</td><td>Alta complejidad de hardware</td></tr>
+          <tr><td></td><td>Directorio grande, por etiquetas largas (tag = dirección completa)</td></tr>
+          <tr><td></td><td>Requiere algoritmos de reemplazo, con su propia sobrecarga</td></tr>
+        </table>
+      </div>
+      <p>Por su costo, se reserva para cachés muy pequeñas (4 u 8 entradas), como las cachés víctima que se ven más adelante. (Las TLB suelen ser otro ejemplo, pero eso no lo dice el apunte.)</p>
+
+      <h3>Diagrama simple: caché totalmente asociativa</h3>
+      <p>La diferencia clave frente a los diagramas anteriores: <strong>no hay campo de índice</strong>. Como cualquier bloque puede ir a cualquier línea, no existe una regla que diga "andá directo a la línea X" — hay que preguntarle a <em>todas</em> las líneas a la vez.</p>
+      <div class="diagram-wrap">
+        <div class="addr-split" style="max-width:340px;margin:0 auto 18px;">
+          <div class="aseg atag" style="flex:3;"><span class="albl">Tag</span><span class="aex">= dirección completa</span></div>
+          <div class="aseg aoff"><span class="albl">Offset</span></div>
         </div>
-      </details>
 
-      <details class="card" open>
-        <summary>Diagrama simple: caché totalmente asociativa</summary>
-        <div class="body">
-          <p>La diferencia clave frente a los diagramas anteriores: <strong>no hay campo de índice</strong>. Como cualquier bloque puede ir a cualquier línea, no existe una regla que diga "andá directo a la línea X" — hay que preguntarle a <em>todas</em> las líneas a la vez.</p>
-          <div class="diagram-wrap">
-            <div class="addr-split" style="max-width:340px;margin:0 auto 18px;">
-              <div class="aseg atag" style="flex:3;"><span class="albl">Tag</span><span class="aex">= dirección completa</span></div>
-              <div class="aseg aoff"><span class="albl">Offset</span></div>
-            </div>
+        <div id="faLines"></div>
 
-            <div id="faLines"></div>
-
-            <div class="merge-stack">
-              <div style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;color:var(--muted);">match₀ · match₁ · match₂ · match₃</div>
-              <div class="wire-arrow">↓</div>
-              <div class="gate or">OR de las N comparaciones → Hit</div>
-              <div class="wire-arrow">↓</div>
-              <div class="gate mux">MUX de N entradas (la línea que dio match) → <b>Cache Block</b></div>
-            </div>
-          </div>
-          <p class="note info">Cada línea trae <b>su propio comparador</b> de dirección completa, y los N comparadores trabajan en paralelo. Por eso escala tan mal: con 8 líneas hacen falta 8 comparadores de tag completo, contra 1 solo (y más angosto) en la caché directa. Es exactamente la fila "Comparadores necesarios" de la tabla 5.3.1, llevada al extremo N = cantidad total de marcos.</p>
+        <div class="merge-stack">
+          <div style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;color:var(--muted);">match₀ · match₁ · match₂ · match₃</div>
+          <div class="wire-arrow">↓</div>
+          <div class="gate or">OR de las N comparaciones → Hit</div>
+          <div class="wire-arrow">↓</div>
+          <div class="gate mux">MUX de N entradas (la línea que dio match) → <b>Cache Block</b></div>
         </div>
-      </details>
+      </div>
+      <p class="note info">Cada línea trae <b>su propio comparador</b> de dirección completa, y los N comparadores trabajan en paralelo. Por eso escala tan mal: con 8 líneas hacen falta 8 comparadores de tag completo, contra 1 solo (y más angosto) en la caché directa. Es exactamente la fila "Comparadores necesarios" de la tabla 5.3.1, llevada al extremo N = cantidad total de marcos.</p>
     </section>
 
     <!-- ============ SIMULADOR ============ -->
@@ -817,52 +786,46 @@
       <h2><span class="num">↳</span> Simulador de caché (directa · N-way · totalmente asociativa · víctima opcional)</h2>
       <p class="sub">Un mismo modelo cubre las tres políticas de emplazamiento: la asociatividad "Directa" es 1-way, y "Totalmente asociativa" es N-way cuando N = cantidad de marcos. Configurá la caché, sumale opcionalmente una caché víctima, accedé a direcciones y mirá el hit/miss en vivo.</p>
 
-      <details class="card">
-        <summary>¿Qué gano y qué pierdo al mover cada parámetro?</summary>
-        <div class="body">
-          <table class="cmp">
-            <tr><th>Parámetro</th><th>Al subirlo, ganás</th><th>Al subirlo, perdés</th></tr>
-            <tr>
-              <td><strong>Asociatividad</strong> (más vías)</td>
-              <td class="hi">Menos fallos por conflicto/aliasing — dos bloques con el mismo índice ya no se pisan entre sí, porque tienen más de un lugar posible en el conjunto</td>
-              <td>Más comparadores en paralelo (uno por vía) + un multiplexor más grande para elegir el dato — más área de silicio y <strong>más latencia</strong> antes de confirmar el hit, porque primero hay que ver cuál vía acertó</td>
-            </tr>
-            <tr>
-              <td><strong>Tamaño de bloque</strong></td>
-              <td class="hi">Mejor aprovechamiento de la localidad espacial — al traer más bytes vecinos de una sola vez, los próximos accesos cercanos ya vienen resueltos como hit</td>
-              <td>Bloques más grandes ⇒ entran menos bloques distintos en la caché ⇒ más <strong>fallos de capacidad</strong> (el gráfico del apunte, p. 197, marca que bajan los iniciales y suben los de capacidad); además cada miss cuesta más (hay que transferir más bytes) y se puede desperdiciar espacio trayendo datos que nunca se usan</td>
-            </tr>
-            <tr>
-              <td><strong>Tamaño de caché</strong></td>
-              <td class="hi">Menos fallos por capacidad — entra más "conjunto de trabajo" del programa sin desalojar nada</td>
-              <td>Memoria más cara y, en la práctica, algo más lenta de acceder (una memoria física más grande tiende a tener mayor latencia); no ayuda en nada contra los fallos compulsorios/iniciales</td>
-            </tr>
-            <tr>
-              <td><strong>Política de reemplazo</strong> (Random → FIFO → LRU)</td>
-              <td class="hi">LRU suele acertar más que Random/FIFO porque aprovecha la localidad temporal real del programa, en vez de una regla ciega</td>
-              <td>Más hardware: LRU exacto necesita "registros de edad" (contadores) por línea cuando hay más de 2 vías — la ganancia en tasa de aciertos se paga con más lógica de control</td>
-            </tr>
-            <tr>
-              <td><strong>Caché víctima</strong> (activarla)</td>
-              <td class="hi">Absorbe fallos por conflicto sin subir la asociatividad de la principal — con apenas 2 a 8 entradas totalmente asociativas alcanza para amortiguar el "ping-pong" entre bloques que compiten por el mismo conjunto</td>
-              <td>Otra memoria pequeña, totalmente asociativa, al costado de la principal, más la lógica de intercambio (swap) que se dispara en cada acierto de víctima</td>
-            </tr>
-          </table>
-          <p class="note info">Regla general: <b>no hay parámetro gratis</b>. Todo lo que baja la tasa de fallos (MR) sube el costo de hardware, el tiempo de acceso en el caso de acierto, o ambos. El diseño de una caché real es siempre ese equilibrio — no "la caché ideal", sino la mejor relación costo/latencia/tasa de fallos para el presupuesto de transistores disponible.</p>
-        </div>
-      </details>
+      <h3>¿Qué gano y qué pierdo al mover cada parámetro?</h3>
+      <div class="table-scroll">
+        <table class="cmp">
+          <tr><th>Parámetro</th><th>Al subirlo, ganás</th><th>Al subirlo, perdés</th></tr>
+          <tr>
+            <td><strong>Asociatividad</strong> (más vías)</td>
+            <td class="hi">Menos fallos por conflicto/aliasing — dos bloques con el mismo índice ya no se pisan entre sí, porque tienen más de un lugar posible en el conjunto</td>
+            <td>Más comparadores en paralelo (uno por vía) + un multiplexor más grande para elegir el dato — más área de silicio y <strong>más latencia</strong> antes de confirmar el hit, porque primero hay que ver cuál vía acertó</td>
+          </tr>
+          <tr>
+            <td><strong>Tamaño de bloque</strong></td>
+            <td class="hi">Mejor aprovechamiento de la localidad espacial — al traer más bytes vecinos de una sola vez, los próximos accesos cercanos ya vienen resueltos como hit</td>
+            <td>Bloques más grandes ⇒ entran menos bloques distintos en la caché ⇒ más <strong>fallos de capacidad</strong> (el gráfico del apunte, p. 197, marca que bajan los iniciales y suben los de capacidad); además cada miss cuesta más (hay que transferir más bytes) y se puede desperdiciar espacio trayendo datos que nunca se usan</td>
+          </tr>
+          <tr>
+            <td><strong>Tamaño de caché</strong></td>
+            <td class="hi">Menos fallos por capacidad — entra más "conjunto de trabajo" del programa sin desalojar nada</td>
+            <td>Memoria más cara y, en la práctica, algo más lenta de acceder (una memoria física más grande tiende a tener mayor latencia); no ayuda en nada contra los fallos compulsorios/iniciales</td>
+          </tr>
+          <tr>
+            <td><strong>Política de reemplazo</strong> (Random → FIFO → LRU)</td>
+            <td class="hi">LRU suele acertar más que Random/FIFO porque aprovecha la localidad temporal real del programa, en vez de una regla ciega</td>
+            <td>Más hardware: LRU exacto necesita "registros de edad" (contadores) por línea cuando hay más de 2 vías — la ganancia en tasa de aciertos se paga con más lógica de control</td>
+          </tr>
+          <tr>
+            <td><strong>Caché víctima</strong> (activarla)</td>
+            <td class="hi">Absorbe fallos por conflicto sin subir la asociatividad de la principal — con apenas 2 a 8 entradas totalmente asociativas alcanza para amortiguar el "ping-pong" entre bloques que compiten por el mismo conjunto</td>
+            <td>Otra memoria pequeña, totalmente asociativa, al costado de la principal, más la lógica de intercambio (swap) que se dispara en cada acierto de víctima</td>
+          </tr>
+        </table>
+      </div>
+      <p class="note info">Regla general: <b>no hay parámetro gratis</b>. Todo lo que baja la tasa de fallos (MR) sube el costo de hardware, el tiempo de acceso en el caso de acierto, o ambos. El diseño de una caché real es siempre ese equilibrio — no "la caché ideal", sino la mejor relación costo/latencia/tasa de fallos para el presupuesto de transistores disponible.</p>
 
-      <details class="card">
-        <summary>¿Cómo funciona la caché víctima del simulador?</summary>
-        <div class="body">
-          <p>Es una memoria chica, <strong>totalmente asociativa</strong>, que guarda los últimos bloques <em>desalojados</em> de la caché principal (reemplazo <strong>FIFO</strong>: cuando se llena, sale el que lleva más tiempo ahí). Ante un <strong>miss</strong> en la principal, antes de ir a memoria se revisa la víctima:</p>
-          <ul>
-            <li>Si el bloque <strong>está</strong> en la víctima (hit de víctima), se <strong>intercambia</strong> con el bloque que la principal va a desalojar para hacerle lugar: el pedido vuelve a la principal y el desalojado pasa a ocupar el lugar que quedó libre en la víctima.</li>
-            <li>Si <strong>no</strong> está, recién ahí se va a memoria — y el bloque que la principal desaloja para hacer espacio entra a la víctima (no se pierde, por si se vuelve a pedir pronto).</li>
-          </ul>
-          <p>El caso de manual: una caché <strong>directa</strong> chica, con solo <strong>2 bloques que compiten por el mismo conjunto</strong>. Sin víctima, alternar entre ambos falla siempre (aliasing) — y de hecho, con una sola entrada de víctima ya alcanzaría para resolverlo. El botón <b>"Ejemplo de caché víctima"</b> de abajo arma ese escenario con 4 entradas (la cifra típica citada más abajo, en 5.16): tras las dos primeras pérdidas (compulsorias), todos los accesos siguientes vuelven a ser aciertos de víctima.</p>
-        </div>
-      </details>
+      <h3>¿Cómo funciona la caché víctima del simulador?</h3>
+      <p>Es una memoria chica, <strong>totalmente asociativa</strong>, que guarda los últimos bloques <em>desalojados</em> de la caché principal (reemplazo <strong>FIFO</strong>: cuando se llena, sale el que lleva más tiempo ahí). Ante un <strong>miss</strong> en la principal, antes de ir a memoria se revisa la víctima:</p>
+      <ul>
+        <li>Si el bloque <strong>está</strong> en la víctima (hit de víctima), se <strong>intercambia</strong> con el bloque que la principal va a desalojar para hacerle lugar: el pedido vuelve a la principal y el desalojado pasa a ocupar el lugar que quedó libre en la víctima.</li>
+        <li>Si <strong>no</strong> está, recién ahí se va a memoria — y el bloque que la principal desaloja para hacer espacio entra a la víctima (no se pierde, por si se vuelve a pedir pronto).</li>
+      </ul>
+      <p>El caso de manual: una caché <strong>directa</strong> chica, con solo <strong>2 bloques que compiten por el mismo conjunto</strong>. Sin víctima, alternar entre ambos falla siempre (aliasing) — y de hecho, con una sola entrada de víctima ya alcanzaría para resolverlo. El botón <b>"Ejemplo de caché víctima"</b> de abajo arma ese escenario con 4 entradas (la cifra típica citada más abajo, en 5.16): tras las dos primeras pérdidas (compulsorias), todos los accesos siguientes vuelven a ser aciertos de víctima.</p>
 
       <div class="sim">
         <div class="cfg">
@@ -965,150 +928,116 @@
     <section class="block" id="s-estructura">
       <h2><span class="num">5.5–5.6</span> Diseño y estructura de la caché</h2>
       <p class="sub">Las piezas físicas detrás de cualquiera de las políticas de emplazamiento anteriores.</p>
-      <details class="card">
-        <summary>Objetivo de diseño y componentes</summary>
-        <div class="body">
-          <p>La caché es una memoria pequeña y rápida entre el procesador y la memoria principal, cuyo objetivo es acercar el tiempo de acceso promedio al del nivel más rápido. Se compone de:</p>
-          <ul>
-            <li><strong>Memoria Principal (Mp)</strong>: 2ⁿ palabras, divididas en nB bloques de tamaño fijo.</li>
-            <li><strong>Memoria Caché (Mc)</strong>: nM marcos de bloque, con nM ≪ nB.</li>
-            <li><strong>Directorio</strong>: indica qué subconjunto de los nB bloques de memoria principal reside actualmente en los nM marcos.</li>
-          </ul>
-        </div>
-      </details>
+      <h3>5.5 · Objetivo de diseño</h3>
+      <p>La caché conserva cerca del procesador los bloques que se están usando para acercar el tiempo medio de acceso al del nivel más rápido.</p>
+      <h3>5.6 · Bloques, marcos y directorio</h3>
+      <ul>
+        <li><strong>Memoria Principal (Mp)</strong>: 2ⁿ palabras, divididas en nB bloques de tamaño fijo.</li>
+        <li><strong>Memoria Caché (Mc)</strong>: nM marcos de bloque, con nM ≪ nB.</li>
+        <li><strong>Directorio</strong>: indica qué subconjunto de los nB bloques de memoria principal reside actualmente en los nM marcos.</li>
+      </ul>
     </section>
 
     <!-- ============ 5.7-5.11 REEMPLAZO ============ -->
     <section class="block" id="s-reemplazo">
       <h2><span class="num">5.7–5.11</span> Políticas de reemplazo</h2>
       <p class="sub">Qué bloque sacar cuando el conjunto está lleno y llega uno nuevo. Solo aplica cuando hay más de una ubicación posible (N-way o totalmente asociativa) — en caché directa cada bloque tiene un único marco fijo y no hay nada que elegir.</p>
-      <details class="card" open>
-        <summary>Random, FIFO, LRU y LFU comparados</summary>
-        <div class="body">
-          <table class="cmp">
-            <tr><th>Política</th><th>Criterio</th><th>Costo de implementación</th></tr>
-            <tr><td><strong>Aleatorio</strong></td><td>Se elige cualquier bloque del espacio de reemplazo al azar</td><td>Muy bajo, pero tasa de fallos relativamente alta</td></tr>
-            <tr><td><strong>FIFO</strong></td><td>Sale el bloque que lleva más tiempo cargado</td><td>Bajo — simple cola circular</td></tr>
-            <tr><td><strong>LRU</strong> (Least Recently Used)</td><td>Sale el bloque menos recientemente usado</td><td>Simple con 2 vías (un bit); con más vías requiere "registros de edad" (contadores)</td></tr>
-            <tr><td><strong>LFU</strong> (Least Frequently Used)</td><td>Sale el bloque menos referenciado</td><td>Requiere contadores de referencias por bloque</td></tr>
-          </table>
-          <p>El "espacio de reemplazo" —el conjunto de bloques candidatos— depende de la política de emplazamiento: en directa es un único marco fijo, en N-way son los N marcos del conjunto, y en totalmente asociativa es toda la caché. Probá cambiar la política de reemplazo en el simulador de arriba (con asociatividad ≥ 2-way) y compará cuántos fallos genera cada una con la misma secuencia de accesos.</p>
-        </div>
-      </details>
+      <h3>Random, FIFO, LRU y LFU comparados</h3>
+      <div class="table-scroll">
+        <table class="cmp">
+          <tr><th>Política</th><th>Criterio</th><th>Costo de implementación</th></tr>
+          <tr><td>5.8 · <strong>Aleatorio</strong></td><td>Sale un candidato al azar</td><td>Muy bajo; no usa el historial de accesos</td></tr>
+          <tr><td>5.9 · <strong>FIFO</strong></td><td>Sale el bloque que lleva más tiempo cargado</td><td>Bajo: basta una cola circular</td></tr>
+          <tr><td>5.10 · <strong>LRU</strong> (Least Recently Used)</td><td>Sale el bloque que lleva más tiempo sin usarse</td><td>Un bit con 2 vías; con más vías hay que registrar el orden de uso</td></tr>
+          <tr><td>5.11 · <strong>LFU</strong> (Least Frequently Used)</td><td>Sale el bloque con menos referencias</td><td>Requiere contadores de referencias por bloque</td></tr>
+        </table>
+      </div>
+      <p>El "espacio de reemplazo" —el conjunto de bloques candidatos— depende de la política de emplazamiento: en directa es un único marco fijo, en N-way son los N marcos del conjunto, y en totalmente asociativa es toda la caché. Probá cambiar la política de reemplazo en el simulador de arriba (con asociatividad ≥ 2-way) y compará cuántos fallos genera cada una con la misma secuencia de accesos.</p>
     </section>
 
     <!-- ============ 5.12-5.14 ACTUALIZACION ============ -->
     <section class="block" id="s-actualizacion">
       <h2><span class="num">5.12–5.14</span> Políticas de actualización (escritura)</h2>
       <p class="sub">Qué pasa con la memoria principal cuando el procesador escribe un dato que está en caché.</p>
-      <details class="card" open>
-        <summary>Write Through vs. Write Back</summary>
-        <div class="body">
-          <table class="cmp">
-            <tr><th></th><th>Write Through (Escritura Directa)</th><th>Write Back (Post-Escritura)</th></tr>
-            <tr><td>Qué se actualiza al escribir</td><td>Caché y memoria principal, siempre</td><td>Solo la caché; la memoria se actualiza recién cuando el bloque se reemplaza</td></tr>
-            <tr><td>Bit extra requerido</td><td>Solo validez (V)</td><td>Validez (V) + <strong>Dirty/Sucio (D)</strong>, que marca si hay que volcar el bloque antes de descartarlo</td></tr>
-            <tr><td>Ventaja principal</td><td class="hi">Nunca hay inconsistencia; diseño simple</td><td class="hi">Bajo tráfico de bus — varias escrituras al mismo bloque cuestan una sola actualización a memoria</td></tr>
-            <tr><td>Desventaja principal</td><td>Alta demanda de ancho de banda de bus</td><td>Hardware más costoso; puede haber inconsistencia temporal</td></tr>
-          </table>
-          <p>Write-through suele combinarse con un <em>buffer de escritura</em> para no bloquear al procesador esperando que la memoria confirme cada escritura.</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Write Allocate vs. No Write Allocate</summary>
-        <div class="body">
-          <p>Ante un fallo de escritura (la dirección no está en caché), hay dos caminos: <strong>Write Allocate</strong> trae el bloque completo a caché y luego escribe ahí (típico de write-back, apostando a que se seguirá escribiendo/leyendo ese bloque); <strong>No Write Allocate</strong> escribe directo en memoria principal sin cargar el bloque (típico de write-through, donde cargarlo no aporta ninguna ventaja porque de todas formas cada escritura futura también iría a memoria).</p>
-          <p class="src">Fuente: apuntes, Unidad 6, políticas de asignación (p. 220). El apunte lo trata en la unidad de coherencia, no en la 5.</p>
-        </div>
-      </details>
+      <h3>Write Through vs. Write Back</h3>
+      <div class="table-scroll">
+        <table class="cmp">
+          <tr><th>Criterio</th><th>5.13 · Write-through (escritura directa)</th><th>5.14 · Write-back (post-escritura)</th></tr>
+          <tr><td>Qué se actualiza al escribir</td><td>Caché y memoria principal, siempre</td><td>Solo la caché; la memoria se actualiza recién cuando el bloque se reemplaza</td></tr>
+          <tr><td>Bit extra requerido</td><td>Solo validez (V)</td><td>Validez (V) + <strong>Dirty/Sucio (D)</strong>, que marca si hay que volcar el bloque antes de descartarlo</td></tr>
+          <tr><td>Ventaja principal</td><td class="hi">Nunca hay inconsistencia; diseño simple</td><td class="hi">Bajo tráfico de bus — varias escrituras al mismo bloque cuestan una sola actualización a memoria</td></tr>
+          <tr><td>Desventaja principal</td><td>Alta demanda de ancho de banda de bus</td><td>Hardware más costoso; puede haber inconsistencia temporal</td></tr>
+        </table>
+      </div>
+      <p>Write-through suele combinarse con un <em>buffer de escritura</em> para no bloquear al procesador esperando que la memoria confirme cada escritura.</p>
+      <h3>Write Allocate vs. No Write Allocate</h3>
+      <p>Ante un fallo de escritura (la dirección no está en caché), hay dos caminos: <strong>Write Allocate</strong> trae el bloque completo a caché y luego escribe ahí (típico de write-back, apostando a que se seguirá escribiendo/leyendo ese bloque); <strong>No Write Allocate</strong> escribe directo en memoria principal sin cargar el bloque (típico de write-through, donde cargarlo no aporta ninguna ventaja porque de todas formas cada escritura futura también iría a memoria).</p>
+      <p class="src">Fuente: apuntes, Unidad 6, políticas de asignación (p. 220). El apunte lo trata en la unidad de coherencia, no en la 5.</p>
     </section>
 
     <!-- ============ 5.15 RENDIMIENTO ============ -->
     <section class="block" id="s-rendimiento">
       <h2><span class="num">5.15</span> Rendimiento de la caché</h2>
       <p class="sub">Cómo la tasa de fallos y la penalización terminan afectando el tiempo total de CPU.</p>
-      <details class="card" open>
-        <summary>La fórmula y una calculadora</summary>
-        <div class="body">
-          <div class="formula">Tiempo CPU = IC × (CPI + accesos_por_instr × MR × MP) × Tc</div>
-          <p>IC: instrucciones · CPI: ciclos por instrucción (sin memoria) · MR: tasa de fallos · MP: penalización por fallo (en ciclos) · Tc: tiempo de ciclo.</p>
-          <div class="cfg" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); margin-bottom:14px;">
-            <div><label>IC (instrucciones)</label><input type="text" id="pIC" value="1000000" class="mono"></div>
-            <div><label>CPI base</label><input type="text" id="pCPI" value="1.5" class="mono"></div>
-            <div><label>Accesos/instr</label><input type="text" id="pMA" value="1.2" class="mono"></div>
-            <div><label>Miss rate (MR)</label><input type="text" id="pMR" value="0.04" class="mono"></div>
-            <div><label>Miss penalty (ciclos)</label><input type="text" id="pMP" value="20" class="mono"></div>
-            <div><label>Tc (ns)</label><input type="text" id="pTc" value="0.5" class="mono"></div>
-          </div>
-          <button class="btn" id="btnCalc">Calcular tiempo de CPU</button>
-          <p class="note info" id="calcOut" style="margin-top:12px;"></p>
+      <h3>5.15.1 · De los fallos de caché al tiempo de CPU</h3>
+      <div class="formula">Tiempo CPU = IC × (CPI + accesos_por_instr × MR × MP) × Tc</div>
+      <p>IC: instrucciones · CPI: ciclos por instrucción (sin memoria) · MR: tasa de fallos · MP: penalización por fallo (en ciclos) · Tc: tiempo de ciclo.</p>
+      <div class="sim">
+        <div class="cfg">
+          <div><label for="pIC">IC (instrucciones)</label><input type="text" id="pIC" value="1000000" class="mono"></div>
+          <div><label for="pCPI">CPI base</label><input type="text" id="pCPI" value="1.5" class="mono"></div>
+          <div><label for="pMA">Accesos/instr</label><input type="text" id="pMA" value="1.2" class="mono"></div>
+          <div><label for="pMR">Miss rate (MR)</label><input type="text" id="pMR" value="0.04" class="mono"></div>
+          <div><label for="pMP">Miss penalty (ciclos)</label><input type="text" id="pMP" value="20" class="mono"></div>
+          <div><label for="pTc">Tc (ns)</label><input type="text" id="pTc" value="0.5" class="mono"></div>
         </div>
-      </details>
+        <button class="btn" id="btnCalc">Calcular tiempo de CPU</button>
+        <p class="note info" id="calcOut" aria-live="polite"></p>
+      </div>
     </section>
 
     <!-- ============ 5.16 MEJORAS ============ -->
     <section class="block" id="s-mejoras">
       <h2><span class="num">5.16</span> Cómo mejorar el rendimiento</h2>
       <p class="sub">Tres frentes de ataque: bajar la tasa de fallos, bajar la penalización, o bajar el tiempo de acceso a los aciertos.</p>
-      <details class="card" open>
-        <summary>Los tres tipos de fallo ("las 3 C")</summary>
-        <div class="body">
-          <ul>
-            <li><strong>Iniciales / compulsorios</strong>: la primera vez que se busca un dato, la caché está vacía sí o sí.</li>
-            <li><strong>Por capacidad</strong>: la caché es demasiado chica para contener todo el conjunto de trabajo.</li>
-            <li><strong>Por conflicto</strong>: dos bloques compiten por el mismo marco/conjunto por la política de emplazamiento (esto es exactamente el aliasing de la caché directa).</li>
-          </ul>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Palancas directas: asociatividad, tamaño de bloque, algoritmo de reemplazo</summary>
-        <div class="body">
-          <p>Subir la asociatividad baja los fallos por conflicto (con el costo visto en 5.3.1). Subir el tamaño de bloque aprovecha mejor la localidad espacial hasta cierto punto — bloques demasiado grandes traen datos que no se van a usar y desplazan otros bloques útiles, efecto que pega más fuerte en cachés chicas. Cambiar el algoritmo de reemplazo (LRU vs Random) importa más en cachés chicas; la diferencia se diluye a medida que la caché crece.</p>
-        </div>
-      </details>
-      <details class="card" id="s-mejoras-tamanio">
-        <summary>Asociatividad y tamaño de bloque según el tamaño de la caché</summary>
-        <div class="body">
-          <p>Las dos palancas pierden fuerza a medida que la caché crece, y eso cambia qué conviene en cada caso:</p>
-          <ul>
-            <li><strong>Asociatividad</strong>: subirla baja los fallos por conflicto, pero agrega entradas al multiplexor que elige el dato, así que suben el tiempo de acceso y el costo de hardware.</li>
-            <li>A medida que aumenta la capacidad, las tasas de fallos de 1-way, 2-way, 4-way, etc. <strong>convergen</strong>. En una caché grande no tiene sentido ir a totalmente asociativa; en una chica, subir la asociatividad sí mejora mucho.</li>
-            <li><strong>Tamaño de bloque</strong>: va de una palabra hasta toda la caché. Con bloques de pocas palabras hay muchos fallos, porque no se aprovecha la localidad espacial. Agrandarlo baja los fallos iniciales.</li>
-            <li>Si el bloque crece demasiado, entran menos bloques en la caché, suben los fallos de capacidad y también la penalización (hay que traer más datos). Hay un <strong>tamaño óptimo</strong>, y el efecto es mayor cuanto más chica es la caché.</li>
-          </ul>
-          <p class="note info">Los dos gráficos del apunte (p. 197) muestran esto con curvas: tasa de fallos por tipo (asociatividad, capacidad e iniciales) frente al tamaño de la caché, y tasa de fallos frente al tamaño de bloque para cachés de 1 KB a 256 KB.</p>
-          <p class="src">Fuente: apuntes, secciones 5.16.2 y 5.16.3 (p. 197).</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Técnicas especiales: caché víctima, pseudo asociativa, prebúsqueda</summary>
-        <div class="body">
-          <p><strong>Caché víctima</strong>: una pequeña caché totalmente asociativa al lado de la principal. Cuando hay un miss en la principal, se revisa primero la víctima antes de ir a memoria — muy efectiva en cachés directas chicas (según el apunte, en una caché de 4 KB con una víctima de 4 entradas se evita entre el 20 % y el 95 % de los fallos; cuanto más chica es la caché principal, más rinde la víctima). Podés activarla en el <a href="#s-simulador">simulador de la sección 5.3/5.4</a> (más arriba) y comparar la tasa de aciertos con y sin ella.</p>
-          <p><strong>Pseudo asociativa</strong>: combina caché directa y totalmente asociativa. Ante un miss no va directo a memoria: primero prueba en el marco "hermano" (mismo índice con el bit más significativo invertido), simulando una asociatividad de 2 vías sin el costo de N comparadores en paralelo.</p>
-          <p><strong>Prebúsqueda (prefetching)</strong>: anticipa el acceso a memoria antes de que el procesador lo pida, solapándolo con instrucciones independientes previas. Puede ser por <em>software</em> (el compilador inserta instrucciones de prebúsqueda, útil en bucles y arrays) o por <em>hardware</em> (secuencial, marcada, adaptativa o con "stride" arbitrario para patrones de salto).</p>
-        </div>
-      </details>
-      <details class="card" id="s-mejoras-prebusqueda">
-        <summary>Prebúsqueda por software y por hardware, en detalle</summary>
-        <div class="body">
-          <p>La prebúsqueda oculta la latencia de un fallo trayendo el dato antes de que el procesador lo pida, solapando el acceso con instrucciones independientes anteriores. Como no escribe registros, no genera riesgos, aunque puede hacer búsquedas innecesarias.</p>
-          <h3>Por software</h3>
-          <ul>
-            <li>El compilador inserta instrucciones especiales de prebúsqueda; el destino puede ser la caché o un buffer de prebúsqueda.</li>
-            <li>Las instrucciones de prebúsqueda <strong>no generan excepciones</strong> y son una forma de <strong>especulación</strong>.</li>
-            <li>Tienen costo: las instrucciones nuevas agregan overhead y cuantas más búsquedas se hacen, más se ocupa la memoria.</li>
-            <li>Funcionan bien en bucles, arrays simples y aplicaciones de cálculo; no rinden en código entero con mucho reuso de la caché.</li>
-          </ul>
-          <h3>Por hardware</h3>
-          <ul>
-            <li><strong>Sobre fallo</strong>: si el acceso al bloque b falla, se prebusca b + 1.</li>
-            <li><strong>Marcada</strong>: cada bloque lleva un tag; si un bloque marcado se busca o se prebusca, se prebusca el siguiente. Sigue bien la localidad espacial.</li>
-            <li><strong>Adaptativa</strong>: la cantidad de bloques prebuscados se ajusta según el comportamiento.</li>
-            <li><strong>Con "stride" arbitrario</strong>: prebusca siguiendo un paso fijo entre direcciones (por ejemplo, de a 2 o 3 bloques) cuando detecta un patrón regular.</li>
-          </ul>
-          <p class="src">Fuente: apuntes, sección 5.16.7 (p. 199–200).</p>
-        </div>
-      </details>
+      <h3>5.16.1 · Los tres tipos de fallo (las 3 C)</h3>
+      <ul>
+        <li><strong>Iniciales o compulsorios</strong>: el primer acceso a un bloque que todavía no se trajo. La caché puede estar llena de otros bloques.</li>
+        <li><strong>Por capacidad</strong>: la caché es demasiado chica para contener todo el conjunto de trabajo.</li>
+        <li><strong>Por conflicto</strong>: dos bloques compiten por el mismo marco/conjunto por la política de emplazamiento (esto es exactamente el aliasing de la caché directa).</li>
+      </ul>
+      <h3 id="s-mejoras-tamanio">5.16.2–5.16.3 · Asociatividad y tamaño de bloque</h3>
+      <p>Las dos palancas pierden fuerza a medida que la caché crece, y eso cambia qué conviene en cada caso:</p>
+      <ul>
+        <li><strong>Asociatividad</strong>: subirla baja los fallos por conflicto, pero agrega entradas al multiplexor que elige el dato, así que suben el tiempo de acceso y el costo de hardware.</li>
+        <li>A medida que aumenta la capacidad, las tasas de fallos de 1-way, 2-way, 4-way, etc. <strong>convergen</strong>. En una caché grande no tiene sentido ir a totalmente asociativa; en una chica, subir la asociatividad sí mejora mucho.</li>
+        <li><strong>Tamaño de bloque</strong>: va de una palabra hasta toda la caché. Con bloques de pocas palabras hay muchos fallos, porque no se aprovecha la localidad espacial. Agrandarlo baja los fallos iniciales.</li>
+        <li>Si el bloque crece demasiado, entran menos bloques en la caché, suben los fallos de capacidad y también la penalización (hay que traer más datos). Hay un <strong>tamaño óptimo</strong>, y el efecto es mayor cuanto más chica es la caché.</li>
+      </ul>
+      <p class="note info">Los dos gráficos del apunte (p. 197) muestran esto con curvas: tasa de fallos por tipo (asociatividad, capacidad e iniciales) frente al tamaño de la caché, y tasa de fallos frente al tamaño de bloque para cachés de 1 KB a 256 KB.</p>
+      <p class="src">Fuente: apuntes, secciones 5.16.2 y 5.16.3 (p. 197).</p>
+      <h3>5.16.4 · Cambiar el algoritmo de reemplazo</h3>
+      <p>Cuando un conjunto se llena, LRU intenta conservar los bloques usados recientemente; Random puede desalojar uno que está por volver a usarse. En las mediciones del apunte la diferencia entre ambas políticas se achica al crecer la caché. Podés compararlas con la misma secuencia en el <a href="#s-simulador">simulador</a>.</p>
+      <h3>5.16.5–5.16.6 · Caché víctima y pseudoasociativa</h3>
+      <p><strong>Caché víctima</strong>: una pequeña caché totalmente asociativa al lado de la principal. Cuando hay un miss en la principal, se revisa primero la víctima antes de ir a memoria — muy efectiva en cachés directas chicas (según el apunte, en una caché de 4 KB con una víctima de 4 entradas se evita entre el 20 % y el 95 % de los fallos; cuanto más chica es la caché principal, más rinde la víctima). Podés activarla en el <a href="#s-simulador">simulador de la sección 5.3/5.4</a> (más arriba) y comparar la tasa de aciertos con y sin ella.</p>
+      <p><strong>Pseudo asociativa</strong>: combina caché directa y totalmente asociativa. Ante un miss no va directo a memoria: primero prueba en el marco "hermano" (mismo índice con el bit más significativo invertido), simulando una asociatividad de 2 vías sin el costo de N comparadores en paralelo.</p>
+      <h3 id="s-mejoras-prebusqueda">5.16.7 · Prebúsqueda por software y por hardware</h3>
+      <p>La prebúsqueda oculta la latencia de un fallo trayendo el dato antes de que el procesador lo pida, solapando el acceso con instrucciones independientes anteriores. Como no escribe registros, no genera riesgos, aunque puede hacer búsquedas innecesarias.</p>
+      <h4>Por software</h4>
+      <ul>
+        <li>El compilador inserta instrucciones especiales de prebúsqueda; el destino puede ser la caché o un buffer de prebúsqueda.</li>
+        <li>Las instrucciones de prebúsqueda <strong>no generan excepciones</strong> y son una forma de <strong>especulación</strong>.</li>
+        <li>Tienen costo: las instrucciones nuevas agregan overhead y cuantas más búsquedas se hacen, más se ocupa la memoria.</li>
+        <li>Funcionan bien en bucles, arrays simples y aplicaciones de cálculo; no rinden en código entero con mucho reuso de la caché.</li>
+      </ul>
+      <h4>Por hardware</h4>
+      <ul>
+        <li><strong>Sobre fallo</strong>: si el acceso al bloque b falla, se prebusca b + 1.</li>
+        <li><strong>Marcada</strong>: cada bloque lleva un tag; si un bloque marcado se busca o se prebusca, se prebusca el siguiente. Sigue bien la localidad espacial.</li>
+        <li><strong>Adaptativa</strong>: la cantidad de bloques prebuscados se ajusta según el comportamiento.</li>
+        <li><strong>Con "stride" arbitrario</strong>: prebusca siguiendo un paso fijo entre direcciones (por ejemplo, de a 2 o 3 bloques) cuando detecta un patrón regular.</li>
+      </ul>
+      <p class="src">Fuente: apuntes, sección 5.16.7 (p. 199–200).</p>
     </section>
 
     <!-- ============ ↳ TIPOS DE FALLO ============ -->
@@ -1135,71 +1064,89 @@
       <p class="tf-src">Fuente: apuntes, secciones 5.2 a 5.16.1.</p>
     </section>
 
-    <!-- ============ 5.17-5.19.3 PENALIZACION ============ -->
+    <section class="block" id="s-compilador">
+      <h2><span class="num">5.16.8</span> Optimizar la caché en tiempo de compilación</h2>
+      <p class="sub">¿Se pueden reducir los fallos sin cambiar el hardware? Sí: cambiando en qué orden se visitan los datos o dónde quedan en memoria.</p>
+      <h3>Recorrer los datos en otro orden</h3>
+      <ul>
+        <li><strong>Intercambio de bucles:</strong> en C, una matriz <code>A[64][64]</code> está guardada por filas. Para sumar sus elementos, dejá que el índice de columna varíe en el bucle interno: después de <code>A[i][0]</code> viene <code>A[i][1]</code>, que puede estar en la misma línea. Si variás la fila primero, saltás 64 elementos en cada acceso.</li>
+        <li><strong>Fusión de bucles:</strong> si dos recorridos consecutivos usan <code>A[i]</code> y sus dependencias lo permiten, hacé ambos trabajos en la misma iteración. El segundo uso llega mientras el dato todavía está en caché.</li>
+        <li><strong>Descomposición en bloques:</strong> en una multiplicación de matrices, trabajá con porciones de A, B y C que quepan juntas en caché. Así reutilizás esas líneas en varios productos antes de pasar a la porción siguiente.</li>
+      </ul>
+      <h3>Cambiar la disposición en memoria</h3>
+      <ul>
+        <li><strong>Fusión de arrays:</strong> si siempre leés <code>x[i]</code> junto con <code>y[i]</code>, guardar ambos campos en una misma estructura permite traerlos en una línea. No conviene si solo usás uno de los campos.</li>
+        <li><strong>Alargamiento (<em>padding</em>):</strong> si dos filas caen siempre en el mismo conjunto, agregar una posición de relleno por fila cambia sus índices de caché. El objetivo es evitar conflictos, no aumentar la capacidad.</li>
+      </ul>
+      <p class="src">Fuente: apuntes, sección 5.16.8 (p. 200–203).</p>
+    </section>
+
+    <!-- ============ PENALIZACIÓN Y TIEMPO DE ACIERTO ============ -->
     <section class="block" id="s-penalizacion">
-      <h2><span class="num">5.17–5.19.3</span> Reducir la penalización y el tiempo de acceso</h2>
+      <h2><span class="num">5.17</span> Reducir la penalización de los fallos</h2>
       <p class="sub">Una vez que el fallo ya ocurrió, ¿cómo se lo hace doler menos?</p>
-      <details class="card">
-        <summary>Prioridad a lecturas, subbloques, caché sin bloqueo, multinivel</summary>
-        <div class="body">
-          <ul>
-            <li><strong>Prioridad a lecturas sobre escrituras</strong>: en write-through con buffer de escritura, si una lectura no choca con lo que hay pendiente en el buffer, se la deja pasar directo en vez de esperar a que el buffer se vacíe.</li>
-            <li><strong>Reemplazo de subbloques</strong>: en vez de descartar el bloque entero, se divide en subbloques y solo se reemplazan los necesarios — ahorra tags y aprovecha mejor la localidad.</li>
-            <li><strong>Envío directo de la palabra al procesador</strong>: no hay que esperar a que llegue el bloque completo; en cuanto llega la palabra pedida, se la entrega mientras el resto del bloque sigue llegando (las dos variantes, más abajo).</li>
-            <li><strong>Caché sin bloqueo (non-blocking)</strong>: permite seguir atendiendo accesos aunque haya un miss pendiente, en vez de detener todo el procesador.</li>
-            <li><strong>Caché multinivel (L2, L3...)</strong>: agrega niveles intermedios para que el fallo de L1 no tenga que ir directo a memoria principal, mucho más lenta.</li>
-          </ul>
-        </div>
-      </details>
-      <details class="card" id="s-penalizacion-lecturas-wb">
-        <summary>Prioridad a las lecturas también con post-escritura (write-back)</summary>
-        <div class="body">
-          <p>En write-back el problema aparece al reemplazar un bloque <strong>sucio</strong>: si hubiera que escribirlo en memoria antes de leer el bloque nuevo, la lectura (que es lo que frena al procesador) quedaría esperando a una escritura.</p>
-          <ul>
-            <li><strong>Buffer para bloques sucios</strong>: el bloque modificado que sale de la caché se guarda en un buffer intermedio en lugar de escribirse en memoria en ese mismo momento.</li>
-            <li>Ante un <strong>fallo de lectura</strong> que desaloja un bloque sucio, primero se lee de memoria principal el bloque pedido y recién después se escribe el bloque sucio.</li>
-            <li>La idea es la misma que en write-through: las lecturas no esperan a las escrituras, salvo que haya un conflicto directo con una escritura pendiente (la misma dirección).</li>
-          </ul>
-          <p class="src">Fuente: apuntes, sección 5.17.1 (p. 203).</p>
-        </div>
-      </details>
-      <details class="card" id="s-penalizacion-palabra">
-        <summary>Envío directo de la palabra: Early Restart y Critical Word First</summary>
-        <div class="body">
-          <p>Sin esta técnica, ante un fallo de lectura el procesador espera a que llegue el bloque <em>completo</em>, lo que cuesta mucho con bloques grandes. Hay dos formas de cortar esa espera:</p>
-          <div class="table-scroll">
-            <table class="cmp">
-              <thead><tr><th></th><th>Carga anticipada (Early Restart)</th><th>Primero la palabra solicitada (Critical Word First)</th></tr></thead>
-              <tbody>
-                <tr><td>Orden de llegada</td><td>El bloque llega en su orden normal</td><td>La memoria manda primero la palabra pedida y el resto en los ciclos siguientes</td></tr>
-                <tr><td>Cuándo sigue el procesador</td><td>Apenas llega la palabra pedida</td><td>Apenas llega la primera palabra, que es justo la pedida</td></tr>
-                <tr><td>Qué pasa con el resto</td><td colspan="2">Se sigue cargando en paralelo con la ejecución</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>La ganancia depende del tamaño de bloque: es útil con bloques grandes y casi nula con bloques chicos, donde el bloque completo llega casi tan rápido como una palabra.</p>
-          <p class="note">Ojo: el apunte (p. 204) dice que, como solo se envía la palabra pedida, pedir enseguida la siguiente palabra obligaría a volver a acceder a memoria principal. Eso no cierra con su propia definición: el resto del bloque se sigue cargando en la caché en paralelo. Si la siguiente palabra se pide antes de que llegue, se espera a que termine esa transferencia, pero no hace falta otro acceso a memoria.</p>
-          <p class="src">Fuente: apuntes, sección 5.18 (p. 204).</p>
-        </div>
-      </details>
-      <details class="card" id="s-penalizacion-nobloqueo">
-        <summary>Caché sin bloqueo: cómo se apoya en la ejecución fuera de orden</summary>
-        <div class="body">
-          <p>Si el procesador ejecuta fuera de orden (como con <a href="tomasulo.html">Tomasulo</a>), un fallo de caché no tiene por qué detener todo: mientras se trae el dato, se siguen ejecutando otras instrucciones. Para eso la caché tiene que <strong>no bloquearse</strong> (non-blocking o lockup-free) y seguir atendiendo accesos con un fallo pendiente. Algunos diseños admiten varios fallos simultáneos.</p>
-          <ul>
-            <li>El beneficio depende de la planificación de las instrucciones: tiene que haber trabajo independiente para hacer mientras tanto.</li>
-            <li>Necesita una interfaz de memoria más compleja, que puede incluir varios bancos para traer a la vez datos de distintos bloques.</li>
-            <li>Por cada carga pendiente (por ejemplo <code>LD R1, dir</code>) hay que guardar la dirección del bloque que falló, la entrada de la caché para ese bloque, el ítem del bloque que se pidió y el registro destino del dato.</li>
-          </ul>
-          <p class="src">Fuente: apuntes, secciones 5.19 y 5.19.1 (p. 204–205).</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Cachés simples y pequeñas</summary>
-        <div class="body">
-          <p>Una caché con baja asociatividad y tamaño reducido es más rápida de consultar (menos comparaciones, hardware más simple) y más fácil de integrar directamente en el chip del procesador, evitando la latencia de ir a un chip externo.</p>
-        </div>
-      </details>
+      <h3 id="s-penalizacion-lecturas-wb">5.17.1 · Dar prioridad a las lecturas</h3>
+      <p>En write-through, una lectura puede adelantarse a las escrituras pendientes si no pide ninguno de los bytes que están en el buffer. Así, el procesador no espera a que se vacíe todo el buffer para recibir su dato.</p>
+      <p>En write-back el problema aparece al reemplazar un bloque <strong>sucio</strong>: si hubiera que escribirlo en memoria antes de leer el bloque nuevo, la lectura (que es lo que frena al procesador) quedaría esperando a una escritura.</p>
+      <ul>
+        <li><strong>Buffer para bloques sucios</strong>: el bloque modificado que sale de la caché se guarda en un buffer intermedio en lugar de escribirse en memoria en ese mismo momento.</li>
+        <li>Ante un <strong>fallo de lectura</strong> que desaloja un bloque sucio, primero se lee de memoria principal el bloque pedido y recién después se escribe el bloque sucio.</li>
+        <li>La idea es la misma que en write-through: las lecturas no esperan a las escrituras, salvo que haya un conflicto directo con una escritura pendiente (la misma dirección).</li>
+      </ul>
+      <p class="src">Fuente: apuntes, sección 5.17.1 (p. 203).</p>
+      <h3>5.17.2 · Subbloques</h3>
+      <p>Una línea puede compartir un único tag entre varios subbloques, cada uno con su bit de validez. Si el tag coincide pero falta el subbloque pedido, basta con traer esa parte. Si cambia el tag, los subbloques del bloque anterior dejan de ser válidos.</p>
+    </section>
+
+    <section class="block" id="s-penalizacion-palabra">
+      <h2><span class="num">5.18</span> Envío de la palabra solicitada</h2>
+      <p class="sub">¿En qué momento puede retomar la ejecución el procesador si la transferencia del bloque todavía no terminó?</p>
+      <p>Sin esta técnica, ante un fallo de lectura el procesador espera a que llegue el bloque <em>completo</em>, lo que cuesta mucho con bloques grandes. Hay dos formas de cortar esa espera:</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th></th><th>Carga anticipada (Early Restart)</th><th>Primero la palabra solicitada (Critical Word First)</th></tr></thead>
+          <tbody>
+            <tr><td>Orden de llegada</td><td>El bloque llega en su orden normal</td><td>La memoria manda primero la palabra pedida y el resto en los ciclos siguientes</td></tr>
+            <tr><td>Cuándo sigue el procesador</td><td>Apenas llega la palabra pedida</td><td>Apenas llega la primera palabra, que es justo la pedida</td></tr>
+            <tr><td>Qué pasa con el resto</td><td colspan="2">Se sigue cargando en paralelo con la ejecución</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La ganancia depende del tamaño de bloque: es útil con bloques grandes y casi nula con bloques chicos, donde el bloque completo llega casi tan rápido como una palabra.</p>
+      <p class="note">Ojo: el apunte (p. 204) dice que, como solo se envía la palabra pedida, pedir enseguida la siguiente palabra obligaría a volver a acceder a memoria principal. Eso no cierra con su propia definición: el resto del bloque se sigue cargando en la caché en paralelo. Si la siguiente palabra se pide antes de que llegue, se espera a que termine esa transferencia, pero no hace falta otro acceso a memoria.</p>
+      <p class="src">Fuente: apuntes, sección 5.18 (p. 204).</p>
+    </section>
+
+    <section class="block" id="s-penalizacion-nobloqueo">
+      <h2><span class="num">5.19</span> Caché sin bloqueo</h2>
+      <p class="sub">¿Qué trabajo puede seguir mientras una carga espera su bloque?</p>
+      <p>Si el procesador ejecuta fuera de orden (como con <a href="tomasulo.html">Tomasulo</a>), un fallo de caché no tiene por qué detener todo: mientras se trae el dato, se siguen ejecutando otras instrucciones. Para eso la caché tiene que <strong>no bloquearse</strong> (non-blocking o lockup-free) y seguir atendiendo accesos con un fallo pendiente. Algunos diseños admiten varios fallos simultáneos.</p>
+      <ul>
+        <li>El beneficio depende de la planificación de las instrucciones: tiene que haber trabajo independiente para hacer mientras tanto.</li>
+        <li>Necesita una interfaz de memoria más compleja, que puede incluir varios bancos para traer a la vez datos de distintos bloques.</li>
+      </ul>
+      <h3>5.19.1 · Qué hay que recordar de un fallo pendiente</h3>
+      <p>Para una carga como <code>LD R1, dir</code>, el hardware registra qué bloque pidió, en qué entrada de caché debe colocarlo, qué palabra necesita la carga y a qué registro entregarla cuando llegue.</p>
+      <p class="src">Fuente: apuntes, secciones 5.19 y 5.19.1 (p. 204–205).</p>
+    </section>
+
+    <section class="block" id="s-multinivel">
+      <h2><span class="num">5.19.2</span> Caché multinivel y tiempo medio de acceso</h2>
+      <p class="sub">Un fallo en L1 no implica ir a memoria principal: si L2 tiene el bloque, la espera termina ahí.</p>
+      <p>Seguí 100 accesos de la CPU: si 10 fallan en L1 y solo 2 de esos 10 fallan en L2, ¿cuál es la tasa de fallos de L2? Depende del denominador:</p>
+      <ul>
+        <li><strong>Tasa local de L2:</strong> 2 de los 10 accesos que recibió L2, es decir, 20 %. Se usa para calcular la penalización media de un fallo de L1.</li>
+        <li><strong>Tasa global de L2:</strong> 2 de los 100 accesos de la CPU, es decir, 2 %. En este ejemplo es la fracción que llega a memoria principal.</li>
+      </ul>
+      <div class="formula">TAMA = tiempo L1 + tasa de fallos L1 × (tiempo L2 + tasa local de fallos L2 × penalización L2)</div>
+      <p>Si L1 tarda 1 ciclo, consultar L2 agrega 5 y llegar a memoria agrega otros 50, el tiempo medio de acceso (TAMA) es <strong>1 + 0,10 × (5 + 0,20 × 50) = 2,5 ciclos</strong>. El ciclo de L1 se paga siempre; solo los dos accesos que fallan en ambos niveles pagan los 50 adicionales.</p>
+      <p class="src">Fuente: apuntes, sección 5.19.2 (p. 206–207). Los números son un ejemplo de aplicación.</p>
+    </section>
+
+    <section class="block" id="s-aciertos">
+      <h2><span class="num">5.19.3</span> Reducir el tiempo de acierto</h2>
+      <p class="sub">A diferencia de la penalización, el tiempo de consulta de L1 se paga en cada acceso, incluso cuando el dato ya está.</p>
+      <p>Una caché con baja asociatividad y tamaño reducido es más rápida de consultar (menos comparaciones, hardware más simple) y más fácil de integrar directamente en el chip del procesador, evitando la latencia de ir a un chip externo.</p>
     </section>
 
     <!-- ============ 5.19.4-7 VIRTUAL ============ -->
@@ -1231,8 +1178,38 @@
         <div id="vm-tl"></div>
       </div>
 
-      <h3 id="s-virtual-total">Direccionamiento virtual total</h3>
-      <p class="sub">El tag es la página virtual, así que la caché no sabe de qué proceso es cada línea. Aparecen dos problemas: los <b>homónimos</b> (misma dirección virtual, distinta física) producen falsos aciertos y se evitan vaciando la caché o agregando el PID al tag. Los <b>sinónimos</b> (distintas direcciones virtuales, misma física) dejan copias incoherentes, y el PID no los resuelve.</p>
+      <h3 id="s-virtual-parcial">5.19.5 · Direccionamiento virtual parcial (solapamiento)</h3>
+      <p class="sub">El índice sale del desplazamiento, así que la caché se lee en paralelo con la TLB y después se compara el tag físico. Funciona solo si el índice y la palabra caben en el desplazamiento: <b>tamaño de caché ≤ tamaño de página × asociatividad</b>.</p>
+      <div class="sim">
+        <div class="cfg">
+          <div><label for="vm-pg">Tamaño de página</label><select id="vm-pg"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096" selected>4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option></select></div>
+          <div><label for="vm-cs">Tamaño de caché</label><select id="vm-cs"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096">4 KB</option><option value="8192" selected>8 KB</option><option value="16384">16 KB</option><option value="32768">32 KB</option><option value="65536">64 KB</option></select></div>
+          <div><label for="vm-bk">Tamaño de bloque</label><select id="vm-bk"><option value="16">16 B</option><option value="32">32 B</option><option value="64" selected>64 B</option><option value="128">128 B</option></select></div>
+          <div><label for="vm-as">Asociatividad</label><select id="vm-as"><option value="1">Directa (1 vía)</option><option value="2" selected>2 vías</option><option value="4">4 vías</option><option value="8">8 vías</option></select></div>
+        </div>
+        <p class="vm-cap" style="margin-top:0">Vista de la memoria virtual</p><div class="vm-bar" id="vm-vaBar"></div>
+        <p class="vm-cap">Vista de la caché</p><div class="vm-bar" id="vm-cBar"></div>
+        <div id="vm-st" class="vm-msg"></div>
+        <div class="vm-row">
+          <button type="button" class="btn" id="vm-step">Siguiente paso</button>
+          <button type="button" class="btn ghost" id="vm-reset">Reiniciar caché</button>
+          <span id="vm-cnt" class="vm-hint" style="margin-left:auto"></span>
+        </div>
+        <div id="vm-acc" class="vm-hint mono" style="margin-bottom:10px" aria-live="polite"></div>
+        <div class="vm-phs">
+          <div class="vm-ph" id="vm-ph1"><h4>1. La CPU emite la dirección</h4><div id="vm-t1">—</div></div>
+          <div class="vm-ph" id="vm-ph2"><h4>2. TLB y caché en paralelo</h4><div id="vm-t2">—</div></div>
+          <div class="vm-ph" id="vm-ph3"><h4>3. Comparar tag físico</h4><div id="vm-t3">—</div></div>
+        </div>
+        <div id="vm-setv"></div>
+      </div>
+
+      <h3 id="s-virtual-total">5.19.6 · Direccionamiento virtual total</h3>
+      <p>La caché busca con dirección y etiqueta virtuales. Probá qué pasa al cambiar de proceso:</p>
+      <ul>
+        <li><strong>Homónimos:</strong> A y B usan la misma dirección virtual para datos físicos distintos. Sin un identificador de proceso (PID) en el tag, B podría leer el dato de A. Agregar el PID o vaciar la caché al cambiar de proceso evita el falso acierto.</li>
+        <li><strong>Sinónimos:</strong> dos direcciones virtuales apuntan al mismo dato físico. Pueden quedar dos copias en caché: al escribir una, la otra queda desactualizada. El PID no detecta esa duplicación.</li>
+      </ul>
       <div class="sim">
         <div class="vm-row">
           <span class="vm-hint">Proceso activo</span>
@@ -1260,32 +1237,7 @@
         </div>
         <p class="vm-hint" style="margin:4px 0 0">El asterisco marca una línea modificada que todavía no pasó a memoria (post-escritura). La columna «Física real» es lo que la caché no conoce.</p>
       </div>
-
-      <h3 id="s-virtual-parcial">Direccionamiento virtual parcial (solapamiento)</h3>
-      <p class="sub">El índice sale del desplazamiento, así que la caché se lee en paralelo con la TLB y después se compara el tag físico. Funciona solo si el índice y la palabra caben en el desplazamiento: <b>tamaño de caché ≤ tamaño de página × asociatividad</b>.</p>
-      <div class="sim">
-        <div class="cfg">
-          <div><label for="vm-pg">Tamaño de página</label><select id="vm-pg"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096" selected>4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option></select></div>
-          <div><label for="vm-cs">Tamaño de caché</label><select id="vm-cs"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096">4 KB</option><option value="8192" selected>8 KB</option><option value="16384">16 KB</option><option value="32768">32 KB</option><option value="65536">64 KB</option></select></div>
-          <div><label for="vm-bk">Tamaño de bloque</label><select id="vm-bk"><option value="16">16 B</option><option value="32">32 B</option><option value="64" selected>64 B</option><option value="128">128 B</option></select></div>
-          <div><label for="vm-as">Asociatividad</label><select id="vm-as"><option value="1">Directa (1 vía)</option><option value="2" selected>2 vías</option><option value="4">4 vías</option><option value="8">8 vías</option></select></div>
-        </div>
-        <p class="vm-cap" style="margin-top:0">Vista de la memoria virtual</p><div class="vm-bar" id="vm-vaBar"></div>
-        <p class="vm-cap">Vista de la caché</p><div class="vm-bar" id="vm-cBar"></div>
-        <div id="vm-st" class="vm-msg"></div>
-        <div class="vm-row">
-          <button type="button" class="btn" id="vm-step">Siguiente paso</button>
-          <button type="button" class="btn ghost" id="vm-reset">Reiniciar caché</button>
-          <span id="vm-cnt" class="vm-hint" style="margin-left:auto"></span>
-        </div>
-        <div id="vm-acc" class="vm-hint mono" style="margin-bottom:10px" aria-live="polite"></div>
-        <div class="vm-phs">
-          <div class="vm-ph" id="vm-ph1"><h4>1. La CPU emite la dirección</h4><div id="vm-t1">—</div></div>
-          <div class="vm-ph" id="vm-ph2"><h4>2. TLB y caché en paralelo</h4><div id="vm-t2">—</div></div>
-          <div class="vm-ph" id="vm-ph3"><h4>3. Comparar tag físico</h4><div id="vm-t3">—</div></div>
-        </div>
-        <div id="vm-setv"></div>
-      </div>
+      <p class="note">En la p. 208, el apunte propone el PID para ambos problemas; en la p. 209 aclara que los sinónimos deben detectarse aparte. Los llama «sinónimos o alias»: acá el problema son dos copias de un mismo bloque físico, no dos bloques que compiten por un marco como en la caché directa.</p>
 
       <h3 id="s-virtual-resumen">Resumen</h3>
       <div class="vm-scroll">
@@ -1296,71 +1248,45 @@
           <tr><td><b>Total</b></td><td>virtual</td><td>virtual (+PID)</td><td>solo en fallo</td><td>homónimos y sinónimos</td></tr>
         </table>
       </div>
-      <details class="card">
-        <summary>Direccionamiento virtual total: qué es y por qué casi no se usa</summary>
-        <div class="body">
-          <p>La caché se indexa y se etiqueta con la dirección virtual, sin traducir; la TLB solo se usa en un fallo. Es la más rápida, pero tiene dos problemas:</p>
-          <ul>
-            <li><strong>Homónimos</strong> (misma dirección virtual, distinta física entre procesos): producen falsos aciertos. Se evitan vaciando la caché en cada cambio de contexto o agregando el PID al tag.</li>
-            <li><strong>Sinónimos</strong> (distintas direcciones virtuales, misma física): generan copias duplicadas e incoherentes. El PID no los resuelve; hay que detectarlos.</li>
-          </ul>
-          <p class="note info">Terminología: "homónimos" es el término de la bibliografía; el apunte no lo usa y habla de "falsos aciertos" al cambiar de contexto (p. 208). A los sinónimos los llama "problema de sinónimos <em>o alias</em>" (p. 209): no confundir ese "alias" con el aliasing de la caché directa (bloques que compiten por el mismo marco).</p>
-          <p class="note">Ojo: el apunte se contradice. En p. 208 dice que asignar un identificador de proceso a cada bloque soluciona tanto el cambio de contexto como los sinónimos; en p. 209 dice que la solución de los sinónimos es detectarlos. Lo correcto es lo de p. 209: el PID distingue procesos, pero dos direcciones virtuales del <em>mismo</em> dato físico siguen siendo dos líneas distintas, así que el PID no evita las copias duplicadas.</p>
-          <p>Por ese costo se prefiere el solapamiento, que es casi igual de rápido.</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Direccionamiento virtual parcial (solapamiento): qué es y cuál es su limitación</summary>
-        <div class="body">
-          <p>El índice y la palabra salen del desplazamiento, igual en la dirección virtual y en la física. La caché se lee en paralelo con la TLB y luego se compara el tag físico: si coincide, se acepta el dato; si no, se descarta y se busca el correcto. No sufre homónimos ni sinónimos porque el tag es físico.</p>
-          <p><strong>Limitación</strong>: tamaño de caché ≤ tamaño de página × asociatividad. Para agrandar la caché sin agrandar la página hay que aumentar la asociatividad.</p>
-        </div>
-      </details>
-      <details class="card">
-        <summary>Segmentación de escrituras</summary>
-        <div class="body">
-          <p>Como una escritura no puede comparar el tag y escribir el dato en paralelo (se arriesgaría a escribir en el lugar equivocado), se la divide en dos etapas con un buffer de escritura retrasada: primero se guarda dato+dirección mientras se compara el tag, y recién si hay acierto se efectúa la escritura real en la siguiente etapa.</p>
-        </div>
-      </details>
+      <h3>5.19.7 · Segmentación de escrituras</h3>
+      <p>Como una escritura no puede comparar el tag y escribir el dato en paralelo (se arriesgaría a escribir en el lugar equivocado), se la divide en dos etapas con un buffer de escritura retrasada: primero se guarda dato+dirección mientras se compara el tag, y recién si hay acierto se efectúa la escritura real en la siguiente etapa.</p>
     </section>
 
     <!-- ============ 5.20 PRINCIPAL ============ -->
     <section class="block" id="s-principal">
       <h2><span class="num">5.20</span> Memoria principal</h2>
       <p class="sub">El nivel que atiende a la caché cuando esta falla.</p>
-      <details class="card" open>
-        <summary>DRAM vs. SRAM, ancho de banda y entrelazado</summary>
-        <div class="body">
-          <table class="cmp">
-            <tr><th>DRAM</th><th>SRAM</th></tr>
-            <tr><td>1 transistor por bit — alta densidad, bajo costo</td><td>Varios transistores por bit — más rápida, más cara, menos densa (se usa en la caché)</td></tr>
-            <tr><td>Lectura destructiva y necesita <strong>refresco</strong> periódico: por eso su tiempo de ciclo es mucho mayor que su tiempo de acceso</td><td>Sin refresco: tiempo de acceso muy cercano al de ciclo</td></tr>
-          </table>
-          <p>El rendimiento de la memoria principal se mide en <strong>latencia</strong> y <strong>ancho de banda</strong>. La latencia (lo que demora una operación, y lo que pesa en la penalización por fallo de la caché) se describe con dos tiempos: el <em>tiempo de acceso</em>, entre la petición y la llegada del dato, y el <em>tiempo de ciclo</em>, entre dos peticiones sucesivas. El <strong>ancho de banda</strong> es la cantidad máxima de datos que se pueden transferir por unidad de tiempo. Importa doblemente en sistemas con cachés L2/L3, porque de él depende la penalización de sus fallos — y de hecho, el tamaño de bloque de una caché se dimensiona en función del ancho de banda disponible hacia memoria principal. La <strong>memoria entrelazada</strong> reparte direcciones consecutivas entre varios bancos que pueden atenderse en paralelo, multiplicando el ancho de banda efectivo.</p>
-        </div>
-      </details>
-      <details class="card" id="s-principal-dram">
-        <summary>DRAM y SRAM en detalle: refresco, RAS/CAS y cifras</summary>
-        <div class="body">
-          <h3>DRAM</h3>
-          <ul>
-            <li>Usa <strong>un solo transistor por bit</strong> para ganar capacidad. Leer el bit destruye la información, así que hay que volver a escribirlo: eso es el <strong>refresco</strong>, y además la DRAM necesita refrescarse periódicamente.</li>
-            <li>El refresco es una de las razones por las que su <strong>tiempo de ciclo</strong> es mucho más largo que su <strong>tiempo de acceso</strong>.</li>
-            <li>Como tiene mucha capacidad, poner un pin por cada línea de dirección encarecería el encapsulado. Por eso la dirección se <strong>multiplexa</strong>: la memoria es una matriz, y la dirección se manda en dos mitades, una para la fila (<strong>RAS</strong>, Row Access Strobe) y otra para la columna (<strong>CAS</strong>, Column Access Strobe).</li>
-          </ul>
-          <h3>SRAM</h3>
-          <ul>
-            <li>Usa entre <strong>4 y 6 transistores por bit</strong> y no necesita refresco, así que su tiempo de acceso es muy cercano al de ciclo.</li>
-            <li>La SRAM se elige por velocidad (se usa en la caché); la DRAM, por costo por bit (memoria principal).</li>
-          </ul>
-          <div class="pill-row">
-            <span class="pill">DRAM: <b>4–8×</b> más capacidad</span>
-            <span class="pill">SRAM: hasta <b>16×</b> más rápida</span>
-            <span class="pill">SRAM: <b>8–16×</b> más cara</span>
-          </div>
-          <p class="src">Fuente: apuntes, secciones 5.20, 5.20.1 y 5.20.2 (p. 210–212).</p>
-        </div>
-      </details>
+      <p>El <strong>tiempo de acceso</strong> va desde la petición hasta la llegada del dato. El <strong>tiempo de ciclo</strong> es el intervalo mínimo entre peticiones al mismo banco. El <strong>ancho de banda</strong> mide cuántos bytes se entregan por unidad de tiempo.</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <tr><th>DRAM</th><th>SRAM</th></tr>
+          <tr><td>1 transistor por bit — alta densidad, bajo costo</td><td>Varios transistores por bit — más rápida, más cara, menos densa (se usa en la caché)</td></tr>
+          <tr><td>Lectura destructiva y necesita <strong>refresco</strong> periódico: por eso su tiempo de ciclo es mucho mayor que su tiempo de acceso</td><td>Sin refresco: tiempo de acceso muy cercano al de ciclo</td></tr>
+        </table>
+      </div>
+      <h3 id="s-principal-dram">5.20.1 · DRAM: refresco y direccionamiento</h3>
+      <ul>
+        <li>La celda guarda un bit como carga en un condensador y usa un transistor para acceder a él. Tras una lectura hay que restaurar la carga. Además, aun sin lecturas, el <strong>refresco periódico</strong> compensa las pérdidas de carga.</li>
+        <li>El refresco es una de las razones por las que su <strong>tiempo de ciclo</strong> es mucho más largo que su <strong>tiempo de acceso</strong>.</li>
+        <li>Como tiene mucha capacidad, poner un pin por cada línea de dirección encarecería el encapsulado. Por eso la dirección se <strong>multiplexa</strong>: la memoria es una matriz, y la dirección se manda en dos mitades, una para la fila (<strong>RAS</strong>, Row Access Strobe) y otra para la columna (<strong>CAS</strong>, Column Access Strobe).</li>
+      </ul>
+      <h3>5.20.2 · SRAM: velocidad y costo por bit</h3>
+      <ul>
+        <li>Usa entre <strong>4 y 6 transistores por bit</strong> y no necesita refresco, así que su tiempo de acceso es muy cercano al de ciclo.</li>
+        <li>La SRAM se elige por velocidad (se usa en la caché); la DRAM, por costo por bit (memoria principal).</li>
+      </ul>
+      <div class="pill-row">
+        <span class="pill">DRAM: <b>4–8×</b> más capacidad</span>
+        <span class="pill">SRAM: hasta <b>16×</b> más rápida</span>
+        <span class="pill">SRAM: <b>8–16×</b> más cara</span>
+      </div>
+      <p class="src">Fuente: apuntes, secciones 5.20, 5.20.1 y 5.20.2 (p. 210–212).</p>
+      <h3>5.20.3 · Aumentar el ancho de banda</h3>
+      <p>Un bloque de 16 bytes necesita cuatro transferencias por un bus de 4 bytes, pero solo una por un bus de 16 bytes. El bus más ancho acorta la transferencia del bloque; no hace que la DRAM encuentre antes la primera palabra.</p>
+      <h3>5.20.4 · Memoria entrelazada</h3>
+      <p>Otra opción es repartir el trabajo entre bancos. En un entrelazado de orden bajo con cuatro bancos, el banco se obtiene como <code>número de palabra mod 4</code>: las palabras 0, 1, 2 y 3 van a bancos distintos; la 4 vuelve al banco 0. Los accesos internos se solapan y los datos se entregan por turnos por el bus. Con un paso de cuatro palabras, en cambio, todos los accesos caen en el mismo banco.</p>
+      <p>En el entrelazado de orden alto, cada banco contiene un tramo contiguo de direcciones; el mixto combina ambos criterios.</p>
+      <p class="src">Fuente: apuntes, secciones 5.20.3–5.20.4 (p. 212–213).</p>
     </section>
 
     <footer class="pagefoot">Basado en los apuntes de la Unidad 5 — Jerarquía de Memoria. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>; ver también el <a href="tomasulo.html">simulador de Tomasulo</a>.</footer>

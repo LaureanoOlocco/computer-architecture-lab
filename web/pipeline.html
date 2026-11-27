@@ -126,7 +126,16 @@
   html[data-theme='dark'] .theme-toggle .theme-label-light{ display:none; }
   html[data-theme='dark'] .theme-toggle .theme-label-dark{ display:inline; }
 
-  .shell{ display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+  :root{ --topics-width:min(260px,calc(100% - 44px)); }
+  .shell{ display:grid; grid-template-columns:var(--topics-width) minmax(0,1fr); min-height:100vh; }
+  .shell.topics-hidden{ grid-template-columns:minmax(0,1fr); }
+  .topics-enabled > main, .topics-enabled > #topics-toggle{ grid-row:1; grid-column:-2 / -1; }
+  .topics-enabled > nav.side{ grid-area:1 / 1; }
+  #topics-toggle{
+    position:sticky; top:0; align-self:start; justify-self:start; z-index:19;
+    width:28px; height:38px; padding:0; justify-content:center; border-radius:0 8px 8px 0;
+    font-size:18px; background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-sm);
+  }
   nav.side{
     position:sticky; top:0; height:100vh; overflow-y:auto;
     background:var(--bg-panel);
@@ -164,8 +173,15 @@
   footer.pagefoot{ padding:30px 48px; color:var(--muted); font-size:12.5px; }
 
   @media (max-width:860px){
+    #topics-toggle{ position:fixed; left:0; }
+    #topics-toggle[aria-expanded="true"]{ left:var(--topics-width); }
     .shell{ grid-template-columns:minmax(0,1fr); }
     nav.side{ position:relative; height:auto; border-right:none; border-bottom:1px solid var(--line); }
+    .shell.topics-enabled nav.side{
+      position:fixed; inset:0 auto 0 0; width:var(--topics-width);
+      overflow:auto; overscroll-behavior:contain; z-index:18;
+      border-right:1px solid var(--line); box-shadow:var(--shadow-sm);
+    }
     section.block{ padding:28px 20px; }
     footer.pagefoot{ padding:24px 20px; }
   }
@@ -304,6 +320,8 @@
   .pipe .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
   .pipe .btns{ display:flex; flex-wrap:wrap; gap:8px; }
   .pipe .scroll{ overflow-x:auto; }
+  section.pipe p.speedup-equation{ max-width:none; margin-block-start:2rem; text-align:center; }
+  .pipe .speedup-equation math{ font-size:clamp(1.125rem, 6vw, 1.25rem); math-style:normal; }
   .pipe svg{ display:block; height:auto; }
   .pipe svg.wide{ width:100%; min-width:640px; }
   .pipe svg.chart{ width:100%; }
@@ -563,6 +581,94 @@
   .bp .fsm .cap{ fill:var(--muted); font-size:13px; }
   @media (prefers-reduced-motion:reduce){ .bp .fsm .edge path{ transition:none; } }
 
+  /* Historia local: instrucciones, historias y contadores visibles a la vez */
+  #s-pred-local .panel > h3{ font-size:1.0625rem; }
+  #s-pred-local .panel h4{ font-size:1rem; margin:24px 0 12px; }
+  #s-pred-local .src, #s-pred-local .note, #s-pred-local .field,
+  #s-pred-local .btn, #s-pred-local select, #s-pred-local table.cmp,
+  #s-pred-local details.card .body, #s-pred-local details.card summary{ font-size:.9375rem; }
+  #s-pred-local .src{ line-height:1.5; }
+  #s-pred-local table.cmp th{ text-transform:none; }
+  #s-pred-local table.cmp tbody th{ color:var(--text); }
+  #s-pred-local .table-scroll{ max-width:100%; }
+  .local-code-table code{ white-space:nowrap; }
+  .local-reading-key{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.9375rem; color:var(--muted); }
+  .local-reading-key b{ color:var(--text); }
+  .local-example-table{ min-width:660px; }
+  .local-example-table caption{ text-align:left; font-size:.875rem; color:var(--muted); padding:0 0 10px; }
+  .local-example-table .local-example-selected td,
+  .local-example-table .local-example-selected th{ background:var(--bg-panel-2); }
+  .local-example-table td.local-example-counter{ background:var(--act-soft); box-shadow:inset 0 0 0 2px var(--accent); }
+  .local-example-counter small{ display:block; font-size:.875rem; color:var(--accent); margin-top:3px; }
+  .local-explanation-steps{ padding-left:24px; margin:18px 0; }
+  .local-explanation-steps li{ padding-left:4px; margin:10px 0; }
+  .local-lab{ scroll-margin-top:20px; }
+  .local-config-summary{ background:var(--bg-panel-2); border-left:3px solid var(--accent); padding:12px 14px; border-radius:0 6px 6px 0; }
+  .local-branch-selector{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .local-branch-selector button[aria-pressed="true"]{ border-color:var(--accent); background:var(--act-soft); color:var(--accent); }
+  .local-step-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:12px 0 20px; }
+  .local-step{ border:1px solid var(--line); background:var(--bg-panel-2); padding:14px 12px; border-radius:8px; min-width:0; }
+  .local-step strong{ display:block; font-size:1rem; margin:5px 0; }
+  .local-step span, .local-step small{ display:block; font-size:.875rem; line-height:1.45; color:var(--muted); overflow-wrap:anywhere; }
+  .local-branches{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0; }
+  .local-branch-card{ border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; background:var(--bg-panel); }
+  .local-branch-card.is-selected{ border-color:var(--accent); box-shadow:0 0 0 2px var(--active-ring); }
+  #s-pred-local .local-branch-card h4{ margin:0 0 6px; font-size:1rem; }
+  .local-branch-card p{ margin:8px 0; font-size:.875rem; }
+  .local-branch-card > code{ display:block; font-size:.875rem; overflow-wrap:anywhere; }
+  .local-branch-card .local-instruction{ overflow-wrap:anywhere; }
+  .local-branch-card .local-history-title{ font-weight:600; margin-top:18px; }
+  .local-branch-card .local-history{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:14px 0 6px; }
+  .local-bit{ display:inline-flex; width:32px; height:36px; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:5px; background:var(--bg-panel-2); font:700 1.1rem ui-monospace,monospace; }
+  .local-bit.is-taken{ color:var(--taken); border-color:var(--taken); background:var(--taken-dim); }
+  .local-bit.is-not-taken{ color:var(--nottaken); border-color:var(--nottaken); background:var(--nottaken-dim); }
+  .local-bit-legend{ font-size:.875rem; color:var(--muted); line-height:1.45; }
+  .local-counter-table{ width:100%; border-collapse:separate; border-spacing:0; margin:16px 0 8px; font-size:.875rem; table-layout:fixed; }
+  .local-counter-table caption{ text-align:left; font-weight:600; padding-bottom:10px; }
+  .local-counter-table th, .local-counter-table td{ text-align:left; padding:9px 7px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  .local-counter-table thead th{ color:var(--muted); font-weight:600; background:var(--bg-panel-2); font-size:.875rem; }
+  .local-counter-table th:first-child{ width:32%; }
+  .local-counter-table td small{ display:block; color:var(--muted); font-size:.8125rem; margin-top:4px; }
+  .local-counter-table .local-next > *{ background:var(--act-soft); }
+  .local-counter-table .local-updated > *{ border-bottom:2px solid var(--highlight); }
+  .local-counter-table .local-updated > :first-child{ border-left:3px solid var(--highlight); }
+  .local-row-tag{ display:inline-block; border:1px solid var(--line); border-radius:5px; padding:2px 6px; font:600 .75rem/1.4 system-ui,sans-serif; margin:4px 0 0; }
+  .local-next-tag, .local-row-tag.next{ border-color:var(--accent); color:var(--accent); background:var(--act-soft); }
+  .local-updated-tag, .local-row-tag.updated{ border-color:var(--highlight); color:var(--highlight); background:var(--warn-soft); }
+  .local-branch-card h4 .local-row-tag{ display:block; width:fit-content; margin-top:8px; }
+  .local-marker-legend{ display:grid; grid-template-columns:max-content minmax(0,1fr); gap:8px 10px; align-items:baseline; font-size:.875rem; color:var(--muted); }
+  .local-marker-legend .local-row-tag{ font-size:.8125rem; margin:0; }
+  .local-last-update{ border:1px solid var(--line); border-left:3px solid var(--highlight); border-radius:8px; background:var(--bg-panel-2); padding:14px 16px; margin:18px 0; }
+  .local-last-update p{ margin:5px 0; font-size:.9375rem; }
+  .local-last-update ul{ margin:10px 0; padding-left:22px; }
+  .local-last-update li{ margin:4px 0; }
+  .local-last-update table{ width:100%; border-collapse:collapse; font-size:.875rem; margin:12px 0; }
+  .local-last-update table th, .local-last-update table td{ text-align:left; border-bottom:1px solid var(--line); padding:7px; }
+  #s-pred-local .stat .l{ font-size:.8125rem; letter-spacing:0; text-transform:none; }
+  .local-preset-status{ padding:12px 14px; background:var(--bg-panel-2); border-radius:8px; font-size:.9375rem; }
+  .local-sequence{ display:flex; gap:6px; overflow-x:auto; max-width:100%; padding:8px 3px 14px; min-height:48px; }
+  .local-sequence:empty{ display:none; }
+  .local-sequence-item{ flex:0 0 auto; border:1px solid var(--line); border-radius:6px; padding:6px 8px; background:var(--bg-panel-2); font:600 .875rem ui-monospace,monospace; }
+  .local-sequence-item small{ display:block; text-align:center; color:var(--muted); font:400 .75rem system-ui,sans-serif; margin-bottom:3px; }
+  .local-sequence-item b{ font:inherit; }
+  .local-sequence-item.is-current{ border-color:var(--accent); outline:2px solid var(--active-ring); color:var(--accent); }
+  .local-sequence-item.is-done{ opacity:.6; }
+  #s-pred-local table.trace{ min-width:930px; }
+  #s-pred-local table.trace th{ font-size:.8125rem; text-transform:none; letter-spacing:0; }
+  #s-pred-local table.trace td{ font-size:.875rem; white-space:nowrap; }
+  @media(max-width:1120px){
+    .local-branches{ grid-template-columns:1fr; }
+  }
+  @media(max-width:600px){
+    .local-step-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .local-branch-card{ padding:12px; }
+    .local-counter-table th, .local-counter-table td{ padding:8px 5px; }
+    .local-marker-legend{ grid-template-columns:minmax(0,1fr); gap:6px; }
+    .local-marker-legend .local-row-tag{ width:fit-content; }
+    .local-marker-legend > span:nth-child(even){ margin-bottom:8px; }
+    .local-last-update{ padding:12px; }
+  }
+
 </style>
 <script>
   (function () {
@@ -635,90 +741,99 @@
       <h2><span class="num">2.1</span> Monociclo y multiciclo</h2>
       <p class="sub">Cuánto dura el ciclo de reloj y cuántos ciclos usa cada instrucción en cada implementación.</p>
 
-      <details class="card" open>
-        <summary>Monociclo: un ciclo largo por instrucción</summary>
-        <div class="body">
-          <p>Toda la instrucción se ejecuta en un único ciclo de reloj, que debe durar lo que la instrucción más lenta (45 ns en el ejemplo). Las instrucciones cortas desperdician el resto del ciclo. <strong>CPI = 1</strong>.</p>
-        </div>
-      </details>
-      <details class="card" open>
-        <summary>Multiciclo: varios ciclos cortos</summary>
-        <div class="body">
-          <p>La instrucción se divide en etapas (IF, ID, EX, MEM, WB) y cada etapa usa un ciclo corto (10 ns, lo que dura la etapa más lenta). Cada instrucción usa solo las etapas que necesita, así que las cortas terminan antes. A cambio, las etapas rápidas desperdician parte de su ciclo: un <code>lw</code> de 5 etapas tarda 50 ns contra 45 ns en monociclo. El control pasa a ser una <strong>máquina de estados</strong>.</p>
-          <p>Como los usos ocurren en ciclos distintos, el multiciclo puede <strong>reutilizar unidades</strong>: una memoria para instrucciones y datos, y una ALU que también reemplaza los sumadores dedicados del monociclo.</p>
-          <p>Para conservar resultados entre ciclos necesita registros intermedios: <strong>IR</strong> guarda la instrucción; <strong>MDR</strong>, el dato leído de memoria; <strong>A y B</strong>, los operandos del banco de registros; y <strong>ALUOut</strong>, el resultado de la ALU. El monociclo no necesita estos registros porque completa la instrucción en un solo ciclo. En esta implementación, el costo de los registros y multiplexores adicionales se compensa con las unidades que se eliminan.</p>
-        </div>
-      </details>
-      <p>Cuál gana depende de la mezcla de instrucciones. Ninguno solapa instrucciones; eso lo hace la segmentación.</p>
+      <h3>Monociclo: un ciclo largo por instrucción</h3>
+      <p>Cada instrucción ocupa un ciclo completo (<strong>CPI = 1</strong>). La duración del ciclo la fija la instrucción más lenta: en este ejemplo, <code>lw</code> necesita 45 ns. Aunque <code>beq</code> termine antes su trabajo, la instrucción siguiente debe esperar al próximo flanco de reloj.</p>
+      <figure class="sim">
+        <figcaption><b>Diagrama temporal: <code>lw</code>, <code>add</code>, <code>sw</code>, <code>beq</code></b></figcaption>
+        <div class="scroll"><svg id="td-mono" class="wide" role="img" aria-label="Monociclo: cuatro instrucciones de 45 ns, 180 ns en total."></svg></div>
+        <div class="legend"><span><i class="k-act"></i>trabajo útil</span><span><i class="k-waste"></i>tiempo restante hasta el fin del ciclo</span></div>
+      </figure>
 
+      <h3>Multiciclo: varios ciclos cortos</h3>
+      <p>Cada etapa ocupa un ciclo de 10 ns, la duración de la etapa más lenta. Una <strong>máquina de estados</strong> selecciona las etapas de cada instrucción: <code>lw</code> necesita cinco ciclos (50 ns), pero <code>beq</code> solo tres (30 ns).</p>
+      <p>Como las etapas se ejecutan en ciclos distintos, pueden <strong>reutilizar unidades</strong>: una sola memoria atiende instrucciones y datos, y la ALU también realiza las sumas que en monociclo requieren sumadores dedicados.</p>
+      <p>Los registros intermedios conservan los resultados de una etapa hasta que los usa la siguiente: <strong>IR</strong> guarda la instrucción; <strong>MDR</strong>, el dato leído de memoria; <strong>A y B</strong>, los operandos; y <strong>ALUOut</strong>, el resultado de la ALU. En esta implementación, reutilizar unidades compensa el costo de esos registros y de los multiplexores adicionales.</p>
+      <figure class="sim">
+        <figcaption><b>Diagrama temporal: <code>lw</code>, <code>add</code>, <code>sw</code>, <code>beq</code></b></figcaption>
+        <div class="scroll"><svg id="td-multi" class="wide" role="img" aria-label="Multiciclo: 5, 4, 4 y 3 ciclos de 10 ns, 160 ns en total."></svg></div>
+        <div class="legend"><span><i class="k-act"></i>trabajo útil</span><span><i class="k-waste"></i>tiempo restante dentro del ciclo de una etapa</span></div>
+      </figure>
+
+      <h3>Comparación del tiempo de ejecución</h3>
+      <p>En monociclo, la secuencia tarda <strong>180 ns</strong> (4 × 45 ns). En multiciclo tarda <strong>160 ns</strong> (16 × 10 ns): <code>lw</code> demora 5 ns más, pero <code>add</code> y <code>sw</code> ahorran 5 ns cada una, y <code>beq</code> ahorra 15 ns. La diferencia depende de la frecuencia de cada tipo de instrucción en el programa.</p>
+      <p>En ambos diseños, una instrucción empieza cuando termina la anterior. El pipeline ideal solapa sus etapas: con cinco etapas y sin detenciones, las cuatro instrucciones atraviesan el pipeline en <strong>80 ns</strong> (8 × 10 ns).</p>
       <div class="sim">
-        <div class="sim-top"><h3>Diagrama temporal: lw, add, sw, beq</h3>
-          <div class="seg" role="group" aria-label="Mostrar">
-            <button type="button" class="td-btn" data-m="all" aria-pressed="true">Los tres</button>
-            <button type="button" class="td-btn" data-m="mono" aria-pressed="false">Monociclo</button>
-            <button type="button" class="td-btn" data-m="multi" aria-pressed="false">Multiciclo</button>
-            <button type="button" class="td-btn" data-m="pipe" aria-pressed="false">Segmentado</button>
-          </div>
-        </div>
         <div class="scroll"><svg id="td-svg" class="wide" viewBox="0 0 900 520" role="img" aria-label="Diagrama temporal de las tres implementaciones"></svg></div>
         <div class="legend"><span><i class="k-act"></i>etapa útil</span><span><i class="k-waste"></i>tiempo desperdiciado</span></div>
         <p class="src">Duraciones supuestas para el diagrama: IF 10, ID 5, EX 10, MEM 10, WB 10 ns (suman los 45 ns de los apuntes). <code>lw</code> usa 5 etapas, <code>add</code> y <code>sw</code> 4, <code>beq</code> 3.</p>
       </div>
 
-      <h3 id="s-ciclos-calc">Calculadora de tiempo total</h3>
-      <div class="formula">monociclo = T<sub>mono</sub> × N &nbsp;·&nbsp; multiciclo = T<sub>ciclo</sub> × CPI × N &nbsp;·&nbsp; segmentado = T<sub>ciclo</sub> × (N + k − 1)</div>
-      <div class="sim">
-        <div class="cfg">
-          <div><label for="cc-n">Instrucciones</label><input type="number" id="cc-n" value="100" min="1"></div>
-          <div><label for="cc-tm">Ciclo monociclo (ns)</label><input type="number" id="cc-tm" value="45" min="1"></div>
-          <div><label for="cc-tk">Ciclo multiciclo (ns)</label><input type="number" id="cc-tk" value="10" min="1"></div>
-          <div><label for="cc-cpi">CPI multiciclo</label><input type="number" id="cc-cpi" value="4.6" min="1" step="0.1"></div>
-          <div><label for="cc-k">Etapas del pipeline</label><input type="number" id="cc-k" value="5" min="2"></div>
+      <details class="card" id="s-ciclos-calc">
+        <summary>Calculadora de tiempo total</summary>
+        <div class="body">
+          <div class="formula">monociclo = T<sub>mono</sub> × N &nbsp;·&nbsp; multiciclo = T<sub>ciclo</sub> × CPI × N &nbsp;·&nbsp; segmentado = T<sub>ciclo</sub> × (N + k − 1)</div>
+          <div class="sim">
+            <div class="cfg">
+              <div><label for="cc-n">Instrucciones</label><input type="number" id="cc-n" value="100" min="1"></div>
+              <div><label for="cc-tm">Ciclo monociclo (ns)</label><input type="number" id="cc-tm" value="45" min="1"></div>
+              <div><label for="cc-tk">Ciclo multiciclo (ns)</label><input type="number" id="cc-tk" value="10" min="1"></div>
+              <div><label for="cc-cpi">CPI multiciclo</label><input type="number" id="cc-cpi" value="4.6" min="1" step="0.1"></div>
+              <div><label for="cc-k">Etapas del pipeline</label><input type="number" id="cc-k" value="5" min="2"></div>
+            </div>
+            <div class="scroll"><svg id="cc-chart" class="chart" viewBox="0 0 640 170" role="img" aria-label="Tiempo total por implementación"></svg></div>
+            <p class="src">Con los valores de los apuntes: monociclo 45 × 100 = 4500 ns; multiciclo 10 × 4,6 × 100 = 4600 ns; segmentado 10 × (100 + 4) = 1040 ns.</p>
+          </div>
         </div>
-        <div class="scroll"><svg id="cc-chart" class="chart" viewBox="0 0 640 170" role="img" aria-label="Tiempo total por implementación"></svg></div>
-        <p class="src">Con los valores de los apuntes: monociclo 45 × 100 = 4500 ns; multiciclo 10 × 4,6 × 100 = 4600 ns; segmentado 10 × (100 + 4) = 1040 ns.</p>
-      </div>
+      </details>
       <p class="src">Fuente: apuntes, secciones 2.1.1 a 2.1.3. La reutilización de unidades y los registros intermedios complementan los apuntes con Patterson y Hennessy.</p>
     </section>
 
     <section class="block pipe" id="s-pipeline">
       <h2><span class="num">2.2–2.3</span> Pipeline segmentado</h2>
-      <p class="sub">Cómo la segmentación mejora el throughput y por qué el speedup real queda por debajo de la cantidad de etapas.</p>
-      <p>La segmentación aprovecha que, mientras una instrucción está en una etapa, el hardware de las otras cuatro queda ocioso. Se separan las etapas con <strong>registros de segmentación</strong> (IF/ID, ID/EX, EX/MEM, MEM/WB) que guardan al final de cada ciclo lo que produjo cada etapa, y así cada etapa trabaja en una instrucción distinta, sin que el programador tenga que hacer nada.</p>
-      <p>Cada instrucción sigue tardando lo mismo (o un poco más); lo que mejora es el <strong>throughput</strong>. En el caso ideal, con etapas balanceadas, el tiempo por instrucción se divide por la cantidad de etapas (100 ns con 5 etapas pasa a 20 ns) y el CPI tiende a 1 una vez lleno el pipeline.</p>
-      <p>Limitaciones prácticas: el ciclo dura lo que la etapa más lenta; en ID y WB se desaprovecha medio ciclo, porque la lectura de registros y la escritura ocurren en flancos distintos del reloj; las instrucciones tipo R pasan por una etapa MEM vacía para que todas tengan la misma cantidad de etapas; y aparecen los <strong>riesgos</strong>, que impiden iniciar una instrucción por ciclo.</p>
-      <p>El speedup ideal es igual a la cantidad de etapas, pero en la práctica baja por el desbalance entre etapas, el retardo de los registros, el llenado y los riesgos.</p>
+      <p class="sub">La segmentación permite que varias instrucciones avancen al mismo tiempo, cada una en una etapa distinta.</p>
+      <p>Mientras una instrucción se ejecuta en EX, la siguiente puede decodificarse en ID y una tercera puede buscarse en IF. Los <strong>registros de segmentación</strong> (IF/ID, ID/EX, EX/MEM y MEM/WB) conservan los datos y las señales de control que cada etapa entrega a la siguiente.</p>
+      <p>Las etapas ocupan ciclos de igual duración aunque no usen todos sus recursos. Por ejemplo, una instrucción aritmética atraviesa MEM sin acceder a memoria. En el banco de registros, la escritura de WB y la lectura de ID se realizan en mitades distintas del ciclo.</p>
 
-      <details class="card" open>
-        <summary>Rendimiento del pipeline: ¿más etapas siempre es mejor?</summary>
-        <div class="body">
-          <p>Dividir el trabajo en más etapas puede acortar el ciclo de reloj y permitir una frecuencia mayor. Así pueden aumentar las <strong>instrucciones ejecutadas por segundo</strong>. Pero la mejora no continúa indefinidamente: existe una profundidad óptima para cada diseño y carga de trabajo, y a partir de ella el rendimiento puede disminuir por dos motivos:</p>
-          <ol>
-            <li><strong>Retardo de los registros de segmentación (latches).</strong> Entre una etapa y la siguiente hay que guardar y transferir datos y señales de control. Ese paso agrega tiempo al ciclo. Al dividir el trabajo en etapas cada vez más cortas, esa sobrecarga representa una fracción mayor del tiempo total y limita la ganancia de frecuencia.</li>
-            <li><strong>Mayor costo de vaciar el pipeline.</strong> Cuando un salto mal predicho o una excepción obliga a descartar instrucciones en vuelo, un pipeline más profundo puede perder más trabajo. Recuperar la ejecución y volver a llenarlo cuesta más ciclos, lo que reduce el rendimiento efectivo.</li>
-          </ol>
-          <p><strong>Precisión de términos:</strong> el óptimo de rendimiento en instrucciones por segundo no es necesariamente un óptimo de IPC (instrucciones por ciclo). La frecuencia puede subir mientras el IPC baja por las esperas y los vaciados.</p>
-          <p class="src">Fuente: apuntes, unidad 1, «Rendimiento del Pipeline» (p. 24). Se distingue aquí el rendimiento por segundo del IPC mencionado en el apunte.</p>
+      <h3>Rendimiento del pipeline</h3>
+      <p>La <strong>latencia</strong> mide cuánto tarda una instrucción desde IF hasta WB. El <strong>throughput</strong> mide cuántas instrucciones se completan por segundo. En un pipeline de cinco etapas sin detenciones, la primera instrucción termina al cabo de cinco ciclos; a partir de ahí termina una por ciclo.</p>
+      <p>El <strong>speedup</strong> se define como el tiempo de ejecución sin segmentación dividido por el tiempo de ejecución con segmentación, para la misma secuencia de instrucciones. Para un pipeline sin detenciones:</p>
+      <p class="speedup-equation"><math aria-label="Speedup de N instrucciones: N por el tiempo de una instrucción sin segmentación, dividido por el producto de N más k menos uno y el período del reloj segmentado">
+        <mrow><mi>speedup</mi><mo>(</mo><mi>N</mi><mo>)</mo><mo>=</mo>
+          <mfrac>
+            <mrow><mi>N</mi><mo>×</mo><msub><mi>T</mi><mtext>base</mtext></msub></mrow>
+            <mrow><mo>(</mo><mi>N</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>×</mo><msub><mi>T</mi><mtext>ciclo</mtext></msub></mrow>
+          </mfrac>
+        </mrow>
+      </math></p>
+      <p>Donde:</p>
+      <ul>
+        <li><var>N</var> es la cantidad de instrucciones de la secuencia.</li>
+        <li><var>T</var><sub>base</sub> es el tiempo que tarda una instrucción en la implementación sin segmentación.</li>
+        <li><var>k</var> es la cantidad de etapas del pipeline.</li>
+        <li><var>T</var><sub>ciclo</sub> es el período de reloj del pipeline: la duración de la etapa más lenta más el retardo del registro de segmentación.</li>
+      </ul>
+      <p>El término <var>N</var> + <var>k</var> − 1 cuenta los ciclos: la primera instrucción termina tras <var>k</var> ciclos y las <var>N</var> − 1 restantes terminan a razón de una por ciclo.</p>
+      <p>En el ejemplo de la calculadora, las cinco etapas suman 800 ps, la más lenta tarda 200 ps y se supone nulo el retardo del registro. Para cuatro instrucciones, el tiempo pasa de 3200 ps a 1600 ps: la aceleración es <strong>2×</strong>. Para secuencias largas se aproxima a <strong>4×</strong> (800/200), por el desbalance de las etapas.</p>
+      <p>Aumentar la profundidad puede elevar la frecuencia de reloj, pero el retardo de los registros limita esa mejora. Además, si un salto mal predicho se resuelve más tarde, hay que descartar más trabajo. El rendimiento efectivo depende tanto de la frecuencia como de las instrucciones completadas por ciclo (<strong>IPC</strong>).</p>
+
+      <details class="card">
+        <summary>Calculadora de speedup</summary>
+        <div class="sim">
+          <div class="cfg" id="ps-cfg">
+            <div><label for="ps-if">IF (ps)</label><input type="number" class="ps-st" id="ps-if" value="200" min="1"></div>
+            <div><label for="ps-id">ID (ps)</label><input type="number" class="ps-st" id="ps-id" value="100" min="1"></div>
+            <div><label for="ps-ex">EX (ps)</label><input type="number" class="ps-st" id="ps-ex" value="200" min="1"></div>
+            <div><label for="ps-mem">MEM (ps)</label><input type="number" class="ps-st" id="ps-mem" value="200" min="1"></div>
+            <div><label for="ps-wb">WB (ps)</label><input type="number" class="ps-st" id="ps-wb" value="100" min="1"></div>
+            <div><label for="ps-latch">Registro de segmentación (ps)</label><input type="number" id="ps-latch" value="0" min="0"></div>
+          </div>
+          <div class="grid2">
+            <div><div class="out" id="ps-out1">—</div><div class="out" id="ps-out2">—</div></div>
+            <div class="scroll"><svg id="ps-chart" class="chart" viewBox="0 0 460 220" role="img" aria-label="Speedup según cantidad de instrucciones"></svg></div>
+          </div>
+          <p class="src">Probá igualar las cinco etapas a 160 ps y dejar el retardo del registro en cero: el ciclo se acorta y la aceleración se aproxima a 5× para secuencias largas.</p>
         </div>
       </details>
-
-      <div class="formula">speedup(N) = N × tiempo sin pipeline / ((N + etapas − 1) × ciclo)</div>
-      <div class="sim">
-        <div class="sim-top"><h3>Calculadora de speedup</h3></div>
-        <div class="cfg" id="ps-cfg">
-          <div><label for="ps-if">IF (ps)</label><input type="number" class="ps-st" id="ps-if" value="200" min="1"></div>
-          <div><label for="ps-id">ID (ps)</label><input type="number" class="ps-st" id="ps-id" value="100" min="1"></div>
-          <div><label for="ps-ex">EX (ps)</label><input type="number" class="ps-st" id="ps-ex" value="200" min="1"></div>
-          <div><label for="ps-mem">MEM (ps)</label><input type="number" class="ps-st" id="ps-mem" value="200" min="1"></div>
-          <div><label for="ps-wb">WB (ps)</label><input type="number" class="ps-st" id="ps-wb" value="100" min="1"></div>
-          <div><label for="ps-latch">Registro de segmentación (ps)</label><input type="number" id="ps-latch" value="0" min="0"></div>
-        </div>
-        <div class="grid2">
-          <div><div class="out" id="ps-out1">—</div><div class="out" id="ps-out2">—</div></div>
-          <div class="scroll"><svg id="ps-chart" class="chart" viewBox="0 0 460 220" role="img" aria-label="Speedup según cantidad de instrucciones"></svg></div>
-        </div>
-        <p class="src">Con etapas desbalanceadas (200/100/200/200/100) el máximo es 4, no 5. Probá poner todas en 160 ps para ver el caso balanceado.</p>
-      </div>
       <p class="src">Fuente: apuntes, secciones 2.2, 2.3 y 2.3.1 (p. 53–55); el retardo de los latches y la profundidad del pipeline, sección "Rendimiento del Pipeline" de la unidad 1 (p. 24).</p>
     </section>
 
@@ -1043,16 +1158,20 @@
         </div>
       </details>
 
-      <h3 id="s-riesgos-cpi">Costo de los saltos en el CPI</h3>
-      <div class="formula">CPI real = 1 + frecuencia de saltos × penalización &nbsp;·&nbsp; speedup = etapas / CPI</div>
-      <div class="sim">
-        <div class="cfg">
-          <div><label for="cp-f">Saltos en el programa: <b id="cp-fv">30 %</b></label><input type="range" id="cp-f" min="0" max="50" value="30"></div>
-          <div><label for="cp-k">Etapas del pipeline</label><input type="number" id="cp-k" value="5" min="2"></div>
+      <details class="card" id="s-riesgos-cpi">
+        <summary>Costo de los saltos en el CPI</summary>
+        <div class="body">
+          <div class="formula">CPI real = 1 + frecuencia de saltos × penalización &nbsp;·&nbsp; speedup = etapas / CPI</div>
+          <div class="sim">
+            <div class="cfg">
+              <div><label for="cp-f">Saltos en el programa: <b id="cp-fv">30 %</b></label><input type="range" id="cp-f" min="0" max="50" value="30"></div>
+              <div><label for="cp-k">Etapas del pipeline</label><input type="number" id="cp-k" value="5" min="2"></div>
+            </div>
+            <div class="scroll"><svg id="cp-chart" class="chart" viewBox="0 0 640 180" role="img" aria-label="Speedup según penalización por salto"></svg></div>
+            <p class="src">Ejemplo de los apuntes: 30 % de saltos con 1 ciclo de penalización da CPI 1,3 y speedup 3,84, un 24 % menos que el ideal.</p>
+          </div>
         </div>
-        <div class="scroll"><svg id="cp-chart" class="chart" viewBox="0 0 640 180" role="img" aria-label="Speedup según penalización por salto"></svg></div>
-        <p class="src">Ejemplo de los apuntes: 30 % de saltos con 1 ciclo de penalización da CPI 1,3 y speedup 3,84, un 24 % menos que el ideal.</p>
-      </div>
+      </details>
 
       <p class="src">Fuente: apuntes, secciones 2.3.1 a 2.4.4.</p>
     </section>
@@ -1148,12 +1267,12 @@
       <div class="panel">
         <h3>Mapa de los predictores dinámicos</h3>
         <p>Los esquemas de esta tabla usan como componente el <b>contador saturado de 2 bits</b>; los simuladores de dos niveles también permiten contadores de 1 bit. Lo que cambia es <b>cuántos contadores tiene cada salto</b> y <b>qué información elige cuál se consulta</b>. El juez no predice tomado/no tomado: es la parte del híbrido que elige entre el local y el global.</p>
-        <p class="src">Modelo didáctico: los esquemas muestran contadores separados por salto. En hardware, una tabla finita puede compartir entradas entre saltos (aliasing); también existen organizaciones con tablas de patrones compartidas.</p>
+        <p class="src">Modelo didáctico: los esquemas muestran contadores separados por instrucción de salto, identificada por su PC. El <a href="#s-pred-local">ejemplo con dos <code>beq</code></a> muestra qué significa «cada salto»; las variantes de implementación se explican al final de esa sección.</p>
         <div class="table-scroll"><table class="cmp">
           <thead><tr><th>Predictor</th><th>Contadores por salto</th><th>Qué elige el contador</th><th>Qué aprende</th><th>Limitación</th></tr></thead>
           <tbody>
             <tr><td><b>2 bits (bimodal)</b></td><td>1</td><td>La dirección del salto</td><td>Su tendencia</td><td>No aprende secuencias ni correlación entre saltos</td></tr>
-            <tr><td><a href="#s-pred-local"><b>Historia local</b></a></td><td>Uno por patrón de historia</td><td>La historia propia del salto</td><td>Patrones del mismo salto</td><td>No ve lo que hacen los demás saltos</td></tr>
+            <tr><td><a href="#s-pred-local"><b>Historia local</b></a></td><td>Uno por patrón de historia</td><td>El PC identifica el salto; su historia elige el contador</td><td>Patrones del mismo salto</td><td>No ve lo que hacen los demás saltos</td></tr>
             <tr><td><a href="#s-pred-global"><b>Historia global</b></a></td><td>Uno por patrón de historia</td><td>La historia compartida (GHR)</td><td>Correlación entre saltos</td><td>Los saltos no relacionados agregan ruido</td></tr>
             <tr><td><a href="#s-pred-hibrido"><b>Híbrido</b></a></td><td>Los del local y el global, más el juez</td><td>El juez elige entre local y global</td><td>Cuál de los dos acierta más para cada salto</td><td>Más hardware</td></tr>
           </tbody>
@@ -1275,50 +1394,106 @@
 
     <section class="block pred" id="s-pred-local">
       <h2><span class="num">3.8.5</span> Predicción dinámica: historia local</h2>
-      <p class="sub">Cada salto lleva su propia libreta de antecedentes.</p>
+      <p class="sub">El PC identifica el salto; su historia elige cuál de sus contadores consultar.</p>
 
       <div class="panel">
-        <h3>La idea</h3>
-        <p>Según el apunte, agrandar la tabla del predictor de 2 bits casi no mejora la precisión: solo usa <em>dónde</em> está el salto. Para mejorar hay que usar historia.</p>
-        <p>Cada salto tiene un registro con sus <b>últimos m resultados</b> (su historia local) y <b>un contador por cada patrón posible</b> de esa historia; con m = 2 hay cuatro patrones: 00, 01, 10 y 11. La historia elige qué contador se consulta. Así cada patrón reciente tiene su propio contador y el predictor aprende las <b>secuencias que repite el salto</b>. La historia de un salto no se mezcla con la de otros.</p>
-        <div class="scroll"><svg class="schem" viewBox="0 0 760 225" role="img" aria-label="Esquema del predictor de historia local"><defs><marker id="sch-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx key" x="10" y="30" width="110" height="50" rx="8"/><text class="t" x="65.0" y="60.0" text-anchor="middle">PC del salto</text><path class="ar" d="M120,55 L158,55" marker-end="url(#sch-ar2)"/><rect class="bx" x="160" y="20" width="170" height="110" rx="8"/><text class="t" x="245" y="42" text-anchor="middle">Historias locales</text><text class="s" x="245" y="59" text-anchor="middle">una por salto (m = 2)</text><text class="m" x="180" y="86">salto A</text><text class="m" x="310" y="86" text-anchor="end">0 1</text><rect class="hl" x="168" y="95" width="154" height="24" rx="5"/><text class="m" x="180" y="112">salto B</text><text class="m" x="310" y="112" text-anchor="end">1 0</text><path class="ar dash" d="M65,80 L65,190 L378,190" marker-end="url(#sch-ar2)"/><text class="s" x="220" y="182" text-anchor="middle">el PC indica de qué salto son los contadores</text><path class="ar" d="M330,112 L350,112 L350,151 L388,151" marker-end="url(#sch-ar2)"/><text class="s" x="338" y="140" text-anchor="end">la historia</text><rect class="bx" x="390" y="20" width="190" height="190" rx="8"/><text class="t" x="485" y="42" text-anchor="middle">Contadores del salto B</text><text class="s" x="485" y="59" text-anchor="middle">uno por patrón</text><text class="m" x="410" y="99">patrón 00</text><text class="m" x="560" y="99" text-anchor="end">01</text><text class="m" x="410" y="125">patrón 01</text><text class="m" x="560" y="125" text-anchor="end">00</text><rect class="hl" x="398" y="134" width="174" height="24" rx="5"/><text class="m" x="410" y="151">patrón 10</text><text class="m" x="560" y="151" text-anchor="end">11</text><text class="m" x="410" y="177">patrón 11</text><text class="m" x="560" y="177" text-anchor="end">10</text><path class="ar" d="M580,145 L608,145" marker-end="url(#sch-ar2)"/><rect class="bx key" x="610" y="120" width="140" height="50" rx="8"/><text class="t" x="680.0" y="141.0" text-anchor="middle">Predicción</text><text class="s" x="680.0" y="158.0" text-anchor="middle">Tomado</text></svg></div>
-        <p class="src">En el esquema, el salto B viene de «tomado, no tomado» (10): se consulta el contador del patrón 10, que predice tomado. Al resolverse, se actualizan ese contador y la historia de B.</p>
+        <h3>¿Qué significa «cada salto»?</h3>
+        <p>Imaginá estas dos instrucciones en el programa. Las dos son <code>beq</code>, pero están en direcciones distintas:</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Dos instrucciones de salto distintas">
+          <table class="cmp local-code-table">
+            <thead><tr><th scope="col">Salto</th><th scope="col">Dirección de la instrucción</th><th scope="col">Instrucción</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td><code>0x100</code></td><td><code>beq r1, r2, destino_A</code></td></tr>
+              <tr><th scope="row">B</th><td><code>0x104</code></td><td><code>beq r3, r4, destino_B</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El predictor usa <strong>la dirección de la instrucción —su PC—</strong> para buscar la información que le corresponde. Puede aprender un comportamiento para A y otro para B, aunque los dos sean <code>beq</code>. Ese PC es la dirección donde está el salto, no su destino.</p>
+        <div class="note info"><strong>Una instrucción, muchas ejecuciones.</strong> Si A se ejecuta cien veces dentro de un bucle, sigue siendo el salto de <code>0x100</code>. Cada ejecución consulta y actualiza su información; no se crea un contador nuevo por cada vuelta.</div>
       </div>
 
       <div class="panel">
-        <h3>Simulador — un solo salto con historia local</h3>
+        <h3>La historia y el contador guardan cosas diferentes</h3>
+        <p>El predictor simple usa <strong>un único contador por salto</strong> para resumir su tendencia. El predictor con historia local puede consultar <strong>contadores diferentes según los últimos resultados de ese mismo salto</strong>.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Diferencia entre historia y contador">
+          <table class="cmp">
+            <thead><tr><th scope="col">Dato</th><th scope="col">Qué guarda</th><th scope="col">Ejemplo con 2 bits</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Historia</th><td>Los últimos <code>m</code> resultados de esa instrucción, en orden.</td><td><code>10</code> significa: primero tomado, después no tomado.</td></tr>
+              <tr><th scope="row">Contador de un patrón</th><td>La tendencia aprendida para el resultado siguiente cuando aparece ese patrón.</td><td><code>11</code> significa: predice tomado con fuerza.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>La historia elige un contador. El estado de ese contador determina la predicción.</strong> Aunque ambos puedan tener dos bits, representan cosas distintas.</p>
+        <p class="local-reading-key"><span><b>0</b> = no tomado</span><span><b>1</b> = tomado</span><span>Historia: del resultado más antiguo al más reciente, de izquierda a derecha.</span></p>
+      </div>
+
+      <div class="panel">
+        <h3>Un grupo de contadores para cada salto</h3>
+        <p>Con <code>m = 2</code>, cada historia puede ser <code>00</code>, <code>01</code>, <code>10</code> o <code>11</code>. En este modelo, <strong>A tiene cuatro contadores y B tiene otros cuatro</strong>. Se consulta uno en cada predicción.</p>
+        <p>Supongamos que el predictor ya aprendió estos estados y ahora debe predecir <strong>B, en <code>0x104</code></strong>:</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Ejemplo de selección del contador de B según su historia">
+          <table class="cmp local-example-table">
+            <caption>Cada columna de patrón contiene el estado de un contador de 2 bits.</caption>
+            <thead><tr><th scope="col">Salto · PC</th><th scope="col">Historia actual</th><th scope="col">Para <code>00</code></th><th scope="col">Para <code>01</code></th><th scope="col">Para <code>10</code></th><th scope="col">Para <code>11</code></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A · <code>0x100</code></th><td><code>01</code></td><td><code>01</code></td><td><code>10</code></td><td><code>00</code></td><td><code>11</code></td></tr>
+              <tr class="local-example-selected"><th scope="row">B · <code>0x104</code></th><td><strong><code>10</code></strong></td><td><code>01</code></td><td><code>00</code></td><td class="local-example-counter"><strong><code>11</code></strong><small>Consultado</small></td><td><code>10</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ol class="local-explanation-steps">
+          <li><strong>El PC <code>0x104</code> selecciona B:</strong> su historia y su grupo de contadores.</li>
+          <li><strong>La historia <code>10</code> selecciona una columna:</strong> el contador de B para ese patrón.</li>
+          <li><strong>El contador está en <code>11</code>:</strong> la predicción es tomado.</li>
+        </ol>
+        <p>El contador elegido aprende: «cuando <strong>B</strong> viene de tomado y luego no tomado, ¿qué suele hacer en su próxima ejecución?».</p>
+        <button type="button" class="btn" id="localExample">Probar este estado en el simulador</button>
+        <p class="src">Modelo didáctico: cada salto tiene su historia y sus propios contadores, sin colisiones entre entradas. Las variantes se explican al final de la sección.</p>
+      </div>
+
+      <div class="panel local-lab" id="localLab">
+        <h3>Probalo con dos instrucciones</h3>
+        <p>Elegí A o B y aplicá un resultado real. Mirá qué historia y qué contador cambian; la información del otro salto se conserva.</p>
         <div class="controls">
-          <label class="field">m — bits de historia local
+          <label class="field" for="localM">m — bits de historia por salto
             <select id="localM" data-pred-action="pred-action-3">
               <option value="1">1 (2 patrones)</option>
               <option value="2" selected>2 (4 patrones)</option>
               <option value="3">3 (8 patrones)</option>
             </select>
           </label>
-          <label class="field">n — bits del contador
+          <label class="field" for="localN">n — bits de cada contador
             <select id="localN" data-pred-action="pred-action-4">
               <option value="1">1 (simple)</option>
               <option value="2" selected>2 (saturado)</option>
             </select>
           </label>
         </div>
+        <p id="localConfigSummary" class="local-config-summary"></p>
+        <p class="src">Cambiar m o n reinicia las dos historias, todos los contadores y las estadísticas. En el arranque, todos sus bits valen 0; el botón del ejemplo carga los estados ilustrativos de arriba.</p>
 
-        <div class="preset-list">
-          <button class="btn ghost" data-pred-action="pred-action-5">Cargar: bucle simple (9×T, 1×NT) ×3</button>
-          <button class="btn ghost" data-pred-action="pred-action-6">Cargar: bucle anidado</button>
-          <button class="btn ghost" data-pred-action="pred-action-7">Cargar: alternado T,NT,T,NT...</button>
-          <button class="btn ghost reset" data-pred-action="pred-action-8">Reiniciar</button>
+        <div class="local-branch-selector" role="group" aria-label="Instrucción que se va a ejecutar">
+          <button type="button" class="btn ghost" data-local-branch="A" aria-pressed="true">Salto A · 0x100</button>
+          <button type="button" class="btn ghost" data-local-branch="B" aria-pressed="false">Salto B · 0x104</button>
         </div>
+        <p class="src">Seleccionar A o B sólo cambia la instrucción que vas a ejecutar. Todavía no actualiza ningún dato.</p>
 
-        <div class="reg-display">
-          <span class="reg-label">Registro de historia local (salto b1):</span>
-          <div class="reg" id="localReg"></div>
+        <h4>Cómo se obtiene la próxima predicción</h4>
+        <div id="localWalkthrough" class="local-walkthrough" aria-live="polite" aria-atomic="true"></div>
+
+        <div id="localBranches" class="local-branches"></div>
+        <div class="local-marker-legend" aria-label="Significado de las marcas de las tablas">
+          <span class="local-row-tag local-next-tag">Próxima consulta</span><span>El contador elegido por la historia actual del salto seleccionado.</span>
+          <span class="local-row-tag local-updated-tag">Actualizado</span><span>El contador utilizado y actualizado en la última ejecución.</span>
         </div>
 
         <div class="btn-row">
-          <button class="btn ghost taken" data-pred-action="pred-action-9">Siguiente ejecución → Tomado</button>
-          <button class="btn ghost nottaken" data-pred-action="pred-action-10">Siguiente ejecución → No Tomado</button>
+          <button type="button" class="btn ghost taken" id="localManualTaken" data-pred-action="pred-action-9">Ejecutar A: tomado</button>
+          <button type="button" class="btn ghost nottaken" id="localManualNotTaken" data-pred-action="pred-action-10">Ejecutar A: no tomado</button>
+          <button type="button" class="btn ghost reset" data-pred-action="pred-action-8">Reiniciar</button>
         </div>
+        <div id="localLastUpdate" class="local-last-update" role="status" aria-live="polite" aria-atomic="true"></div>
 
         <div class="stat-row">
           <div class="stat"><div class="n" id="localHits">0</div><div class="l">Aciertos</div></div>
@@ -1326,19 +1501,53 @@
           <div class="stat"><div class="n" id="localAcc">–</div><div class="l">Precisión</div></div>
         </div>
 
-        <h4 style="margin:18px 0 6px; color:var(--muted);">Tabla de contadores de b1 (se resalta la entrada indexada por la historia actual)</h4>
-        <div class="table-grid" id="localTable"></div>
+        <h4>Recorrer una secuencia</h4>
+        <p>Al cargar un ejemplo, los dos saltos arrancan desde 0 y la secuencia queda pendiente. Avanzá de a una ejecución para seguir los cambios o ejecutá todas para observar el entrenamiento.</p>
+        <div class="preset-list">
+          <button type="button" class="btn ghost" data-pred-action="pred-action-5">Cargar: bucle en A</button>
+          <button type="button" class="btn ghost" data-pred-action="pred-action-7">Cargar: A alterna T / NT</button>
+          <button type="button" class="btn ghost" data-pred-action="pred-action-6">Cargar: A y B intercalados</button>
+        </div>
+        <p id="localPresetStatus" class="local-preset-status" aria-live="polite" aria-atomic="true"></p>
+        <div id="localPresetProgress" class="local-sequence" tabindex="0" role="region" aria-label="Secuencia de resultados reales pendiente"></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="localPresetNext" disabled>Siguiente ejecución</button>
+          <button type="button" class="btn ghost" id="localPresetAll" disabled>Ejecutar todas</button>
+        </div>
 
-        <h4 style="margin:18px 0 6px; color:var(--muted);">Traza paso a paso</h4>
-        <div class="table-scroll"><table class="trace" id="localTrace">
-          <thead><tr><th>#</th><th>Historia (antes)</th><th>Predicción</th><th>Resultado real</th><th>¿Acertó?</th><th>Historia (después)</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
+        <details class="card local-trace-details" open>
+          <summary>Traza: qué se consultó y qué cambió</summary>
+          <div class="body">
+            <p>La fila se identifica con la historia <strong>anterior</strong> a la ejecución. La historia nueva seleccionará el contador de la próxima consulta.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Traza de ejecuciones del predictor local">
+              <table class="trace" id="localTrace">
+                <thead><tr><th scope="col">#</th><th scope="col">Salto · PC</th><th scope="col">Historia antes</th><th scope="col">Contador usado</th><th scope="col">Estado antes / después</th><th scope="col">Predicción</th><th scope="col">Resultado real</th><th scope="col">¿Acertó?</th><th scope="col">Historia después</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <div class="note">Preset "alternado": con historia de <code>m=1</code> bit ya hay dos contadores, uno para "la última vez se tomó" y otro para "la última vez no se tomó". Cada uno ve siempre el mismo resultado, así que el patrón se aprende enseguida: 11/12 aciertos con <code>n=1</code> y 10/12 con <code>n=2</code>. Con <code>m=2</code> o <code>m=3</code> también lo aprende (9/12 con <code>n=2</code>), pero tarda un poco más porque hay más contadores que arrancan en frío. El que falla siempre ante este patrón es el predictor de 1 bit <em>sin</em> historia (un solo contador, ver la sección anterior).</div>
-      <div class="note info">Mirá también el preset "bucle simple": con <code>m=2</code>, <code>n=2</code> acierta 20/30, menos que con <code>m=1</code> (23/30). En una traza corta, más historia significa más contadores que arrancan en <code>00</code> y hay que entrenar.</div>
+      <details class="card">
+        <summary>Qué observar en los ejemplos</summary>
+        <div class="body">
+          <p><strong>A alterna T / NT:</strong> con <code>m = 1</code> ya hay dos contadores: uno para cuando A viene de tomado y otro para cuando viene de no tomado. Cada patrón anticipa siempre el mismo resultado, así que se aprende tras el arranque. En las 12 ejecuciones del preset se obtienen 11 aciertos con <code>n = 1</code> y 10 con <code>n = 2</code>. Con <code>m = 2</code> o <code>m = 3</code> y <code>n = 2</code>, son 9/12.</p>
+          <p><strong>Bucle en A:</strong> se repite tres veces la secuencia de nueve tomados y un no tomado. Con <code>m = 2</code>, <code>n = 2</code> se obtienen 20/30 aciertos; con <code>m = 1</code>, <code>n = 2</code>, 23/30. En trazas cortas, más historia implica más contadores que hay que entrenar desde 0.</p>
+          <p><strong>A y B intercalados:</strong> seguí las dos historias mientras se alternan las instrucciones. Cada resultado actualiza únicamente la historia y un contador del salto que se ejecutó, aunque entre dos ejecuciones de A haya ocurrido B.</p>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Cómo se implementa con tablas de tamaño limitado</summary>
+        <div class="body">
+          <p><strong>Modelo de esta página:</strong> cada instrucción tiene una historia y un grupo de <code>2^m</code> contadores. El simulador conserva separados A y B.</p>
+          <p><strong>Aliasing:</strong> en hardware las tablas tienen un número finito de entradas. Si se indexan con algunos bits del PC, dos instrucciones distintas pueden seleccionar la misma entrada y compartir información, lo que puede perjudicar la precisión.</p>
+          <p><strong>Contadores compartidos por diseño:</strong> también existen predictores con historias locales por salto y una tabla común de contadores. «Local» describe de dónde vienen los resultados de la historia; por sí solo no garantiza contadores exclusivos.</p>
+        </div>
+      </details>
     </section>
+
 
     <section class="block pred" id="s-pred-global">
       <h2><span class="num">3.9</span> Predicción dinámica: historia global</h2>
@@ -1613,21 +1822,25 @@
       </div>
       <p>i2 e i3 fallan primero, pero se atiende i1 porque es anterior. Las otras excepciones se descartan y pueden reaparecer al reejecutar.</p>
 
-      <h3>Ejemplo: terminación fuera de orden</h3>
-      <p><code>i1: DIVD F0,F2,F4</code> ocupa una unidad de división durante 24 ciclos de EX y detecta un desbordamiento al terminar. <code>i2: ADDD F6,F6,F10</code> usa una unidad independiente y escribe en el ciclo 7, antes de que i1 falle en el 26. El ejemplo supone que el desbordamiento genera una excepción y que los resultados se escriben al terminar.</p>
-      <div class="sim">
-        <div class="sim-top">
-          <h3>División larga y suma corta</h3>
-          <div class="btns"><button type="button" class="btn ghost" id="exfp-prev">Ciclo anterior</button><button type="button" class="btn" id="exfp-next">Siguiente ciclo</button><button type="button" class="btn ghost" id="exfp-write">Ir a escritura</button><button type="button" class="btn ghost" id="exfp-fault">Ir al fallo</button><button type="button" class="btn ghost" id="exfp-reset">Reiniciar</button></div>
+      <details class="card">
+        <summary>Ejemplo: terminación fuera de orden</summary>
+        <div class="body">
+          <p><code>i1: DIVD F0,F2,F4</code> ocupa una unidad de división durante 24 ciclos de EX y detecta un desbordamiento al terminar. <code>i2: ADDD F6,F6,F10</code> usa una unidad independiente y escribe en el ciclo 7, antes de que i1 falle en el 26. El ejemplo supone que el desbordamiento genera una excepción y que los resultados se escriben al terminar.</p>
+          <div class="sim">
+            <div class="sim-top">
+              <h3>División larga y suma corta</h3>
+              <div class="btns"><button type="button" class="btn ghost" id="exfp-prev">Ciclo anterior</button><button type="button" class="btn" id="exfp-next">Siguiente ciclo</button><button type="button" class="btn ghost" id="exfp-write">Ir a escritura</button><button type="button" class="btn ghost" id="exfp-fault">Ir al fallo</button><button type="button" class="btn ghost" id="exfp-reset">Reiniciar</button></div>
+            </div>
+            <label for="exfp-cycle">Ciclo: <b id="exfp-cycle-label">1</b></label>
+            <input type="range" id="exfp-cycle" min="1" max="26" value="1">
+            <div class="scroll"><table class="ptab" id="exfp-table" aria-label="Cronograma de la división y la suma"></table></div>
+            <div class="legend"><span><i class="k-stage"></i>etapa</span><span><i class="k-ok"></i>escritura de i2</span><span><i class="k-err"></i>excepción de i1</span></div>
+            <div class="status" id="exfp-status" aria-live="polite"></div>
+            <p class="src">Los ciclos 8 a 25 se agrupan como «…»; la división sigue en EX. Latencias y excepción supuestas para ilustrar el problema.</p>
+          </div>
+          <p>Al atender el fallo de i1, la suma posterior ya modificó F6: el estado es impreciso. Si se reanuda desde i1 sin restaurar F6, i2 vuelve a sumar F10 y su efecto se aplica dos veces. A la inversa, si se descartara una instrucción anterior sin completar y se reanudara desde i1, su efecto se perdería.</p>
         </div>
-        <label for="exfp-cycle">Ciclo: <b id="exfp-cycle-label">1</b></label>
-        <input type="range" id="exfp-cycle" min="1" max="26" value="1">
-        <div class="scroll"><table class="ptab" id="exfp-table" aria-label="Cronograma de la división y la suma"></table></div>
-        <div class="legend"><span><i class="k-stage"></i>etapa</span><span><i class="k-ok"></i>escritura de i2</span><span><i class="k-err"></i>excepción de i1</span></div>
-        <div class="status" id="exfp-status" aria-live="polite"></div>
-        <p class="src">Los ciclos 8 a 25 se agrupan como «…»; la división sigue en EX. Latencias y excepción supuestas para ilustrar el problema.</p>
-      </div>
-      <p>Al atender el fallo de i1, la suma posterior ya modificó F6: el estado es impreciso. Si se reanuda desde i1 sin restaurar F6, i2 vuelve a sumar F10 y su efecto se aplica dos veces. A la inversa, si se descartara una instrucción anterior sin completar y se reanudara desde i1, su efecto se perdería.</p>
+      </details>
       <p class="src">Fuente: apuntes, secciones 2.5 y 2.5.1.</p>
     </section>
 
@@ -1656,6 +1869,47 @@
 })();
 
 (function () {
+  var nav = document.getElementById('sidenav');
+  var narrow = window.matchMedia('(max-width:860px)');
+  var toggle = document.createElement('button');
+  toggle.id = 'topics-toggle';
+  toggle.type = 'button';
+  toggle.className = 'theme-toggle';
+  toggle.setAttribute('aria-controls', nav.id);
+  nav.parentElement.classList.add('topics-enabled');
+  nav.before(toggle);
+
+  function showTopics(visible) {
+    nav.hidden = !visible;
+    nav.parentElement.classList.toggle('topics-hidden', !visible);
+    toggle.setAttribute('aria-expanded', String(visible));
+    toggle.title = visible ? 'Ocultar temas' : 'Mostrar temas';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.textContent = visible ? '←' : '→';
+  }
+  var visible = !narrow.matches;
+  try {
+    var saved = localStorage.getItem('tw-topics');
+    if (saved !== null) visible = saved !== 'hidden';
+  } catch (e) {}
+  showTopics(visible);
+  function setVisible(visible) {
+    showTopics(visible);
+    try { localStorage.setItem('tw-topics', nav.hidden ? 'hidden' : 'visible'); } catch (e) {}
+  }
+  toggle.addEventListener('click', function () { setVisible(nav.hidden); });
+  nav.addEventListener('click', function (event) {
+    if (narrow.matches && event.target.closest('a')) setVisible(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && narrow.matches && !nav.hidden) {
+      setVisible(false);
+      toggle.focus({ preventScroll: true });
+    }
+  });
+})();
+
+(function () {
   var links = Array.prototype.slice.call(document.querySelectorAll('nav.side a[href^="#"]'));
   var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
   links.forEach(function (a, i) {
@@ -1680,11 +1934,11 @@
 </script>
 <script>
 /* ==== PAGE:SCRIPT ==== un IIFE por widget, ids con el prefijo de su sección */
-/* Abre las tarjetas de riesgos cuando se llega por un enlace directo. */
+/* Abre la tarjeta enlazada antes de mostrar su contenido. */
 (function () {
-  function revealRiskTarget() {
+  function revealTarget() {
     var target = document.getElementById(location.hash.slice(1));
-    if (!target || !target.closest("#s-riesgos")) return;
+    if (!target || !(target.id === "s-ciclos-calc" || target.closest("#s-riesgos"))) return;
     var node = target;
     while (node && node.id !== "s-riesgos") {
       if (node.tagName === "DETAILS") node.open = true;
@@ -1692,41 +1946,41 @@
     }
     target.scrollIntoView({ block: "start" });
   }
-  window.addEventListener("hashchange", revealRiskTarget);
-  window.addEventListener("load", revealRiskTarget);
+  document.querySelector('nav.side a[href="#s-ciclos-calc"]').addEventListener("click", function () {
+    document.getElementById("s-ciclos-calc").open = true;
+  }, true);
+  window.addEventListener("hashchange", revealTarget);
+  window.addEventListener("load", revealTarget);
 })();
 /* ---------- 2.1 diagrama temporal ---------- */
 (function () {
-  var svg = document.getElementById("td-svg");
-  if (!svg) return;
   var S = function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   var STG = { IF: 10, ID: 5, EX: 10, MEM: 10, WB: 10 }, ORDER = ["IF", "ID", "EX", "MEM", "WB"];
   var INS = [{ n: "lw", st: ["IF", "ID", "EX", "MEM", "WB"] }, { n: "add", st: ["IF", "ID", "EX", "WB"] }, { n: "sw", st: ["IF", "ID", "EX", "MEM"] }, { n: "beq", st: ["IF", "ID", "EX"] }];
   var NAMES = { mono: "Monociclo · ciclo de 45 ns", multi: "Multiciclo · ciclo de 10 ns", pipe: "Segmentado · ciclo de 10 ns" };
-  var mode = "all";
-  function draw() {
-    svg.innerHTML = "";
-    var modes = mode === "all" ? ["mono", "multi", "pipe"] : [mode];
+  function draw(svg, modes) {
     var l = 60, W = 900, sc = (W - l - 20) / 180, rowH = 26, pad = 8; var panelH = 4 * (rowH + pad) + 56;
     svg.setAttribute("viewBox", "0 0 " + W + " " + (modes.length * panelH + 10));
     var d = S("defs", {}, svg);
-    var pat = S("pattern", { id: "td-hatch", width: "6", height: "6", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
+    var hatch = svg.id + "-hatch";
+    var pat = S("pattern", { id: hatch, width: "6", height: "6", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
     S("rect", { width: 6, height: 6, fill: "var(--waste)" }, pat);
     S("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--waste-line)", "stroke-width": 1.2, opacity: .5 }, pat);
     modes.forEach(function (m, pi) {
       var y0 = pi * panelH + 10; var g = S("g", {}, svg); var total = 0;
       var title = S("text", { x: 0, y: y0 + 14, "font-weight": "700", "font-size": "15" }, g);
-      for (var k = 0; k <= 180; k += 10) {
+      var cycle = m === "mono" ? 45 : 10;
+      for (var k = 0; k <= 180; k += cycle) {
         var x = l + k * sc;
-        S("line", { x1: x, x2: x, y1: y0 + 26, y2: y0 + 26 + 4 * (rowH + pad), stroke: "var(--line)", "stroke-dasharray": k % (m === "mono" ? 45 : 10) === 0 ? "" : "2 4" }, g);
-        if (k % 30 === 0 || (m === "mono" && k % 45 === 0)) { var tt = S("text", { x: x, y: y0 + 26 + 4 * (rowH + pad) + 14, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, g); tt.textContent = k; }
+        S("line", { x1: x, x2: x, y1: y0 + 26, y2: y0 + 26 + 4 * (rowH + pad), stroke: "var(--line)" }, g);
+        if (m === "mono" || k % 30 === 0) { var tt = S("text", { x: x, y: y0 + 26 + 4 * (rowH + pad) + 14, "text-anchor": "middle", "font-size": "11", fill: "var(--muted)" }, g); tt.textContent = k; }
       }
       INS.forEach(function (ins, i) {
         var y = y0 + 28 + i * (rowH + pad);
         var lab = S("text", { x: 0, y: y + rowH / 2 + 5, "class": "mono", "font-size": "13" }, g); lab.textContent = ins.n;
         var blk = function (bx, w, name, waste) {
-          S("rect", { x: l + bx * sc, y: y, width: Math.max(0, w * sc - 1), height: rowH, rx: 4, fill: waste ? "url(#td-hatch)" : "var(--act)" }, g);
-          if (!waste && w * sc > 24) { var tx = S("text", { x: l + (bx + w / 2) * sc, y: y + rowH / 2 + 4, "text-anchor": "middle", "font-size": "11", "font-weight": "700", "class": "on-fill" }, g); tx.textContent = name; }
+          S("rect", { x: l + bx * sc, y: y, width: Math.max(0, w * sc - 1), height: rowH, rx: 4, fill: waste ? "url(#" + hatch + ")" : "var(--act)" }, g);
+          if (!waste) { var tx = S("text", { x: l + (bx + w / 2) * sc, y: y + rowH / 2 + 4, "text-anchor": "middle", "font-size": "11", "font-weight": "700", "class": "on-fill" }, g); tx.textContent = name; }
         };
         var bx;
         if (m === "mono") { bx = i * 45; ins.st.forEach(function (s) { blk(bx, STG[s], s); bx += STG[s]; }); if (bx < (i + 1) * 45) blk(bx, (i + 1) * 45 - bx, "", true); total = (i + 1) * 45; }
@@ -1736,11 +1990,9 @@
       title.textContent = NAMES[m] + "  ·  total " + total + " ns";
     });
   }
-  var btns = document.querySelectorAll(".td-btn");
-  btns.forEach(function (b) {
-    b.addEventListener("click", function () { mode = b.dataset.m; btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); draw(); });
-  });
-  draw();
+  draw(document.getElementById("td-mono"), ["mono"]);
+  draw(document.getElementById("td-multi"), ["multi"]);
+  draw(document.getElementById("td-svg"), ["mono", "multi", "pipe"]);
 })();
 
 /* ---------- 2.4 caminos de cortocircuito ---------- */
@@ -2240,78 +2492,262 @@ function fsmReset(){ fsmState=0; fsmHits=0; fsmMiss=0; fsmRender(); }
 fsmRender();
 
 /* ================= 2: LOCAL PREDICTOR ================= */
-let localHist = 0, localTable = [], localHits=0, localMiss=0, localStepN=0, localM=2, localN=2;
+// Modelo didáctico: historias y tablas de contadores separadas por PC, sin aliasing.
+const LOCAL_BRANCHES = [
+  { id: 'A', pc: '0x100', instruction: 'beq r1, r2, destino_A' },
+  { id: 'B', pc: '0x104', instruction: 'beq r3, r4, destino_B' }
+];
+let localState = {}, localSelected = 'A';
+let localHits = 0, localMiss = 0, localStepN = 0, localM = 2, localN = 2;
+let localLast = null, localPreset = null, localModeNote = '';
+
+function bitsStr(val, m){
+  return val.toString(2).padStart(m, '0');
+}
+function localBranch(id){
+  return LOCAL_BRANCHES.find(branch => branch.id === id);
+}
+function localCounterCode(state){
+  return localN === 1 ? String(state) : STATE_CODE[state];
+}
+function localPrediction(state){
+  return localN === 1 ? state : (state >= 2 ? 1 : 0);
+}
+function localOutcome(bit){
+  return bit === 1 ? 'Tomado' : 'No tomado';
+}
+function localCounterLabel(state){
+  if(localN === 1) return state ? 'Predice tomado' : 'Predice no tomado';
+  return ['Fuertemente no tomado', 'Débilmente no tomado', 'Débilmente tomado', 'Fuertemente tomado'][state];
+}
+function localHistoryLabel(history){
+  return bitsStr(history, localM).split('').map(bit => bit === '1' ? 'tomado' : 'no tomado').join(', ');
+}
 
 function localReset(){
-  localM = parseInt(document.getElementById('localM').value);
-  localN = parseInt(document.getElementById('localN').value);
-  localHist = 0;
-  const size = 1<<localM;
-  localTable = new Array(size).fill(0);
-  localHits = 0; localMiss = 0; localStepN = 0;
+  const m = Number(document.getElementById('localM').value);
+  const n = Number(document.getElementById('localN').value);
+  localM = [1, 2, 3].includes(m) ? m : 2;
+  localN = [1, 2].includes(n) ? n : 2;
+  localState = {};
+  LOCAL_BRANCHES.forEach(branch => {
+    localState[branch.id] = { history: 0, table: new Array(1 << localM).fill(0) };
+  });
+  localSelected = 'A';
+  localHits = 0;
+  localMiss = 0;
+  localStepN = 0;
+  localLast = null;
+  localPreset = null;
+  localModeNote = '';
   document.querySelector('#localTrace tbody').innerHTML = '';
   localRender();
 }
-function bitsStr(val, m){
-  return val.toString(2).padStart(m,'0');
-}
-function localRender(){
-  const regDiv = document.getElementById('localReg');
-  regDiv.innerHTML = '';
-  const bits = bitsStr(localHist, localM).split('');
-  bits.forEach(b=>{
-    const d = document.createElement('div');
-    d.className = 'bit ' + (b==='1'?'t':'nt');
-    d.textContent = b;
-    regDiv.appendChild(d);
-  });
-  document.getElementById('localHits').textContent = localHits;
-  document.getElementById('localMiss').textContent = localMiss;
-  const total = localHits+localMiss;
-  document.getElementById('localAcc').textContent = total? Math.round(100*localHits/total)+'%' : '–';
 
-  const tbl = document.getElementById('localTable');
-  tbl.innerHTML = '';
-  localTable.forEach((state,idx)=>{
-    const row = document.createElement('div');
-    row.className = 'entry-row' + (idx===localHist?' active':'');
-    const predTxt = localN===1 ? (state===1?'T':'NT') : predOf2bit(state);
-    const stateTxt = localN===1 ? state : STATE_CODE[state];
-    row.innerHTML = `<span class="entry-idx">${bitsStr(idx,localM)}</span><span class="entry-state" style="color:${predTxt==='T'?'var(--taken)':'var(--nottaken)'}">${stateTxt}</span><span class="entry-pred">predice <b>${predTxt}</b>${localN===2?` · ${STATE_LABEL[state]}`:''}</span>`;
-    tbl.appendChild(row);
-  });
-}
-function localStep(actual){
-  const state = localTable[localHist];
-  const predBit = localN===1 ? state : (state>=2?1:0);
-  const hit = predBit===actual;
-  if(hit) localHits++; else localMiss++;
-
-  const beforeHist = bitsStr(localHist, localM);
-  const newState = localN===1 ? update1bit(state, actual) : update2bit(state, actual);
-  localTable[localHist] = newState;
-  const newHist = ((localHist<<1)|actual) & ((1<<localM)-1);
-  const afterHist = bitsStr(newHist, localM);
-  localHist = newHist;
-  localStepN++;
-
-  const tbody = document.querySelector('#localTrace tbody');
-  const tr = document.createElement('tr');
-  tr.className = hit ? 'hit':'miss';
-  tr.innerHTML = `<td>${localStepN}</td><td class="mono">${beforeHist}</td><td class="mono" style="color:${predBit?'var(--taken)':'var(--nottaken)'}">${predBit?'T':'NT'}</td><td class="mono" style="color:${actual?'var(--taken)':'var(--nottaken)'}">${actual?'T':'NT'}</td><td class="result">${hit?'Acertó':'Falló'}</td><td class="mono">${afterHist}</td>`;
-  tbody.appendChild(tr);
+function localSelectBranch(id){
+  if(!localBranch(id)) return;
+  localSelected = id;
   localRender();
 }
-const PRESETS = {
-  loop: [1,1,1,1,1,1,1,1,1,0, 1,1,1,1,1,1,1,1,1,0, 1,1,1,1,1,1,1,1,1,0],
-  nested: [1,1,1,1,0, 1,1,1,1,0, 1,1,1,1,0, 1,1,1,1,0, 0],
-  alt: [1,0,1,0,1,0,1,0,1,0,1,0]
-};
-function localLoadPreset(name){
-  localReset();
-  PRESETS[name].forEach(v=>localStep(v));
+
+function localRender(){
+  const selected = localBranch(localSelected);
+  const selectedState = localState[localSelected];
+  const history = bitsStr(selectedState.history, localM);
+  const counter = selectedState.table[selectedState.history];
+  const prediction = localPrediction(counter);
+  const total = localHits + localMiss;
+
+  document.getElementById('localHits').textContent = localHits;
+  document.getElementById('localMiss').textContent = localMiss;
+  document.getElementById('localAcc').textContent = total ? Math.round(100 * localHits / total) + '%' : '–';
+  document.getElementById('localConfigSummary').textContent =
+    `m = ${localM}: ${localM === 1 ? 'se recuerda un resultado' : 'se recuerdan ' + localM + ' resultados'} por salto, con ${1 << localM} patrones y ${1 << localM} contadores por salto. n = ${localN}: cada contador tiene ${localN === 1 ? 'un bit y dos estados' : 'dos bits y cuatro estados'}.`;
+
+  document.querySelectorAll('[data-local-branch]').forEach(button => {
+    const active = button.dataset.localBranch === localSelected;
+    button.setAttribute('aria-pressed', String(active));
+    button.classList.toggle('sel', active);
+  });
+  document.getElementById('localManualTaken').textContent = `Ejecutar ${localSelected}: tomado`;
+  document.getElementById('localManualNotTaken').textContent = `Ejecutar ${localSelected}: no tomado`;
+
+  document.getElementById('localBranches').innerHTML = LOCAL_BRANCHES.map(branch => {
+    const data = localState[branch.id];
+    const isSelected = branch.id === localSelected;
+    const bitText = bitsStr(data.history, localM);
+    const bits = bitText.split('').map((bit, index) => {
+      const age = localM === 1 ? 'Último resultado' : index === 0 ? 'Resultado más antiguo' : index === localM - 1 ? 'Resultado más reciente' : 'Resultado intermedio';
+      return `<span class="local-bit ${bit === '1' ? 'is-taken' : 'is-not-taken'}" aria-label="${age}: ${bit === '1' ? 'tomado' : 'no tomado'}">${bit}</span>`;
+    }).join('');
+    const rows = data.table.map((state, index) => {
+      const isNext = isSelected && index === data.history;
+      const wasUpdated = localLast && localLast.branch === branch.id && localLast.index === index;
+      const tags = `${isNext ? '<span class="local-row-tag next">Próxima consulta</span>' : ''}${wasUpdated ? '<span class="local-row-tag updated">Actualizado en este paso</span>' : ''}`;
+      return `<tr class="${isNext ? 'local-next' : ''} ${wasUpdated ? 'local-updated' : ''}" data-local-row="${branch.id}:${bitsStr(index, localM)}">
+        <th scope="row"><code>${bitsStr(index, localM)}</code>${tags}</th>
+        <td><code>${localCounterCode(state)}</code><small>${localCounterLabel(state)}</small></td>
+        <td>${localOutcome(localPrediction(state))}</td>
+      </tr>`;
+    }).join('');
+    return `<article class="local-branch-card${isSelected ? ' is-selected' : ''}" aria-labelledby="localHeading${branch.id}">
+      <h4 id="localHeading${branch.id}">Salto ${branch.id} · <code>${branch.pc}</code>${isSelected ? '<span class="local-row-tag next">Seleccionado</span>' : ''}</h4>
+      <p class="local-instruction"><code>${branch.instruction}</code></p>
+      <p class="local-history-title">Historia de ${branch.id}</p>
+      <div class="local-history" aria-label="Historia de ${branch.id}: ${localHistoryLabel(data.history)}">${bits}</div>
+      <p class="local-bit-legend">${localM === 1 ? 'Último resultado' : 'Más antiguo a la izquierda · más reciente a la derecha'}</p>
+      <div class="table-scroll"><table class="local-counter-table">
+        <caption>Contadores de ${branch.id}</caption>
+        <thead><tr><th scope="col">Historia que elige la fila</th><th scope="col">Estado del contador</th><th scope="col">Predicción</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </article>`;
+  }).join('');
+
+  document.getElementById('localWalkthrough').innerHTML = `<div class="local-step-grid">
+    <div class="local-step"><span class="local-step-label">1. Identificar la instrucción</span><strong>${selected.id} · <code>${selected.pc}</code></strong><small>El PC selecciona la información de ${selected.id}.</small></div>
+    <div class="local-step"><span class="local-step-label">2. Leer su historia</span><strong><code>${history}</code></strong><small>${localHistoryLabel(selectedState.history)}${localM > 1 ? ', del más antiguo al más reciente' : ''}.</small></div>
+    <div class="local-step"><span class="local-step-label">3. Consultar el contador</span><strong>${selected.id}[${history}] = <code>${localCounterCode(counter)}</code></strong><small>${localCounterLabel(counter)}.</small></div>
+    <div class="local-step"><span class="local-step-label">4. Predecir</span><strong>${localOutcome(prediction)}</strong><small>Para la próxima ejecución de ${selected.id}.</small></div>
+  </div>`;
+
+  let lastHTML = '';
+  if(localModeNote) lastHTML += `<p class="local-mode-note">${localModeNote}</p>`;
+  if(localLast){
+    const last = localLast;
+    const lastBranch = localBranch(last.branch);
+    const other = last.branch === 'A' ? 'B' : 'A';
+    const beforeHistory = bitsStr(last.historyBefore, localM);
+    const afterHistory = bitsStr(last.historyAfter, localM);
+    lastHTML += `<h4>Última ejecución: ${last.branch} · <code>${lastBranch.pc}</code></h4>
+      <p>Se predijo <strong>${localOutcome(last.prediction).toLowerCase()}</strong> y el resultado real fue <strong>${localOutcome(last.actual).toLowerCase()}</strong>. <strong>${last.hit ? 'La predicción acertó.' : 'La predicción falló.'}</strong></p>
+      <div class="table-scroll"><table class="cmp local-update-table"><thead><tr><th scope="col">Qué se actualizó</th><th scope="col">Antes</th><th scope="col">Después</th></tr></thead><tbody>
+        <tr><th scope="row">Contador ${last.branch}[${beforeHistory}]</th><td><code>${localCounterCode(last.stateBefore)}</code></td><td><code>${localCounterCode(last.stateAfter)}</code></td></tr>
+        <tr><th scope="row">Historia de ${last.branch}</th><td><code>${beforeHistory}</code></td><td><code>${afterHistory}</code></td></tr>
+      </tbody></table></div>
+      <p>Se actualizó el contador elegido por la <strong>historia anterior, <code>${beforeHistory}</code></strong>. En su próxima ejecución, ${last.branch} consultará <strong>${last.branch}[${afterHistory}]</strong>. La historia y los contadores de ${other} no cambiaron en este paso.</p>`;
+  } else {
+    lastHTML += '<p>Antes de resolver el salto, mirá el recorrido de la predicción. Al ejecutarlo se mostrarán por separado el contador usado y la nueva historia.</p>';
+  }
+  document.getElementById('localLastUpdate').innerHTML = lastHTML;
+  localRenderPreset();
 }
+
+function localRenderPreset(){
+  const pending = localPreset && localPreset.index < localPreset.events.length;
+  document.getElementById('localPresetNext').disabled = !pending;
+  document.getElementById('localPresetAll').disabled = !pending;
+  const status = document.getElementById('localPresetStatus');
+  const progress = document.getElementById('localPresetProgress');
+  if(!localPreset){
+    status.textContent = 'Modo manual: elegí A o B y ejecutá un resultado. También podés cargar una secuencia para recorrerla paso a paso.';
+    progress.innerHTML = '';
+    return;
+  }
+  const count = localPreset.events.length;
+  if(pending){
+    const next = localPreset.events[localPreset.index];
+    status.textContent = `${localPreset.label}. ${localPreset.index} de ${count} ejecuciones completadas. El siguiente paso de la secuencia ejecutará ${next.branch} (${localBranch(next.branch).pc}): ${localOutcome(next.actual).toLowerCase()}. Una ejecución manual cancela la secuencia pendiente.`;
+  } else {
+    status.textContent = `${localPreset.label}: secuencia completada, ${count} de ${count} ejecuciones. Podés cargar otra secuencia o seguir en modo manual.`;
+  }
+  progress.innerHTML = localPreset.events.map((event, index) => `<span class="local-sequence-item${index < localPreset.index ? ' is-done' : ''}${index === localPreset.index ? ' is-current' : ''}"${index === localPreset.index ? ' aria-current="step"' : ''} aria-label="Paso ${index + 1}: ${event.branch}, ${localOutcome(event.actual).toLowerCase()}${index < localPreset.index ? ', completado' : index === localPreset.index ? ', siguiente' : ''}"><small>${index + 1}</small><b>${event.branch}:${event.actual ? 'T' : 'NT'}</b></span>`).join('');
+}
+
+function localApplyStep(branchId, actual){
+  const data = localState[branchId];
+  const historyBefore = data.history;
+  const stateBefore = data.table[historyBefore];
+  const prediction = localPrediction(stateBefore);
+  const stateAfter = localN === 1 ? update1bit(stateBefore, actual) : update2bit(stateBefore, actual);
+  const historyAfter = ((historyBefore << 1) | actual) & ((1 << localM) - 1);
+  const hit = prediction === actual;
+  data.table[historyBefore] = stateAfter;
+  data.history = historyAfter;
+  if(hit) localHits++; else localMiss++;
+  localStepN++;
+  localLast = { branch: branchId, index: historyBefore, historyBefore, historyAfter, stateBefore, stateAfter, prediction, actual, hit, step: localStepN };
+
+  const tr = document.createElement('tr');
+  tr.className = hit ? 'hit' : 'miss';
+  tr.innerHTML = `<td>${localStepN}</td><th scope="row">${branchId} · <code>${localBranch(branchId).pc}</code></th><td><code>${bitsStr(historyBefore, localM)}</code></td><td><code>${branchId}[${bitsStr(historyBefore, localM)}]</code></td><td><code>${localCounterCode(stateBefore)} → ${localCounterCode(stateAfter)}</code></td><td>${localOutcome(prediction)}</td><td>${localOutcome(actual)}</td><td class="result">${hit ? 'Acertó' : 'Falló'}</td><td><code>${bitsStr(historyAfter, localM)}</code></td>`;
+  document.querySelector('#localTrace tbody').appendChild(tr);
+}
+
+function localStep(actual){
+  if(actual !== 0 && actual !== 1) return;
+  localModeNote = '';
+  if(localPreset){
+    if(localPreset.index < localPreset.events.length){
+      localModeNote = 'Secuencia pendiente cancelada: continuaste con una ejecución manual. Se conserva todo lo aprendido por A y B.';
+    }
+    localPreset = null;
+  }
+  localApplyStep(localSelected, actual);
+  localRender();
+}
+
+function localLoadPreset(name){
+  const key = name === 'nested' ? 'independent' : name;
+  if(!['loop', 'alt', 'independent'].includes(key)) return;
+  localReset();
+  let events, label;
+  if(key === 'loop'){
+    label = 'A: bucle simple (9 tomados y 1 no tomado), repetido tres veces';
+    events = Array.from({ length: 30 }, (_, index) => ({ branch: 'A', actual: index % 10 === 9 ? 0 : 1 }));
+  } else if(key === 'alt'){
+    label = 'A: alternado tomado / no tomado';
+    events = Array.from({ length: 12 }, (_, index) => ({ branch: 'A', actual: index % 2 === 0 ? 1 : 0 }));
+  } else {
+    label = 'Dos saltos intercalados: A repite T, T, NT; B tiene su propia secuencia';
+    const bResults = [0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0];
+    events = [];
+    bResults.forEach((actual, index) => {
+      events.push({ branch: 'A', actual: index % 3 === 2 ? 0 : 1 });
+      events.push({ branch: 'B', actual });
+    });
+  }
+  localPreset = { name: key, label, events, index: 0 };
+  localSelected = events[0].branch;
+  localModeNote = 'Secuencia cargada, todavía sin ejecutar. Avanzá una ejecución para ver qué contador se consulta y qué datos se actualizan.';
+  localRender();
+}
+
+function localPresetNext(){
+  if(!localPreset || localPreset.index >= localPreset.events.length) return;
+  const event = localPreset.events[localPreset.index];
+  localModeNote = '';
+  localApplyStep(event.branch, event.actual);
+  localPreset.index++;
+  localSelected = localPreset.index < localPreset.events.length ? localPreset.events[localPreset.index].branch : event.branch;
+  localRender();
+}
+
+function localPresetAll(){
+  if(!localPreset || localPreset.index >= localPreset.events.length) return;
+  localModeNote = '';
+  while(localPreset.index < localPreset.events.length){
+    const event = localPreset.events[localPreset.index];
+    localApplyStep(event.branch, event.actual);
+    localSelected = event.branch;
+    localPreset.index++;
+  }
+  localRender();
+}
+
+function localLoadExample(){
+  document.getElementById('localM').value = '2';
+  document.getElementById('localN').value = '2';
+  localReset();
+  localState.A = { history: 1, table: [1, 2, 0, 3] };
+  localState.B = { history: 2, table: [1, 0, 3, 2] };
+  localSelected = 'B';
+  localModeNote = 'Estado de ejemplo; las estadísticas empiezan desde ahora. B tiene historia 10 y su contador B[10] está en 11. Probá «Ejecutar B: no tomado».';
+  localRender();
+}
+
 localReset();
+
 
 /* ================= 3: GLOBAL PREDICTOR ================= */
 // GHR de m bits compartido; cada salto (b1, b2) tiene su propia tabla de 2^m contadores de n bits.
@@ -2579,11 +3015,20 @@ judgeRender();
   document.querySelector('[data-pred-action="pred-action-3"]').addEventListener("change", function () { localReset(); });
   document.querySelector('[data-pred-action="pred-action-4"]').addEventListener("change", function () { localReset(); });
   document.querySelector('[data-pred-action="pred-action-5"]').addEventListener("click", function () { localLoadPreset('loop'); });
-  document.querySelector('[data-pred-action="pred-action-6"]').addEventListener("click", function () { localLoadPreset('nested'); });
+  document.querySelector('[data-pred-action="pred-action-6"]').addEventListener("click", function () { localLoadPreset('independent'); });
   document.querySelector('[data-pred-action="pred-action-7"]').addEventListener("click", function () { localLoadPreset('alt'); });
   document.querySelector('[data-pred-action="pred-action-8"]').addEventListener("click", function () { localReset(); });
   document.querySelector('[data-pred-action="pred-action-9"]').addEventListener("click", function () { localStep(1); });
   document.querySelector('[data-pred-action="pred-action-10"]').addEventListener("click", function () { localStep(0); });
+  document.querySelectorAll('[data-local-branch]').forEach(function (button) {
+    button.addEventListener('click', function () { localSelectBranch(button.dataset.localBranch); });
+  });
+  document.getElementById('localPresetNext').addEventListener('click', localPresetNext);
+  document.getElementById('localPresetAll').addEventListener('click', localPresetAll);
+  document.getElementById('localExample').addEventListener('click', function () {
+    localLoadExample();
+    document.getElementById('localLab').scrollIntoView({ block: 'start' });
+  });
   document.querySelector('[data-pred-action="pred-action-11"]').addEventListener("change", function () { globalReset(); });
   document.querySelector('[data-pred-action="pred-action-12"]').addEventListener("change", function () { globalReset(); });
   document.querySelector('[data-pred-action="pred-action-13"]').addEventListener("click", function () { globalLoadPreset('d2020'); });

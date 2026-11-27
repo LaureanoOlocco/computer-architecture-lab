@@ -6,7 +6,7 @@
 <title>Jerarquía de memoria y caché | Computer Architecture Lab</title>
 <meta
   name="description"
-  content="Guía interactiva de la jerarquía de memoria: emplazamiento directo, asociativo por conjuntos y totalmente asociativo, con simulador de caché y caché con memoria virtual (física, parcial y total). "
+  content="Seguí una lectura de memoria, compará tres políticas de emplazamiento y medí los aciertos, los fallos y el tiempo de acceso. Guía interactiva de la Unidad 5."
 />
 <script>
   // Aplica el tema guardado/del sistema antes del render para evitar parpadeo.
@@ -126,7 +126,16 @@
   html[data-theme='dark'] .theme-toggle .theme-label-light{ display:none; }
   html[data-theme='dark'] .theme-toggle .theme-label-dark{ display:inline; }
 
-  .shell{ display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+  :root{ --topics-width:min(260px,calc(100% - 44px)); }
+  .shell{ display:grid; grid-template-columns:var(--topics-width) minmax(0,1fr); min-height:100vh; }
+  .shell.topics-hidden{ grid-template-columns:minmax(0,1fr); }
+  .topics-enabled > main, .topics-enabled > #topics-toggle{ grid-row:1; grid-column:-2 / -1; }
+  .topics-enabled > nav.side{ grid-area:1 / 1; }
+  #topics-toggle{
+    position:sticky; top:0; align-self:start; justify-self:start; z-index:19;
+    width:28px; height:38px; padding:0; justify-content:center; border-radius:0 8px 8px 0;
+    font-size:18px; background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-sm);
+  }
   nav.side{
     position:sticky; top:0; height:100vh; overflow-y:auto;
     background:var(--bg-panel);
@@ -164,8 +173,15 @@
   footer.pagefoot{ padding:30px 48px; color:var(--muted); font-size:12.5px; }
 
   @media (max-width:860px){
+    #topics-toggle{ position:fixed; left:0; }
+    #topics-toggle[aria-expanded="true"]{ left:var(--topics-width); }
     .shell{ grid-template-columns:minmax(0,1fr); }
     nav.side{ position:relative; height:auto; border-right:none; border-bottom:1px solid var(--line); }
+    .shell.topics-enabled nav.side{
+      position:fixed; inset:0 auto 0 0; width:var(--topics-width);
+      overflow:auto; overscroll-behavior:contain; z-index:18;
+      border-right:1px solid var(--line); box-shadow:var(--shadow-sm);
+    }
     section.block{ padding:28px 20px; }
     footer.pagefoot{ padding:24px 20px; }
   }
@@ -403,25 +419,6 @@
   .aidx .albl{ color:var(--amber); }
   .aoff{ flex:1; background:var(--teal-soft); border-color:var(--teal); }
   .aoff .albl{ color:var(--teal); }
-  .addr-bits-row{
-    display:flex; justify-content:space-between; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted);
-    font-size:12px; margin:4px 0 18px;
-  }
-  .diagram-tables{ display:flex; gap:26px; flex-wrap:wrap; min-width:560px; }
-  .dtable{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
-  .dtable.wide{ flex:1; min-width:320px; }
-  .dt-head{ display:flex; gap:2px; margin-bottom:4px; }
-  .dcell{ border:1px solid var(--line); padding:7px 10px; text-align:center; background:var(--bg-panel-2); }
-  .dv-h, .dt-h, .dd-h{ color:var(--muted); font-weight:600; background:transparent; border:none; padding:0 0 4px; }
-  .dt-row{ display:flex; gap:2px; margin-bottom:2px; }
-  .dt-row.hi-row .dcell{ background:var(--teal-soft); border-color:var(--teal); color:var(--teal); font-weight:600; }
-  .dt-row.hi-row .dcell.hl{ background:var(--amber-soft); border-color:var(--amber); color:var(--amber); }
-  .dv{ width:44px; }
-  .dtag{ flex:1; }
-  .dbyte{ flex:1; }
-  .ddots{ width:24px; color:var(--muted); background:transparent; border:none; }
-  .empty{ color:var(--muted); opacity:.45; }
-  .dt-row.dots{ text-align:center; color:var(--muted); padding:2px; }
 
   /* ---------- circuit-style diagrams (N-way / fully assoc) ---------- */
   .circuit-row{ display:flex; gap:48px; justify-content:center; align-items:stretch; flex-wrap:wrap; margin-top:10px; }
@@ -440,20 +437,12 @@
   .gate.mux{ border-radius:8px; border-color:var(--amber); color:var(--amber); padding:10px 20px; font-weight:600; }
   .merge-stack{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:16px; }
 
-  .fa-line{ display:flex; align-items:center; gap:12px; margin:0 0 8px; }
-  .fa-line .fa-idx{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); font-size:12px; width:44px; text-align:right; }
-  .fa-line .dtable{ flex:1; }
-  .fa-line .gate.cmp{ min-width:70px; }
-
   /* ---------- 5.19.4–5.19.7 caché y memoria virtual (física / parcial / total) ---------- */
   .vm h3{ font-size:17px; margin:34px 0 6px; scroll-margin-top:20px; }
-  .vm .vm-bar{ display:flex; height:50px; border-radius:8px; overflow:hidden; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .vm .vm-bar > div{
-    display:flex; flex-direction:column; justify-content:center; align-items:center; line-height:1.25;
-    white-space:nowrap; overflow:hidden; border-right:2px solid var(--bg-panel); padding:6px 8px;
-  }
-  .vm .vm-bar > div:last-child{ border-right:0; }
-  .vm .vm-bar b{ font-weight:600; font-family:system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  /* La franja conserva la escala en bits; los rótulos se distribuyen debajo. */
+  .vm .vm-bar{ display:flex; height:16px; border-radius:6px; overflow:hidden; }
+  .vm .vm-bar > span{ box-shadow:inset 0 0 0 1px currentColor; }
+  .vm .vm-key .pill{ border-color:currentColor; }
   .vm .vm-cap{ font-size:12.5px; color:var(--muted); margin:14px 0 6px; }
   .vm .c-page{ background:var(--violet-soft); color:var(--violet); }
   .vm .c-off{ background:var(--teal-soft); color:var(--teal); }
@@ -477,21 +466,22 @@
   .vm .vm-lane{ border-radius:4px; background:var(--bg-panel-2); position:relative; }
   .vm .vm-lanelbl{ position:absolute; left:0; font-size:12px; color:var(--muted); width:64px; line-height:26px; }
   .vm .vm-blk{
-    position:absolute; top:0; height:26px; border-radius:4px; font-size:12px; line-height:26px; padding-left:6px;
-    overflow:hidden; white-space:nowrap; transform-origin:left; transform:scaleX(1);
+    position:absolute; top:0; height:26px; border-radius:4px; font-size:12px; line-height:26px;
+    transform-origin:left; transform:scaleX(1);
     box-shadow:inset 0 0 0 1px currentColor;
   }
+  .vm .vm-tag-label{ position:absolute; left:calc(100% + 5px); white-space:nowrap; color:var(--text); }
   .vm .vm-phs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   .vm .vm-ph{ border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.55; }
   .vm .vm-ph.on{ border:2px solid var(--accent); }
   .vm .vm-ph h4{ font-size:12.5px; font-weight:600; margin:0 0 4px; color:var(--muted); }
-  .vm .vm-ways{ display:grid; gap:6px; margin-top:10px; }
+  .vm .vm-ways{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:6px; margin-top:10px; }
   .vm .vm-way{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; padding:8px; border-radius:8px; border:1px solid var(--line); }
   .vm .vm-way.hit{ border:2px solid var(--teal); }
   .vm .t-ok{ color:var(--teal); } .vm .t-err{ color:var(--rust); } .vm .t-warn{ color:var(--amber); }
   .vm label.vm-check{ display:flex; align-items:center; gap:6px; font-size:13.5px; margin-left:8px; }
-  @media (max-width:640px){ .vm .vm-grid2, .vm .vm-phs{ grid-template-columns:1fr; } .vm .vm-bar{ font-size:12px; } }
-  @media (prefers-reduced-motion:reduce){ .vm .vm-bar > div, .vm .vm-blk{ transition:none !important; } }
+  @media (max-width:640px){ .vm .vm-grid2, .vm .vm-phs{ grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce){ .vm .vm-blk{ transition:none !important; } }
 
   /* Simulador de tipos de fallo (todo bajo .tf) */
   .tf .tf-seq{ grid-template-columns:minmax(0,1fr); }
@@ -507,6 +497,83 @@
   .tf .tf-chart .lbl{ fill:var(--text); font-weight:700; }
   .tf .tf-src{ font-size:13px; color:var(--muted); }
   main .src{ font-size:13px; color:var(--muted); }
+
+  /* Figuras de bloque, directorio y hardware: solo el dibujo se desplaza. */
+  .mapas :is(.mapfig, .hwfig, .mapint){ container-type:inline-size; }
+  .mapas :is(.mapfig, .hwfig, .mapint) svg{ display:block; width:100%; min-width:680px; max-width:760px; height:auto; margin:auto; }
+  .mapas .mapfig svg{ min-width:560px; }
+  .mapas .scroll-hint{ display:none; margin:0 0 6px; font-size:12px; color:var(--muted); }
+  @container (max-width:679px){ :is(.hwfig,.mapint) .scroll-hint{ display:block; } }
+  @container (max-width:559px){ .mapfig .scroll-hint{ display:block; } }
+  .mapas figcaption{ color:var(--muted); font-size:13px; margin-top:10px; max-width:72ch; }
+  .mapas .mf-cell, .mapas .hw-box{ fill:var(--bg-panel); stroke:var(--line); }
+  .mapas .mf-hi, .mapas .hw-row, .mapas .hw-idx{ fill:var(--amber-soft); stroke:var(--amber); }
+  .mapas .mf-in, .mapas .hw-off{ fill:var(--teal-soft); stroke:var(--teal); }
+  .mapas .hw-tag{ fill:var(--violet-soft); stroke:var(--violet); }
+  .mapas .mf-blk{ stroke:var(--muted); stroke-width:1.4; }
+  .mapas .mf-grp{ stroke:var(--text); stroke-width:2.4; }
+  .mapas .mf-frame, .mapas .hw-w{ fill:none; stroke:var(--text); stroke-width:1.4; }
+  .mapas .mf-arrow{ fill:none; stroke:var(--amber); stroke-width:1.3; pointer-events:none; }
+  .mapas .mf-head{ fill:var(--amber); }
+  .mapas .mf-brace{ fill:none; stroke:var(--muted); stroke-width:1.4; }
+  .mapas .mf-acc, .mapas .hw-wsel{ stroke:var(--amber); stroke-width:2.6; }
+  .mapas .hw-grid, .mapas .hw-w2{ stroke:var(--line); }
+  .mapas .hw-box{ stroke:var(--text); }
+  .mapas .hw-head{ fill:var(--text); }
+  .mapas .mf-txt, .mapas .mf-d, .mapas .hw-m{ fill:var(--text); font:12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mapas .mf-lbl, .mapas .hw-lbl, .mapas .hw-cap{ fill:var(--muted); font:12px system-ui, sans-serif; }
+  .mapas .mf-title, .mapas .mf-strong, .mapas .hw-t, .mapas .hw-out{ fill:var(--text); font:600 13px system-ui, sans-serif; }
+  .mapas .hw-c{ text-anchor:middle; }
+  .mapas .mf-row{ cursor:pointer; }
+  .mapas .mf-row:hover rect{ stroke:var(--text); }
+  .mapas .mf-row:focus-visible rect{ stroke:var(--focus); stroke-width:2.6; }
+  .mapas .mi-hint{ margin:0 0 12px; font-size:14px; }
+  .mapas .mi-addr{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+  .mapas .mi-addr-lbl{ color:var(--muted); font-size:13px; }
+  .mapas .mi-addr .addr-hero{ flex:1 1 18rem; }
+  .mapas .mi-addr .addr-hero:empty{ display:none; }
+  .mapas .defs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:14px; }
+  .mapas .defs .panel{ margin:0; }
+  .mapas .defs dt{ font-size:17px; font-weight:700; }
+  .mapas .defs dd{ margin:6px 0 0; }
+
+  /* Paso a paso y comparación: controles, estados y burbujas del estándar. */
+  .mapas .dp-bench{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:16px; }
+  .mapas .dp-bench > div{ min-width:0; }
+  .mapas .dp-head{ font-size:14px; margin:0 0 8px; }
+  .mapas .dp-mem{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .mapas .g0{ --group:var(--violet); --group-bg:var(--violet-soft); }
+  .mapas .g1{ --group:var(--amber); --group-bg:var(--amber-soft); }
+  .mapas .g2{ --group:var(--teal); --group-bg:var(--teal-soft); }
+  .mapas .g3{ --group:var(--rust); --group-bg:var(--rust-soft); }
+  .mapas .dp-cell, .mapas .dp-chip{ color:var(--group); background:var(--group-bg); border:1px solid var(--group); }
+  .mapas .dp-cell{ min-width:0; border-radius:8px; padding:4px 2px; font:inherit; cursor:pointer; }
+  .mapas .dp-cell .b{ display:block; font:12px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); }
+  .mapas .dp-cell em{ color:var(--group); font-style:normal; font-weight:700; }
+  .mapas .dp-cell::after{ content:""; display:block; min-height:1.4em; font-size:12px; }
+  .mapas .dp-cell.in::after{ content:"En caché"; }
+  .mapas .dp-cell.last{ box-shadow:inset 0 0 0 2px var(--group); }
+  .mapas .dp-table td{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mapas .dp-table .f-hit td{ background:var(--ok-soft); }
+  .mapas .dp-table .f-miss td{ background:var(--err-soft); }
+  .mapas .dp-chip{ display:inline-block; white-space:nowrap; }
+  .mapas .trace{ display:flex; flex-wrap:wrap; gap:6px; }
+  .mapas .trace .pill{ text-align:center; }
+  .mapas .trace .next{ border-color:var(--text); color:var(--text); }
+  .mapas .trace .hit{ color:var(--ok); background:var(--ok-soft); border-color:var(--ok); }
+  .mapas .trace .miss{ color:var(--err); background:var(--err-soft); border-color:var(--err); }
+  .mapas .dp .actions:last-child{ margin:14px 0 0; }
+  .mapas .cmpx .cfg{ grid-template-columns:minmax(0,1fr) auto; align-items:end; }
+  .mapas .cmpx-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; padding:12px 0; border-top:1px solid var(--line-soft); }
+  .mapas .cmpx-row .trace{ grid-column:1/-1; }
+  .mapas .cmpx-name{ font-size:14.5px; }
+  .mapas .cmpx-tot{ font-size:13px; color:var(--muted); }
+  .mapas .cmpx .msg{ overflow-wrap:anywhere; }
+  @media (max-width:640px){
+    .mapas :is(.sim, .panel){ padding:16px; }
+    .mapas .cmpx .cfg{ grid-template-columns:minmax(0,1fr); }
+    .mapas .cmpx-row{ grid-template-columns:minmax(0,1fr); }
+  }
 </style>
 </head>
 <body>
@@ -529,11 +596,11 @@
     </button>
   </div>
   <p class="kicker">Arquitectura de Computadoras — Unidad 5: Jerarquía de Memoria</p>
-  <h1>Cómo la caché decide dónde vive cada dato</h1>
-  <p class="lede">Seguí un acceso desde la CPU hasta la memoria principal: dónde se busca el bloque, qué pasa si no está y cuánto cuesta traerlo. Los números corresponden a los puntos del apunte de la Unidad 5 (p. 187–213).</p>
+  <h1>Jerarquía de memoria y caché</h1>
+  <p class="lede">Seguí una lectura desde la CPU: ¿dónde busca la caché, cómo reconoce el bloque y qué pasa si no está? Después probá la misma secuencia en tres cachés y compará los fallos. Los números de sección corresponden a la Unidad 5 del apunte (p. 187–213).</p>
   <p class="hero-caption">Dirección 10 (1010 en binario), caché directa con cuatro líneas de 2 bytes. Abrí cada campo para seguir la lectura:</p>
   <div class="addr-hero" id="heroBits">
-    <details class="seg tag"><summary><span class="lbl">TAG</span> <b class="val">1</b></summary><p>Los bloques 1 y 5 comparten línea. El tag 1 identifica al bloque 5; el bloque 1 tendría tag 0.</p></details>
+    <details class="seg tag"><summary><span class="lbl">ETIQUETA</span> <b class="val">1</b></summary><p>Los bloques 1 y 5 comparten línea. La etiqueta (<em>tag</em>) 1 identifica al bloque 5; la 0, al bloque 1.</p></details>
     <details class="seg idx"><summary><span class="lbl">ÍNDICE</span> <b class="val">01</b></summary><p>01 en binario vale 1: la caché consulta la línea 1. El índice dice dónde buscar, no si habrá acierto.</p></details>
     <details class="seg off"><summary><span class="lbl">DESPLAZ.</span> <b class="val">0</b></summary><p>El bloque contiene los bytes 10 y 11. El bit 0 elige el primero; con 1 leerías el segundo.</p></details>
   </div>
@@ -542,27 +609,31 @@
 <div class="shell">
 
   <nav class="side" id="sidenav">
-    <div class="brand">Jerarquía de Memoria<small>Unidad 5 — mapa interactivo</small></div>
+    <div class="brand">Jerarquía de Memoria<small>Unidad 5</small></div>
     <ol>
       <li class="grp">
         <p class="grp-title">Fundamentos</p>
         <a href="#s-fundamentos">5.0.1–5.1.4 Jerarquía de memoria</a>
-        <a href="#s-terminologia">5.2 Bloque, acierto y fallo</a>
+        <a href="#s-terminologia">5.2 Bloque, línea, acierto y fallo</a>
         <a href="#s-terminologia-lectura">↳ Laboratorio de lectura</a>
+        <a href="#s-estructura">5.5–5.6 Diseño y estructura de la caché</a>
       </li>
       <li class="grp">
         <p class="grp-title">Emplazamiento</p>
-        <a href="#s-emplazamiento">5.2.1 Mapa de emplazamiento</a>
+        <a href="#s-emplazamiento">5.2.1 Políticas de emplazamiento</a>
         <a href="#s-directa">5.2.2 Emplazamiento directo</a>
+        <a href="#s-directa-paso">↳ Lecturas paso a paso</a>
+        <a href="#s-localizacion">↳ Ejemplo: caché de 1 KB</a>
+        <a href="#s-hardware">↳ La caché en hardware</a>
         <a href="#s-nway">5.3 Asociativa por conjuntos</a>
         <a href="#s-full">5.4 Totalmente asociativa</a>
-        <a href="#s-simulador">↳ Simulador de caché</a>
+        <a href="#s-comparacion">↳ Comparar las tres políticas</a>
+        <a href="#s-simulador">↳ Simulador con caché víctima</a>
       </li>
       <li class="grp">
-        <p class="grp-title">Estructura y gestión</p>
-        <a href="#s-estructura">5.5–5.6 Diseño y estructura</a>
+        <p class="grp-title">Gestión</p>
         <a href="#s-reemplazo">5.7–5.11 Políticas de reemplazo</a>
-        <a href="#s-actualizacion">5.12–5.14 Write through / back</a>
+        <a href="#s-actualizacion">5.12–5.14 Políticas de escritura</a>
       </li>
       <li class="grp">
         <p class="grp-title">Rendimiento</p>
@@ -592,55 +663,204 @@
     <!-- ============ FUNDAMENTOS ============ -->
     <section class="block" id="s-fundamentos">
       <h2><span class="num">5.0.1–5.1.4</span> Características y jerarquía de memoria</h2>
-      <p class="sub">¿Cómo se combinan tecnologías distintas para tener mucha memoria sin pagar el costo de que toda sea tan rápida como la caché?</p>
+      <p class="sub">¿Por qué se combinan varias tecnologías de memoria en lugar de usar una sola?</p>
 
       <h3>5.0.1–5.0.2 · Capacidad, velocidad y costo</h3>
-      <p>Ninguna tecnología de memoria es simultáneamente grande, barata y rápida. La jerarquía combina niveles pequeños y veloces (registros, caché) con niveles grandes y económicos (memoria principal, disco) para que el sistema se comporte, en promedio, casi como si tuviera la velocidad del nivel más rápido al costo del más barato.</p>
-      <h3>5.1–5.1.1 · Por qué funciona la jerarquía</h3>
-      <p>La jerarquía aprovecha el <strong>principio de localidad</strong>:</p>
+      <p>Ninguna tecnología de memoria es a la vez grande, barata y rápida: a menor tiempo de acceso, mayor costo por bit, y a mayor capacidad, menor velocidad. La jerarquía combina niveles pequeños y rápidos (registros, caché) con niveles grandes y económicos (memoria principal, disco). El objetivo es que el sistema se comporte, en promedio, como si tuviera la velocidad del nivel más rápido y el costo por bit del más barato.</p>
+
+      <h3>5.1–5.1.1 · Por qué funciona: el principio de localidad</h3>
+      <p>Los programas no acceden a la memoria de manera uniforme, sino con patrones predecibles:</p>
       <ul>
-        <li><strong>Localidad temporal</strong>: un dato accedido recientemente tiene alta probabilidad de volver a accederse pronto.</li>
-        <li><strong>Localidad espacial</strong>: si se accede a una dirección, es probable que se acceda pronto a direcciones cercanas.</li>
-        <li><strong>Localidad secuencial</strong>: las direcciones usadas suelen ser contiguas, porque las instrucciones se ejecutan una detrás de otra.</li>
+        <li><strong>Localidad temporal</strong>: si volvés a leer un dato poco después de usarlo, conviene que siga en la caché.</li>
+        <li><strong>Localidad espacial</strong>: si después de leer un dato leés otro cercano, traer un bloque completo puede resolver ambas lecturas con una sola transferencia.</li>
+        <li><strong>Localidad secuencial</strong>: un caso de localidad espacial. Por ejemplo, mientras no haya un salto, se buscan instrucciones en direcciones consecutivas.</li>
       </ul>
       <details class="note" open>
-        <summary>Ojo con la p. 188: volver al mismo dato es localidad temporal; leer un vecino es espacial.</summary>
-        <p>El apunte intercambia esos nombres. Con bloques de 2 bytes, si leés la dirección <code>0</code> y enseguida la <code>1</code>, el segundo byte ya vino con el primero: aprovechaste la <strong>localidad espacial</strong>. Si volvés a leer el <code>0</code> antes de que salga de la caché, reutilizás el mismo dato: <strong>localidad temporal</strong>.</p>
-        <p>Probá las dos lecturas en el <a href="#s-terminologia-lectura">laboratorio de lectura</a> y fijate cuántos bytes viajaron desde la RAM.</p>
+        <summary>Ojo con la p. 188: el apunte intercambia los nombres «temporal» y «espacial».</summary>
+        <p>Probalo en el <a href="#s-terminologia-lectura">laboratorio de lectura</a>: leé <code>0 → 1 → 0</code>. El byte 1 ya llegó junto con el 0 (localidad <strong>espacial</strong>); el segundo acceso al 0 reutiliza el mismo dato (localidad <strong>temporal</strong>).</p>
       </details>
-      <p>En una jerarquía <strong>inclusiva</strong>, cada bloque presente en el nivel rápido también tiene un lugar en el siguiente. Eso se refiere a qué bloques están presentes, no a si ambas copias están actualizadas: con <em>write-back</em>, por ejemplo, la copia rápida puede ser la única que tenga el último valor escrito.</p>
+      <p>En una jerarquía <strong>inclusiva</strong>, todo bloque presente en un nivel rápido también está presente en el siguiente. La inclusión se refiere a qué bloques están presentes, no a que ambas copias tengan el mismo valor: con <em>write-back</em> (5.14), la copia de la caché puede ser la única actualizada.</p>
 
-      <h3>5.1.2–5.1.4 · Los niveles y quién los gestiona</h3>
-      <p>El problema de fondo es una brecha: según el apunte, hasta 1999 el ancho de banda de las memorias creció alrededor de un 9 % anual, mientras que la demanda de la CPU sobre la memoria creció cerca de un 50 % anual. Además, a menor tiempo de acceso y a mayor capacidad, mayor costo, y a mayor capacidad, menor velocidad.</p>
+      <h3>5.1.2–5.1.4 · Niveles y gestión</h3>
+      <p>El problema de fondo es una brecha de rendimiento: según el apunte, hasta 1999 el ancho de banda de las memorias creció alrededor de un 9 % anual, mientras que la demanda del procesador creció cerca de un 50 % anual.</p>
       <div class="table-scroll">
         <table class="cmp">
-          <thead><tr><th>Nivel</th><th>Memoria</th><th>Quién la gestiona</th></tr></thead>
+          <thead><tr><th>Nivel</th><th>Memoria</th><th>Gestión</th></tr></thead>
           <tbody>
-            <tr><td>0</td><td>Registros de la CPU</td><td>El compilador, en tiempo de compilación</td></tr>
-            <tr><td>1</td><td>Caché</td><td>Hardware específico, en tiempo de ejecución (el apunte lo atribuye a la MMU)</td></tr>
-            <tr><td>2</td><td>Memoria principal</td><td>En tiempo de ejecución: con la caché por hardware y con el disco vía memoria virtual</td></tr>
-            <tr><td>3</td><td>Memoria secundaria (disco, con memoria virtual)</td><td>Memoria virtual: en parte el sistema operativo y en parte la MMU</td></tr>
-            <tr><td>4</td><td>Cintas magnéticas (y CD-ROM)</td><td>Copias de seguridad, fuera de la gestión dinámica</td></tr>
+            <tr><td>0</td><td>Registros del procesador</td><td>Compilador, en tiempo de compilación</td></tr>
+            <tr><td>1</td><td>Caché</td><td>Hardware, en tiempo de ejecución (el apunte la atribuye a la MMU)</td></tr>
+            <tr><td>2</td><td>Memoria principal</td><td>En tiempo de ejecución: por hardware frente a la caché y mediante memoria virtual frente al disco</td></tr>
+            <tr><td>3</td><td>Memoria secundaria (disco)</td><td>Memoria virtual: en parte el sistema operativo y en parte la MMU</td></tr>
+            <tr><td>4</td><td>Cintas magnéticas y CD-ROM</td><td>Copias de seguridad, fuera de la gestión dinámica</td></tr>
           </tbody>
         </table>
       </div>
-      <p>La gestión dinámica (en tiempo de ejecución) abarca solo la caché, la memoria principal y la memoria secundaria. El objetivo es crear la ilusión de una memoria con el tiempo de acceso del nivel más rápido y el costo por bit del más barato. El costo del sistema de memoria suele superar al de la CPU, así que optimizar su uso importa.</p>
+      <p>La gestión dinámica (en tiempo de ejecución) abarca la caché, la memoria principal y la memoria secundaria. El costo del sistema de memoria suele superar al del procesador, por lo que su organización tiene un peso directo en el costo total.</p>
       <details class="note">
-        <summary>Ojo con los niveles: en la lista del apunte, el disco es el nivel 3 y las cintas son el 4.</summary>
-        <p>La p. 189 incluye la «memoria secundaria (nivel 4)» en la gestión dinámica, pero corresponde al nivel 3 de la p. 188. Seguí una lectura: si el bloque falta en la caché pero la página está en RAM, el hardware trae el bloque desde la RAM. Si la página está en disco, interviene el sistema operativo para cargarla en RAM.</p>
-        <p>Recuperar un archivo desde una cinta de respaldo es otra operación: no es un paso que se haga automáticamente cada vez que falla la caché.</p>
+        <summary>Aclaración sobre el apunte (p. 189): la memoria secundaria es el nivel 3, no el 4.</summary>
+        <p>La p. 189 incluye la «memoria secundaria (nivel 4)» en la gestión dinámica, pero según la lista de la p. 188 el disco es el nivel 3 y las cintas el 4. Ante un fallo de caché cuya página está en memoria principal, el hardware trae el bloque. Si la página está en disco, interviene además el sistema operativo para cargarla. Las cintas no participan en ese proceso.</p>
       </details>
       <p class="src">Fuente: apuntes, secciones 5.0.1–5.1.4 (p. 187–189).</p>
-
     </section>
 
-    <section class="block practica-cache" id="s-terminologia">
-      <h2><span class="num">5.2</span> Terminología: bloque, acierto y fallo</h2>
-      <p class="sub">Cuando la CPU pide un dato, ¿qué se cuenta como un acierto y qué se transfiere si falla?</p>
-      <p><strong>Bloque</strong>: unidad mínima de transferencia entre dos niveles de la jerarquía. No se mueve un byte a la vez, se mueve un bloque completo.</p>
-      <p><strong>Acierto (hit)</strong>: el dato pedido ya está en el nivel consultado. Se mide con la <em>tasa de aciertos</em> (aciertos / accesos totales) y el <em>tiempo de acierto</em> (acceso + detección de acierto).</p>
-      <p><strong>Fallo (miss)</strong>: el dato no está y hay que buscarlo en el nivel siguiente. Se mide con la <em>tasa de fallos</em> (1 − tasa de aciertos) y el <em>tiempo de penalización por fallo</em>, siempre mayor al tiempo de acierto porque incluye traer y ubicar el bloque nuevo.</p>
-
+    <!-- ============ 5.2 TERMINOLOGÍA ============ -->
+    <section class="block practica-cache mapas" id="s-terminologia">
+      <h2><span class="num">5.2</span> Terminología: bloque, línea, acierto y fallo</h2>
+      <p class="sub">Si la CPU pide un solo byte, ¿qué se trae de la memoria principal y dónde queda guardado?</p>
+      <h3>Bloque y línea</h3>
+      <dl class="defs">
+        <div class="panel">
+          <dt>Bloque</dt>
+          <dd>Son los <strong>datos que se transfieren juntos</strong>. Con bloques de 2 bytes, las direcciones 10 y 11 pertenecen al bloque 5. El bloque existe en memoria principal aunque no esté en la caché.</dd>
+        </div>
+        <div class="panel">
+          <dt>Línea (marco de bloque)</dt>
+          <dd>Es el <strong>lugar de la caché</strong> donde cabe un bloque. La etiqueta identifica qué bloque ocupa ese lugar y el bit de validez indica si la copia se puede usar.</dd>
+        </div>
+      </dl>
+      <figure class="panel hwfig">
+        <p class="scroll-hint">↔ Desplazá el diagrama para ver los dos niveles.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Diagrama de un bloque y su línea de caché">
+          <svg viewBox="0 0 760 370" role="img" aria-label="El bloque 5 de la memoria principal, bytes A y B, copiado completo en la línea 1 de la caché, que guarda además su etiqueta y el bit de validez">
+            <defs><marker id="termArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" class="mf-head"/></marker></defs>
+            <text x="245.0" y="30" class="mf-title" text-anchor="middle">Memoria principal (nivel i + 1)</text>
+            <text x="182" y="52" class="mf-lbl" text-anchor="end">Dir.</text>
+            <rect x="190" y="60" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="73" class="mf-txt" text-anchor="end">0</text>
+            <text x="245.0" y="73" class="mf-d" text-anchor="middle">byte 0</text>
+            <rect x="190" y="78" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="91" class="mf-txt" text-anchor="end">1</text>
+            <text x="245.0" y="91" class="mf-d" text-anchor="middle">byte 1</text>
+            <rect x="190" y="96" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="109" class="mf-txt" text-anchor="end">2</text>
+            <text x="245.0" y="109" class="mf-d" text-anchor="middle">byte 2</text>
+            <rect x="190" y="114" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="127" class="mf-txt" text-anchor="end">3</text>
+            <text x="245.0" y="127" class="mf-d" text-anchor="middle">byte 3</text>
+            <rect x="190" y="132" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="145" class="mf-txt" text-anchor="end">4</text>
+            <text x="245.0" y="145" class="mf-d" text-anchor="middle">byte 4</text>
+            <rect x="190" y="150" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="163" class="mf-txt" text-anchor="end">5</text>
+            <text x="245.0" y="163" class="mf-d" text-anchor="middle">byte 5</text>
+            <rect x="190" y="168" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="181" class="mf-txt" text-anchor="end">6</text>
+            <text x="245.0" y="181" class="mf-d" text-anchor="middle">byte 6</text>
+            <rect x="190" y="186" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="199" class="mf-txt" text-anchor="end">7</text>
+            <text x="245.0" y="199" class="mf-d" text-anchor="middle">byte 7</text>
+            <rect x="190" y="204" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="217" class="mf-txt" text-anchor="end">8</text>
+            <text x="245.0" y="217" class="mf-d" text-anchor="middle">byte 8</text>
+            <rect x="190" y="222" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="235" class="mf-txt" text-anchor="end">9</text>
+            <text x="245.0" y="235" class="mf-d" text-anchor="middle">byte 9</text>
+            <rect x="190" y="240" width="110" height="18" class="mf-hi"/>
+            <text x="182" y="253" class="mf-txt" text-anchor="end">A</text>
+            <text x="245.0" y="253" class="mf-d" text-anchor="middle">byte A</text>
+            <rect x="190" y="258" width="110" height="18" class="mf-hi"/>
+            <text x="182" y="271" class="mf-txt" text-anchor="end">B</text>
+            <text x="245.0" y="271" class="mf-d" text-anchor="middle">byte B</text>
+            <rect x="190" y="276" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="289" class="mf-txt" text-anchor="end">C</text>
+            <text x="245.0" y="289" class="mf-d" text-anchor="middle">byte C</text>
+            <rect x="190" y="294" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="307" class="mf-txt" text-anchor="end">D</text>
+            <text x="245.0" y="307" class="mf-d" text-anchor="middle">byte D</text>
+            <rect x="190" y="312" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="325" class="mf-txt" text-anchor="end">E</text>
+            <text x="245.0" y="325" class="mf-d" text-anchor="middle">byte E</text>
+            <rect x="190" y="330" width="110" height="18" class="mf-cell"/>
+            <text x="182" y="343" class="mf-txt" text-anchor="end">F</text>
+            <text x="245.0" y="343" class="mf-d" text-anchor="middle">byte F</text>
+            <line x1="190" y1="96" x2="300" y2="96" class="mf-blk"/>
+            <line x1="190" y1="132" x2="300" y2="132" class="mf-blk"/>
+            <line x1="190" y1="168" x2="300" y2="168" class="mf-blk"/>
+            <line x1="190" y1="204" x2="300" y2="204" class="mf-blk"/>
+            <line x1="190" y1="240" x2="300" y2="240" class="mf-blk"/>
+            <line x1="190" y1="276" x2="300" y2="276" class="mf-blk"/>
+            <line x1="190" y1="312" x2="300" y2="312" class="mf-blk"/>
+            <rect x="190" y="60" width="110" height="288" class="mf-frame"/>
+            <text x="308" y="82" class="mf-lbl">B0</text>
+            <text x="308" y="118" class="mf-lbl">B1</text>
+            <text x="308" y="154" class="mf-lbl">B2</text>
+            <text x="308" y="190" class="mf-lbl">B3</text>
+            <text x="308" y="226" class="mf-lbl">B4</text>
+            <text x="308" y="262" class="mf-strong">B5</text>
+            <text x="308" y="298" class="mf-lbl">B6</text>
+            <text x="308" y="334" class="mf-lbl">B7</text>
+            <path d="M166,242 L160,242 L160,274 L166,274" class="mf-brace"/>
+            <text x="152" y="242" class="mf-strong" text-anchor="end">bloque 5</text>
+            <text x="152" y="260" class="mf-lbl" text-anchor="end">contenido: datos</text>
+            <text x="152" y="278" class="mf-lbl" text-anchor="end">2 bytes consecutivos</text>
+            <text x="570.0" y="30" class="mf-title" text-anchor="middle">Memoria caché (nivel i)</text>
+            <text x="485.0" y="88" class="mf-lbl" text-anchor="middle">V</text>
+            <text x="525.0" y="88" class="mf-lbl" text-anchor="middle">Etiq.</text>
+            <text x="610" y="88" class="mf-lbl" text-anchor="middle">Datos</text>
+            <rect x="470" y="96" width="30" height="30" class="mf-cell"/>
+            <text x="485.0" y="115" class="mf-txt" text-anchor="middle">0</text>
+            <rect x="500" y="96" width="50" height="30" class="mf-cell"/>
+            <text x="525.0" y="115" class="mf-txt" text-anchor="middle">—</text>
+            <rect x="550" y="96" width="60" height="30" class="mf-cell"/>
+            <text x="580.0" y="115" class="mf-d" text-anchor="middle"></text>
+            <rect x="610" y="96" width="60" height="30" class="mf-cell"/>
+            <text x="640.0" y="115" class="mf-d" text-anchor="middle"></text>
+            <text x="678" y="115" class="mf-lbl">línea 0</text>
+            <rect x="470" y="126" width="30" height="30" class="mf-hi"/>
+            <text x="485.0" y="145" class="mf-txt" text-anchor="middle">1</text>
+            <rect x="500" y="126" width="50" height="30" class="mf-hi"/>
+            <text x="525.0" y="145" class="mf-txt" text-anchor="middle">1</text>
+            <rect x="550" y="126" width="60" height="30" class="mf-hi"/>
+            <text x="580.0" y="145" class="mf-d" text-anchor="middle">byte A</text>
+            <rect x="610" y="126" width="60" height="30" class="mf-hi"/>
+            <text x="640.0" y="145" class="mf-d" text-anchor="middle">byte B</text>
+            <text x="678" y="145" class="mf-strong">línea 1</text>
+            <rect x="470" y="156" width="30" height="30" class="mf-cell"/>
+            <text x="485.0" y="175" class="mf-txt" text-anchor="middle">0</text>
+            <rect x="500" y="156" width="50" height="30" class="mf-cell"/>
+            <text x="525.0" y="175" class="mf-txt" text-anchor="middle">—</text>
+            <rect x="550" y="156" width="60" height="30" class="mf-cell"/>
+            <text x="580.0" y="175" class="mf-d" text-anchor="middle"></text>
+            <rect x="610" y="156" width="60" height="30" class="mf-cell"/>
+            <text x="640.0" y="175" class="mf-d" text-anchor="middle"></text>
+            <text x="678" y="175" class="mf-lbl">línea 2</text>
+            <rect x="470" y="186" width="30" height="30" class="mf-cell"/>
+            <text x="485.0" y="205" class="mf-txt" text-anchor="middle">0</text>
+            <rect x="500" y="186" width="50" height="30" class="mf-cell"/>
+            <text x="525.0" y="205" class="mf-txt" text-anchor="middle">—</text>
+            <rect x="550" y="186" width="60" height="30" class="mf-cell"/>
+            <text x="580.0" y="205" class="mf-d" text-anchor="middle"></text>
+            <rect x="610" y="186" width="60" height="30" class="mf-cell"/>
+            <text x="640.0" y="205" class="mf-d" text-anchor="middle"></text>
+            <text x="678" y="205" class="mf-lbl">línea 3</text>
+            <rect x="470" y="96" width="200" height="120" class="mf-frame"/>
+            <text x="470" y="244" class="mf-strong">línea 1 (marco)</text>
+            <text x="470" y="259" class="mf-lbl">contenedor: hardware</text>
+            <text x="470" y="274" class="mf-lbl">aloja un bloque, su etiqueta y el bit V</text>
+            <path d="M332,258 L466,141.0" class="mf-arrow" marker-end="url(#termArrow)"/>
+            <text x="336" y="284" class="mf-lbl">transferencia:</text>
+            <text x="336" y="302" class="mf-lbl">el bloque completo</text>
+          </svg>
+        </div>
+        <figcaption>Las direcciones están en hexadecimal: A y B son 10 y 11. La línea 1 contiene el bloque 5, así que leer cualquiera de esos dos bytes es un <strong>acierto</strong>. Leer el byte 0 es un <strong>fallo</strong>: la caché trae el bloque 0 entero (bytes 0 y 1).</figcaption>
+      </figure>
+      <details class="note">
+        <summary>Terminología del apunte: marco, línea y «bloque de caché» designan lo mismo.</summary>
+        <p>Acá usamos <strong>bloque</strong> para los datos y <strong>línea</strong> o <strong>marco</strong> para el lugar que los aloja. Cuando una línea recibe otro bloque, cambia el contenido; la línea sigue siendo la misma.</p>
+      </details>
+      <h3>Acierto y fallo</h3>
+      <p>Estas medidas se definen para cualquier par de niveles consecutivos. Llamemos <em>i</em> al nivel que consultás primero (acá, la caché) e <em>i + 1</em> al siguiente (acá, la memoria principal).</p>
+      <p><strong>Acierto (hit)</strong>: el dato pedido está en el nivel <em>i</em>.</p>
+      <ul>
+        <li><em>Tasa de aciertos</em>: cantidad de aciertos en <em>i</em> dividida por la cantidad total de accesos a <em>i</em>.</li>
+        <li><em>Tiempo de acierto</em>: lo que tarda el nivel en entregar el dato y confirmar que es el correcto. La lectura y la comprobación pueden solaparse.</li>
+      </ul>
+      <p><strong>Fallo (miss)</strong>: el dato no está en el nivel <em>i</em> y debe buscarse en <em>i</em> + 1.</p>
+      <ul>
+        <li><em>Tasa de fallos</em>: 1 menos la tasa de aciertos.</li>
+        <li><em>Penalización por fallo</em>: tiempo adicional respecto de un acierto. Incluye esperar al nivel siguiente y obtener el dato solicitado.</li>
+      </ul>
       <h3 id="s-terminologia-lectura">Laboratorio de lectura: pedí un byte, seguí el bloque</h3>
       <p>Cada número es una dirección, no el valor guardado. Con la caché vacía, leé <code>0 → 1 → 8 → 0</code>. Antes de cada lectura, mirá si la línea todavía contiene el bloque que necesitás.</p>
       <div class="sim" role="group" aria-labelledby="s-terminologia-lectura">
@@ -659,17 +879,89 @@
       <p class="src">Fuente: apuntes, secciones 5.2–5.2.2 (p. 189–190). La secuencia es un ejemplo de aplicación.</p>
     </section>
 
-    <section class="block practica-cache" id="s-emplazamiento">
-      <h2><span class="num">5.2.1</span> Mapa de emplazamiento</h2>
-      <p class="sub">Si la capacidad de la caché sigue siendo la misma, ¿qué cambia al darle más vías?</p>
-      <p>El <strong>emplazamiento</strong> indica dónde se permite guardar un bloque. Primero se determina el conjunto; dentro de él, cada línea disponible para ese bloque es una <strong>vía</strong>.</p>
+    <!-- ============ 5.5-5.6 ESTRUCTURA (adelantada) ============ -->
+    <section class="block mapas" id="s-estructura">
+      <h2><span class="num">5.5–5.6</span> Consideraciones de diseño y estructura de la caché</h2>
+      <p class="sub">¿Cómo sabe la caché qué bloque ocupa cada línea?</p>
+
+      <h3>5.5 · Consideraciones de diseño de una memoria caché</h3>
+      <p>La caché guarda cerca de la CPU una copia de los bloques que el programa está usando. Se construye con SRAM: es más rápida que la DRAM de la memoria principal, pero cuesta más por bit. Por eso se usa poca. Si el programa vuelve a esos bloques con frecuencia, la mayoría de las lecturas se resuelve en la caché y baja el <a href="#s-multinivel">tiempo medio de acceso</a>.</p>
+
+      <h3>5.6 · Estructura de la caché</h3>
       <ul>
-        <li><a href="#s-directa">Directo</a>: una sola línea posible por bloque.</li>
-        <li><a href="#s-nway">Asociativo por conjuntos</a>: cualquiera de las vías del conjunto elegido.</li>
-        <li><a href="#s-full">Totalmente asociativo</a>: cualquier línea de la caché; todas forman un solo conjunto.</li>
+        <li><strong>Memoria principal (Mp):</strong> con direcciones de <em>n</em> bits hay 2<sup>n</sup> posiciones. En el apunte cada posición es una palabra; en las figuras de esta guía es un byte. Al agrupar las posiciones en bloques de tamaño fijo se obtienen <em>nB</em> bloques.</li>
+        <li><strong>Memoria caché (Mc):</strong> tiene <em>nM</em> marcos. Por lo general, <em>nM</em> ≪ <em>nB</em>: por ejemplo, con bloques de 32 B caben 32 bloques en una caché de 1 KB, frente a 2<sup>27</sup> en una memoria de 2<sup>32</sup> bytes.</li>
+        <li><strong>Directorio:</strong> como muchos bloques comparten los mismos marcos posibles, cada marco guarda una etiqueta y un bit de validez. Con ellos se distingue qué bloque está ahí, o si el marco está vacío.</li>
       </ul>
-      <h3 id="s-emplazamiento-lineas">¿En qué líneas puede entrar este bloque?</h3>
-      <p>Son los mismos 16 bytes de RAM y las mismas cuatro líneas de 2 bytes del laboratorio. Dejá la dirección en 10 y cambiá la política. Después pasá de 10 a 11: ¿cambia el conjunto o solo el byte?</p>
+      <div class="sim mapint" id="mapint" role="group" aria-label="Lectura y actualización del directorio">
+        <p class="mi-hint">Seleccioná un byte en la memoria de la izquierda y seguí el bloque hasta su línea. Para repetir el laboratorio, vaciá la caché y leé <code>0 → 1 → 8 → 0</code>. ¿En qué acceso cambia la etiqueta de una línea que ya era válida?</p>
+        <p class="scroll-hint">↔ Desplazá el diagrama para ver la caché a la derecha.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Mapa de bloques y líneas"><svg id="miSvg" viewBox="0 0 740 440" role="group" aria-label="Memoria de 16 bytes, bloques de 2 bytes y caché directa de 4 líneas"></svg></div>
+        <div class="mi-addr">
+          <span class="mi-addr-lbl" id="miAddrLbl">Dirección</span>
+          <div class="addr-hero" id="miAddr"></div>
+        </div>
+        <p class="msg" id="miMsg" role="status"></p>
+        <button type="button" class="btn ghost" id="miReset">Vaciar caché</button>
+        <details class="note info">
+          <summary>Resultado esperado de la secuencia 0, 1, 8, 0</summary>
+          <p><code>0</code> trae el bloque 0 a la línea 0; <code>1</code> acierta porque llegó con él. Al leer <code>8</code>, el bloque 4 desaloja al 0: V sigue en 1, pero la etiqueta cambia de 0 a 1. Al volver a <code>0</code> hay que traer el bloque original. Es un <a href="#s-directa-paso">fallo por conflicto</a>, aunque las otras tres líneas estén vacías.</p>
+        </details>
+      </div>
+
+      <h3>Etiqueta y bit de validez</h3>
+      <ul>
+        <li><strong>Etiqueta (tag)</strong>: identifica cuál de los bloques que pueden ocupar esa línea es el que está cargado.</li>
+        <li><strong>Bit de validez (V)</strong>: indica si la línea contiene un bloque. Al encender el sistema todos valen 0, de modo que ninguna etiqueta residual produce un acierto falso.</li>
+      </ul>
+      <p>Las etiquetas y los bits de validez de todas las líneas forman el directorio. Con <em>write-back</em> (5.14) se agrega un bit de modificado (<em>dirty</em>).</p>
+      <details class="note">
+        <summary>Aclaración sobre el apunte (p. 190): el bit de validez no indica si el dato está actualizado.</summary>
+        <p>V indica si se puede usar la línea. En <em>write-back</em>, otro bit (D) registra si se escribió en ella desde que se cargó o se volcó al nivel siguiente. Una línea puede ser válida y estar modificada a la vez.</p>
+      </details>
+
+      <h3>Cómo se interpreta una dirección</h3>
+      <p>Como la caché almacena bloques, la dirección de un byte se divide en dos partes:</p>
+      <ul>
+        <li><strong>Desplazamiento</strong> (bits menos significativos): qué byte dentro del bloque. Con bloques de 2<sup>m</sup> bytes ocupa <em>m</em> bits.</li>
+        <li><strong>Número de bloque</strong> (bits restantes): qué bloque de memoria principal. Según la política de emplazamiento se divide a su vez en <strong>índice</strong>, que selecciona la línea o el conjunto a consultar, y <strong>etiqueta</strong>, que se guarda en la línea y se compara en cada acceso.</li>
+      </ul>
+      <p>Para la caché de la figura, la dirección 10 (A en hexadecimal, <code>1010</code> en binario) se interpreta así:</p>
+      <div class="addr-hero">
+        <div class="seg tag"><span class="lbl">ETIQUETA</span><b class="val">1</b></div>
+        <div class="seg idx"><span class="lbl">ÍNDICE</span><b class="val">01</b></div>
+        <div class="seg off"><span class="lbl">DESPLAZ.</span><b class="val">0</b></div>
+      </div>
+      <ul>
+        <li>Número de bloque <code>101</code> = 5. El bloque 5 contiene los bytes 10 y 11.</li>
+        <li>Índice <code>01</code>: se consulta la línea 1. El índice indica dónde buscar, no si habrá acierto.</li>
+        <li>Etiqueta <code>1</code>: los bloques 1 y 5 comparten la línea 1; la etiqueta 1 identifica al bloque 5 y la 0 al bloque 1.</li>
+        <li>Desplazamiento <code>0</code>: el primer byte del bloque (el 10). Con desplazamiento 1 se leería el 11.</li>
+      </ul>
+      <p>La división es solo una forma de interpretar los bits: el hardware no calcula nada, cada campo se conecta con cables a un componente distinto.</p>
+
+      <p class="src">Fuente: apuntes, secciones 5.5–5.6 (p. 193). La figura interactiva es un complemento de esta guía.</p>
+    </section>
+
+    <!-- ============ 5.2.1 EMPLAZAMIENTO ============ -->
+    <section class="block practica-cache" id="s-emplazamiento">
+      <h2><span class="num">5.2.1</span> Políticas de emplazamiento</h2>
+      <p class="sub">Qué líneas puede ocupar cada bloque.</p>
+      <p>Como hay muchos más bloques que líneas, cada bloque tiene asignadas una o más líneas posibles. La regla que fija esa asignación es la <strong>política de emplazamiento</strong>. Las líneas se agrupan en <strong>conjuntos</strong>: el índice de la dirección selecciona un conjunto, y el bloque puede ocupar cualquier línea de ese conjunto. Cada línea de un conjunto es una <strong>vía</strong>; la cantidad de vías es el <strong>grado de asociatividad</strong>.</p>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th>Política</th><th>Líneas por conjunto</th><th>Líneas posibles para un bloque</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#s-directa">Directa</a></td><td>1</td><td>Una sola</td></tr>
+            <tr><td><a href="#s-nway">Asociativa por conjuntos de N vías</a></td><td>N</td><td>Cualquiera de las N de su conjunto</td></tr>
+            <tr><td><a href="#s-full">Totalmente asociativa</a></td><td>Todas (un único conjunto)</td><td>Cualquiera de la caché</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Con la capacidad fija, duplicar las vías reduce a la mitad la cantidad de conjuntos: el índice pierde un bit y la etiqueta gana uno. El emplazamiento determina cuántos bloques compiten por las mismas líneas y, por lo tanto, la cantidad de fallos por conflicto (5.16.1).</p>
+
+      <h3 id="s-emplazamiento-lineas">Líneas candidatas de una dirección</h3>
+      <p>Usá los mismos 16 bytes de RAM y las cuatro líneas de 2 bytes del laboratorio. Dejá la dirección en 10 y cambiá la cantidad de vías. Después pasá a la 11: ¿cambian las líneas candidatas o solo el byte dentro del bloque?</p>
       <div class="sim" role="group" aria-labelledby="s-emplazamiento-lineas">
         <div class="cfg">
           <div>
@@ -687,7 +979,7 @@
         </div>
         <p class="lab-label">Dirección en binario, de mayor a menor peso</p>
         <div class="addr-hero">
-          <div class="seg tag"><span class="lbl">TAG</span><b class="val" id="emp-tag"></b></div>
+          <div class="seg tag"><span class="lbl">ETIQUETA</span><b class="val" id="emp-tag"></b></div>
           <div class="seg idx"><span class="lbl">ÍNDICE</span><b class="val" id="emp-indice"></b></div>
           <div class="seg off"><span class="lbl">DESPLAZ.</span><b class="val" id="emp-despl"></b></div>
         </div>
@@ -695,195 +987,375 @@
         <div class="lab-grid" id="emp-lineas"></div>
         <p class="msg" id="emp-regla" role="status"></p>
       </div>
-      <p>Una línea <strong>candidata</strong> es un lugar permitido, no un acierto. Para acertar, alguna de esas líneas tiene que ser válida y tener el tag buscado. Si el bloque falta y todas sus candidatas están ocupadas, la <a href="#s-reemplazo">política de reemplazo</a> decide cuál desalojar.</p>
-      <p class="src">Fuente: apuntes, secciones 5.2.1–5.4 (p. 189–193). El mapa usa un ejemplo de cuatro líneas.</p>
+      <p>Una línea <strong>candidata</strong> es una ubicación permitida, no un acierto. Hay acierto solo si alguna candidata es válida y tiene la etiqueta buscada. Si el bloque no está y todas sus candidatas están ocupadas, la <a href="#s-reemplazo">política de reemplazo</a> elige cuál desalojar.</p>
+      <p class="src">Fuente: apuntes, secciones 5.2.1–5.4 (p. 189–193).</p>
     </section>
 
     <!-- ============ 5.2.2 DIRECTA ============ -->
-    <section class="block" id="s-directa">
-      <h2><span class="num">5.2.2</span> Emplazamiento Directo (Caché Directa)</h2>
-      <p class="sub">Cada bloque de memoria principal tiene un único marco posible en la caché.</p>
+    <section class="block mapas" id="s-directa">
+      <h2><span class="num">5.2.2</span> Emplazamiento directo (caché directa)</h2>
+      <p class="sub">Cada bloque de memoria principal tiene una única línea posible.</p>
 
-      <h3>La regla de emplazamiento</h3>
-      <p>En caché directa, el número de bloque de memoria principal <code>B</code> se ubica siempre en el mismo marco <code>MB</code> de la caché, calculado como:</p>
-      <div class="formula">MB = B mod M &nbsp;&nbsp;·&nbsp;&nbsp; M = cantidad de marcos en la caché</div>
-      <p>Cada marco guarda un <strong>tag</strong> (los bits más significativos de la dirección, que identifican cuál de los tantos bloques candidatos está efectivamente presente) y un <strong>bit de validez</strong>. Acceder a la caché no requiere recorrer nada: se va directo al marco indicado por el índice y se compara el tag. Por eso el dato es accesible <em>antes</em> de confirmar el acierto — se puede asumir el hit y seguir, corrigiendo si resulta fallo.</p>
+      <h3>Regla de emplazamiento</h3>
+      <div class="formula">MB = B mod M</div>
+      <p><em>B</em> es el número de bloque de memoria principal, <em>M</em> la cantidad de líneas (marcos) de la caché y <em>MB</em> el número de línea asignado; <em>mod</em> es el resto de la división entera. Si <em>M</em> = 2<sup>k</sup>, ese resto son los <em>k</em> bits menos significativos del número de bloque: el índice se toma directamente de la dirección, sin hacer ninguna división.</p>
 
-      <h3>Ejemplo mínimo (memoria de 16 B, caché de 4 B)</h3>
-      <p>Con bloques de 1 byte, una caché de 4 marcos solo puede contener 4 de los 16 bytes de memoria principal a la vez. El marco 0 de la caché termina representando a las posiciones de memoria 0, 4, 8 y 12 — todas comparten el mismo índice porque sus 2 bits menos significativos de dirección son iguales. Los bits altos de la dirección (el tag) son los que distinguen cuál de esas cuatro posiciones está realmente cargada en un momento dado.</p>
-      <details class="note" open>
-        <summary>Ojo con la p. 190: con bloques de 1 byte no hay bits de desplazamiento.</summary>
-        <p>El texto habla de seleccionar un byte con los bits bajos, pero su propia figura los usa como índice. Compará <code>4 = 01|00</code> y <code>12 = 11|00</code>: ambas van al marco <code>00</code>. Lo que cambia es el tag (<code>01</code> o <code>11</code>). Dentro de cada bloque hay un solo byte: no hace falta elegirlo.</p>
-        <p>En el ejemplo siguiente la página mezcla bytes y marcos. Hacé primero la división: <strong>1024 B / 32 B = 32 marcos</strong>. Ahora sí hay 5 bits para el byte, 5 para elegir uno de los 32 marcos y, en una dirección de 32 bits, los 22 restantes para el tag.</p>
+      <h3>Ejemplo del apunte: memoria de 16 B y caché de 4 B</h3>
+      <figure class="panel mapfig" data-map='{"addrs":16,"bsize":1,"lines":4,"ways":1,"hi":[0,4,8,12],"cache":"Caché directa de 4 bytes"}'>
+        <p class="scroll-hint">↔ Desplazá el diagrama para seguir las flechas hasta la línea 0.</p>
+        <figcaption>Ahora cada bloque mide <strong>1 byte</strong>. Las direcciones 0, 4, 8 y C (12 en decimal) terminan en <code>00</code> en binario: las cuatro flechas llegan a la línea 0. Solo uno de esos bloques cabe allí; la etiqueta distingue cuál.</figcaption>
+      </figure>
+      <details class="note">
+        <summary>Aclaración sobre el apunte (p. 190): con bloques de 1 byte no hay desplazamiento.</summary>
+        <p>El texto dice que los bits bajos seleccionan el byte dentro del grupo, pero en su propia figura esos bits son el índice. Con <code>4 = 01|00</code> y <code>12 = 11|00</code>, ambas direcciones van a la línea <code>00</code> y solo cambia la etiqueta (<code>01</code> o <code>11</code>). Cada bloque tiene un único byte, así que no hay nada que seleccionar dentro de él.</p>
       </details>
 
-      <h3>El problema del aliasing</h3>
-      <p>Si alternás entre dos bloques con el mismo índice y distinto tag, cada uno desaloja al otro. Esto se llama <strong>aliasing</strong>: en el <a href="#s-terminologia-lectura">laboratorio de lectura</a>, las direcciones 0 y 8 se disputan la línea 0 aunque el resto de la caché esté vacío. En cambio, 0 y 1 comparten tanto índice como tag: son dos bytes del mismo bloque.</p>
+      <h3>Acceso</h3>
+      <ol>
+        <li>El índice selecciona la línea.</li>
+        <li>Se compara la etiqueta guardada con la de la dirección y se verifica el bit de validez.</li>
+        <li>Si la línea es válida y las etiquetas coinciden, hay acierto. Si no, se trae el bloque de memoria principal. En un bloque de varios bytes, el desplazamiento elige cuál se entrega a la CPU.</li>
+      </ol>
+      <p>Como cada bloque tiene una sola línea posible, basta un comparador y no se necesita política de reemplazo. La caché no se recorre: se accede directamente a la línea indicada por el índice.</p>
 
-      <h3>Diagrama clásico: por qué la línea de datos tiene "N" bytes</h3>
-      <p>Ejemplo típico: caché de <strong>1 KB</strong> con bloques de <strong>32 bytes</strong>, direcciones de 32 bits. El <em>Byte Select</em> son los 5 bits menos significativos (2⁵ = 32 bytes por bloque); el resto se reparte entre índice y tag según cuántas líneas tenga la caché.</p>
+      <h3 id="s-directa-paso">Paso a paso: emplazamiento directo</h3>
+      <p>Elegí una secuencia y avanzá de a una lectura, o seleccioná un byte de la memoria. En cada botón, los dos bits de la derecha son el índice; las direcciones con el mismo índice comparten color y compiten por la misma línea.</p>
+      <div class="sim dp" id="dp" role="group" aria-labelledby="s-directa-paso">
+        <div class="dp-bench">
+          <div>
+            <p class="dp-head"><b>Memoria principal</b> · etiqueta e índice</p>
+            <div class="dp-mem" id="dpMem"></div>
+          </div>
+          <div>
+            <p class="dp-head"><b>Caché directa</b> · 4 líneas de 1 byte</p>
+            <div class="table-scroll"><table class="cmp dp-table"><thead><tr><th>Línea</th><th>V</th><th>Etiqueta</th><th>Contenido</th></tr></thead><tbody id="dpCache"></tbody></table></div>
+            <div class="pill-row">
+              <span class="pill">Aciertos: <b id="dpHits">0</b></span>
+              <span class="pill">Fallos: <b id="dpMiss">0</b></span>
+            </div>
+          </div>
+        </div>
+        <p class="msg" id="dpMsg" role="status"></p>
+        <div class="actions" role="group" aria-label="Secuencias de ejemplo">
+          <button type="button" class="btn ghost" data-dpseq="0,1,2,3,0,1,2,3">Direcciones en líneas distintas</button>
+          <button type="button" class="btn ghost" data-dpseq="0,4,0,4,0,4">Dos direcciones en la misma línea</button>
+          <button type="button" class="btn ghost" data-dpseq="1,5,9,1,5,9">Tres direcciones en la misma línea</button>
+        </div>
+        <div class="trace" id="dpQueue"></div>
+        <div class="actions">
+          <button type="button" class="btn" id="dpStep" disabled>Siguiente acceso</button>
+          <button type="button" class="btn ghost" id="dpAll" disabled>Ejecutar todo</button>
+          <button type="button" class="btn ghost" id="dpReset">Vaciar caché</button>
+        </div>
+      </div>
+
+      <h3>¿Por qué vuelven a fallar 0 y 4?</h3>
+      <p>Con bloques de 1 byte, <code>0 = 00|00</code> y <code>4 = 01|00</code> tienen etiquetas distintas, pero las dos direcciones piden la línea <code>00</code>. Los dos primeros fallos son <strong>iniciales</strong>; si seguís alternando, cada bloque desaloja al otro y los siguientes fallos son <strong>por conflicto</strong>. El apunte llama <em>aliasing</em> a esa competencia.</p>
+      <p>Probá ahora <code>0 → 1 → 2 → 3</code> dos veces. A diferencia del laboratorio con bloques de 2 bytes, acá 0 y 1 son bloques distintos y van a líneas distintas. La primera vuelta llena las cuatro líneas; la segunda da cuatro aciertos.</p>
+
+      <h3 id="s-localizacion">Ejemplo: ¿dónde se busca un byte en una caché de 1 KB?</h3>
+      <p>La regla es la misma, pero cambian los tamaños: ahora hay direcciones de 32 bits y bloques de 32 bytes.</p>
+      <ul>
+        <li><strong>Líneas.</strong> La caché se divide en líneas de 32 bytes: 1024 B / 32 B = 32 líneas. Cada línea corresponde a un grupo de bloques de memoria principal y aloja uno de ellos a la vez.</li>
+        <li><strong>Selección de byte (<em>byte select</em>).</strong> Los bits menos significativos de la dirección eligen el byte dentro del bloque. Con bloques de 2<sup>M</sup> bytes son M bits; aquí 32 = 2<sup>5</sup>, así que son los bits 4 a 0.</li>
+        <li><strong>Índice de caché.</strong> Los bits siguientes eligen la línea. Con 32 líneas son 5 bits, del 9 al 5.</li>
+        <li><strong>Etiqueta (<em>tag</em>).</strong> Los bits restantes, del 31 al 10 (22 bits), se guardan junto a cada línea e indican cuál de los bloques del grupo está copiado en ella.</li>
+        <li><strong>Bit de validez.</strong> Cada línea tiene uno, que indica si contiene un bloque válido.</li>
+      </ul>
       <div class="diagram-wrap">
         <div class="addr-split">
           <div class="aseg atag">
-            <span class="albl">Cache Tag</span>
-            <span class="aex">ej: 0x50</span>
+            <span class="albl">Etiqueta</span>
+            <span class="aex">bits 31–10: 0x50</span>
           </div>
           <div class="aseg aidx">
-            <span class="albl">Cache Index</span>
-            <span class="aex">ej: 0x01</span>
+            <span class="albl">Índice</span>
+            <span class="aex">bits 9–5: 0x01</span>
           </div>
           <div class="aseg aoff">
-            <span class="albl">Byte Select</span>
-            <span class="aex">ej: 0x00</span>
+            <span class="albl">Desplazamiento</span>
+            <span class="aex">bits 4–0: 0x00</span>
           </div>
         </div>
-        <div class="addr-bits-row"><span>31</span><span>···</span><span>bit N</span><span>···</span><span>4</span><span>0</span></div>
-
-        <div class="diagram-tables">
-          <div class="dtable">
-            <div class="dt-head">
-              <div class="dcell dv-h">Valid</div>
-              <div class="dcell dt-h">Cache Tag</div>
-            </div>
-            <div class="dt-row hi-row">
-              <div class="dcell dv">1</div>
-              <div class="dcell dtag">0x50</div>
-            </div>
-            <div class="dt-row"><div class="dcell dv">0</div><div class="dcell dtag empty">—</div></div>
-            <div class="dt-row"><div class="dcell dv">0</div><div class="dcell dtag empty">—</div></div>
-            <div class="dt-row dots">⋮</div>
-          </div>
-
-          <div class="dtable wide">
-            <div class="dt-head">
-              <div class="dcell dd-h" style="flex:1">Cache Data (bloque de 32 bytes)</div>
-            </div>
-            <div class="dt-row hi-row">
-              <div class="dcell dbyte">Byte 31</div><div class="dcell ddots">··</div><div class="dcell dbyte">Byte 1</div><div class="dcell dbyte hl">Byte 0</div>
-            </div>
-            <div class="dt-row"><div class="dcell dbyte empty">—</div><div class="dcell ddots">··</div><div class="dcell dbyte empty">—</div><div class="dcell dbyte empty">—</div></div>
-            <div class="dt-row"><div class="dcell dbyte empty">—</div><div class="dcell ddots">··</div><div class="dcell dbyte empty">—</div><div class="dcell dbyte empty">—</div></div>
-            <div class="dt-row dots">⋮</div>
-          </div>
+        <div class="table-scroll">
+          <table class="cmp">
+            <thead><tr><th>Línea</th><th>V</th><th>Etiqueta</th><th>Bloque de datos</th></tr></thead>
+            <tbody>
+              <tr><td>0x00</td><td>0</td><td>—</td><td>Vacía</td></tr>
+              <tr><td><strong>0x01</strong></td><td>1</td><td>0x50</td><td class="hi"><strong>Byte 0 (pedido)</strong> · byte 1 · … · byte 31</td></tr>
+              <tr><td>0x02</td><td>0</td><td>—</td><td>Vacía</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <p class="note info">La <strong>línea 0x01</strong> guarda el bloque completo (los 32 bytes consecutivos) que empieza en la dirección física indicada por <code>Tag 0x50 + Index 0x01</code>. El <code>Byte Select = 0x00</code> apunta al <strong>Byte 0</strong> dentro de esa línea — el byte exacto que el procesador pidió. Si el procesador después pide el byte contiguo, ya está ahí, sin nuevo acceso a memoria: <b>ese es el ahorro que justifica traer 32 bytes de una sola vez</b>.</p>
+      <p class="note info">Seguí la dirección <code>0x00014020</code>: el índice 1 selecciona la segunda línea, V vale 1 y la etiqueta coincide con <code>0x50</code>. El desplazamiento 0 elige el primer byte. Si después leés <code>0x00014021</code>, solo cambia el desplazamiento: el segundo byte ya está en esa línea.</p>
+      <details class="note">
+        <summary>Aclaración sobre el apunte (p. 190): «caché de 2<sup>N</sup> direcciones» y «N bloques» no usan la misma N.</summary>
+        <p>Conviene partir de la división: 1024 B / 32 B = 32 líneas. De ahí salen 5 bits de selección de byte, 5 de índice y 22 de etiqueta.</p>
+      </details>
+
+      <h3>Condiciones de carga y tiempo de acceso</h3>
+      <ul>
+        <li><strong>Carga por demanda.</strong> Un bloque se lleva a la caché solo cuando se intenta acceder a alguno de sus bytes y no está presente, es decir, ante un fallo. Se trae el bloque completo, no solo el byte pedido.</li>
+        <li><strong>Lectura y comprobación.</strong> Se lee el dato y se comprueba si pertenece al bloque pedido. En una caché directa ambas tareas pueden avanzar en paralelo; el procesador solo debe usar el dato si se confirma el acierto.</li>
+      </ul>
+      <p>Con estos elementos, la caché contiene en cada momento las partes de la memoria principal que se están usando, y la mayoría de los accesos se resuelven sin llegar a ella.</p>
+
+      <h3 id="s-hardware">La caché en hardware</h3>
+      <p>Una caché se construye con memoria SRAM y lógica combinacional. Una caché directa tiene los siguientes componentes:</p>
+      <figure class="panel hwfig">
+        <p class="scroll-hint">↔ Desplazá el diagrama para seguir las señales.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Circuito de lectura de la caché directa">
+          <svg viewBox="0 0 720 420" role="img" aria-label="Diagrama de bloques de una caché directa: dirección, decodificador, arreglos de etiquetas y de datos, comparador, compuerta AND y multiplexor">
+            <defs>
+              <marker id="hwArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hw-head"/></marker>
+            </defs>
+            <!-- Dirección -->
+            <text x="20" y="22" class="hw-lbl">Dirección</text>
+            <rect x="20" y="30" width="200" height="34" class="hw-tag"/><text x="120" y="52" class="hw-t hw-c">Etiqueta</text>
+            <rect x="220" y="30" width="110" height="34" class="hw-idx"/><text x="275" y="52" class="hw-t hw-c">Índice</text>
+            <rect x="330" y="30" width="110" height="34" class="hw-off"/><text x="385" y="52" class="hw-t hw-c">Desplaz.</text>
+            <!-- Decodificador -->
+            <path d="M275,64 L275,96 L80,96 L80,118" class="hw-w" marker-end="url(#hwArrow)"/>
+            <rect x="30" y="120" width="100" height="150" class="hw-box"/>
+            <text x="80" y="199" class="hw-t hw-c">Decodificador</text>
+            <!-- líneas de palabra -->
+            <line x1="130" y1="150" x2="170" y2="150" class="hw-w2"/>
+            <line x1="130" y1="180" x2="170" y2="180" class="hw-wsel"/>
+            <line x1="130" y1="210" x2="170" y2="210" class="hw-w2"/>
+            <line x1="130" y1="240" x2="170" y2="240" class="hw-w2"/>
+            <!-- Arreglo de etiquetas -->
+            <text x="170" y="128" class="hw-lbl">V</text><text x="200" y="128" class="hw-lbl">Etiqueta</text>
+            <rect x="170" y="135" width="26" height="120" class="hw-box"/><rect x="196" y="135" width="104" height="120" class="hw-box"/>
+            <line x1="170" y1="165" x2="300" y2="165" class="hw-grid"/><line x1="170" y1="195" x2="300" y2="195" class="hw-grid"/><line x1="170" y1="225" x2="300" y2="225" class="hw-grid"/>
+            <rect x="170" y="165" width="130" height="30" class="hw-row"/>
+            <text x="183" y="185" class="hw-m hw-c">1</text><text x="248" y="185" class="hw-m hw-c">tag</text>
+            <!-- Arreglo de datos -->
+            <text x="330" y="128" class="hw-lbl">Datos (un bloque por fila)</text>
+            <rect x="330" y="135" width="250" height="120" class="hw-box"/>
+            <line x1="330" y1="165" x2="580" y2="165" class="hw-grid"/><line x1="330" y1="195" x2="580" y2="195" class="hw-grid"/><line x1="330" y1="225" x2="580" y2="225" class="hw-grid"/>
+            <line x1="392" y1="135" x2="392" y2="255" class="hw-grid"/><line x1="455" y1="135" x2="455" y2="255" class="hw-grid"/><line x1="517" y1="135" x2="517" y2="255" class="hw-grid"/>
+            <rect x="330" y="165" width="250" height="30" class="hw-row"/>
+            <line x1="300" y1="180" x2="330" y2="180" class="hw-wsel"/>
+            <text x="455" y="275" class="hw-cap hw-c">Ambos arreglos se leen a la vez, con la misma fila</text>
+            <!-- Comparador -->
+            <path d="M248,255 L248,300" class="hw-w" marker-end="url(#hwArrow)"/>
+            <path d="M120,64 L120,90 L10,90 L10,322 L224,322" class="hw-w" marker-end="url(#hwArrow)"/>
+            <circle cx="248" cy="322" r="22" class="hw-box"/><text x="248" y="328" class="hw-t hw-c">=</text>
+            <text x="276" y="304" class="hw-cap">comparador</text>
+            <!-- AND -->
+            <path d="M183,255 L183,282 L150,282 L150,372 L298,372" class="hw-w" marker-end="url(#hwArrow)"/>
+            <path d="M270,322 L285,322 L285,352 L298,352" class="hw-w" marker-end="url(#hwArrow)"/>
+            <path d="M300,340 L322,340 A22,22 0 0 1 322,384 L300,384 Z" class="hw-box"/>
+            <text x="320" y="367" class="hw-t hw-c hw-small">AND</text>
+            <path d="M344,362 L372,362" class="hw-w" marker-end="url(#hwArrow)"/>
+            <text x="350" y="385" class="hw-out">Acierto</text>
+            <!-- MUX -->
+            <path d="M455,255 L455,262" class="hw-w"/>
+            <path d="M455,285 L455,312" class="hw-w" marker-end="url(#hwArrow)"/>
+            <path d="M415,314 L495,314 L478,354 L432,354 Z" class="hw-box"/>
+            <text x="455" y="339" class="hw-t hw-c">MUX</text>
+            <path d="M385,64 L385,100 L640,100 L640,334 L488,334" class="hw-w" marker-end="url(#hwArrow)"/>
+            <path d="M455,354 L455,384" class="hw-w" marker-end="url(#hwArrow)"/>
+            <text x="455" y="408" class="hw-out hw-c">Dato</text>
+          </svg>
+        </div>
+        <figcaption>Camino de una lectura en una caché directa.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Arreglo de datos</strong>: SRAM con una fila por línea; cada fila almacena un bloque.</li>
+        <li><strong>Arreglo de etiquetas</strong>: SRAM con una fila por línea que guarda la etiqueta y el bit de validez. Es la implementación física del directorio.</li>
+        <li><strong>Decodificador de índice</strong>: con <em>k</em> bits de índice activa una sola de las 2<sup>k</sup> filas (línea de palabra) en ambos arreglos a la vez.</li>
+        <li><strong>Comparador de etiquetas</strong>: compara bit a bit la etiqueta leída con la de la dirección (una compuerta XNOR por bit y una AND de todas las salidas).</li>
+        <li><strong>Compuerta AND</strong>: el acierto exige que las etiquetas coincidan <em>y</em> que la línea sea válida.</li>
+        <li><strong>Multiplexor</strong>: el desplazamiento elige qué byte o palabra del bloque se entrega al procesador.</li>
+        <li><strong>Controlador de caché</strong>: ante un fallo, deja la lectura en espera, pide el bloque al nivel siguiente y actualiza la línea, la etiqueta y el bit de validez antes de completar la lectura.</li>
+      </ul>
+      <p>Secuencia de una lectura (la figura sigue el mismo recorrido):</p>
+      <ol>
+        <li>La dirección llega dividida en campos. La división es cableado, no cálculo.</li>
+        <li>El índice pasa por el decodificador, que activa una fila; se leen simultáneamente la etiqueta, el bit de validez y el bloque de esa fila.</li>
+        <li>El comparador y la compuerta AND generan la señal de acierto. Al mismo tiempo, el multiplexor extrae el byte pedido del bloque leído.</li>
+        <li>Si hay acierto, el byte se entrega al procesador. Si hay fallo, el controlador trae el bloque desde memoria principal y el acceso se repite.</li>
+      </ol>
+      <p>Como el bloque se lee al mismo tiempo que se compara la etiqueta, en la caché directa el dato está disponible antes de saber si hubo acierto (tabla 5.3.1). Al aumentar la asociatividad se replican los arreglos: una caché de N vías tiene N arreglos de etiquetas y de datos que se leen en paralelo con el mismo índice, N comparadores y un multiplexor que elige la vía que acertó (diagrama en 5.3). En la totalmente asociativa hay un comparador por línea, y el arreglo de etiquetas se implementa como memoria direccionable por contenido (CAM).</p>
+      <p>Una celda típica de SRAM usa 6 transistores: dos inversores realimentados conservan el bit sin refresco y dos transistores permiten acceder a él. El directorio también ocupa espacio: en el ejemplo de 1 KB, las 32 líneas guardan 22 bits de etiqueta y 1 de validez cada una. Son <strong>32 × 23 = 736 bits</strong> además de los 8192 bits de datos.</p>
+
+      <p class="src">Fuente: apuntes, sección 5.2.2 (p. 190–191). La implementación en hardware y el simulador paso a paso son complementos de esta guía.</p>
     </section>
 
     <!-- ============ 5.3 N-WAY ============ -->
-    <section class="block" id="s-nway">
-      <h2><span class="num">5.3</span> Memoria Asociativa por Conjuntos (N-way)</h2>
-      <p class="sub">La solución al aliasing: dar más de una ubicación posible por conjunto.</p>
+    <section class="block mapas" id="s-nway">
+      <h2><span class="num">5.3</span> Asociativa por conjuntos (N vías)</h2>
+      <p class="sub">Cada bloque puede ocupar cualquiera de las N líneas de su conjunto. Reduce el aliasing de la caché directa.</p>
 
-      <h3>Cómo funciona</h3>
-      <p>Una caché N-way usa N bancos operando en paralelo (típicamente 2, 4 u 8), cada uno con su propio bloque, tag y bit de validez. El índice ya no selecciona un marco único sino un <strong>conjunto</strong> de N marcos:</p>
-      <ul>
-        <li>El índice de caché selecciona el conjunto.</li>
-        <li>Los N tags del conjunto se comparan <strong>en paralelo</strong>.</li>
-        <li>El dato se selecciona según cuál comparación dio acierto.</li>
-      </ul>
-      <p>Al tener N candidatos por conjunto en vez de uno solo, dos direcciones que antes competían por el mismo marco ahora pueden convivir — siempre que no sean más de N compitiendo a la vez por el mismo conjunto.</p>
+      <h3>Funcionamiento</h3>
+      <p>La caché se organiza en N bancos que operan en paralelo (habitualmente 2, 4 u 8), cada uno con sus propias líneas, etiquetas y bits de validez. Las líneas que ocupan la misma posición en los N bancos forman un conjunto. En cada acceso:</p>
+      <ol>
+        <li>El índice selecciona un conjunto, es decir, una línea en cada banco.</li>
+        <li>Las N etiquetas del conjunto se comparan en paralelo con la de la dirección.</li>
+        <li>Si una etiqueta coincide y su línea es válida, un multiplexor entrega el dato de esa vía. Si ninguna cumple ambas condiciones, hay fallo.</li>
+      </ol>
+      <div class="sim mapint" id="mapnw" role="group" aria-label="Lectura en dos conjuntos de dos vías">
+        <p class="mi-hint">Son las mismas cuatro líneas de 1 byte, ahora repartidas en dos conjuntos de dos vías. Vaciá la caché y leé <code>0 → 4 → 0 → 4 → 8 → 0</code>. Antes de elegir el 8, fijate cuál de las dos vías del conjunto 0 lleva más tiempo sin usarse.</p>
+        <p class="scroll-hint">↔ Desplazá el diagrama para ver las dos vías a la derecha.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Mapa de conjuntos y vías"><svg id="nwSvg" viewBox="0 0 740 440" role="group" aria-label="Memoria de 16 bytes y caché asociativa de 2 vías"></svg></div>
+        <div class="mi-addr">
+          <span class="mi-addr-lbl" id="nwAddrLbl">Dirección</span>
+          <div class="addr-hero" id="nwAddr"></div>
+        </div>
+        <p class="msg" id="nwMsg" role="status"></p>
+        <button type="button" class="btn ghost" id="nwReset">Vaciar caché</button>
+        <details class="note info">
+          <summary>Resultado esperado de la secuencia 0, 4, 0, 4, 8, 0</summary>
+          <p><code>0</code> y <code>4</code>: fallos iniciales; ambos van al conjunto 0, uno en cada vía. <code>0</code> y <code>4</code>: aciertos. <code>8</code>: fallo; el conjunto 0 está lleno y por LRU se desaloja <code>0</code>, usado hace más tiempo. <code>0</code>: fallo; ahora se desaloja <code>4</code>. Con la caché directa, los seis accesos serían fallos.</p>
+        </details>
+      </div>
+      <p>Dos bloques con el mismo índice, que en la caché directa se desalojarían mutuamente, pueden convivir mientras no haya más de N bloques en uso para el mismo conjunto.</p>
 
-      <h3>5.3.1 — Caché Directa vs. Asociativa por Conjuntos</h3>
+      <h3>5.3.1 · Caché directa frente a asociativa por conjuntos</h3>
       <div class="table-scroll">
         <table class="cmp">
-          <tr><th>Parámetro</th><th>Caché Directa</th><th>Asociativa por Conjuntos</th></tr>
-          <tr><td>Comparadores necesarios</td><td>1</td><td class="hi">N</td></tr>
-          <tr><td>Retardo</td><td>Ninguno extra</td><td>Retardo extra por el multiplexor que elige entre las N vías</td></tr>
-          <tr><td>¿Cuándo llega el dato?</td><td>Antes del hit — se puede asumir acierto y continuar</td><td>Después del hit, ya que primero hay que resolver cuál vía acertó</td></tr>
+          <tr><th>Parámetro</th><th>Caché directa</th><th>Asociativa por conjuntos</th></tr>
+          <tr><td>Comparadores</td><td>1</td><td class="hi">N</td></tr>
+          <tr><td>Retardo</td><td>Sin retardo adicional</td><td>Retardo adicional del multiplexor que elige entre las N vías</td></tr>
+          <tr><td>Disponibilidad del dato</td><td>Antes de confirmar el acierto: se puede suponer acierto, continuar y corregir si hay fallo</td><td>Después de confirmar el acierto, porque primero hay que saber qué vía acertó</td></tr>
         </table>
       </div>
-      <p>La asociatividad no es gratis: baja la tasa de fallos por conflicto, pero sube la complejidad de hardware y el tiempo de acceso.</p>
+      <p>Mayor asociatividad reduce los fallos por conflicto, a costa de más comparadores, un multiplexor en el camino del dato y mayor tiempo de acceso.</p>
 
-      <h3>Diagrama: caché 2-way asociativa (comparación en paralelo)</h3>
-      <p>El mismo <strong>Cache Index</strong> selecciona simultáneamente una fila en las dos vías. A partir de ahí, cada vía compara su propio tag contra el tag de la dirección <em>en paralelo</em> — nadie espera a nadie.</p>
+      <h3>Circuito de una caché de 2 vías</h3>
+      <p>Después de cargar 0 y 4, volvé a leer 4 (<code>0100</code> en binario). El índice selecciona el conjunto 0 en las dos vías y cada comparador recibe la misma etiqueta: <code>010</code>.</p>
       <div class="diagram-wrap">
         <div class="addr-split" style="margin-bottom:6px">
-          <div class="aseg atag"><span class="albl">Adr Tag</span></div>
-          <div class="aseg aidx"><span class="albl">Cache Index</span></div>
-          <div class="aseg aoff"><span class="albl">Offset</span></div>
+          <div class="aseg atag"><span class="albl">Etiqueta: 010</span></div>
+          <div class="aseg aidx"><span class="albl">Índice: 0</span></div>
         </div>
         <div style="text-align:center;color:var(--muted);font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;margin-bottom:6px;">↓ el índice llega a las dos vías al mismo tiempo ↓</div>
 
         <div class="circuit-row">
           <div class="way-col">
             <div class="way-label">VÍA 0</div>
-            <div class="dtable" style="width:100%;">
-              <div class="dt-head"><div class="dcell dv-h">Valid</div><div class="dcell dt-h">Tag</div><div class="dcell dt-h" style="flex:1.4">Data (bloque)</div></div>
-              <div class="dt-row hi-row"><div class="dcell dv">1</div><div class="dcell dtag">0x50</div><div class="dcell dbyte" style="flex:1.4">···</div></div>
-              <div class="dt-row dots">⋮</div>
-            </div>
+            <table class="cmp"><thead><tr><th>V</th><th>Etiqueta</th><th>Dato</th></tr></thead>
+              <tbody><tr><td>1</td><td>000</td><td>Byte 0</td></tr></tbody></table>
             <div class="wire-arrow">↓</div>
-            <div class="gate cmp">Compare<small>tag == Adr Tag?</small></div>
+            <div class="gate cmp">Comparador<small>¿000 = 010? No.</small></div>
             <div class="wire-arrow">↓</div>
-            <div class="gate and">AND con Valid → <b>match₀</b></div>
+            <div class="gate and">AND con V → <b>0</b></div>
           </div>
           <div class="way-col">
             <div class="way-label">VÍA 1</div>
-            <div class="dtable" style="width:100%;">
-              <div class="dt-head"><div class="dcell dv-h">Valid</div><div class="dcell dt-h">Tag</div><div class="dcell dt-h" style="flex:1.4">Data (bloque)</div></div>
-              <div class="dt-row"><div class="dcell dv">1</div><div class="dcell dtag">0x12</div><div class="dcell dbyte" style="flex:1.4">···</div></div>
-              <div class="dt-row dots">⋮</div>
-            </div>
+            <table class="cmp"><thead><tr><th>V</th><th>Etiqueta</th><th>Dato</th></tr></thead>
+              <tbody><tr><td>1</td><td class="hi">010</td><td>Byte 4</td></tr></tbody></table>
             <div class="wire-arrow">↓</div>
-            <div class="gate cmp">Compare<small>tag == Adr Tag?</small></div>
+            <div class="gate cmp">Comparador<small>¿010 = 010? Sí.</small></div>
             <div class="wire-arrow">↓</div>
-            <div class="gate and">AND con Valid → <b>match₁</b></div>
+            <div class="gate and">AND con V → <b>1</b></div>
           </div>
         </div>
 
         <div class="merge-stack">
-          <div style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;color:var(--muted);">match₀ &nbsp;·&nbsp; match₁</div>
+          <div class="gate or">Señal de acierto: OR(0, 1) = 1</div>
           <div class="wire-arrow">↓</div>
-          <div class="gate or">OR ( match₀ , match₁ ) → Hit</div>
-          <div class="wire-arrow">↓</div>
-          <div class="gate mux">MUX de 2 entradas — usa match₀/match₁ como selector → entrega el <b>Cache Block</b> de la vía que acertó</div>
+          <div class="gate mux">El multiplexor selecciona la vía 1 y entrega el <b>byte 4</b>.</div>
         </div>
       </div>
-      <p class="note info">Nada se hace "primero una vía, después la otra": los dos comparadores existen como hardware separado y trabajan a la vez. Lo único secuencial es el último paso, el <b>MUX</b>, que recién puede elegir el dato una vez que sabe cuál de las dos comparaciones dio positivo — ese es exactamente el "retardo extra por multiplexor" de la tabla de arriba.</p>
+      <p class="note info">Las dos comparaciones se hacen en paralelo. A diferencia de la caché directa, el multiplexor necesita saber qué vía acertó antes de entregar el dato: ese es el retardo adicional de la tabla 5.3.1.</p>
+      <p class="src">Fuente: apuntes, secciones 5.3–5.3.1 (p. 191–192).</p>
     </section>
 
     <!-- ============ 5.4 FULLY ============ -->
-    <section class="block" id="s-full">
-      <h2><span class="num">5.4</span> Caché Totalmente Asociativa</h2>
-      <p class="sub">El extremo opuesto a la caché directa: cualquier bloque puede ir a cualquier marco.</p>
-      <h3>Ventajas, desventajas y cuándo se usa</h3>
-      <p>Sin índice, el tag es el <strong>número de bloque completo</strong>. El apunte (sección 5.4, p. 192) dice «dirección completa»: para bloques de más de 1 byte, el desplazamiento queda afuera del tag. Para buscar el bloque se comparan las etiquetas de todas las líneas. Es el límite de la asociatividad N-way cuando N es la cantidad total de marcos.</p>
+    <section class="block mapas" id="s-full">
+      <h2><span class="num">5.4</span> Caché totalmente asociativa</h2>
+      <p class="sub">Cualquier bloque puede ocupar cualquier línea. Es el extremo opuesto a la caché directa.</p>
+
+      <h3>Características</h3>
+      <p>Hay un único conjunto que contiene todas las líneas, por lo que la dirección no tiene índice y la etiqueta es el número de bloque completo. Para localizar un bloque hay que comparar su etiqueta con las de todas las líneas: en secuencia es lento, y en paralelo requiere un comparador por línea. Equivale a una caché de N vías con N igual a la cantidad total de líneas.</p>
+      <figure class="panel mapfig" data-map='{"addrs":16,"bsize":1,"lines":4,"ways":4,"hi":[5],"cache":"Caché totalmente asociativa de 4 bytes"}'>
+        <p class="scroll-hint">↔ Desplazá el diagrama para ver las cuatro líneas candidatas.</p>
+        <figcaption>El bloque 5 puede ocupar cualquiera de las cuatro líneas. Las flechas indican alternativas: se guarda una sola copia. Como no hay índice ni desplazamiento en este ejemplo, los cuatro bits de la dirección forman la etiqueta.</figcaption>
+      </figure>
+      <details class="note">
+        <summary>Aclaración sobre el apunte (p. 192): la etiqueta no es la dirección completa.</summary>
+        <p>El apunte dice que la etiqueta es la «dirección completa de 32 bits». Eso solo vale con bloques de 1 byte. En general la etiqueta es el número de bloque, y el desplazamiento queda fuera de ella.</p>
+      </details>
       <div class="table-scroll">
         <table class="cmp">
           <tr><th>Ventajas</th><th>Desventajas</th></tr>
-          <tr><td class="hi">Tasa de fallos baja — cada bloque puede ubicarse en cualquier marco libre</td><td>Alta complejidad de hardware</td></tr>
-          <tr><td></td><td>Directorio grande, por etiquetas largas (tag = número de bloque)</td></tr>
+          <tr><td class="hi">Tasa de fallos baja: cada bloque puede ubicarse en cualquier línea libre</td><td>Alta complejidad de hardware</td></tr>
+          <tr><td></td><td>Directorio grande, por las etiquetas largas</td></tr>
           <tr><td></td><td>Requiere algoritmos de reemplazo, con su propia sobrecarga</td></tr>
         </table>
       </div>
-      <p>Por su costo, se reserva para cachés muy pequeñas (4 u 8 entradas), como las cachés víctima que se ven más adelante. (Las TLB suelen ser otro ejemplo, pero eso no lo dice el apunte.)</p>
+      <p>Por su costo se usa en cachés muy pequeñas, de 4 u 8 entradas, como la caché víctima (5.16.5). Fuera del apunte, otro ejemplo habitual son las TLB.</p>
 
-      <h3>Diagrama simple: caché totalmente asociativa</h3>
-      <p>La diferencia clave frente a los diagramas anteriores: <strong>no hay campo de índice</strong>. Como cualquier bloque puede ir a cualquier línea, no existe una regla que diga "andá directo a la línea X" — hay que preguntarle a <em>todas</em> las líneas a la vez.</p>
+      <h3>Circuito de una caché totalmente asociativa</h3>
+      <p>Pedí el byte 5 (<code>0101</code>). En este ejemplo cada bloque sigue midiendo 1 byte. La etiqueta llega a los cuatro comparadores a la vez; mirá qué línea es válida y coincide.</p>
       <div class="diagram-wrap">
         <div class="addr-split" style="margin-bottom:18px">
-          <div class="aseg atag" style="flex:3;"><span class="albl">Tag</span><span class="aex">= número de bloque</span></div>
-          <div class="aseg aoff"><span class="albl">Offset</span></div>
+          <div class="aseg atag"><span class="albl">Etiqueta buscada: 0101</span><span class="aex">número de bloque 5</span></div>
         </div>
 
-        <div id="faLines"></div>
+        <div class="table-scroll" id="faLines">
+          <table class="cmp">
+            <thead><tr><th>Línea</th><th>V</th><th>Etiqueta</th><th>Dato</th><th>¿V = 1 y etiqueta = 0101?</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>1</td><td>1100</td><td>Byte C</td><td>No (0)</td></tr>
+              <tr><td>1</td><td>1</td><td>1001</td><td>Byte 9</td><td>No (0)</td></tr>
+              <tr><td>2</td><td>1</td><td>0101</td><td>Byte 5</td><td class="hi"><strong>Sí (1)</strong></td></tr>
+              <tr><td>3</td><td>1</td><td>0111</td><td>Byte 7</td><td>No (0)</td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="merge-stack">
-          <div style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;color:var(--muted);">match₀ · match₁ · match₂ · match₃</div>
+          <div class="gate or">Señal de acierto: OR(0, 0, 1, 0) = 1</div>
           <div class="wire-arrow">↓</div>
-          <div class="gate or">OR de las N comparaciones → Hit</div>
-          <div class="wire-arrow">↓</div>
-          <div class="gate mux">MUX de N entradas (la línea que dio match) → <b>Cache Block</b></div>
+          <div class="gate mux">El multiplexor selecciona la línea 2 y entrega el <b>byte 5</b>.</div>
         </div>
       </div>
-      <p class="note info">Cada línea trae <b>su propio comparador de tag</b>, y los N comparadores trabajan en paralelo. Por eso escala tan mal: con 8 líneas hacen falta 8 comparadores de tag completo, contra 1 solo (y más angosto) en la caché directa. Es exactamente la fila "Comparadores necesarios" de la tabla 5.3.1, llevada al extremo N = cantidad total de marcos.</p>
+      <p class="note info">Cada línea requiere su propio comparador de etiqueta completa. Con 8 líneas son 8 comparadores, frente a uno solo, y más angosto, en la caché directa.</p>
+      <p class="src">Fuente: apuntes, sección 5.4 (p. 192–193).</p>
+    </section>
+
+    <!-- ============ COMPARACIÓN ============ -->
+    <section class="block mapas" id="s-comparacion">
+      <h2><span class="num">↳</span> Comparación de las tres políticas</h2>
+      <p class="sub">Si las tres cachés tienen cuatro líneas de 1 byte y empiezan vacías, ¿por qué la misma lectura puede acertar en una y fallar en otra?</p>
+      <p>Compará <code>0, 4, 0, 4</code>. En la directa, 0 y 4 se disputan la línea 0; con dos vías, cada uno tiene lugar en el conjunto 0. Agregá un 8 y volvé a probar: ¿en cuál de las tres cachés pueden convivir los tres bloques?</p>
+      <form class="sim cmpx" id="cmpxForm">
+        <div class="cfg">
+          <div>
+            <label for="cmpxSeq">Secuencia de direcciones (0–15, también A–F en hexadecimal)</label>
+            <input type="text" id="cmpxSeq" value="0, 4, 0, 4, 8, 0, 4, 8, 1, 5" spellcheck="false" autocomplete="off" aria-describedby="cmpxErr">
+          </div>
+          <button type="submit" class="btn" id="cmpxBtn">Comparar</button>
+        </div>
+        <p class="msg err" id="cmpxErr" role="alert" hidden></p>
+        <div id="cmpxRows" aria-live="polite"></div>
+      </form>
+      <p>El primer acceso a cada bloque falla en las tres cachés. Si un conjunto se llena, el reemplazo LRU desaloja el bloque que lleva más tiempo sin usarse. Un fallo que sería un acierto en la caché totalmente asociativa de igual capacidad con LRU es un <a href="#s-tiposfallo">fallo por conflicto</a>.</p>
+      <h3>Compromisos</h3>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead><tr><th></th><th>Directa</th><th>Por conjuntos (2 vías)</th><th>Totalmente asociativa</th></tr></thead>
+          <tbody>
+            <tr><td>Líneas posibles por bloque</td><td>1</td><td>2</td><td>4 (todas)</td></tr>
+            <tr><td>Bits de índice / etiqueta</td><td>2 / 2</td><td>1 / 3</td><td>0 / 4</td></tr>
+            <tr><td>Comparadores de etiqueta</td><td>1</td><td>2</td><td>4</td></tr>
+            <tr><td>Política de reemplazo</td><td>No necesaria</td><td>Dentro del conjunto</td><td>Sobre toda la caché</td></tr>
+            <tr><td>Cuándo compiten por espacio</td><td>Dos bloques piden la misma línea</td><td>Más de dos bloques piden el mismo conjunto</td><td>Solo cuando se agotan las cuatro líneas; no hay fallos por conflicto</td></tr>
+            <tr><td>Costo y tiempo de acierto</td><td>Menores</td><td>Intermedios</td><td>Mayores</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Complemento de esta guía, basado en las secciones 5.2.1–5.4 del apunte.</p>
     </section>
 
     <!-- ============ SIMULADOR ============ -->
     <section class="block" id="s-simulador">
-      <h2><span class="num">↳</span> Simulador de caché (directa · N-way · totalmente asociativa · víctima opcional)</h2>
-      <p class="sub">Un mismo modelo cubre las tres políticas de emplazamiento: la asociatividad "Directa" es 1-way, y "Totalmente asociativa" es N-way cuando N = cantidad de marcos. Configurá la caché, sumale opcionalmente una caché víctima, accedé a direcciones y mirá el hit/miss en vivo.</p>
+      <h2><span class="num">↳</span> Simulador configurable con caché víctima</h2>
+      <p class="sub">¿Cuántas lecturas llegan a la RAM? Elegí la capacidad, los bytes por bloque y las vías. Después activá la caché víctima y repetí tus lecturas.</p>
 
       <h3>¿Qué gano y qué pierdo al mover cada parámetro?</h3>
       <div class="table-scroll">
@@ -916,7 +1388,7 @@
           </tr>
         </table>
       </div>
-      <p class="note info">Regla general: <b>no hay parámetro gratis</b>. Todo lo que baja la tasa de fallos (MR) sube el costo de hardware, el tiempo de acceso en el caso de acierto, o ambos. El diseño de una caché real es siempre ese equilibrio — no "la caché ideal", sino la mejor relación costo/latencia/tasa de fallos para el presupuesto de transistores disponible.</p>
+      <p class="note info"><strong>Qué cuenta el simulador:</strong> un acierto en la víctima evita la lectura de RAM, pero sigue siendo un fallo de la caché principal. Por eso se muestra tanto el total de aciertos como cuántos de ellos se resolvieron en la víctima.</p>
 
       <h3>¿Cómo funciona la caché víctima del simulador?</h3>
       <p>Es una memoria chica, <strong>totalmente asociativa</strong>, que guarda los últimos bloques <em>desalojados</em> de la caché principal (reemplazo <strong>FIFO</strong>: cuando se llena, sale el que lleva más tiempo ahí). Ante un <strong>miss</strong> en la principal, antes de ir a memoria se revisa la víctima:</p>
@@ -1023,24 +1495,10 @@
       </div>
     </section>
 
-    <!-- ============ 5.5-5.6 ESTRUCTURA ============ -->
-    <section class="block" id="s-estructura">
-      <h2><span class="num">5.5–5.6</span> Diseño y estructura de la caché</h2>
-      <p class="sub">Las piezas físicas detrás de cualquiera de las políticas de emplazamiento anteriores.</p>
-      <h3>5.5 · Objetivo de diseño</h3>
-      <p>La caché conserva cerca del procesador los bloques que se están usando para acercar el tiempo medio de acceso al del nivel más rápido.</p>
-      <h3>5.6 · Bloques, marcos y directorio</h3>
-      <ul>
-        <li><strong>Memoria Principal (Mp)</strong>: 2ⁿ palabras, divididas en nB bloques de tamaño fijo.</li>
-        <li><strong>Memoria Caché (Mc)</strong>: nM marcos de bloque, con nM ≪ nB.</li>
-        <li><strong>Directorio</strong>: indica qué subconjunto de los nB bloques de memoria principal reside actualmente en los nM marcos.</li>
-      </ul>
-    </section>
-
     <!-- ============ 5.7-5.11 REEMPLAZO ============ -->
     <section class="block" id="s-reemplazo">
       <h2><span class="num">5.7–5.11</span> Políticas de reemplazo</h2>
-      <p class="sub">Qué bloque sacar cuando el conjunto está lleno y llega uno nuevo. Solo aplica cuando hay más de una ubicación posible (N-way o totalmente asociativa) — en caché directa cada bloque tiene un único marco fijo y no hay nada que elegir.</p>
+      <p class="sub">Qué bloque desalojar cuando llega uno nuevo y todas sus líneas candidatas están ocupadas. Solo se aplica cuando un bloque tiene más de una línea posible; en la caché directa no hay elección.</p>
       <h3>Random, FIFO, LRU y LFU comparados</h3>
       <div class="table-scroll">
         <table class="cmp">
@@ -1051,26 +1509,26 @@
           <tr><td>5.11 · <strong>LFU</strong> (Least Frequently Used)</td><td>Sale el bloque con menos referencias</td><td>Requiere contadores de referencias por bloque</td></tr>
         </table>
       </div>
-      <p>El "espacio de reemplazo" —el conjunto de bloques candidatos— depende de la política de emplazamiento: en directa es un único marco fijo, en N-way son los N marcos del conjunto, y en totalmente asociativa es toda la caché. Probá cambiar la política de reemplazo en el simulador de arriba (con asociatividad ≥ 2-way) y compará cuántos fallos genera cada una con la misma secuencia de accesos.</p>
+      <p>El espacio de reemplazo, es decir, el conjunto de bloques candidatos a salir, depende del emplazamiento: en la caché directa es una única línea, en la de N vías son las N líneas del conjunto y en la totalmente asociativa es toda la caché.</p>
     </section>
 
     <!-- ============ 5.12-5.14 ACTUALIZACION ============ -->
     <section class="block" id="s-actualizacion">
       <h2><span class="num">5.12–5.14</span> Políticas de actualización (escritura)</h2>
-      <p class="sub">Qué pasa con la memoria principal cuando el procesador escribe un dato que está en caché.</p>
-      <h3>Write Through vs. Write Back</h3>
+      <p class="sub">Cuándo se actualiza la memoria principal si el procesador escribe un dato presente en la caché.</p>
+      <h3>Qué pasa cuando la escritura acierta</h3>
       <div class="table-scroll">
         <table class="cmp">
           <tr><th>Criterio</th><th>5.13 · Write-through (escritura directa)</th><th>5.14 · Write-back (post-escritura)</th></tr>
           <tr><td>Qué se actualiza al escribir</td><td>Caché y memoria principal, siempre</td><td>Solo la caché; la memoria se actualiza recién cuando el bloque se reemplaza</td></tr>
           <tr><td>Bit extra requerido</td><td>Solo validez (V)</td><td>Validez (V) + <strong>Dirty/Sucio (D)</strong>, que marca si hay que volcar el bloque antes de descartarlo</td></tr>
-          <tr><td>Ventaja principal</td><td class="hi">Nunca hay inconsistencia; diseño simple</td><td class="hi">Bajo tráfico de bus — varias escrituras al mismo bloque cuestan una sola actualización a memoria</td></tr>
-          <tr><td>Desventaja principal</td><td>Alta demanda de ancho de banda de bus</td><td>Hardware más costoso; puede haber inconsistencia temporal</td></tr>
+            <tr><td>Ventaja principal</td><td class="hi">Al desalojar una línea no hay que copiarla a memoria: cada escritura ya se envió al nivel siguiente</td><td class="hi">Varias escrituras al mismo bloque pueden resolverse con un solo volcado a memoria</td></tr>
+            <tr><td>Desventaja principal</td><td>Cada escritura consume ancho de banda del bus</td><td>Hay que registrar qué líneas se modificaron y preservar sus datos al reemplazarlas</td></tr>
         </table>
       </div>
       <p>Write-through suele combinarse con un <em>buffer de escritura</em> para no bloquear al procesador esperando que la memoria confirme cada escritura.</p>
-      <h3>Write Allocate vs. No Write Allocate</h3>
-      <p>Ante un fallo de escritura (la dirección no está en caché), hay dos caminos: <strong>Write Allocate</strong> trae el bloque completo a caché y luego escribe ahí (típico de write-back, apostando a que se seguirá escribiendo/leyendo ese bloque); <strong>No Write Allocate</strong> escribe directo en memoria principal sin cargar el bloque (típico de write-through, donde cargarlo no aporta ninguna ventaja porque de todas formas cada escritura futura también iría a memoria).</p>
+      <h3>Qué pasa cuando la escritura falla</h3>
+      <p>Ante un fallo de escritura hay dos opciones. <strong>Write Allocate</strong> trae el bloque a la caché y escribe allí; es la opción habitual con write-back, porque es probable que el bloque vuelva a usarse. <strong>No Write Allocate</strong> escribe directamente en memoria principal sin cargar el bloque; es la opción habitual con write-through, donde cargarlo no evita que las escrituras siguientes también vayan a memoria.</p>
       <p class="src">Fuente: apuntes, Unidad 6, políticas de asignación (p. 220). El apunte lo trata en la unidad de coherencia, no en la 5.</p>
     </section>
 
@@ -1098,15 +1556,15 @@
     <!-- ============ 5.16 MEJORAS ============ -->
     <section class="block" id="s-mejoras">
       <h2><span class="num">5.16</span> Cómo mejorar el rendimiento</h2>
-      <p class="sub">Tres frentes de ataque: bajar la tasa de fallos, bajar la penalización, o bajar el tiempo de acceso a los aciertos.</p>
+      <p class="sub">Se puede reducir la tasa de fallos, la penalización por fallo o el tiempo de acierto. Esta sección trata la tasa de fallos.</p>
       <h3>5.16.1 · Los tres tipos de fallo (las 3 C)</h3>
       <ul>
         <li><strong>Iniciales o compulsorios</strong>: el primer acceso a un bloque que todavía no se trajo. La caché puede estar llena de otros bloques.</li>
         <li><strong>Por capacidad</strong>: la caché es demasiado chica para contener todo el conjunto de trabajo.</li>
-        <li><strong>Por conflicto</strong>: dos bloques compiten por el mismo marco/conjunto por la política de emplazamiento (esto es exactamente el aliasing de la caché directa).</li>
+        <li><strong>Por conflicto</strong>: dos bloques compiten por el mismo marco/conjunto por la política de emplazamiento. En la caché directa, es el aliasing.</li>
       </ul>
       <h3 id="s-mejoras-tamanio">5.16.2–5.16.3 · Asociatividad y tamaño de bloque</h3>
-      <p>Las dos palancas pierden fuerza a medida que la caché crece, y eso cambia qué conviene en cada caso:</p>
+      <p>El efecto de ambos parámetros disminuye a medida que crece la caché:</p>
       <ul>
         <li><strong>Asociatividad</strong>: subirla baja los fallos por conflicto, pero agrega entradas al multiplexor que elige el dato, así que suben el tiempo de acceso y el costo de hardware.</li>
         <li>A medida que aumenta la capacidad, las tasas de fallos de 1-way, 2-way, 4-way, etc. <strong>convergen</strong>. En una caché grande no tiene sentido ir a totalmente asociativa; en una chica, subir la asociatividad sí mejora mucho.</li>
@@ -1116,10 +1574,10 @@
       <p class="note info">Los dos gráficos del apunte (p. 197) muestran esto con curvas: tasa de fallos por tipo (asociatividad, capacidad e iniciales) frente al tamaño de la caché, y tasa de fallos frente al tamaño de bloque para cachés de 1 KB a 256 KB.</p>
       <p class="src">Fuente: apuntes, secciones 5.16.2 y 5.16.3 (p. 197).</p>
       <h3>5.16.4 · Cambiar el algoritmo de reemplazo</h3>
-      <p>Cuando un conjunto se llena, LRU intenta conservar los bloques usados recientemente; Random puede desalojar uno que está por volver a usarse. En las mediciones del apunte la diferencia entre ambas políticas se achica al crecer la caché. Podés compararlas con la misma secuencia en el <a href="#s-simulador">simulador</a>.</p>
+      <p>Cuando un conjunto se llena, LRU conserva los bloques usados recientemente; el reemplazo aleatorio puede desalojar uno que está por volver a usarse. En las mediciones del apunte la diferencia entre ambas políticas se achica al crecer la caché. Podés compararlas en el <a href="#s-simulador">simulador configurable</a>.</p>
       <h3>5.16.5–5.16.6 · Caché víctima y pseudoasociativa</h3>
-      <p><strong>Caché víctima</strong>: una pequeña caché totalmente asociativa al lado de la principal. Cuando hay un miss en la principal, se revisa primero la víctima antes de ir a memoria — muy efectiva en cachés directas chicas (según el apunte, en una caché de 4 KB con una víctima de 4 entradas se evita entre el 20 % y el 95 % de los fallos; cuanto más chica es la caché principal, más rinde la víctima). Podés activarla en el <a href="#s-simulador">simulador de la sección 5.3/5.4</a> (más arriba) y comparar la tasa de aciertos con y sin ella.</p>
-      <p><strong>Pseudo asociativa</strong>: combina caché directa y totalmente asociativa. Ante un miss no va directo a memoria: primero prueba en el marco "hermano" (mismo índice con el bit más significativo invertido), simulando una asociatividad de 2 vías sin el costo de N comparadores en paralelo.</p>
+      <p><strong>Caché víctima:</strong> guarda los bloques desalojados en una caché pequeña y totalmente asociativa. Si la principal falla, se consulta la víctima antes de ir a memoria. En el ejemplo del apunte, para una caché de 4 KB, una víctima de cuatro entradas evita ir a memoria en un 20 % a 95 % de los fallos de la principal, según el programa. Probá el <a href="#s-simulador">ejemplo de caché víctima</a>.</p>
+      <p><strong>Caché pseudoasociativa:</strong> ante un fallo en la línea habitual, prueba una segunda línea antes de ir a memoria. En el diseño del apunte, la línea alternativa se obtiene invirtiendo el bit más significativo del índice. Hay dos lugares posibles, como con dos vías, pero se consultan en serie.</p>
       <h3 id="s-mejoras-prebusqueda">5.16.7 · Prebúsqueda por software y por hardware</h3>
       <p>La prebúsqueda oculta la latencia de un fallo trayendo el dato antes de que el procesador lo pida, solapando el acceso con instrucciones independientes anteriores. Como no escribe registros, no genera riesgos, aunque puede hacer búsquedas innecesarias.</p>
       <h4>Por software</h4>
@@ -1165,7 +1623,7 @@
 
     <section class="block" id="s-compilador">
       <h2><span class="num">5.16.8</span> Optimizar la caché en tiempo de compilación</h2>
-      <p class="sub">¿Se pueden reducir los fallos sin cambiar el hardware? Sí: cambiando en qué orden se visitan los datos o dónde quedan en memoria.</p>
+      <p class="sub">Reducción de fallos sin modificar el hardware: se cambia el orden de acceso a los datos o su disposición en memoria.</p>
       <h3>Recorrer los datos en otro orden</h3>
       <ul>
         <li><strong>Intercambio de bucles:</strong> en C, una matriz <code>A[64][64]</code> está guardada por filas. Para sumar sus elementos, dejá que el índice de columna varíe en el bucle interno: después de <code>A[i][0]</code> viene <code>A[i][1]</code>, que puede estar en la misma línea. Si variás la fila primero, saltás 64 elementos en cada acceso.</li>
@@ -1183,7 +1641,7 @@
     <!-- ============ PENALIZACIÓN Y TIEMPO DE ACIERTO ============ -->
     <section class="block" id="s-penalizacion">
       <h2><span class="num">5.17</span> Reducir la penalización de los fallos</h2>
-      <p class="sub">Una vez que el fallo ya ocurrió, ¿cómo se lo hace doler menos?</p>
+      <p class="sub">Técnicas para reducir el tiempo que cuesta cada fallo.</p>
       <h3 id="s-penalizacion-lecturas-wb">5.17.1 · Dar prioridad a las lecturas</h3>
       <p>En write-through, una lectura puede adelantarse a las escrituras pendientes si no pide ninguno de los bytes que están en el buffer. Así, el procesador no espera a que se vacíe todo el buffer para recibir su dato.</p>
       <p>En write-back el problema aparece al reemplazar un bloque <strong>sucio</strong>: si hubiera que escribirlo en memoria antes de leer el bloque nuevo, la lectura (que es lo que frena al procesador) quedaría esperando a una escritura.</p>
@@ -1213,9 +1671,9 @@
       </div>
       <p>La ganancia depende del tamaño de bloque: es útil con bloques grandes y casi nula con bloques chicos, donde el bloque completo llega casi tan rápido como una palabra.</p>
       <details class="note" open>
-        <summary>Ojo con la p. 204: entregar primero una palabra no cancela el resto de la transferencia.</summary>
-        <p>Imaginá un bloque de cuatro palabras. Pedís la tercera; con <em>Critical Word First</em> llega primero y la CPU puede usarla. Si enseguida pedís la cuarta y todavía está en camino, te toca esperar a que llegue como parte del mismo bloque.</p>
-        <p>El apunte sugiere que esa espera exige volver a pedir el bloque a memoria. La distinción es entre <strong>esperar una transferencia en curso</strong> e <strong>iniciar otra</strong>: recién necesitás otra si, por ejemplo, pedís una palabra de otro bloque que tampoco está en caché.</p>
+        <summary>Aclaración sobre el apunte (p. 204): entregar primero una palabra no cancela el resto de la transferencia.</summary>
+        <p>Con un bloque de cuatro palabras y <em>Critical Word First</em>, si se pide la tercera, llega primero y el procesador puede usarla. Si a continuación se pide la cuarta y todavía no llegó, se la espera como parte de la misma transferencia.</p>
+        <p>El apunte sugiere que esa espera exige volver a pedir el bloque a memoria. No es así: se espera una transferencia en curso. Solo se inicia otra si se pide una palabra de un bloque distinto que tampoco está en la caché.</p>
       </details>
       <p class="src">Fuente: apuntes, sección 5.18 (p. 204).</p>
     </section>
@@ -1255,23 +1713,25 @@
     <!-- ============ 5.19.4-7 VIRTUAL ============ -->
     <section class="block vm" id="s-virtual">
       <h2><span class="num">5.19.4–5.19.7</span> Caché y memoria virtual: física, parcial y total</h2>
-      <p class="sub">La memoria virtual y la caché cortan la misma dirección de formas distintas. Para el apunte es una técnica para <b>reducir el tiempo de acierto</b>: evitar esperar a la TLB antes de buscar en la caché (p. 207). Toda la sección se reduce a una pregunta: el índice y el tag de la caché, ¿salen de la dirección virtual o de la física?</p>
+      <p class="sub">¿Qué parte de la dirección puede usar la caché mientras la TLB traduce la página virtual a un marco físico?</p>
 
       <p class="vm-cap">Dirección virtual de 32 bits con páginas de 4 KB (ejemplo propio; el apunte lo muestra en una figura sin números, p. 209)</p>
-      <div class="vm-bar">
-        <div class="c-page" style="width:62.5%"><b>Página virtual</b><span>20 bits, la TLB la traduce</span></div>
-        <div class="c-off" style="width:37.5%"><b>Desplazamiento</b><span>12 bits, no cambia</span></div>
+      <div class="vm-bar" aria-hidden="true"><span class="c-page" style="flex:20"></span><span class="c-off" style="flex:12"></span></div>
+      <div class="vm-key pill-row">
+        <span class="pill c-page"><b>Página virtual:</b> 20 bits que traduce la TLB</span>
+        <span class="pill c-off"><b>Desplazamiento de página:</b> 12 bits que no cambian</span>
       </div>
       <p class="vm-cap">La misma dirección para una caché directa de 4 KB con bloques de 64 B</p>
-      <div class="vm-bar">
-        <div class="c-page" style="width:62.5%"><b>Tag</b><span>20 bits</span></div>
-        <div class="c-idx" style="width:18.75%"><b>Índice</b><span>6 bits</span></div>
-        <div class="c-word" style="width:18.75%"><b>Palabra</b><span>6 bits</span></div>
+      <div class="vm-bar" aria-hidden="true"><span class="c-page" style="flex:20"></span><span class="c-idx" style="flex:6"></span><span class="c-word" style="flex:6"></span></div>
+      <div class="vm-key pill-row">
+        <span class="pill c-page"><b>Etiqueta:</b> 20 bits</span>
+        <span class="pill c-idx"><b>Índice:</b> 6 bits</span>
+        <span class="pill c-word"><b>Byte dentro del bloque:</b> 6 bits</span>
       </div>
-      <p style="margin-top:14px; max-width:68ch">El índice y la palabra caben dentro del desplazamiento, que es idéntico en la dirección virtual y en la física. Ese detalle es el que hace posible el solapamiento.</p>
+      <p>Los 6 bits de índice y los 6 que eligen el byte caben en los 12 bits que no cambian con la traducción. Por eso se puede empezar a leer el conjunto sin esperar a la TLB.</p>
 
       <h3 id="s-virtual-tiempo">Las tres variantes en el tiempo</h3>
-      <p class="sub">La caché <b>física</b> traduce y después busca. La <b>parcial</b> busca mientras traduce y confirma con el tag físico. La <b>total</b> busca con la dirección virtual y solo usa la TLB si falla. Los tiempos son ilustrativos (TLB y caché: 1 unidad; memoria: 4).</p>
+      <p class="sub">La caché <b>física</b> traduce y después busca. La <b>parcial</b> busca mientras traduce y confirma con la etiqueta física. La <b>total</b> busca con la dirección virtual y traduce si falla. Cada barra marca cuándo trabaja ese recurso: en este ejemplo, TLB y caché tardan 1 unidad cada una; comparar la etiqueta en la parcial agrega 0,3 y acceder a memoria, 4.</p>
       <div class="sim">
         <div class="vm-row">
           <button type="button" class="btn ghost sel" id="vm-bHit">Acierto en caché</button>
@@ -1282,7 +1742,7 @@
       </div>
 
       <h3 id="s-virtual-parcial">5.19.5 · Direccionamiento virtual parcial (solapamiento)</h3>
-      <p class="sub">El índice sale del desplazamiento, así que la caché se lee en paralelo con la TLB y después se compara el tag físico. Funciona solo si el índice y la palabra caben en el desplazamiento: <b>tamaño de caché ≤ tamaño de página × asociatividad</b>.</p>
+      <p class="sub">Cambiá el tamaño de página o la cantidad de vías. El solapamiento funciona si los bits de índice y de byte caben en el desplazamiento de página: <b>tamaño de caché ≤ tamaño de página × asociatividad</b>.</p>
       <div class="sim">
         <div class="cfg">
           <div><label for="vm-pg">Tamaño de página</label><select id="vm-pg"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096" selected>4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option></select></div>
@@ -1290,8 +1750,8 @@
           <div><label for="vm-bk">Tamaño de bloque</label><select id="vm-bk"><option value="16">16 B</option><option value="32">32 B</option><option value="64" selected>64 B</option><option value="128">128 B</option></select></div>
           <div><label for="vm-as">Asociatividad</label><select id="vm-as"><option value="1">Directa (1 vía)</option><option value="2" selected>2 vías</option><option value="4">4 vías</option><option value="8">8 vías</option></select></div>
         </div>
-        <p class="vm-cap" style="margin-top:0">Vista de la memoria virtual</p><div class="vm-bar" id="vm-vaBar"></div>
-        <p class="vm-cap">Vista de la caché</p><div class="vm-bar" id="vm-cBar"></div>
+        <p class="vm-cap" style="margin-top:0">Vista de la memoria virtual</p><div id="vm-vaBar"></div>
+        <p class="vm-cap">Vista de la caché</p><div id="vm-cBar"></div>
         <div id="vm-st" class="vm-msg"></div>
         <div class="vm-row">
           <button type="button" class="btn" id="vm-step">Siguiente paso</button>
@@ -1302,7 +1762,7 @@
         <div class="vm-phs">
           <div class="vm-ph" id="vm-ph1"><h4>1. La CPU emite la dirección</h4><div id="vm-t1">—</div></div>
           <div class="vm-ph" id="vm-ph2"><h4>2. TLB y caché en paralelo</h4><div id="vm-t2">—</div></div>
-          <div class="vm-ph" id="vm-ph3"><h4>3. Comparar tag físico</h4><div id="vm-t3">—</div></div>
+          <div class="vm-ph" id="vm-ph3"><h4>3. Comparar la etiqueta física</h4><div id="vm-t3">—</div></div>
         </div>
         <div id="vm-setv"></div>
       </div>
@@ -1341,7 +1801,7 @@
         <p class="vm-hint" style="margin:4px 0 0">El asterisco marca una línea modificada que todavía no pasó a memoria (post-escritura). La columna «Física real» es lo que la caché no conoce.</p>
       </div>
       <details class="note" open>
-        <summary>Ojo: el PID distingue homónimos, pero no detecta dos copias del mismo bloque físico.</summary>
+        <summary>Aclaración: el PID distingue homónimos, pero no detecta dos copias del mismo bloque físico.</summary>
         <p>Si A y B usan la misma dirección virtual para datos privados distintos, comparar <code>(PID, tag virtual)</code> evita que B lea el dato de A. Pero si dos direcciones virtuales apuntan al mismo dato compartido, sus etiquetas pueden ser distintas y las dos copias pueden quedar en caché.</p>
         <p>Probalo arriba: activá el PID, escribí el compartido desde A y leelo desde B. El PID distingue quién accede; no le dice a la caché que debe actualizar la otra copia. Aunque la p. 208 propone el PID para ambos casos, la p. 209 distingue este problema de <strong>sinónimos</strong>. No es el <a href="#s-directa">conflicto de emplazamiento</a>, donde dos bloques físicos distintos se disputan una línea.</p>
       </details>
@@ -1367,7 +1827,7 @@
       <div class="table-scroll">
         <table class="cmp">
           <tr><th>DRAM</th><th>SRAM</th></tr>
-          <tr><td>1 transistor por bit — alta densidad, bajo costo</td><td>Varios transistores por bit — más rápida, más cara, menos densa (se usa en la caché)</td></tr>
+          <tr><td>1 transistor por bit: alta densidad y bajo costo</td><td>Varios transistores por bit: más rápida, más cara y menos densa (se usa en la caché)</td></tr>
           <tr><td>Lectura destructiva y necesita <strong>refresco</strong> periódico: por eso su tiempo de ciclo es mucho mayor que su tiempo de acceso</td><td>Sin refresco: tiempo de acceso muy cercano al de ciclo</td></tr>
         </table>
       </div>
@@ -1382,10 +1842,11 @@
         <li>Usa entre <strong>4 y 6 transistores por bit</strong> y no necesita refresco, así que su tiempo de acceso es muy cercano al de ciclo.</li>
         <li>La SRAM se elige por velocidad (se usa en la caché); la DRAM, por costo por bit (memoria principal).</li>
       </ul>
+      <p>En la comparación de tecnologías del apunte:</p>
       <div class="pill-row">
-        <span class="pill">DRAM: <b>4–8×</b> más capacidad</span>
-        <span class="pill">SRAM: hasta <b>16×</b> más rápida</span>
-        <span class="pill">SRAM: <b>8–16×</b> más cara</span>
+        <span class="pill">Capacidad DRAM: <b>4–8 veces</b> la de SRAM</span>
+        <span class="pill">Velocidad SRAM: hasta <b>16 veces</b> la de DRAM</span>
+        <span class="pill">Costo por bit SRAM: <b>8–16 veces</b> el de DRAM</span>
       </div>
       <p class="src">Fuente: apuntes, secciones 5.20, 5.20.1 y 5.20.2 (p. 210–212).</p>
       <h3>5.20.3 · Aumentar el ancho de banda</h3>
@@ -1419,6 +1880,47 @@
     sync();
   });
   sync();
+})();
+
+(function () {
+  var nav = document.getElementById('sidenav');
+  var narrow = window.matchMedia('(max-width:860px)');
+  var toggle = document.createElement('button');
+  toggle.id = 'topics-toggle';
+  toggle.type = 'button';
+  toggle.className = 'theme-toggle';
+  toggle.setAttribute('aria-controls', nav.id);
+  nav.parentElement.classList.add('topics-enabled');
+  nav.before(toggle);
+
+  function showTopics(visible) {
+    nav.hidden = !visible;
+    nav.parentElement.classList.toggle('topics-hidden', !visible);
+    toggle.setAttribute('aria-expanded', String(visible));
+    toggle.title = visible ? 'Ocultar temas' : 'Mostrar temas';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.textContent = visible ? '←' : '→';
+  }
+  var visible = !narrow.matches;
+  try {
+    var saved = localStorage.getItem('tw-topics');
+    if (saved !== null) visible = saved !== 'hidden';
+  } catch (e) {}
+  showTopics(visible);
+  function setVisible(visible) {
+    showTopics(visible);
+    try { localStorage.setItem('tw-topics', nav.hidden ? 'hidden' : 'visible'); } catch (e) {}
+  }
+  toggle.addEventListener('click', function () { setVisible(nav.hidden); });
+  nav.addEventListener('click', function (event) {
+    if (narrow.matches && event.target.closest('a')) setVisible(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && narrow.matches && !nav.hidden) {
+      setVisible(false);
+      toggle.focus({ preventScroll: true });
+    }
+  });
 })();
 
 (function () {
@@ -1528,34 +2030,12 @@
         Conj. ${set} · vía ${line % ways}<small>${possible ? 'Candidata' : 'Otro conjunto'}</small></div>`;
     }).join('');
     const rule = sets === 1 ? 'Hay un único conjunto: no hace falta índice.' : `${blockNum} mod ${sets} = ${setIndex}: se busca en el conjunto ${setIndex}.`;
-    const cost = ways === 1 ? 'Se compara un solo tag.' : `Se comparan ${ways} tags en paralelo.`;
+    const cost = ways === 1 ? 'Se compara una sola etiqueta.' : `Se comparan ${ways} etiquetas en paralelo.`;
     el('regla').textContent = `El byte ${addr} pertenece al bloque ${blockNum}. ${rule} ${cost}`;
   }
   address.addEventListener('input', render);
   policy.addEventListener('change', render);
   render();
-})();
-
-/* ============================================================
-   Diagrama caché totalmente asociativa (5.4) — N líneas + N comparadores
-   ============================================================ */
-(function(){
-  const wrap = document.getElementById('faLines');
-  if(!wrap) return;
-  const exampleTags = ['0x2C','0x91','0x05','0x77'];
-  wrap.innerHTML = exampleTags.map((tag, i)=>`
-    <div class="fa-line">
-      <div class="fa-idx">línea ${i}</div>
-      <div class="dtable">
-        <div class="dt-row ${i===2?'hi-row':''}">
-          <div class="dcell dv" style="width:36px;">${i===2?1:1}</div>
-          <div class="dcell dtag" style="flex:1;">${tag}</div>
-          <div class="dcell dbyte" style="flex:1.6;">bloque de datos</div>
-        </div>
-      </div>
-      <div class="gate cmp">=?</div>
-    </div>
-  `).join('') + `<div class="fa-line" style="justify-content:center;color:var(--muted);font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12px;">⋮ (una línea y un comparador más por cada marco de la caché) ⋮</div>`;
 })();
 
 /* ============================================================
@@ -2079,6 +2559,8 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
     miss1 = m;
     $('bHit').classList.toggle('sel', !m);
     $('bMiss').classList.toggle('sel', m);
+    $('bHit').setAttribute('aria-pressed', String(!m));
+    $('bMiss').setAttribute('aria-pressed', String(m));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('tl').innerHTML = TL.map(r => {
       const bl = m ? r.hit.concat(r.miss) : r.hit;
@@ -2086,7 +2568,7 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
       return `<div class="vm-tlrow"><div class="vm-tlhead"><span>${r.name}</span><span>${tot.toFixed(1)} u</span></div>`
         + `<div class="vm-lanes">${LN.map((l,i) => `<span class="vm-lanelbl" style="top:${i*30}px">${l}</span>`).join('')}`
         + [0,1,2].map(i => `<div class="vm-lane">${bl.filter(b => b[0]===i).map(b =>
-            `<div class="vm-blk ${b[3]}" data-d="${b[1]}" style="left:${b[1]/MAXT*100}%;width:${b[2]/MAXT*100}%">${b[4]}</div>`).join('')}</div>`).join('')
+            `<div class="vm-blk ${b[3]}" data-d="${b[1]}" role="img" aria-label="${b[4]}: inicio ${b[1]}, duración ${b[2]}" style="left:${b[1]/MAXT*100}%;width:${b[2]/MAXT*100}%">${b[4] === 'tag' ? '<span class="vm-tag-label">Comparar etiqueta</span>' : ''}</div>`).join('')}</div>`).join('')
         + `</div></div>`;
     }).join('');
     if(reduce) return;
@@ -2160,23 +2642,26 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
   const PTAB = {0x10:0x3A5, 0x11:0x7F2, 0x12:0x05C};
   const SEQ = [[0x10,0x040],[0x10,0x048],[0x11,0x040],[0x10,0x044],[0x12,0x200],[0x11,0x050],[0x12,0x9C0]];
   let C = {}, sets = [], si = 0, ph = 0, ac = null, hits = 0, miss = 0, clk = 0;
-  const seg = (b,c,t,s) => `<div class="${c}" style="width:${b/32*100}%"><b>${t}</b><span>${s}</span></div>`;
+  function bitBar(fields){
+    const shown = fields.filter(([bits]) => bits > 0);
+    const bar = shown.map(([bits, cls]) => `<span class="${cls}" style="flex:${bits}"></span>`).join('');
+    const key = shown.map(([bits, cls, label]) => `<span class="pill ${cls}"><b>${label}:</b> ${bits} bit${bits === 1 ? '' : 's'}</span>`).join('');
+    return `<div class="vm-bar" aria-hidden="true">${bar}</div><div class="vm-key pill-row">${key}</div>`;
+  }
   function cfg(){
     const pg = +$('pg').value, cs = +$('cs').value, bk = +$('bk').value, as = +$('as').value;
     const off = L2(pg), w = L2(bk), ns = Math.max(1, cs/(bk*as)), ix = L2(ns), tg = 32 - ix - w, over = Math.max(0, ix + w - off);
     C = {pg, cs, bk, as, off, w, ns, ix, tg, ok: over === 0};
-    $('vaBar').innerHTML = seg(32-off, 'c-page', 'Página virtual', (32-off) + ' bits') + seg(off, 'c-off', 'Desplazamiento', off + ' bits');
-    $('cBar').innerHTML = seg(tg, 'c-page', 'Tag', tg + ' bits')
-      + (over ? seg(over, 'c-err', 'Índice', over + ' fuera') : '')
-      + (ix - over > 0 ? seg(ix - over, 'c-idx', 'Índice', (ix - over) + ' bits') : '')
-      + seg(w, 'c-word', 'Palabra', w + ' bits');
+    $('vaBar').innerHTML = bitBar([[32-off,'c-page','Página virtual'], [off,'c-off','Desplazamiento de página']]);
+    $('cBar').innerHTML = bitBar([[tg,'c-page','Etiqueta'], [over,'c-err','Índice fuera del desplazamiento'],
+      [ix-over,'c-idx',over ? 'Índice dentro del desplazamiento' : 'Índice'], [w,'c-word','Byte dentro del bloque']]);
     const st = $('st');
     if(C.ok){
       st.className = 'vm-msg ok';
-      st.textContent = `Índice + palabra = ${ix+w} bits ≤ desplazamiento = ${off} bits. Caché ${cs/1024} KB ≤ ${pg/1024} KB × ${as} = ${pg*as/1024} KB: se puede indexar sin esperar a la TLB.`;
+      st.textContent = `Índice y byte usan ${ix+w} bits y caben en los ${off} del desplazamiento de página. Caché: ${cs/1024} KB ≤ ${pg/1024} KB × ${as}. Se puede elegir el conjunto sin esperar a la TLB.`;
     } else {
       st.className = 'vm-msg err';
-      st.textContent = `Índice + palabra = ${ix+w} bits > desplazamiento = ${off} bits: ${over} bit(s) del índice salen de la página virtual. Caché ${cs/1024} KB > ${pg/1024} KB × ${as} = ${pg*as/1024} KB. Sin achicar la caché, haría falta asociatividad ≥ ${cs/pg}.`;
+      st.textContent = `Índice y byte usan ${ix+w} bits, pero el desplazamiento de página solo tiene ${off}. Caché: ${cs/1024} KB > ${pg/1024} KB × ${as}. Para mantener esa capacidad y poder solapar la búsqueda hacen falta al menos ${cs/pg} vías.`;
     }
     sets = Array.from({length:ns}, () => []); si = 0; ph = 0; ac = null; hits = 0; miss = 0; clk = 0;
     ['t1','t2','t3'].forEach(i => $(i).innerHTML = '—');
@@ -2188,7 +2673,7 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
   function cnt(){ $('cnt').textContent = `Aciertos: ${hits}, fallos: ${miss}`; }
   function showSet(ix, tag){
     const s = sets[ix];
-    let h = `<div class="vm-cap">Conjunto ${ix} (${C.as} vía${C.as > 1 ? 's' : ''})</div><div class="vm-ways" style="grid-template-columns:repeat(${Math.min(C.as,4)},minmax(0,1fr))">`;
+    let h = `<div class="vm-cap">Conjunto ${ix} (${C.as} vía${C.as > 1 ? 's' : ''})</div><div class="vm-ways">`;
     for(let i = 0; i < C.as; i++){
       const l = s[i];
       h += `<div class="vm-way${l && tag !== undefined && l.tag === tag ? ' hit' : ''}" style="color:${l ? 'var(--text)' : 'var(--muted)'}">Vía ${i}<br>${l ? 'tag ' + hx(l.tag) : 'vacía'}</div>`;
@@ -2203,7 +2688,7 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
       ac = {vp, off, va, pf, ixV:(va >>> C.w) & (C.ns-1), ixP:(pa >>> C.w) & (C.ns-1), tag: pa >>> (C.w + C.ix), wd: va & (C.bk-1)};
       ph = 1; hl(1);
       $('acc').textContent = `Acceso ${si}: dirección virtual ${hx(va,8)}`;
-      $('t1').innerHTML = `Página virtual <span class="mono">${hx(vp)}</span><br>Desplazamiento <span class="mono">${hx(off)}</span><br>Índice <span class="mono">${ac.ixV}</span>, palabra <span class="mono">${ac.wd}</span>`;
+      $('t1').innerHTML = `Página virtual <span class="mono">${hx(vp)}</span><br>Desplazamiento <span class="mono">${hx(off)}</span><br>Índice <span class="mono">${ac.ixV}</span>, byte del bloque <span class="mono">${ac.wd}</span>`;
       $('t2').innerHTML = '—'; $('t3').innerHTML = '—'; $('setv').innerHTML = '';
       return;
     }
@@ -2232,6 +2717,449 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
   $('step').addEventListener('click', step);
   $('reset').addEventListener('click', cfg);
   cfg();
+})();
+
+/* ==== PAGE:FIGURAS ==== memoria a la izquierda, caché a la derecha, flechas desde los bloques resaltados hacia sus líneas candidatas */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  document.querySelectorAll('figure.mapfig').forEach(function (fig, n) {
+    var o;
+    try { o = JSON.parse(fig.getAttribute('data-map')); } catch (e) { return; }
+    var rowH = 22, top = 52, memX = 52, memW = 118;
+    var sets = o.lines / o.ways, hi = o.hi || [], fields = !!o.fields;
+    var isHi = {}, candSet = {};
+    hi.forEach(function (b) { isHi[b] = true; candSet[b % sets] = true; });
+    var cols = fields ? [{ w: 26, t: 'V' }, { w: 50, t: 'Etiq.' }, { w: 84, t: 'Datos' }] : [{ w: 140, t: '' }];
+    var cacheW = cols.reduce(function (a, c) { return a + c.w; }, 0);
+    var cacheX = 380, cRow = 28, setGap = (sets > 1 && o.ways > 1) ? 10 : 0;
+    var cacheTop = top + (fields ? 26 : 10);
+    var W = cacheX + cacheW + (o.annot ? 280 : 112), H = top + o.addrs * rowH + 14;
+    if (o.annot) { isHi[0] = true; candSet[0] = true; }
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+    var mid = 'mfA' + n;
+    var defs = mk('defs', {});
+    var mkr = mk('marker', { id: mid, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto' });
+    mkr.appendChild(mk('path', { d: 'M0,0 L10,5 L0,10 z', 'class': 'mf-head' }));
+    defs.appendChild(mkr); svg.appendChild(defs);
+
+    // Memoria principal
+    svg.appendChild(mk('text', { x: memX - 8, y: top - 12, 'text-anchor': 'end', 'class': 'mf-lbl' }, 'Dir.'));
+    svg.appendChild(mk('text', { x: memX + memW / 2, y: top - 12, 'text-anchor': 'middle', 'class': 'mf-title' }, 'Memoria principal'));
+    for (var a = 0; a < o.addrs; a++) {
+      var b = Math.floor(a / o.bsize), y = top + a * rowH;
+      svg.appendChild(mk('rect', { x: memX, y: y, width: memW, height: rowH, 'class': isHi[b] ? 'mf-hi' : 'mf-cell' }));
+      svg.appendChild(mk('text', { x: memX - 8, y: y + 15, 'text-anchor': 'end', 'class': 'mf-txt' }, a.toString(16).toUpperCase()));
+    }
+    for (var a2 = 1; a2 < o.addrs; a2++) {
+      var yy = top + a2 * rowH;
+      if (o.bsize * sets >= 4 && a2 % (o.bsize * sets) === 0) svg.appendChild(mk('line', { x1: memX, y1: yy, x2: memX + memW, y2: yy, 'class': 'mf-grp' }));
+      else if (o.bsize > 1 && a2 % o.bsize === 0) svg.appendChild(mk('line', { x1: memX, y1: yy, x2: memX + memW, y2: yy, 'class': 'mf-blk' }));
+    }
+    svg.appendChild(mk('rect', { x: memX, y: top, width: memW, height: o.addrs * rowH, 'class': 'mf-frame' }));
+    if (o.bsize > 1) {
+      for (var bk = 0; bk < o.addrs / o.bsize; bk++) {
+        svg.appendChild(mk('text', { x: memX + memW + 8, y: top + (bk + 0.5) * o.bsize * rowH + 4, 'class': (o.annot && bk === 0) ? 'mf-title' : 'mf-lbl' }, (o.annot && bk === 0) ? 'B0 ← un bloque: ' + o.bsize + ' bytes' : 'B' + bk));
+      }
+    }
+
+    // Caché
+    svg.appendChild(mk('text', { x: cacheX + cacheW / 2, y: top - 12, 'text-anchor': 'middle', 'class': 'mf-title' }, o.cache || 'Caché'));
+    if (fields) {
+      var cx0 = cacheX;
+      cols.forEach(function (c) {
+        svg.appendChild(mk('text', { x: cx0 + c.w / 2, y: cacheTop - 8, 'text-anchor': 'middle', 'class': 'mf-lbl' }, c.t));
+        cx0 += c.w;
+      });
+    }
+    function lineY(s, w) { return cacheTop + (s * o.ways + w) * cRow + s * setGap; }
+    for (var s = 0; s < sets; s++) {
+      for (var w = 0; w < o.ways; w++) {
+        var ly = lineY(s, w), cx = cacheX;
+        cols.forEach(function (c, ci) {
+          svg.appendChild(mk('rect', { x: cx, y: ly, width: c.w, height: cRow, 'class': candSet[s] ? 'mf-hi' : 'mf-cell' }));
+          if (fields && ci === cols.length - 1 && o.bsize > 1) {
+            for (var k = 1; k < o.bsize; k++) {
+              var sx = cx + k * c.w / o.bsize;
+              svg.appendChild(mk('line', { x1: sx, y1: ly + 5, x2: sx, y2: ly + cRow - 5, 'class': 'mf-blk' }));
+            }
+          }
+          cx += c.w;
+        });
+        var lab = o.ways === 1 ? 'línea ' + s : (sets === 1 ? 'vía ' + w : 'conj. ' + s + ', vía ' + w);
+        svg.appendChild(mk('text', { x: cacheX + cacheW + 8, y: ly + 18, 'class': (o.annot && s === 0) ? 'mf-title' : 'mf-lbl' }, (o.annot && s === 0) ? lab + ' ← una línea: V, etiqueta y datos' : lab));
+      }
+    }
+    svg.appendChild(mk('rect', { x: cacheX, y: cacheTop, width: cacheW, height: o.lines * cRow + (sets - 1) * setGap, 'class': 'mf-frame' }));
+
+    // Flechas: cada bloque resaltado converge en un punto por conjunto, y desde ahí a cada línea candidata
+    var px = cacheX - 46;
+    if (!o.annot) Object.keys(candSet).forEach(function (sk) {
+      var s2 = +sk, py = lineY(s2, 0) + (o.ways * cRow) / 2;
+      hi.forEach(function (b2) {
+        if (b2 % sets !== s2) return;
+        var by = top + (b2 + 0.5) * o.bsize * rowH;
+        svg.appendChild(mk('line', { x1: memX + memW - 8, y1: by, x2: px, y2: py, 'class': 'mf-arrow' }));
+      });
+      for (var w2 = 0; w2 < o.ways; w2++) {
+        svg.appendChild(mk('line', { x1: px, y1: py, x2: cacheX - 2, y2: lineY(s2, w2) + cRow / 2, 'class': 'mf-arrow', 'marker-end': 'url(#' + mid + ')' }));
+      }
+    });
+
+    var cap = fig.querySelector('figcaption');
+    svg.setAttribute('aria-label', cap ? cap.textContent : 'Mapa de emplazamiento');
+    var wrap = document.createElement('div');
+    wrap.className = 'table-scroll';
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', o.cache);
+    wrap.appendChild(svg);
+    fig.insertBefore(wrap, cap);
+  });
+})();
+
+/* ==== PAGE:MAPINT ==== bloque, marco (línea) y directorio, interactivo */
+(function () {
+  var svg = document.getElementById('miSvg'); if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var ADDRS = 16, BS = 2, NL = 4, TAGB = 1, IDXB = 2, OFFB = 1;
+  var rowH = 22, top = 70, memX = 100, memW = 118;
+  var cacheX = 420, cRow = 32, cacheTop = top + 40;
+  var cols = [{ w: 30, h: 'V' }, { w: 52, h: 'Etiq.' }, { w: 60, h: 'despl. 0' }, { w: 60, h: 'despl. 1' }];
+  var cacheW = cols.reduce(function (a, c) { return a + c.w; }, 0);
+  var lines, last;
+  function mk(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; }
+  function hex(n) { return n.toString(16).toUpperCase(); }
+  function bin(n, w) { return n.toString(2).padStart(w, '0'); }
+  function reset() { lines = []; for (var i = 0; i < NL; i++) lines.push({ v: 0, tag: null, block: null }); last = null; }
+  function access(a) {
+    var b = Math.floor(a / BS), l = b % NL, t = Math.floor(b / NL), L = lines[l];
+    var r = { a: a, b: b, l: l, t: t, off: a % BS };
+    if (L.v && L.tag === t) r.hit = true;
+    else { r.hit = false; r.prev = L.v ? L.block : null; r.prevTag = L.v ? L.tag : null; L.v = 1; L.tag = t; L.block = b; }
+    last = r;
+  }
+  function inCache(b) { var L = lines[b % NL]; return L.v && L.block === b; }
+  function lineY(l) { return cacheTop + l * cRow; }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = mk('defs', {});
+    var m = document.createElementNS(NS, 'marker');
+    [['id', 'miArrow'], ['viewBox', '0 0 10 10'], ['refX', '9'], ['refY', '5'], ['markerWidth', '7'], ['markerHeight', '7'], ['orient', 'auto']].forEach(function (p) { m.setAttribute(p[0], p[1]); });
+    var mp = document.createElementNS(NS, 'path'); mp.setAttribute('d', 'M0,0 L10,5 L0,10 z'); mp.setAttribute('class', 'mf-head'); m.appendChild(mp); defs.appendChild(m);
+
+    // Memoria principal
+    mk('text', { x: memX - 8, y: top - 6, 'text-anchor': 'end', 'class': 'mf-lbl' }, 'Dir.');
+    mk('text', { x: memX + memW / 2, y: top - 26, 'text-anchor': 'middle', 'class': 'mf-title' }, 'Memoria principal (Mp)');
+    for (var a = 0; a < ADDRS; a++) {
+      var b = Math.floor(a / BS), y = top + a * rowH;
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'mf-row'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      g.setAttribute('data-a', a); g.setAttribute('aria-label', 'Leer la dirección ' + hex(a) + ', bloque ' + b);
+      var cls = last && last.b === b ? 'mf-hi' : (inCache(b) ? 'mf-in' : 'mf-cell');
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', memX); r.setAttribute('y', y); r.setAttribute('width', memW); r.setAttribute('height', rowH);
+      r.setAttribute('class', cls + (last && last.a === a ? ' mf-acc' : ''));
+      g.appendChild(r);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', memX - 8); t.setAttribute('y', y + 15); t.setAttribute('text-anchor', 'end'); t.setAttribute('class', 'mf-txt');
+      t.textContent = hex(a); g.appendChild(t);
+      var t2 = document.createElementNS(NS, 'text');
+      t2.setAttribute('x', memX + memW / 2); t2.setAttribute('y', y + 15); t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('class', 'mf-d');
+      t2.textContent = 'byte ' + hex(a); g.appendChild(t2);
+      svg.appendChild(g);
+    }
+    for (var a2 = BS; a2 < ADDRS; a2 += BS) {
+      var yy = top + a2 * rowH;
+      mk('line', { x1: memX, y1: yy, x2: memX + memW, y2: yy, 'class': a2 % (BS * NL) === 0 ? 'mf-grp' : 'mf-blk' });
+    }
+    mk('rect', { x: memX, y: top, width: memW, height: ADDRS * rowH, 'class': 'mf-frame' });
+    for (var bk = 0; bk < ADDRS / BS; bk++) {
+      var on = last && last.b === bk;
+      mk('text', { x: memX + memW + 8, y: top + (bk + 0.5) * BS * rowH + 4, 'class': on ? 'mf-strong' : 'mf-lbl' }, 'B' + bk);
+    }
+    if (last) { // corchete del bloque
+      var by1 = top + last.b * BS * rowH + 2, by2 = by1 + BS * rowH - 4, bx = memX - 26;
+      mk('path', { d: 'M' + (bx + 6) + ',' + by1 + ' L' + bx + ',' + by1 + ' L' + bx + ',' + by2 + ' L' + (bx + 6) + ',' + by2, 'class': 'mf-brace' });
+      mk('text', { x: bx - 6, y: (by1 + by2) / 2 + 4, 'text-anchor': 'end', 'class': 'mf-strong' }, 'bloque');
+      mk('text', { x: bx - 6, y: (by1 + by2) / 2 + 22, 'text-anchor': 'end', 'class': 'mf-lbl' }, '2 bytes');
+    }
+
+    // Caché
+    mk('text', { x: cacheX + cacheW / 2, y: top - 26, 'text-anchor': 'middle', 'class': 'mf-title' }, 'Memoria caché (Mc): 4 marcos');
+    var dx = cacheX + cols[0].w + cols[1].w;
+    mk('text', { x: dx + (cols[2].w + cols[3].w) / 2, y: cacheTop - 24, 'text-anchor': 'middle', 'class': 'mf-lbl' }, 'Datos (copia del bloque)');
+    var hx = cacheX;
+    cols.forEach(function (c) { mk('text', { x: hx + c.w / 2, y: cacheTop - 8, 'text-anchor': 'middle', 'class': 'mf-lbl' }, c.h); hx += c.w; });
+    for (var l = 0; l < NL; l++) {
+      var L = lines[l], ly = lineY(l), cx = cacheX, sel = last && last.l === l;
+      var vals = [String(L.v), L.v ? bin(L.tag, TAGB) : '—', L.v ? 'byte ' + hex(L.block * BS) : '', L.v ? 'byte ' + hex(L.block * BS + 1) : ''];
+      cols.forEach(function (c, ci) {
+        var acc = sel && ci === 2 + last.off;
+        mk('rect', { x: cx, y: ly, width: c.w, height: cRow, 'class': (sel ? 'mf-hi' : (L.v ? 'mf-in' : 'mf-cell')) + (acc ? ' mf-acc' : '') });
+        mk('text', { x: cx + c.w / 2, y: ly + 20, 'text-anchor': 'middle', 'class': ci < 2 ? 'mf-txt' : 'mf-d' }, vals[ci]);
+        cx += c.w;
+      });
+      mk('text', { x: cacheX + cacheW + 10, y: ly + 20, 'class': sel ? 'mf-strong' : 'mf-lbl' }, sel ? '← marco (línea) ' + l : 'línea ' + l);
+    }
+    mk('rect', { x: cacheX, y: cacheTop, width: cacheW, height: NL * cRow, 'class': 'mf-frame' });
+    // Llaves: directorio y datos
+    var yb = cacheTop + NL * cRow + 8, dirW = cols[0].w + cols[1].w;
+    mk('path', { d: 'M' + (cacheX + 2) + ',' + yb + ' L' + (cacheX + 2) + ',' + (yb + 8) + ' L' + (cacheX + dirW - 2) + ',' + (yb + 8) + ' L' + (cacheX + dirW - 2) + ',' + yb, 'class': 'mf-brace' });
+    mk('text', { x: cacheX, y: yb + 26, 'class': 'mf-strong' }, 'directorio');
+    mk('text', { x: cacheX, y: yb + 44, 'class': 'mf-lbl' }, 'V + etiqueta');
+    mk('path', { d: 'M' + (dx + 2) + ',' + yb + ' L' + (dx + 2) + ',' + (yb + 8) + ' L' + (cacheX + cacheW - 2) + ',' + (yb + 8) + ' L' + (cacheX + cacheW - 2) + ',' + yb, 'class': 'mf-brace' });
+    mk('text', { x: cacheX + cacheW, y: yb + 26, 'text-anchor': 'end', 'class': 'mf-strong' }, 'datos');
+    mk('text', { x: cacheX + cacheW, y: yb + 44, 'text-anchor': 'end', 'class': 'mf-lbl' }, 'un bloque por marco');
+    // Flecha bloque -> marco
+    if (last) {
+      var y0 = top + (last.b + 0.5) * BS * rowH, y1 = lineY(last.l) + cRow / 2, px = cacheX - 40;
+      // La flecha parte después del rótulo B0…B7 para no atravesarlo.
+      mk('path', { d: 'M' + (memX + memW + 32) + ',' + y0 + ' L' + px + ',' + y1 + ' L' + (cacheX - 2) + ',' + y1, 'class': 'mf-arrow', 'marker-end': 'url(#miArrow)' });
+    }
+    renderPanel();
+  }
+
+  function renderPanel() {
+    var lbl = document.getElementById('miAddrLbl'), ad = document.getElementById('miAddr'), msg = document.getElementById('miMsg');
+    if (!last) { lbl.textContent = 'Ninguna dirección seleccionada'; ad.innerHTML = ''; msg.className = 'msg'; msg.textContent = 'Caché vacía: todos los bits de validez valen 0.'; return; }
+    lbl.textContent = 'Dirección 0x' + hex(last.a) + ' en binario: ' + bin(last.a, 4);
+    ad.innerHTML = '<div class="seg tag"><span class="lbl">ETIQUETA</span><b class="val">' + bin(last.t, TAGB) + '</b></div>' +
+      '<div class="seg idx"><span class="lbl">ÍNDICE</span><b class="val">' + bin(last.l, IDXB) + '</b></div>' +
+      '<div class="seg off"><span class="lbl">DESPLAZ.</span><b class="val">' + bin(last.off, OFFB) + '</b></div>';
+    var base = 'La dirección ' + hex(last.a) + ' pertenece al bloque ' + last.b + ' (bytes ' + hex(last.b * BS) + ' y ' + hex(last.b * BS + 1) + '), que corresponde al marco ' + last.l + '. ';
+    if (last.hit) {
+      msg.className = 'msg ok';
+      msg.innerHTML = '<strong>Acierto.</strong> ' + base + 'El marco es válido y su etiqueta (' + bin(last.t, TAGB) + ') coincide: se entrega el byte de desplazamiento ' + last.off + ' sin acceder a la memoria principal.';
+    } else if (last.prev !== null) {
+      msg.className = 'msg err';
+      msg.innerHTML = '<strong>Fallo.</strong> ' + base + 'Sale el bloque ' + last.prev + ' y entra el bloque ' + last.b + ' completo desde la memoria principal. La etiqueta cambia de ' + bin(last.prevTag, TAGB) + ' a ' + bin(last.t, TAGB) + '; V sigue en 1.';
+    } else {
+      msg.className = 'msg err';
+      msg.innerHTML = '<strong>Fallo.</strong> ' + base + 'El marco estaba vacío (V = 0). Se trae el bloque completo, se guarda la etiqueta ' + bin(last.t, TAGB) + ' y V pasa a 1.';
+    }
+  }
+
+  function pick(e) {
+    var g = e.target.closest ? e.target.closest('.mf-row') : null; if (!g) return;
+    var a = +g.getAttribute('data-a'); access(a); draw();
+    var again = svg.querySelector('.mf-row[data-a="' + a + '"]'); if (again && e.type === 'keydown') again.focus();
+  }
+  svg.addEventListener('click', pick);
+  svg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  document.getElementById('miReset').addEventListener('click', function () { reset(); draw(); });
+
+  reset(); access(2); access(12); access(10); draw();
+})();
+
+/* ==== PAGE:DIRECTO-PASO ==== emplazamiento directo, 16 direcciones, bloques de 1 byte, 4 líneas */
+(function () {
+  var mem = document.getElementById('dpMem'); if (!mem) return;
+  var NL = 4, lines, hits, miss, last, queue = [], qi = 0, res = [];
+  var tb = document.getElementById('dpCache'), msg = document.getElementById('dpMsg'), qEl = document.getElementById('dpQueue');
+  var stepB = document.getElementById('dpStep'), allB = document.getElementById('dpAll');
+  function bin(n, w) { return n.toString(2).padStart(w, '0'); }
+  function hex(n) { return n.toString(16).toUpperCase(); }
+  function clear() { lines = []; for (var i = 0; i < NL; i++) lines.push({ v: 0, tag: null, a: null }); hits = 0; miss = 0; last = null; }
+  function access(a) {
+    var l = a % NL, t = Math.floor(a / NL), L = lines[l], r = { a: a, l: l, t: t };
+    if (L.v && L.tag === t) { hits++; r.hit = true; }
+    else { miss++; r.hit = false; r.prev = L.v ? L.a : null; r.prevT = L.tag; L.v = 1; L.tag = t; L.a = a; }
+    last = r; return r;
+  }
+  function render() {
+    var h = '';
+    for (var a = 0; a < 16; a++) {
+      var l = a % NL, inC = lines[l].v && lines[l].a === a;
+      h += `<button type="button" class="dp-cell g${l}${inC ? ' in' : ''}${last && last.a === a ? ' last' : ''}" data-a="${a}" aria-label="Leer dirección ${hex(a)}, línea ${l}${inC ? ', en caché' : ''}"><b>${hex(a)}</b><span class="b">${bin(Math.floor(a / NL), 2)}·<em>${bin(l, 2)}</em></span></button>`;
+    }
+    mem.innerHTML = h;
+    h = '';
+    for (var i = 0; i < NL; i++) {
+      var L = lines[i], f = last && last.l === i ? (last.hit ? ' class="f-hit"' : ' class="f-miss"') : '';
+      h += '<tr' + f + '><td>' + bin(i, 2) + '</td><td>' + L.v + '</td><td>' + (L.v ? bin(L.tag, 2) : '—') + '</td><td>' + (L.v ? '<span class="pill dp-chip g' + i + '">Byte ' + hex(L.a) + '</span>' : 'Vacía') + '</td></tr>';
+    }
+    tb.innerHTML = h;
+    document.getElementById('dpHits').textContent = hits;
+    document.getElementById('dpMiss').textContent = miss;
+    if (!last) { msg.className = 'msg'; msg.textContent = 'Caché vacía: los cuatro bits de validez valen 0.'; }
+    else {
+      var lb = bin(last.l, 2), tg = bin(last.t, 2);
+      msg.className = last.hit ? 'msg ok' : 'msg err';
+      if (last.hit) msg.innerHTML = `<strong>Acierto.</strong> La línea ${lb} es válida y su etiqueta (${tg}) coincide. Entrega el byte ${hex(last.a)} sin ir a la RAM.`;
+      else if (last.prev !== null) msg.innerHTML = `<strong>Fallo.</strong> En la línea ${lb} sale el byte ${hex(last.prev)} y entra el ${hex(last.a)}. La etiqueta cambia de ${bin(last.prevT, 2)} a ${tg}.`;
+      else msg.innerHTML = `<strong>Fallo.</strong> La línea ${lb} estaba vacía (V = 0). Se carga el byte ${hex(last.a)}, se guarda la etiqueta ${tg} y V pasa a 1.`;
+    }
+    if (!queue.length) qEl.textContent = 'Lectura libre. Elegí una secuencia para avanzar paso a paso.';
+    else qEl.innerHTML = queue.map((a, i) => {
+      if (i < qi) return `<span class="pill ${res[i] ? 'hit' : 'miss'}">${hex(a)} · ${res[i] ? 'acierto' : 'fallo'}</span>`;
+      return i === qi ? `<span class="pill next" aria-current="step">Siguiente: ${hex(a)}</span>` : `<span class="pill">${hex(a)}</span>`;
+    }).join('');
+    document.querySelectorAll('#dp [data-dpseq]').forEach(b => {
+      const selected = b.dataset.dpseq === queue.join(',');
+      b.classList.toggle('sel', selected);
+      b.setAttribute('aria-pressed', String(selected));
+    });
+    var done = !queue.length || qi >= queue.length; stepB.disabled = done; allB.disabled = done;
+  }
+  mem.addEventListener('click', function (e) { var c = e.target.closest('.dp-cell'); if (!c) return; queue = []; access(+c.dataset.a); render(); mem.querySelector('[data-a="' + c.dataset.a + '"]').focus({preventScroll:true}); });
+  document.querySelectorAll('[data-dpseq]').forEach(function (b) { b.addEventListener('click', function () { clear(); queue = b.dataset.dpseq.split(',').map(Number); qi = 0; res = []; render(); }); });
+  stepB.addEventListener('click', function () { if (qi < queue.length) { res.push(access(queue[qi]).hit); qi++; render(); } });
+  allB.addEventListener('click', function () { while (qi < queue.length) { res.push(access(queue[qi]).hit); qi++; } render(); });
+  document.getElementById('dpReset').addEventListener('click', function () { clear(); queue = []; qi = 0; res = []; render(); });
+  clear(); queue = [0, 4, 0, 4, 0, 4]; render();
+})();
+
+/* ==== PAGE:COMPARACIÓN ==== directa, 2 vías y totalmente asociativa con la misma secuencia (LRU) */
+(function () {
+  const form = document.getElementById('cmpxForm'), input = document.getElementById('cmpxSeq');
+  const rows = document.getElementById('cmpxRows'), err = document.getElementById('cmpxErr');
+  const MODES = [{ name: 'Directa · 4 conjuntos de 1 vía', sets: 4, ways: 1 }, { name: 'Por conjuntos · 2 conjuntos de 2 vías', sets: 2, ways: 2 }, { name: 'Totalmente asociativa · 1 conjunto de 4 vías', sets: 1, ways: 4 }];
+  function hex(n) { return n.toString(16).toUpperCase(); }
+  function run(m, seq) {
+    var c = []; for (var s = 0; s < m.sets; s++) { var set = []; for (var w = 0; w < m.ways; w++) set.push({ v: 0, t: null, u: 0 }); c.push(set); }
+    return seq.map(function (b, i) {
+      var set = c[b % m.sets], t = Math.floor(b / m.sets), k;
+      for (k = 0; k < set.length; k++) if (set[k].v && set[k].t === t) { set[k].u = i + 1; return true; }
+      var vic = -1; for (k = 0; k < set.length; k++) if (!set[k].v) { vic = k; break; }
+      if (vic < 0) { vic = 0; for (k = 1; k < set.length; k++) if (set[k].u < set[vic].u) vic = k; }
+      set[vic] = { v: 1, t: t, u: i + 1 }; return false;
+    });
+  }
+  function compare() {
+    const parts = input.value.trim().split(/[\s,;]+/).filter(Boolean);
+    const seq = parts.map(s => /^[a-f]$/i.test(s) ? parseInt(s, 16) : /^(?:\d+|0x[\da-f]+)$/i.test(s) ? Number(s) : NaN);
+    const bad = seq.findIndex(n => !(n >= 0 && n <= 15));
+    if (!seq.length || bad !== -1) {
+      err.textContent = seq.length ? `«${parts[bad]}» no es una dirección de 0 a 15. Separá las direcciones con espacios o comas.` : 'Ingresá al menos una dirección.';
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      rows.replaceChildren();
+      return;
+    }
+    err.hidden = true;
+    err.textContent = '';
+    input.removeAttribute('aria-invalid');
+    rows.innerHTML = MODES.map(function (m) {
+      const r = run(m, seq), h = r.filter(Boolean).length, f = seq.length - h;
+      const trace = seq.map((b,i) => `<span class="pill ${r[i] ? 'hit' : 'miss'}">${hex(b)} · ${r[i] ? 'acierto' : 'fallo'}</span>`).join('');
+      return `<div class="cmpx-row"><b class="cmpx-name">${m.name}</b><span class="cmpx-tot">${h} acierto${h === 1 ? '' : 's'} · ${f} fallo${f === 1 ? '' : 's'}</span><div class="trace">${trace}</div></div>`;
+    }).join('');
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); compare(); });
+  compare();
+})();
+
+/* ==== PAGE:MAPNW ==== caché asociativa por conjuntos de 2 vías, interactiva (LRU) */
+(function () {
+  var svg = document.getElementById('nwSvg'); if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var ADDRS = 16, SETS = 2, WAYS = 2, TAGB = 3, IDXB = 1;
+  var rowH = 22, top = 70, memX = 100, memW = 118;
+  var cacheX = 420, cRow = 32, gap = 14, cacheTop = top + 40;
+  var cols = [{ w: 30, h: 'V' }, { w: 56, h: 'Etiq.' }, { w: 76, h: 'Dato' }];
+  var cacheW = cols.reduce(function (a, c) { return a + c.w; }, 0);
+  var cache, last, clock;
+  function mk(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; }
+  function hex(n) { return n.toString(16).toUpperCase(); }
+  function bin(n, w) { return n.toString(2).padStart(w, '0'); }
+  function reset() { cache = []; for (var s = 0; s < SETS; s++) { var set = []; for (var w = 0; w < WAYS; w++) set.push({ v: 0, tag: null, a: null, u: 0 }); cache.push(set); } last = null; clock = 0; }
+  function lru(set) { if (!set.every(function (x) { return x.v; })) return -1; return set[0].u <= set[1].u ? 0 : 1; }
+  function access(a) {
+    clock++;
+    var s = a % SETS, t = Math.floor(a / SETS), set = cache[s], r = { a: a, s: s, t: t }, k;
+    for (k = 0; k < WAYS; k++) if (set[k].v && set[k].tag === t) { set[k].u = clock; r.hit = true; r.w = k; last = r; return; }
+    r.hit = false; var w = -1;
+    for (k = 0; k < WAYS; k++) if (!set[k].v) { w = k; break; }
+    if (w < 0) { w = lru(set); r.prev = set[w].a; }
+    set[w] = { v: 1, tag: t, a: a, u: clock }; r.w = w; last = r;
+  }
+  function inCache(a) { var set = cache[a % SETS]; return set.some(function (x) { return x.v && x.a === a; }); }
+  function lineY(s, w) { return cacheTop + (s * WAYS + w) * cRow + s * gap; }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = mk('defs', {}), m = document.createElementNS(NS, 'marker');
+    [['id', 'nwArrow'], ['viewBox', '0 0 10 10'], ['refX', '9'], ['refY', '5'], ['markerWidth', '7'], ['markerHeight', '7'], ['orient', 'auto']].forEach(function (p) { m.setAttribute(p[0], p[1]); });
+    var mp = document.createElementNS(NS, 'path'); mp.setAttribute('d', 'M0,0 L10,5 L0,10 z'); mp.setAttribute('class', 'mf-head'); m.appendChild(mp); defs.appendChild(m);
+
+    mk('text', { x: memX - 8, y: top - 6, 'text-anchor': 'end', 'class': 'mf-lbl' }, 'Dir.');
+    mk('text', { x: memX + memW / 2, y: top - 26, 'text-anchor': 'middle', 'class': 'mf-title' }, 'Memoria principal (Mp)');
+    for (var a = 0; a < ADDRS; a++) {
+      var y = top + a * rowH, g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'mf-row'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      g.setAttribute('data-a', a); g.setAttribute('aria-label', 'Leer la dirección ' + hex(a) + ', conjunto ' + (a % SETS));
+      var cls = last && last.a === a ? 'mf-hi mf-acc' : (inCache(a) ? 'mf-in' : 'mf-cell');
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', memX); r.setAttribute('y', y); r.setAttribute('width', memW); r.setAttribute('height', rowH); r.setAttribute('class', cls);
+      g.appendChild(r);
+      var t = document.createElementNS(NS, 'text'); t.setAttribute('x', memX - 8); t.setAttribute('y', y + 15); t.setAttribute('text-anchor', 'end'); t.setAttribute('class', 'mf-txt'); t.textContent = hex(a); g.appendChild(t);
+      var t2 = document.createElementNS(NS, 'text'); t2.setAttribute('x', memX + memW / 2); t2.setAttribute('y', y + 15); t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('class', 'mf-d'); t2.textContent = 'conj. ' + (a % SETS); g.appendChild(t2);
+      svg.appendChild(g);
+    }
+    mk('rect', { x: memX, y: top, width: memW, height: ADDRS * rowH, 'class': 'mf-frame' });
+
+    mk('text', { x: cacheX + cacheW / 2, y: top - 26, 'text-anchor': 'middle', 'class': 'mf-title' }, 'Caché: 2 conjuntos × 2 vías');
+    var hx = cacheX;
+    cols.forEach(function (c) { mk('text', { x: hx + c.w / 2, y: cacheTop - 8, 'text-anchor': 'middle', 'class': 'mf-lbl' }, c.h); hx += c.w; });
+    for (var s = 0; s < SETS; s++) {
+      var L = lru(cache[s]);
+      for (var w = 0; w < WAYS; w++) {
+        var e = cache[s][w], ly = lineY(s, w), cx = cacheX;
+        var cand = last && last.s === s, chosen = cand && last.w === w;
+        var vals = [String(e.v), e.v ? bin(e.tag, TAGB) : '—', e.v ? 'byte ' + hex(e.a) : ''];
+        cols.forEach(function (c, ci) {
+          mk('rect', { x: cx, y: ly, width: c.w, height: cRow, 'class': (chosen ? 'mf-hi mf-acc' : (cand ? 'mf-hi' : (e.v ? 'mf-in' : 'mf-cell'))) });
+          mk('text', { x: cx + c.w / 2, y: ly + 20, 'text-anchor': 'middle', 'class': ci < 2 ? 'mf-txt' : 'mf-d' }, vals[ci]);
+          cx += c.w;
+        });
+        var lab = 'conj. ' + s + ', vía ' + w + (L === w ? ' (LRU)' : '');
+        mk('text', { x: cacheX + cacheW + 10, y: ly + 20, 'class': chosen ? 'mf-strong' : 'mf-lbl' }, (chosen ? '← ' : '') + lab);
+      }
+      mk('rect', { x: cacheX, y: lineY(s, 0), width: cacheW, height: WAYS * cRow, 'class': 'mf-frame' });
+    }
+    var yb = lineY(SETS - 1, WAYS - 1) + cRow + 8, dirW = cols[0].w + cols[1].w;
+    mk('path', { d: 'M' + (cacheX + 2) + ',' + yb + ' L' + (cacheX + 2) + ',' + (yb + 8) + ' L' + (cacheX + dirW - 2) + ',' + (yb + 8) + ' L' + (cacheX + dirW - 2) + ',' + yb, 'class': 'mf-brace' });
+    mk('text', { x: cacheX, y: yb + 26, 'class': 'mf-strong' }, 'directorio');
+    mk('text', { x: cacheX, y: yb + 44, 'class': 'mf-lbl' }, 'V + etiqueta por vía');
+    mk('text', { x: cacheX, y: yb + 64, 'class': 'mf-lbl' }, 'Se comparan en paralelo las 2 etiquetas del conjunto.');
+
+    if (last) {
+      var y0 = top + (last.a + 0.5) * rowH, px = cacheX - 40, py = lineY(last.s, 0) + cRow;
+      mk('line', { x1: memX + memW - 6, y1: y0, x2: px, y2: py, 'class': 'mf-arrow' });
+      for (var w2 = 0; w2 < WAYS; w2++) mk('line', { x1: px, y1: py, x2: cacheX - 2, y2: lineY(last.s, w2) + cRow / 2, 'class': 'mf-arrow', 'marker-end': 'url(#nwArrow)' });
+    }
+    panel();
+  }
+
+  function panel() {
+    var lbl = document.getElementById('nwAddrLbl'), ad = document.getElementById('nwAddr'), msg = document.getElementById('nwMsg');
+    if (!last) { lbl.textContent = 'Ninguna dirección seleccionada'; ad.innerHTML = ''; msg.className = 'msg'; msg.textContent = 'Caché vacía: todos los bits de validez valen 0.'; return; }
+    lbl.textContent = 'Dirección 0x' + hex(last.a) + ' en binario: ' + bin(last.a, 4);
+    ad.innerHTML = '<div class="seg tag"><span class="lbl">ETIQUETA</span><b class="val">' + bin(last.t, TAGB) + '</b></div>' +
+      '<div class="seg idx"><span class="lbl">ÍNDICE</span><b class="val">' + bin(last.s, IDXB) + '</b></div>';
+    var base = 'La dirección ' + hex(last.a) + ' va al conjunto ' + last.s + ' (índice ' + bin(last.s, IDXB) + ') y puede ocupar cualquiera de sus 2 vías. ';
+    msg.className = last.hit ? 'msg ok' : 'msg err';
+    if (last.hit) msg.innerHTML = '<strong>Acierto.</strong> ' + base + 'La vía ' + last.w + ' es válida y su etiqueta (' + bin(last.t, TAGB) + ') coincide.';
+    else if (last.prev != null) msg.innerHTML = '<strong>Fallo.</strong> ' + base + 'Las dos vías están ocupadas. Sale el bloque ' + hex(last.prev) + ' de la vía ' + last.w + ': es el que lleva más tiempo sin usarse (LRU).';
+    else msg.innerHTML = '<strong>Fallo.</strong> ' + base + 'Ninguna vía válida tiene la etiqueta buscada. El bloque se carga en la vía libre ' + last.w + '.';
+  }
+
+  function pick(e) {
+    var g = e.target.closest ? e.target.closest('.mf-row') : null; if (!g) return;
+    var a = +g.getAttribute('data-a'); access(a); draw();
+    if (e.type === 'keydown') { var again = svg.querySelector('.mf-row[data-a="' + a + '"]'); if (again) again.focus(); }
+  }
+  svg.addEventListener('click', pick);
+  svg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  document.getElementById('nwReset').addEventListener('click', function () { reset(); draw(); });
+  reset(); access(0); access(4); draw();
 })();
 </script>
 </body>

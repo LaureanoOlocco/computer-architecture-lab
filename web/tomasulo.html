@@ -28,26 +28,38 @@
       <div class="site-inner">
         <div class="site-top">
           <a class="backlink" href="index.html">&larr; Inicio</a>
-          <button
-            id="theme-toggle"
-            class="theme-toggle"
-            type="button"
-            aria-pressed="false"
-            title="Cambiar entre modo claro y oscuro"
-          >
-            <span class="icon" aria-hidden="true">🌙</span>
-            <span class="theme-label-light">Modo oscuro</span>
-            <span class="theme-label-dark">Modo claro</span>
-          </button>
+          <div class="site-actions">
+            <button id="topics-toggle" class="theme-toggle" type="button" aria-controls="sim-topics" hidden>Ocultar temas</button>
+            <button
+              id="theme-toggle"
+              class="theme-toggle"
+              type="button"
+              aria-pressed="false"
+              title="Cambiar entre modo claro y oscuro"
+            >
+              <span class="icon" aria-hidden="true">🌙</span>
+              <span class="theme-label-light">Modo oscuro</span>
+              <span class="theme-label-dark">Modo claro</span>
+            </button>
+          </div>
         </div>
         <p class="kicker">Arquitectura de Computadoras — Planificación dinámica</p>
         <h1>Simulador de Tomasulo</h1>
         <p class="lede">Ejecución fuera de orden ciclo a ciclo, con estaciones de reserva y renombrado de registros (Issue → Execute → Write Back). Elegí un programa de ejemplo o cargá el tuyo, avanzá o retrocedé ciclo a ciclo y leé qué pasó en cada uno.</p>
+        <nav id="sim-topics" aria-label="Secciones del simulador">
+          <a href="#programa">Programa</a>
+          <a href="#latency-details">Latencias</a>
+          <a href="#simulacion">Simulación</a>
+          <a href="#procesador">Estado del procesador</a>
+          <a href="#explicacion">Explicación del ciclo</a>
+          <a href="#estaciones">Estaciones y buffers</a>
+          <a href="#diagram-details">Diagrama original</a>
+        </nav>
       </div>
     </header>
 
     <main id="main">
-      <section class="controls" aria-label="Selección de programa">
+      <section class="controls" id="programa" aria-label="Selección de programa">
         <div class="control-group">
           <label for="example-select">Ejemplo</label>
           <select id="example-select"></select>
@@ -116,7 +128,7 @@
         </details>
       </section>
 
-      <section class="sim-controls" aria-label="Controles de la simulación">
+      <section class="sim-controls" id="simulacion" aria-label="Controles de la simulación">
         <button id="btn-prev" type="button" aria-label="Ciclo anterior" title="Ciclo anterior">←<span> Anterior</span></button>
         <div class="cycle-range">
           <label for="cycle-range">Ciclo <b id="cycle-range-val">inicio</b></label>
@@ -140,7 +152,7 @@
         </details>
       </div>
 
-      <section aria-label="Estado del procesador">
+      <section id="procesador" aria-label="Estado del procesador">
         <div class="grid2">
           <div class="cell">
             <h2>Registros (Qi)</h2>
@@ -206,7 +218,7 @@
         </div>
       </section>
 
-      <section aria-label="Explicación del ciclo">
+      <section id="explicacion" aria-label="Explicación del ciclo">
         <details class="cycle-explanation">
           <summary>Qué pasó en este ciclo</summary>
           <div id="narration" class="narration" aria-live="polite">
@@ -224,7 +236,7 @@
           </p>
         </details>
       </section>
-      <section aria-label="Estaciones de reserva y buffers">
+      <section id="estaciones" aria-label="Estaciones de reserva y buffers">
         <details class="diagram-details">
           <summary>Estaciones de reserva y buffers en tablas (valores completos)</summary>
           <div id="stations" class="stations"></div>
@@ -257,6 +269,25 @@
 
     <script type="module" src="/src/main.ts"></script>
     <script>
+      (function () {
+        const nav = document.getElementById('sim-topics');
+        const button = document.getElementById('topics-toggle');
+        function showTopics(visible) {
+          nav.hidden = !visible;
+          button.setAttribute('aria-expanded', String(visible));
+          button.title = visible ? 'Ocultar temas' : 'Mostrar temas';
+          button.setAttribute('aria-label', button.title);
+          button.textContent = visible ? '←' : '→';
+        }
+        let visible = true;
+        try { visible = localStorage.getItem('tw-topics') !== 'hidden'; } catch (e) {}
+        showTopics(visible);
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          showTopics(nav.hidden);
+          try { localStorage.setItem('tw-topics', nav.hidden ? 'hidden' : 'visible'); } catch (e) {}
+        });
+      })();
       (function () {
         var btn = document.getElementById('theme-toggle');
         if (!btn) return;

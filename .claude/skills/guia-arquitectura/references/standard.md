@@ -39,6 +39,11 @@ template, gana el template (y hay que corregir este archivo).
 Por qué un nav lateral y una sola página larga: los temas crecen (la guía de caché
 ya tiene 14 secciones) y con pestañas no se puede buscar con Ctrl+F, ni enlazar una
 sección desde el home, ni leer de corrido. En celular el nav queda arriba del contenido.
+`STD:SCRIPT` agrega una flecha al ras del borde superior del panel, pegada al borde derecho del índice
+cuando está abierto y al borde izquierdo de la pantalla cuando está cerrado.
+En celular abre un panel lateral sobre el contenido, que se cierra al elegir un tema o pulsar Escape.
+Al ocultarlo, el contenido ocupa la columna libre. La preferencia (`tw-topics`) se
+comparte entre guías; sin JavaScript el índice sigue visible.
 
 ## 2. Bloques STD
 

@@ -126,7 +126,16 @@
   html[data-theme='dark'] .theme-toggle .theme-label-light{ display:none; }
   html[data-theme='dark'] .theme-toggle .theme-label-dark{ display:inline; }
 
-  .shell{ display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+  :root{ --topics-width:min(260px,calc(100% - 44px)); }
+  .shell{ display:grid; grid-template-columns:var(--topics-width) minmax(0,1fr); min-height:100vh; }
+  .shell.topics-hidden{ grid-template-columns:minmax(0,1fr); }
+  .topics-enabled > main, .topics-enabled > #topics-toggle{ grid-row:1; grid-column:-2 / -1; }
+  .topics-enabled > nav.side{ grid-area:1 / 1; }
+  #topics-toggle{
+    position:sticky; top:0; align-self:start; justify-self:start; z-index:19;
+    width:28px; height:38px; padding:0; justify-content:center; border-radius:0 8px 8px 0;
+    font-size:18px; background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-sm);
+  }
   nav.side{
     position:sticky; top:0; height:100vh; overflow-y:auto;
     background:var(--bg-panel);
@@ -164,8 +173,15 @@
   footer.pagefoot{ padding:30px 48px; color:var(--muted); font-size:12.5px; }
 
   @media (max-width:860px){
+    #topics-toggle{ position:fixed; left:0; }
+    #topics-toggle[aria-expanded="true"]{ left:var(--topics-width); }
     .shell{ grid-template-columns:minmax(0,1fr); }
     nav.side{ position:relative; height:auto; border-right:none; border-bottom:1px solid var(--line); }
+    .shell.topics-enabled nav.side{
+      position:fixed; inset:0 auto 0 0; width:var(--topics-width);
+      overflow:auto; overscroll-behavior:contain; z-index:18;
+      border-right:1px solid var(--line); box-shadow:var(--shadow-sm);
+    }
     section.block{ padding:28px 20px; }
     footer.pagefoot{ padding:24px 20px; }
   }
@@ -1083,6 +1099,47 @@
     sync();
   });
   sync();
+})();
+
+(function () {
+  var nav = document.getElementById('sidenav');
+  var narrow = window.matchMedia('(max-width:860px)');
+  var toggle = document.createElement('button');
+  toggle.id = 'topics-toggle';
+  toggle.type = 'button';
+  toggle.className = 'theme-toggle';
+  toggle.setAttribute('aria-controls', nav.id);
+  nav.parentElement.classList.add('topics-enabled');
+  nav.before(toggle);
+
+  function showTopics(visible) {
+    nav.hidden = !visible;
+    nav.parentElement.classList.toggle('topics-hidden', !visible);
+    toggle.setAttribute('aria-expanded', String(visible));
+    toggle.title = visible ? 'Ocultar temas' : 'Mostrar temas';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.textContent = visible ? '←' : '→';
+  }
+  var visible = !narrow.matches;
+  try {
+    var saved = localStorage.getItem('tw-topics');
+    if (saved !== null) visible = saved !== 'hidden';
+  } catch (e) {}
+  showTopics(visible);
+  function setVisible(visible) {
+    showTopics(visible);
+    try { localStorage.setItem('tw-topics', nav.hidden ? 'hidden' : 'visible'); } catch (e) {}
+  }
+  toggle.addEventListener('click', function () { setVisible(nav.hidden); });
+  nav.addEventListener('click', function (event) {
+    if (narrow.matches && event.target.closest('a')) setVisible(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && narrow.matches && !nav.hidden) {
+      setVisible(false);
+      toggle.focus({ preventScroll: true });
+    }
+  });
 })();
 
 (function () {

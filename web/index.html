@@ -93,6 +93,7 @@
 
   header.site{ padding:28px 0 8px; }
   .site-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .site-actions{ display:flex; flex-wrap:wrap; gap:8px; }
   .kicker{ color:var(--muted); font-size:.9rem; margin:0; font-weight:600; letter-spacing:.02em; }
   header.site h1{ margin:8px 0 0; font-size:clamp(30px,5vw,46px); letter-spacing:-.02em; line-height:1.1; }
   .lede{ color:var(--muted); font-size:1.05rem; max-width:68ch; margin:14px 0 0; }
@@ -105,6 +106,12 @@
     transition:border-color .15s ease, background-color .2s ease;
   }
   .theme-toggle:hover{ border-color:var(--muted); }
+  .theme-toggle[hidden]{ display:none; }
+  #topics-toggle{
+    position:fixed; left:0; top:0; z-index:19;
+    width:28px; height:38px; padding:0; justify-content:center; border-radius:0 8px 8px 0;
+    font-size:18px; background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-sm);
+  }
   .theme-toggle .icon{ font-size:1rem; line-height:1; }
   .theme-toggle .theme-label-dark{ display:none; }
   html[data-theme='dark'] .theme-toggle .theme-label-light{ display:none; }
@@ -140,7 +147,7 @@
   }
   .card .n{ color:var(--c); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  footer.pagefoot{ color:var(--muted); font-size:.85rem; padding:10px 0 40px; border-top:1px solid var(--line); }
+  footer.pagefoot{ color:var(--muted); font-size:.85rem; padding:10px 0 72px; border-top:1px solid var(--line); }
   footer.pagefoot p{ margin:16px 0 0; max-width:80ch; }
 
   @media (max-width:680px){
@@ -160,17 +167,20 @@
         <p class="kicker">Arquitectura de Computadoras · material interactivo</p>
         <h1>Computer Architecture Lab</h1>
       </div>
-      <button
-        id="theme-toggle"
-        class="theme-toggle"
-        type="button"
-        aria-pressed="false"
-        title="Cambiar entre modo claro y oscuro"
-      >
-        <span class="icon" aria-hidden="true">🌙</span>
-        <span class="theme-label-light">Modo oscuro</span>
-        <span class="theme-label-dark">Modo claro</span>
-      </button>
+      <div class="site-actions">
+        <button id="topics-toggle" class="theme-toggle" type="button" hidden>Ocultar temas</button>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          title="Cambiar entre modo claro y oscuro"
+        >
+          <span class="icon" aria-hidden="true">🌙</span>
+          <span class="theme-label-light">Modo oscuro</span>
+          <span class="theme-label-dark">Modo claro</span>
+        </button>
+      </div>
     </div>
     <p class="lede">Elegí una guía para empezar o entrá directo a un tema desde su número de sección.</p>
   </header>
@@ -273,19 +283,20 @@
         <a class="open" href="cache.html" aria-labelledby="titulo-mem">
           <span class="tag">Unidad 5</span>
           <h3 id="titulo-mem">Jerarquía de memoria y caché</h3>
-          <p class="desc">Probá políticas de caché y medí cómo cambian los aciertos, los fallos y el tiempo de acceso.</p>
+          <p class="desc">Seguí un bloque desde la RAM, compará tres políticas con la misma secuencia y medí cuánto cuesta cada fallo.</p>
         </a>
         <ul class="toc">
           <li><a href="cache.html#s-fundamentos"><span class="n">5.0.1–5.1.4</span>Jerarquía de memoria</a></li>
-          <li><a href="cache.html#s-terminologia"><span class="n">5.2</span>Bloque, acierto y fallo: laboratorio de lectura</a></li>
-          <li><a href="cache.html#s-emplazamiento"><span class="n">5.2.1</span>Mapa de emplazamiento</a></li>
+          <li><a href="cache.html#s-terminologia"><span class="n">5.2</span>Bloque, línea, acierto y fallo</a></li>
+          <li><a href="cache.html#s-estructura"><span class="n">5.5–5.6</span>Diseño y estructura de la caché</a></li>
+          <li><a href="cache.html#s-emplazamiento"><span class="n">5.2.1</span>Políticas de emplazamiento</a></li>
           <li><a href="cache.html#s-directa"><span class="n">5.2.2</span>Emplazamiento directo</a></li>
           <li><a href="cache.html#s-nway"><span class="n">5.3</span>Asociativa por conjuntos</a></li>
           <li><a href="cache.html#s-full"><span class="n">5.4</span>Totalmente asociativa</a></li>
-          <li><a href="cache.html#s-simulador"><span class="n">↳</span>Simulador de caché + víctima</a></li>
-          <li><a href="cache.html#s-estructura"><span class="n">5.5–5.6</span>Diseño y estructura</a></li>
+          <li><a href="cache.html#s-comparacion"><span class="n">↳</span>Comparar las tres políticas</a></li>
+          <li><a href="cache.html#s-simulador"><span class="n">↳</span>Simulador con caché víctima</a></li>
           <li><a href="cache.html#s-reemplazo"><span class="n">5.7–5.11</span>Políticas de reemplazo</a></li>
-          <li><a href="cache.html#s-actualizacion"><span class="n">5.12–5.14</span>Write through / back</a></li>
+          <li><a href="cache.html#s-actualizacion"><span class="n">5.12–5.14</span>Políticas de escritura</a></li>
           <li><a href="cache.html#s-rendimiento"><span class="n">5.15</span>Rendimiento y calculadora</a></li>
           <li><a href="cache.html#s-mejoras"><span class="n">5.16</span>Reducir la tasa de fallos</a></li>
           <li><a href="cache.html#s-tiposfallo"><span class="n">↳</span>Simulador: las 3 C</a></li>
@@ -307,6 +318,7 @@
           <p class="desc">Seguí una escritura entre núcleos con MSI, MESI y protocolos de directorio.</p>
         </a>
         <ul class="toc">
+          <li><a href="coherencia.html#s-politicas-escritura"><span class="n">0</span>Políticas de escritura</a></li>
           <li><a href="coherencia.html#s-problema"><span class="n">1</span>Copias que se desincronizan</a></li>
           <li><a href="coherencia.html#s-idea"><span class="n">2</span>Todos escuchan el bus</a></li>
           <li><a href="coherencia.html#s-familias"><span class="n">3</span>Snoopy vs. directorios</a></li>
@@ -316,6 +328,7 @@
           <li><a href="coherencia.html#s-directorio"><span class="n">7</span>Directorios: por qué no broadcast y cómo funcionan</a></li>
           <li><a href="coherencia.html#s-consistencia"><span class="n">8</span>Consistencia de memoria</a></li>
           <li><a href="coherencia.html#s-sincronizacion"><span class="n">9</span>Sincronización y cerrojos</a></li>
+          <li><a href="coherencia.html#s-fuentes"><span class="n">10</span>Fuentes y alcance de los ejemplos</a></li>
         </ul>
       </article>
     </div>
@@ -355,6 +368,27 @@
 </div>
 
 <script>
+  (function () {
+    const button = document.getElementById('topics-toggle');
+    const lists = Array.from(document.querySelectorAll('.card .toc'));
+    lists.forEach(list => { list.id = list.closest('.card').id + '-temas'; });
+    button.setAttribute('aria-controls', lists.map(list => list.id).join(' '));
+    function showTopics(visible) {
+      lists.forEach(list => { list.hidden = !visible; });
+      button.setAttribute('aria-expanded', String(visible));
+      button.title = visible ? 'Ocultar temas' : 'Mostrar temas';
+      button.setAttribute('aria-label', button.title);
+      button.textContent = visible ? '←' : '→';
+    }
+    let visible = true;
+    try { visible = localStorage.getItem('tw-topics') !== 'hidden'; } catch (e) {}
+    showTopics(visible);
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      showTopics(lists[0].hidden);
+      try { localStorage.setItem('tw-topics', lists[0].hidden ? 'hidden' : 'visible'); } catch (e) {}
+    });
+  })();
   (function () {
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;

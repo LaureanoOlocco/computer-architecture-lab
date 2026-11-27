@@ -15,7 +15,7 @@ estudiar tocando: todo corre en el navegador y se despliega en **GitHub Pages**.
 | [Lanzamiento múltiple y multithreading](web/lanzamiento.html) | Unidad 4: superescalares, VLIW, EPIC, límites del ILP y paralelismo entre hilos. Incluye simuladores de emisión en dos vías, empaquetado VLIW y ocupación por hilos, con ejemplos en RISC-V. |
 | [Simulador de Tomasulo](web/tomasulo.html) | Planificación dinámica fuera de orden, ciclo a ciclo (Issue → Execute → Write Back). |
 | [Coherencia de caché](web/coherencia.html) | Unidad 6: snoopy (dos estados, MSI, MESI, con diagrama de estados y saturación del bus) y coherencia con directorio (red de cuatro nodos, mensajes y sobrecarga), más consistencia de memoria y sincronización (primitivas atómicas, LL/SC, spin locks), con simuladores. |
-| [Jerarquía de memoria y caché](web/cache.html) | Unidad 5: [laboratorio de lectura por byte](web/cache.html#s-terminologia-lectura), [mapa de emplazamiento](web/cache.html#s-emplazamiento), simuladores de caché víctima y de las 3 C, políticas, [localidad y compilación](web/cache.html#s-compilador), [caché multinivel y tiempo medio de acceso](web/cache.html#s-multinivel), memoria virtual y bancos de memoria principal. |
+| [Jerarquía de memoria y caché](web/cache.html) | Unidad 5: [lectura por byte](web/cache.html#s-terminologia-lectura), [mapa de emplazamiento](web/cache.html#s-emplazamiento), [lecturas paso a paso](web/cache.html#s-directa-paso) y [comparación de las tres políticas](web/cache.html#s-comparacion). Incluye caché víctima, las 3 C, [localidad y compilación](web/cache.html#s-compilador), [caché multinivel y tiempo medio de acceso](web/cache.html#s-multinivel), memoria virtual y bancos de memoria principal. |
 
 ## Simulador de Tomasulo
 

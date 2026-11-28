@@ -133,7 +133,7 @@ header.site {
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
-.site-inner { max-width: 1200px; margin: 0 auto; }
+.site-inner { max-width: 1600px; margin: 0 auto; }
 .site-top {
   display: flex;
   align-items: flex-start;
@@ -196,7 +196,7 @@ html[data-theme='dark'] .theme-toggle .theme-label-light { display: none; }
 html[data-theme='dark'] .theme-toggle .theme-label-dark { display: inline; }
 
 main {
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 24px;
   display: grid;
@@ -326,7 +326,7 @@ td.chg { background: var(--chg-bg); box-shadow: inset 0 0 0 1px var(--now); }
   top: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
@@ -382,7 +382,7 @@ td.chg { background: var(--chg-bg); box-shadow: inset 0 0 0 1px var(--now); }
 
 .grid2 {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -393,8 +393,7 @@ td.chg { background: var(--chg-bg); box-shadow: inset 0 0 0 1px var(--now); }
 .grid2 .table-wrap { max-height: 46vh; overflow: auto; }
 .grid2 table { overflow: visible; }
 .grid2 th { position: sticky; top: 0; }
-.grid2 th, .grid2 td { padding: 4px 7px; }
-@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.grid2 th, .grid2 td { padding: 6px 10px; font-size: 1rem; }
 
 .stations {
   display: grid;
@@ -521,26 +520,56 @@ footer {
   max-height: 24vh;
   overflow: auto;
   margin: 6px 0 0;
-  font: 0.83rem/1.4 ui-monospace, monospace;
+  font: 1rem/1.4 ui-monospace, monospace;
 }
 .qi-strip > div { display: flex; justify-content: space-between; gap: 3px; padding: 4px 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); }
 .qi-strip dd { margin: 0; color: var(--ok); }
 .qi-strip .pending dd { color: var(--tag-lde); font-weight: 700; }
 .qi-strip .chg { background: var(--chg-bg); border-color: var(--now); }
-.fig-panel label { font-size: .875rem; cursor: pointer; }
+.fig-panel label { font-weight: 600; }
+#fig-zoom { margin: 4px 0 8px; }
 .fig-scroll {
-  height: min(50vh, 30rem);
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--panel);
 }
+.fig-scroll:has(svg) { height: 70vh; }
 .fig-host, .fig74 { width: 100%; height: 100%; }
 .fig-host > .hint { padding: 12px; }
 .fig74 { display: block; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-/* At reading size, pan the drawing inside the same window. Keep the slider and Qi still. */
-#fig-zoom:checked ~ .fig-scroll .fig-host { min-width: 1500px; height: auto; }
-#fig-zoom:checked ~ .fig-scroll .fig74 { height: auto; }
+.fig-host.reading-size, .fig-host.reading-size .fig74 { height: auto; }
+
+/* Keep the same cycle controls and live SVG when filling the screen. */
+html:has(main.diagram-fullscreen) { overflow: hidden; }
+body:has(main.diagram-fullscreen) > :not(main) { visibility: hidden; }
+main.diagram-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 4px;
+  gap: 4px;
+  background: var(--bg);
+}
+.diagram-fullscreen > :not(.sim-controls, #procesador),
+.diagram-fullscreen .grid2 > :not(.fig-panel),
+.diagram-fullscreen .fig-panel > :not(.fig-scroll) { display: none; }
+.diagram-fullscreen #procesador, .diagram-fullscreen .grid2, .diagram-fullscreen .fig-panel { display: contents; }
+.diagram-fullscreen .fig-scroll { height: 100%; min-height: 0; overflow: hidden; }
+.fig-focus-control { display: none; }
+.diagram-fullscreen .fig-focus-control {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.fig74.focused > :not(defs, .focused-part) { display: none; }
 .fig74 text { fill: var(--f-ink); }
 .fig74 .f-head { font-size: 14px; }
 .fig74 .f-rowname { font-size: 14px; }

@@ -43,6 +43,10 @@ const btnEvent = $<HTMLButtonElement>('btn-event');
 const stationsEl = $<HTMLDivElement>('stations');
 const cdbEl = $<HTMLDivElement>('cdb');
 const figEl = $<HTMLDivElement>('fig74');
+const figZoom = $<HTMLSelectElement>('fig-zoom');
+const figFocus = $<HTMLSelectElement>('fig-focus');
+const fullscreenButton = $<HTMLButtonElement>('fig-fullscreen');
+const main = $<HTMLElement>('main');
 const cycleRange = $<HTMLInputElement>('cycle-range');
 const cycleRangeVal = $<HTMLElement>('cycle-range-val');
 const narrationEl = $<HTMLDivElement>('narration');
@@ -116,6 +120,13 @@ function loadFromEditor(): void {
   buildTrace();
   logic = null; // A reload at step 0 must also replace the previous engine.
   goTo(0);
+  const selectedPart = figFocus.value || 'Registros';
+  figFocus.length = 1;
+  for (const group of figEl.querySelectorAll<SVGGElement>('[data-part]')) {
+    figFocus.add(new Option(group.dataset.part));
+  }
+  figFocus.value = Array.from(figFocus.options).some(option => option.value === selectedPart) ? selectedPart : 'Registros';
+  applyFigureZoom();
   setEditorStatus(`Simulación cargada: ${lines.length} líneas de .text, ${trace.length - 1} ciclos.`);
   cycleRange.focus({ preventScroll: true });
   cycleRange.closest('section')?.scrollIntoView({ block: 'start' });
@@ -220,6 +231,7 @@ function setEditorStatus(msg: string, isError = false): void {
 }
 
 function setControlsEnabled(enabled: boolean): void {
+  fullscreenButton.disabled = !enabled;
   const done = enabled && logic ? isDone(logic) || step >= trace.length - 1 : true;
   btnStep.disabled = !enabled || done;
   btnMulti.disabled = !enabled || done;
@@ -244,7 +256,7 @@ function render(): void {
   renderNarration(events);
   renderStations();
   renderCdb();
-  if (figL) drawFig74(figEl, { cur: trace[step], prev: step > 0 ? trace[step - 1] : null, layout: figL });
+  renderFigure();
   const done = isDone(logic);
   cycleRange.value = String(step);
   cycleRangeVal.textContent = cycleLabel(step);
@@ -500,15 +512,69 @@ btnLoad.addEventListener('click', loadFromEditor);
 btnStep.addEventListener('click', stepOnce);
 btnPrev.addEventListener('click', stepBack);
 btnEvent.addEventListener('click', nextEvent);
-$<HTMLInputElement>('fig-zoom').addEventListener('change', (e) => {
-  if (!(e.currentTarget as HTMLInputElement).checked) return;
+function renderFigure(): void {
+  if (!figL) return;
+  drawFig74(figEl, { cur: trace[step], prev: step > 0 ? trace[step - 1] : null, layout: figL });
+  if (!main.classList.contains('diagram-fullscreen') || !figFocus.value) return;
+  const part = figEl.querySelector<SVGGElement>(`g[data-part="${CSS.escape(figFocus.value)}"]`);
+  if (!part) return;
+  const svg = part.ownerSVGElement!;
+  part.classList.add('focused-part');
+  svg.classList.add('focused');
+  const { x, y, width, height } = part.getBBox();
+  svg.setAttribute('viewBox', `${x - 8} ${y - 8} ${width + 16} ${height + 16}`);
+  svg.setAttribute('aria-label', `${figFocus.value}, ${svg.getAttribute('aria-label')}`);
+}
+figFocus.addEventListener('change', renderFigure);
+
+function applyFigureZoom(): void {
+  const svg = figEl.querySelector('svg');
+  if (!svg) return;
+  const fit = figZoom.value === 'fit' || main.classList.contains('diagram-fullscreen');
+  figEl.classList.toggle('reading-size', !fit);
+  figEl.style.width = fit ? '' : `${svg.viewBox.baseVal.width * Number(figZoom.value)}px`;
+  if (fit) return;
   const regs = figEl.querySelector('.f-registers');
   const panel = figEl.parentElement;
   if (!regs || !panel) return;
   const r = regs.getBoundingClientRect(), p = panel.getBoundingClientRect();
   panel.scrollBy(r.left - p.left - Math.max(0, (p.width - r.width) / 2), r.top - p.top - Math.max(0, (p.height - r.height) / 2));
+}
+figZoom.addEventListener('change', applyFigureZoom);
+
+function setDiagramFullscreen(active: boolean): void {
+  main.classList.toggle('diagram-fullscreen', active);
+  const label = active ? 'Salir de pantalla completa' : 'Pantalla completa';
+  fullscreenButton.setAttribute('aria-label', label);
+  fullscreenButton.title = label;
+  fullscreenButton.querySelector('span')!.textContent = active ? ' Salir' : ' Pantalla completa';
+  renderFigure();
+  applyFigureZoom();
+  fullscreenButton.focus({ preventScroll: true });
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  if (main.classList.contains('diagram-fullscreen')) {
+    if (document.fullscreenElement === main) await document.exitFullscreen();
+    else setDiagramFullscreen(false);
+    return;
+  }
+  if (document.fullscreenEnabled) {
+    try {
+      await main.requestFullscreen();
+      return;
+    } catch {
+      // An embedded page may only be allowed to fill its own viewport.
+    }
+  }
+  setDiagramFullscreen(true);
 });
+document.addEventListener('fullscreenchange', () => setDiagramFullscreen(document.fullscreenElement === main));
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !document.fullscreenElement && main.classList.contains('diagram-fullscreen')) {
+    setDiagramFullscreen(false);
+    return;
+  }
   const t = e.target as HTMLElement | null;
   if (!logic || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || t?.isContentEditable || t?.closest('input, textarea, select, .fig-scroll')) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); stepOnce(); }

@@ -359,6 +359,7 @@ export function drawFig74(el: HTMLElement, st: FigState): void {
 
   /* --- boxes --- */
   // instruction cache + FIFO
+  s += '<g data-part="Cola de instrucciones">';
   s += rect(fifoX - 60, 22, fifoW + 120, 46, 'f-green');
   s += text(fifoMid, 41, 'MEMORIA CACHE DE', 'f-boxlabel');
   s += text(fifoMid, 59, 'INSTRUCCIÓN', 'f-boxlabel');
@@ -373,6 +374,7 @@ export function drawFig74(el: HTMLElement, st: FigState): void {
   s += text(fifoX + fifoW + 16, fifoY + 50, 'FIFO de', 'f-label', 'start');
   s += text(fifoX + fifoW + 16, fifoY + 70, 'Instrucciones', 'f-label', 'start');
   if (cur.fifo.length > fifoRows) s += text(fifoX + fifoW + 16, fifoY + 92, `+${cur.fifo.length - fifoRows} más`, 'f-small', 'start');
+  s += '</g>';
 
   // cycle box
   s += rect(1360, 40, 90, 50, 'f-cyclebox');
@@ -380,31 +382,39 @@ export function drawFig74(el: HTMLElement, st: FigState): void {
   s += text(1405, 112, 'Ciclo', 'f-label');
 
   // address unit
+  s += '<g data-part="Unidad de dirección">';
   s += rect(auX, auY, auW, auH, 'f-box');
   s += text(auX + auW / 2, auY + 20, 'Unidad de', 'f-boxlabel');
   s += text(auX + auW / 2, auY + 38, 'dirección', 'f-boxlabel');
+  s += '</g>';
 
   // load buffer
   const loads = Array.from({ length: L.loads }, (_, k) => 'Load' + (k + 1));
+  s += '<g data-part="Buffer de carga">';
   s += text(110, loadY + 40, 'Buffer de', 'f-label');
   s += text(110, loadY + 60, 'Carga', 'f-label');
   s += table(loadX, loadY, [{ key: 'dir', label: 'dir', w: 130 }, { key: 'busy', label: 'BUSY', w: 60 }], loads, cells, prevCells, { busyKey: 'busy' });
+  s += '</g>';
 
   // store buffer
   const stores = Array.from({ length: L.stores }, (_, k) => 'Store' + (k + 1));
+  s += '<g data-part="Buffer de almacenamiento">';
   s += text(130, storeY + 70, 'Buffer de', 'f-label');
   s += text(130, storeY + 90, 'almacen', 'f-label');
   s += table(loadX, storeY, [{ key: 'qi', label: 'Qi', w: 60 }, { key: 'dir', label: 'dir', w: 110 }, { key: 'busy', label: 'BUSY', w: 60 }], stores, cells, prevCells, { tagCols: ['qi'], busyKey: 'busy' });
+  s += '</g>';
 
   // data cache
   const memExec = [...execIn('LOAD'), ...execIn('SAVE')];
+  s += '<g data-part="Caché de datos">';
   s += rect(dcX, dcacheY, dcW, 44, 'f-green' + (memExec.length ? ' active' : ''));
   s += text(dcX + dcW / 2, dcacheY + 27, 'MEMORIA CACHE DE DATOS', 'f-boxlabel');
   if (memExec.length) s += text(dcX + dcW / 2, dcacheY + 66, 'accede: ' + execLabel(memExec), 'f-exec');
+  s += '</g>';
   s += line([[dcX + dcW / 2, dcacheY + 44 + (memExec.length ? 30 : 0)], [dcX + dcW / 2, cdbY - 6]], 'w k', 'ah-k');
 
   // registers
-  s += '<g class="f-registers">';
+  s += '<g class="f-registers" data-part="Registros">';
   s += text(regX + 133, regY - 46, 'Registros', 'f-title');
   s += table(regX, regY, REG_COLS, L.regs, cells, prevCells, { tagCols: ['tag'] });
   s += '</g>';
@@ -415,6 +425,7 @@ export function drawFig74(el: HTMLElement, st: FigState): void {
     const by = k < 2 ? rs1Y : rs2Y;
     const uy = k < 2 ? unit1Y : unit2Y;
     const names = Array.from({ length: b.rows }, (_, n) => b.prefix + (n + 1));
+    s += `<g data-part="Estaciones ${b.op}">`;
     s += table(bx, by, RS_COLS, names, cells, prevCells, { tagCols: ['qj', 'qk'], busyKey: 'busy' });
     const ex = execIn(b.op);
     const ux = bx + 40, uw = RS_W - 80;
@@ -426,13 +437,14 @@ export function drawFig74(el: HTMLElement, st: FigState): void {
     s += text(ux + uw / 2, uy + 19, words.slice(0, half).join(' '), 'f-boxlabel');
     s += text(ux + uw / 2, uy + 37, words.slice(half).join(' '), 'f-boxlabel');
     if (ex.length) s += text(ux + uw / 2, uy + 64, 'ejecuta: ' + execLabel(ex), 'f-exec');
+    s += '</g>';
     const outY = k < 2 && second.length ? midBusY - 6 : cdbY - 6;
     s += line([[ux + uw / 2, uy + 44 + (ex.length ? 30 : 0)], [ux + uw / 2, outY]], 'w k', 'ah-k');
   });
 
   // CDB label
   const lbl = cdbOn && wb ? `Common Data Bus (CDB): ${cur.station[wb.abs] || '#' + (wb.abs + 1)} + ${res(wb)}` : 'Common Data Bus (CDB) · libre';
-  s += text(cdbL + 10, cdbY + 40, lbl, 'f-cdb', 'start');
+  s += '<g data-part="Resultado en el CDB">' + text(cdbL + 10, cdbY + 40, lbl, 'f-cdb', 'start') + '</g>';
   s += `</svg>`;
   el.innerHTML = s;
 }

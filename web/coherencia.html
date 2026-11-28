@@ -431,11 +431,10 @@
   .learning-route a:first-child{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .learning-route a:hover{box-shadow:var(--shadow-sm);text-decoration:underline}
   .lesson-lab{scroll-margin-top:24px}
-  .coh .lab-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,170px);gap:16px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+  .coh .lab-toolbar{display:grid;grid-template-columns:minmax(0,26rem) minmax(0,11rem);gap:12px 16px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
   .coh .lab-toolbar label{display:block;font-size:12px;font-weight:700;letter-spacing:.025em;color:var(--muted);margin-bottom:6px}
-  .coh .scenario-picker{display:flex;gap:8px;align-items:center}
-  .coh .scenario-picker select{min-width:0;flex:1}
-  .coh .scenario-picker .btn{white-space:nowrap}
+  .coh .lab-toolbar select{width:100%;min-width:0}
+  .coh .lab-toolbar input[type=number]{width:8ch;max-width:100%}
   .coh .guided-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
   .coh .guide-progress{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin-right:auto}
   .coh .guide-tip{background:var(--bg-panel-2);border-left:3px solid var(--accent);padding:11px 14px;border-radius:0 7px 7px 0;font-size:14px;margin:0 0 20px}
@@ -479,7 +478,9 @@
   .coh .advanced-control label{display:flex;gap:8px;align-items:flex-start}
   .coh .advanced-control input{accent-color:var(--accent);margin-top:3px}
   .coh .small-legend{font-size:12px;color:var(--muted);margin-top:10px}
-  .coh #msi-fsm{overflow:visible}
+  .coh #msi-fsm .edge text{font-size:21px;font-weight:700;stroke-width:6px}
+  .coh #msi-key tr.hot th{color:var(--act)}
+  .coh #msi-key tr.hot2 th{color:var(--warn)}
   .coh .compare-intro{font-size:14px;color:var(--muted);margin-top:4px}
   .coh .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .coh .compare-panel{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
@@ -509,7 +510,7 @@
   .coh .source-links li{margin:7px 0}
   @media(min-width:1600px){.coh .lesson-lab .cpus{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:1200px){.coh .lesson-lab .simgrid{grid-template-columns:minmax(0,1fr)}.coh .lesson-lab .fsm{max-width:560px;margin:15px auto}.coh .lesson-lab .cpus{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:700px){.coh .lab-toolbar{grid-template-columns:minmax(0,1fr)}.coh .compare-grid{grid-template-columns:minmax(0,1fr)}.coh .explain-steps{grid-template-columns:minmax(0,1fr)}.coh .lesson-lab .cpus{grid-template-columns:minmax(0,1fr)}.coh .lesson-lab #vi-cpus .cpu{display:block}.coh .lesson-lab .cpu .residual{min-height:0}.coh .cache-change{min-height:0}.coh .lab-toolbar .scenario-picker{flex-wrap:wrap}.coh .guided-controls .btn{white-space:normal;text-align:left}.coh .guide-progress{flex-basis:100%}.coh .sim{padding:17px}.coh .explain-panel{padding:14px}.coh .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.coh .fsm .edge text{font-size:13px}}
+  @media(max-width:700px){.coh .lab-toolbar{grid-template-columns:minmax(0,1fr)}.coh .compare-grid{grid-template-columns:minmax(0,1fr)}.coh .explain-steps{grid-template-columns:minmax(0,1fr)}.coh .lesson-lab .cpus{grid-template-columns:minmax(0,1fr)}.coh .lesson-lab #vi-cpus .cpu{display:block}.coh .lesson-lab .cpu .residual{min-height:0}.coh .cache-change{min-height:0}.coh .guided-controls .btn{white-space:normal;text-align:left}.coh .guide-progress{flex-basis:100%}.coh .sim{padding:17px}.coh .explain-panel{padding:14px}.coh .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.coh .fsm .edge text{font-size:13px}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.coh .lesson-lab .cpu{transition:none}}
   @media print{nav.side,.theme-toggle,.lab-toolbar,.guided-controls,.cpu .btns,.advanced-control{display:none!important}.shell{display:block}section.block{padding:20px!important}.sim{break-inside:avoid}.coh .log{max-height:none}body{background:white}.coh .compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -942,10 +943,10 @@
 
       <div class="sim lesson-lab" id="vi-lab">
         <div class="sim-top"><h3>Simulador: tres procesadores y un bloque X</h3><button type="button" class="btn ghost" id="vi-reset">Reiniciar</button></div>
-        <p>La secuencia de lectura de P0, lectura de P1, escritura de P0 y nueva lectura de P1 permite observar la invalidación y la recuperación del bloque desde memoria.</p>
+        <p>Avanzá con «Siguiente». Cuando P0 escriba en X, fijate qué pasa con la copia de P1 y de dónde sale el dato cuando P1 vuelve a leer.</p>
         <div class="lab-toolbar">
-      <div><label for="vi-case">Ejemplo guiado · el cambio reinicia la secuencia</label><div class="scenario-picker"><select id="vi-case"></select><button type="button" class="btn ghost" id="vi-load">Cargar ejemplo</button></div></div>
-      <div><label for="vi-value">Valor de la escritura manual</label><input type="number" id="vi-value" value="20" step="1" aria-describedby="vi-value-help"><small class="src" id="vi-value-help">Valor que se asignará a X en la próxima escritura manual.</small></div>
+      <div><label for="vi-case">Ejemplo guiado</label><select id="vi-case"></select></div>
+      <div><label for="vi-value">Valor de X para «Escribir»</label><input type="number" id="vi-value" value="20" step="1"></div>
     </div>
     <div class="guided-controls"><span class="guide-progress" id="vi-progress"></span><button type="button" class="btn ghost" id="vi-back" disabled>Anterior</button><button type="button" class="btn" id="vi-next">Siguiente</button></div>
     <p class="guide-tip" id="vi-tip" aria-live="polite"></p>
@@ -1072,25 +1073,23 @@
     <!-- ============ 5 MSI / MESI ============ -->
     <section class="block coh" id="s-msi">
       <h2><span class="num">5</span> Snoopy de tres estados: MSI y extensión MESI</h2>
-      <p class="sub">MSI distingue validez, compartición y modificación. MESI añade exclusividad para las copias limpias.</p>
-      <p><strong>MSI</strong> utiliza tres estados: Modified, Shared e Invalid. El modelo combina invalidación con <strong>Write Back + Write Allocate</strong>; esta combinación es una elección del modelo, no una consecuencia obligatoria de Write Back.</p>
+      <p class="sub">Dos procesadores pueden leer el mismo bloque desde sus cachés. Para escribir, uno tiene que quedarse con la única copia válida. Las demás cachés escuchan el pedido en el bus e invalidan sus copias.</p>
       <!-- LESSON: entender MSI antes de MESI -->
       <h3>Estados y permisos de acceso</h3>
-      <p>Write Back requiere distinguir una copia limpia, que puede estar compartida, de una copia modificada cuya caché tiene exclusividad y conserva el dato actualizado.</p>
+      <p>El estado describe <strong>un bloque en una caché</strong>. Por ejemplo, X puede estar en M en la caché de P0 y en I en la de P1. En este modelo, una escritura trae el bloque si falta (<em>Write Allocate</em>) y modifica la copia en caché sin escribir enseguida en memoria (<em>Write Back</em>).</p>
       <div class="table-scroll"><table class="cmp coh-cmp lesson-msi-states">
-        <thead><tr><th>Estado</th><th>Propiedad del bloque</th><th>Lectura local</th><th>Escritura local</th></tr></thead>
+        <thead><tr><th>Estado</th><th>¿Qué tiene esta caché?</th><th>Si el procesador lee</th><th>Si el procesador escribe</th></tr></thead>
         <tbody>
-          <tr><td class="c-I"><b>I · Inválido</b></td><td>Ausencia de copia válida.</td><td>BusRd para cargar el bloque; transición a S.</td><td>BusRdX para obtener bloque y exclusividad; escritura y transición a M.</td></tr>
-          <tr><td class="c-S"><b>S · Compartido</b></td><td>Copia válida y limpia. Memoria está al día y puede haber otras copias.</td><td>Lectura en caché, sin bus.</td><td>Solicitud de exclusividad e invalidación de otras copias; transición a M.</td></tr>
-          <tr><td class="c-M"><b>M · Modificado</b></td><td>Única copia válida, con responsabilidad de entregar o escribir el bloque modificado. Memoria no se considera al día.</td><td>Lectura en caché, sin bus.</td><td>Escritura en caché, sin bus; permanece en M.</td></tr>
+          <tr><td class="c-I"><b>I · Inválido</b></td><td>No tiene una copia que pueda usar.</td><td>Pide el bloque (<code>BusRd</code>) y pasa a S.</td><td>Pide el bloque en exclusiva (<code>BusRdX</code>), escribe y pasa a M.</td></tr>
+          <tr><td class="c-S"><b>S · Compartido</b></td><td>Una copia limpia: coincide con memoria. Puede haber otras.</td><td>Lee su copia sin usar el bus. Sigue en S.</td><td>Pide exclusividad. Una vez invalidadas las demás copias, escribe y pasa a M.</td></tr>
+          <tr><td class="c-M"><b>M · Modificado</b></td><td>La única copia válida. Memoria puede tener un valor anterior.</td><td>Lee el último valor en su caché. Sigue en M.</td><td>Escribe en su caché sin usar el bus. Sigue en M.</td></tr>
         </tbody>
       </table></div>
-      <div class="note"><strong>Estado S y número de copias.</strong> S indica una copia limpia, pero no informa si existen otras. Incluso si P0 es el único lector, MSI establece S y la primera escritura debe solicitar exclusividad. MESI distingue ese caso mediante E.</div>
-      <p>Cuando un controlador con el bloque en M observa un <code>BusRd</code>, suministra el dato actualizado, actualiza memoria y pasa a S; el solicitante también entra en S. Ante una solicitud de exclusividad, suministra el bloque e invalida su copia. El controlador continúa observando el bus durante todo el período en M.</p>
+      <div class="note"><strong>¿Quién responde si memoria todavía tiene 10?</strong> P0 y P1 leyeron X = 10. P0 pide exclusividad y escribe 20: P0 queda en M y P1 en I. Si ahora P1 lee X, no puede usar su viejo 10. Envía <code>BusRd</code>; P0 escucha el pedido y pone el bloque con 20 en el bus (<code>Flush</code>). P1 recibe 20, memoria se actualiza y ambas cachés quedan en S.</div>
+      <p>Si P1 hubiera pedido el bloque <strong>para escribir</strong> (<code>BusRdX</code>), P0 también habría entregado el valor actualizado, pero habría pasado de M a I. Así P1 puede escribir sin dejar otra copia válida.</p>
       <p class="src">Referencia complementaria: <a href="https://www.cs.cmu.edu/afs/cs/academic/class/15418-s21/www/lectures/11_cachecoherence1.pdf#page=26" target="_blank" rel="noopener noreferrer">CMU, Snooping-Based Cache Coherence</a>, estados y transiciones MSI/MESI. El simulador muestra operaciones completas en orden y un solo nivel de caché.</p>
-      <h3>Exclusividad de copias limpias: estado E</h3>
-      <p>En MSI, la lectura seguida de escritura de un dato privado requiere dos solicitudes: <code>BusRd</code> para I → S y <code>BusRdX</code> para S → M. La segunda es necesaria porque S no garantiza exclusividad, aunque en este caso no existan otras copias.</p>
-      <p><strong>MESI</strong> añade el estado <b class="c-E">E</b> para una copia exclusiva y limpia. Ante un fallo de lectura, las demás cachés indican mediante la señal <b>S</b> (shared) si conservan una copia. Si ninguna activa la señal, el bloque entra en E. Una escritura posterior realiza E → M sin transacción de bus.</p>
+      <h3>¿Qué cambia con el cuarto estado de MESI?</h3>
+      <p>Suponé que solo P0 lee X. En MSI queda en S: puede leer, pero no sabe si es la única caché con una copia. Para escribir necesita otro pedido al bus. En MESI, si ninguna otra caché indica que tiene X durante la lectura (señal <em>shared</em>), P0 queda en <b class="c-E">E · Exclusivo</b>. Ya sabe que la copia es solo suya y está limpia. Al escribir pasa de E a M <strong>sin usar el bus</strong>.</p>
 
 
       <div class="sim lesson-lab" id="msi-lab">
@@ -1102,8 +1101,8 @@
           </div>
         </div>
         <div class="lab-toolbar">
-      <div><label for="msi-case">Ejemplo guiado · el cambio reinicia la secuencia</label><div class="scenario-picker"><select id="msi-case"></select><button type="button" class="btn ghost" id="msi-load">Cargar ejemplo</button></div></div>
-      <div><label for="msi-value">Valor de la escritura manual</label><input type="number" id="msi-value" value="20" step="1" aria-describedby="msi-value-help"><small class="src" id="msi-value-help">Valor que se asignará a X en la próxima escritura manual.</small></div>
+      <div><label for="msi-case">Ejemplo guiado</label><select id="msi-case"></select></div>
+      <div><label for="msi-value">Valor de X para «Escribir»</label><input type="number" id="msi-value" value="20" step="1"></div>
     </div>
     <div class="guided-controls"><span class="guide-progress" id="msi-progress"></span><button type="button" class="btn ghost" id="msi-back" disabled>Anterior</button><button type="button" class="btn" id="msi-next">Siguiente</button></div>
     <p class="guide-tip" id="msi-tip" aria-live="polite"></p>
@@ -1113,9 +1112,16 @@
             <div class="memrow"><span>Memoria: <b class="mono" id="msi-mem"></b></span><div class="busbar" id="msi-bus"><i></i></div><span class="mono" id="msi-cnt"></span></div><p class="memory-status" id="msi-memory-status"></p><div class="lab-metrics" id="msi-metrics"></div>
             <p class="src" id="msi-protocol-note"></p>
 <div class="advanced-control"><label><input type="checkbox" id="msi-upgrade">Usar BusUpgr desde S (optimización; reinicia el ejemplo)</label></div>
-<p class="src">El cambio de protocolo restablece el estado inicial. El ejemplo «Dato privado» compara una lectura seguida de escritura: MSI solicita exclusividad desde S; MESI realiza E → M localmente.</p>
+<p class="src">Elegí «Acceso privado» y avanzá dos pasos. Probá la misma secuencia con MESI: ¿cuántas solicitudes necesita P0 para leer y después escribir X? Al cambiar de ejemplo o de protocolo volvés al primer paso.</p>
           </div>
-          <figure class="vi-diagram"><svg id="msi-fsm" class="fsm" viewBox="-30 -40 600 500" role="img" aria-label="Diagrama de estados del protocolo"></svg><figcaption class="src">Las flechas indican <b>evento / acción</b>. El diagrama representa un bloque en una caché; cada controlador aplica su transición de forma independiente.</figcaption></figure>
+          <figure class="vi-diagram">
+            <figcaption>Seguí la flecha desde el estado inicial hasta la punta. Buscá su número en la tabla para ver qué la dispara y qué hace la caché.</figcaption>
+            <svg id="msi-fsm" class="fsm" viewBox="-30 -40 600 500" role="img" aria-label="Diagrama de estados del protocolo"></svg>
+            <div class="table-scroll"><table class="cmp coh-cmp" aria-label="Transiciones del protocolo seleccionado">
+              <thead><tr><th>Flecha</th><th>Estado</th><th>Evento</th><th>Acción en el bus</th></tr></thead>
+              <tbody id="msi-key"></tbody>
+            </table></div>
+          </figure>
         </div>
         <div class="explain-panel" id="msi-explain" aria-live="polite" aria-atomic="true"></div><details class="lab-history"><summary>Historial de operaciones · orden cronológico inverso</summary><div class="log" id="msi-log"></div></details>
         <div class="legend"><span><i class="k-act"></i>procesador que actúa</span><span><i class="k-snoop"></i>otras cachés reaccionando al bus</span></div>
@@ -1616,7 +1622,7 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
         var x1 = n.x + R * Math.cos(a - sp), y1 = n.y + R * Math.sin(a - sp), x2 = n.x + R * Math.cos(a + sp), y2 = n.y + R * Math.sin(a + sp);
         var cx1 = n.x + (R + 60) * Math.cos(a - sp * 1.3), cy1 = n.y + (R + 60) * Math.sin(a - sp * 1.3), cx2 = n.x + (R + 60) * Math.cos(a + sp * 1.3), cy2 = n.y + (R + 60) * Math.sin(a + sp * 1.3);
         p = "M" + x1 + "," + y1 + " C" + cx1 + "," + cy1 + " " + cx2 + "," + cy2 + " " + x2 + "," + y2;
-        lx = n.x + (R + 58) * Math.cos(a) + (e.dx || 0); ly = n.y + (R + 58) * Math.sin(a) + (e.dy || 0);
+        lx = n.x + (R + 46) * Math.cos(a); ly = n.y + (R + 46) * Math.sin(a);
       } else {
         var A = nodes[e.from], B = nodes[e.to]; var dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy); var nx = -dy / L, ny = dx / L; var c = e.c || 0;
         var mx = (A.x + B.x) / 2 + nx * c, my = (A.y + B.y) / 2 + ny * c;
@@ -1624,12 +1630,11 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
         var X1 = A.x + R * Math.cos(t1), Y1 = A.y + R * Math.sin(t1), X2 = B.x + (R + 3) * Math.cos(t2), Y2 = B.y + (R + 3) * Math.sin(t2);
         p = "M" + X1 + "," + Y1 + " Q" + mx + "," + my + " " + X2 + "," + Y2;
         var tt = e.t == null ? .5 : e.t, u = 1 - tt;
-        lx = u * u * X1 + 2 * u * tt * mx + tt * tt * X2 + (e.dx || 0); ly = u * u * Y1 + 2 * u * tt * my + tt * tt * Y2 + (e.dy || 0);
+        lx = u * u * X1 + 2 * u * tt * mx + tt * tt * X2; ly = u * u * Y1 + 2 * u * tt * my + tt * tt * Y2;
       }
       S("path", { d: p, "marker-end": "url(#" + id + "n)" }, g);
-      var lines = (e.id + "  " + e.label).split("\n");
-      var t = S("text", { x: lx, y: ly - (lines.length - 1) * 7, "text-anchor": "middle", "dominant-baseline": "middle" }, g);
-      lines.forEach(function (ln, i) { var ts = S("tspan", { x: lx, dy: i ? 14 : 0 }, t); ts.textContent = ln; });
+      S("title", {}, g).textContent = e.id + ": " + e.label.replace(/\s+/g, " ");
+      S("text", { x: lx, y: ly, "text-anchor": "middle", "dominant-baseline": "middle" }, g).textContent = e.id;
       map[e.id] = g;
     });
     Object.keys(nodes).forEach(function (k) {
@@ -1903,28 +1908,28 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
 
   var FSMDEF = {
     MSI: [{ M: { x: 270, y: 80 }, S: { x: 440, y: 340 }, I: { x: 100, y: 340 } }, [
-      { id: "T1", from: "I", to: "M", c: 30, label: "PrWr / BusRdX", dx: -58 },
-      { id: "T5", from: "M", to: "I", c: 30, label: "BusRdX, Replace\n/ Flush", dx: 22, dy: 6 },
-      { id: "T2", from: "I", to: "S", c: -30, label: "PrRd / BusRd", dy: 16 },
-      { id: "T7", from: "S", to: "I", c: -30, label: "BusRdX, Replace / –", dy: -14 },
-      { id: "T3", from: "S", to: "M", c: 30, label: "PrWr / BusRdX", dx: 52 },
-      { id: "T6", from: "M", to: "S", c: 30, label: "BusRd / Flush", dx: -24, dy: 10 },
-      { id: "T4", from: "M", loop: 1, ang: -90, label: "PrRd, PrWr / –", dy: -6 },
-      { id: "T8", from: "S", loop: 1, ang: 30, label: "PrRd, BusRd\n/ –", dx: -6, dy: 30 }]],
+      { id: "T1", from: "I", to: "M", c: 30, label: "PrWr / BusRdX", t: .38 },
+      { id: "T5", from: "M", to: "I", c: 30, label: "BusRdX, Replace / Flush", t: .38 },
+      { id: "T2", from: "I", to: "S", c: -30, label: "PrRd / BusRd" },
+      { id: "T7", from: "S", to: "I", c: -30, label: "BusRdX, Replace / –" },
+      { id: "T3", from: "S", to: "M", c: 30, label: "PrWr / BusRdX", t: .38 },
+      { id: "T6", from: "M", to: "S", c: 30, label: "BusRd / Flush", t: .38 },
+      { id: "T4", from: "M", loop: 1, ang: -90, label: "PrRd, PrWr / –" },
+      { id: "T8", from: "S", loop: 1, ang: 30, label: "PrRd, BusRd / –" }]],
     MESI: [{ M: { x: 120, y: 95 }, E: { x: 420, y: 95 }, S: { x: 420, y: 345 }, I: { x: 120, y: 345 } }, [
-      { id: "T3", from: "I", to: "M", c: 30, label: "PrWr\n/ BusRdX", dx: -34 },
-      { id: "T13", from: "M", to: "I", c: 30, label: "BusRdX, Replace*\n/ Flush", t: .3, dx: 66 },
-      { id: "T1", from: "I", to: "S", c: -28, label: "PrRd(S) / BusRd", dy: 28 },
-      { id: "T9", from: "S", to: "I", c: -28, label: "BusRdX, Replace* / –", dy: -26 },
-      { id: "T2", from: "I", to: "E", c: -34, label: "PrRd(¬S)\n/ BusRd", t: .22, dx: 30, dy: -6 },
-      { id: "T12", from: "E", to: "I", c: -34, label: "BusRdX,\nReplace* / –", t: .22, dx: -28, dy: 8 },
-      { id: "T4", from: "S", to: "M", c: -34, label: "PrWr / BusRdX", t: .22, dx: -30, dy: -10 },
-      { id: "T11", from: "M", to: "S", c: -34, label: "BusRd / Flush", t: .22, dx: 36, dy: 12 },
-      { id: "T6", from: "E", to: "M", c: -24, label: "PrWr / –", dy: -12 },
-      { id: "T10", from: "E", to: "S", c: -26, label: "BusRd\n/ –", dx: 30 },
-      { id: "T5", from: "M", loop: 1, ang: -135, label: "PrRd, PrWr / –", dx: 10, dy: -16 },
-      { id: "T7", from: "E", loop: 1, ang: -45, label: "PrRd / –", dx: -4, dy: -10 },
-      { id: "T8", from: "S", loop: 1, ang: 45, label: "PrRd, BusRd / –", dx: -20, dy: 14 }]]
+      { id: "T3", from: "I", to: "M", c: 30, label: "PrWr / BusRdX" },
+      { id: "T13", from: "M", to: "I", c: 30, label: "BusRdX, Replace* / Flush", t: .3 },
+      { id: "T1", from: "I", to: "S", c: -28, label: "PrRd(S) / BusRd" },
+      { id: "T9", from: "S", to: "I", c: -28, label: "BusRdX, Replace* / –" },
+      { id: "T2", from: "I", to: "E", c: -34, label: "PrRd(¬S) / BusRd", t: .22 },
+      { id: "T12", from: "E", to: "I", c: -34, label: "BusRdX, Replace* / –", t: .22 },
+      { id: "T4", from: "S", to: "M", c: -34, label: "PrWr / BusRdX", t: .22 },
+      { id: "T11", from: "M", to: "S", c: -34, label: "BusRd / Flush", t: .22 },
+      { id: "T6", from: "E", to: "M", c: -24, label: "PrWr / –" },
+      { id: "T10", from: "E", to: "S", c: -26, label: "BusRd / –" },
+      { id: "T5", from: "M", loop: 1, ang: -135, label: "PrRd, PrWr / –" },
+      { id: "T7", from: "E", loop: 1, ang: -45, label: "PrRd / –" },
+      { id: "T8", from: "S", loop: 1, ang: 45, label: "PrRd, BusRd / –" }]]
   };
 
   /* Controles estables: los botones no se reconstruyen, para conservar el foco. */
@@ -1947,6 +1952,17 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
       }
       $("msi-fsm").setAttribute("viewBox", proto === "MSI" ? "-30 -40 600 500" : "-15 -15 570 480");
       fsm = drawFSM($("msi-fsm"), "coh-mf", def[0], def[1]);
+      var key = $("msi-key");
+      key.replaceChildren();
+      def[1].slice().sort(function(a, b) { return Number(a.id.slice(1)) - Number(b.id.slice(1)); }).forEach(function(edge) {
+        var parts = edge.label.split("/").map(function(part) { return part.trim().replace(/\s+/g, " "); });
+        var row = key.insertRow();
+        row.dataset.id = edge.id;
+        row.appendChild(H("th", {scope: "row"}, edge.id));
+        row.insertCell().textContent = edge.from + " → " + (edge.to || edge.from);
+        row.insertCell().textContent = parts[0];
+        row.insertCell().textContent = parts[1] === "–" ? "Sin mensaje" : parts[1];
+      });
       $("msi-fsm").setAttribute("aria-label", "Estados de " + proto + ". Flechas azules: actor; naranjas: otras cachés.");
     }
     function render() {
@@ -1962,10 +1978,10 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
       $(prefix+"-back").disabled = !history.length;
       var sc = LAB_CASES[guide];
       $(prefix+"-next").disabled = index < 0 || index >= sc.ops.length;
-      $(prefix+"-next").textContent = index < 0 ? "Cargar ejemplo para continuar" : index < sc.ops.length ? "Siguiente: " + opLabel(sc.ops[index]) : "Ejemplo completado";
+      $(prefix+"-next").textContent = index < 0 ? "Ejemplo en pausa" : index < sc.ops.length ? "Siguiente: " + opLabel(sc.ops[index]) : "Ejemplo completado";
       $(prefix+"-progress").textContent = index < 0 ? "Operación manual · " + st.n + " operaciones" : "Paso " + index + " de " + sc.ops.length;
       var tips = proto === "VI" && guide === "repeated" ? VI_REPEATED_TIPS : sc.tips;
-      $(prefix+"-tip").textContent = index < 0 ? "La operación manual suspende la secuencia guiada. «Anterior» restaura el paso previo; «Cargar ejemplo» reinicia la secuencia seleccionada." : index ? tips[index-1] : sc.intro;
+      $(prefix+"-tip").textContent = index < 0 ? "Estás probando operaciones manuales. «Anterior» deshace la última; «Reiniciar» vuelve al comienzo del ejemplo." : index ? tips[index-1] : sc.intro;
       var log = $(prefix+"-log"); log.innerHTML = "";
       history.forEach(function(h, i) {
         var row = H("div", null); row.textContent = (i+1) + ". " + opLabel(h.action) + " · " + (h.result.bus ? h.result.signals.join("; ") : "Sin bus") + " · " + h.result.title; log.prepend(row);
@@ -1976,7 +1992,13 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
           edge.classList.toggle("hot", !!out && out.hot.some(function(h) { return h[0] === edge.dataset.id && h[1] === "hot"; }));
           edge.classList.toggle("hot2", !!out && out.hot.some(function(h) { return h[0] === edge.dataset.id && h[1] === "hot2"; }));
         });
-      } else if (fsm) fsm.hot(out ? out.hot : []);
+      } else if (fsm) {
+        var active = out ? out.hot : [];
+        fsm.hot(active);
+        $("msi-key").querySelectorAll("tr").forEach(function(row) {
+          row.className = active.filter(function(h) { return h[0] === row.dataset.id; }).map(function(h) { return h[1]; }).join(" ");
+        });
+      }
       if (prefix === "msi") {
         ["MSI","MESI"].forEach(function(p) { $("msi-p-"+p.toLowerCase()).setAttribute("aria-pressed", String(proto === p)); });
         $("msi-protocol-note").textContent = proto + " · Write Back + Write Allocate · " + (isUpgrade() ? "S → M usa BusUpgr; I → M usa BusRdX." : "Variante de los apuntes: S → M e I → M usan BusRdX.");
@@ -2009,7 +2031,6 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
     $(prefix+"-back").addEventListener("click", function() {
       if (!history.length) return; var prior = history.pop().before; st = prior.state; index = prior.index; out = prior.out; input.value = prior.input; input.setCustomValidity(""); render();
     });
-    $(prefix+"-load").addEventListener("click", reset);
     chooser.addEventListener("change", reset);
     $(prefix+"-reset").addEventListener("click", reset);
     if (prefix === "msi") {

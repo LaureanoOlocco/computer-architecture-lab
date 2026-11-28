@@ -348,20 +348,22 @@
         <a href="#s-temas">2 Temas del coloquio</a>
       </li>
       <li class="grp">
-        <p class="grp-title">Temas</p>
-        <a href="#s-multiproc">3 Coherencia de caché</a>
-        <a href="#s-segmentado">4 Procesador segmentado</a>
-        <a href="#s-planificacion">5 Planificación</a>
-        <a href="#s-paralelismo">6 Lanzamiento múltiple</a>
-        <a href="#s-memoria">7 Caché y consistencia</a>
-        <a href="#s-rendimiento">8 Rendimiento y consumo</a>
+        <p class="grp-title">Unidades 1–3</p>
+        <a href="#s-rendimiento">1 Unidad 1: rendimiento</a>
+        <a href="#s-segmentado">2 Unidad 2: procesador segmentado</a>
+        <a href="#s-planificacion">3 Unidad 3: planificación</a>
+      </li>
+      <li class="grp">
+        <p class="grp-title">Unidades 4–6</p>
+        <a href="#s-paralelismo">4 Unidad 4: lanzamiento múltiple</a>
+        <a href="#s-cache">5 Unidad 5: caché</a>
+        <a href="#s-multiproc">6 Unidad 6: coherencia</a>
       </li>
     </ol>
   </nav>
 
   <main id="main">
 
-    <!-- ============ 1 MODALIDAD ============ -->
     <section class="block col" id="s-modalidad">
       <h2><span class="num">1</span> Modalidad</h2>
       <p class="sub">Cómo se toma el coloquio (vigente a octubre de 2026).</p>
@@ -374,73 +376,50 @@
       <div class="note">La modalidad puede cambiar de un turno a otro: confirmala con la cátedra antes de la fecha.</div>
     </section>
 
-    <!-- ============ 2 TEMAS ============ -->
     <section class="block col" id="s-temas">
       <h2><span class="num">2</span> Temas del coloquio</h2>
       <p class="sub">Lista con posibles temas que te pueden tomar, con dónde se desarrolla cada uno en el sitio.</p>
       <p>Es lo que pude recopilar, no el temario oficial de la cátedra: pueden tomar temas que no estén acá. Los marcados como <span class="st ok">sale seguido</span> son los que más se repiten; el resto también puede salir.</p>
       <div class="table-scroll">
         <table class="cmp">
-          <thead><tr><th>Tema</th><th>Dónde se ve</th><th>Simulador</th><th>Frecuencia</th></tr></thead>
+          <thead><tr><th>Unidad</th><th>Tema</th><th>Dónde se ve</th><th>Simulador</th><th>Frecuencia</th></tr></thead>
           <tbody>
-            <tr><td><a href="#t-snoopy">Coherencia de caché: snoopy</a></td><td>Coherencia de caché</td><td>Dos estados, MSI / MESI, saturación del bus</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-directorios">Coherencia de caché: directorios</a></td><td>Coherencia de caché</td><td>Red de cuatro nodos, sobrecarga</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-ciclos">Monociclo y multiciclo</a></td><td>Segmentación y riesgos</td><td>Diagrama temporal</td><td><span class="st">puede salir</span></td></tr>
-            <tr><td><a href="#t-pipeline">Pipeline segmentado</a></td><td>Segmentación y riesgos</td><td>Calculadora de speedup</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-riesgos">Riesgos estructurales, de datos y de control</a></td><td>Segmentación y riesgos</td><td>Pipeline con riesgos, dominio y rango</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-unrolling">Loop unrolling</a></td><td>Paralelismo y ejecución avanzada</td><td>Ciclos del bucle por versión</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-swp">Software pipelining</a></td><td>Paralelismo y ejecución avanzada</td><td>Ciclos del bucle por versión</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-estatica">Planificación estática</a></td><td>Paralelismo y ejecución avanzada</td><td>Sin planificar / estática / dinámica</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-dinamica">Planificación dinámica: ventajas y desventajas</a></td><td>Paralelismo y ejecución avanzada</td><td>Sin planificar / estática / dinámica</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-excepciones">Excepciones precisas</a></td><td>Segmentación y riesgos · Paralelismo y ejecución avanzada</td><td>Vector de estado y ROB</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-tomasulo">Tomasulo</a></td><td>Paralelismo y ejecución avanzada · Simulador de Tomasulo</td><td>Ejemplo de los apuntes y simulador completo</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-predictores">Predictores de salto</a></td><td>Predicción de saltos</td><td>1 bit vs. 2 bits, local, global, híbrido</td><td><span class="st ok">sale seguido</span></td></tr>
-            <tr><td><a href="#t-vliw">Superescalar y VLIW</a></td><td>Lanzamiento múltiple y multithreading</td><td>Emisión en dos vías y empaquetado VLIW</td><td><span class="st">puede salir</span></td></tr>
-            <tr><td><a href="#t-mt">Multithreading</a></td><td>Lanzamiento múltiple y multithreading</td><td>Ocupación de vías por modelo</td><td><span class="st">puede salir</span></td></tr>
-            <tr><td><a href="#t-cache">Memoria caché</a></td><td>Jerarquía de memoria y caché</td><td>Simulador de caché, tipos de fallo</td><td><span class="st">puede salir</span></td></tr>
-            <tr><td><a href="#t-consistencia">Consistencia de memoria</a></td><td>Coherencia de caché</td><td>Órdenes posibles con y sin SC</td><td><span class="st">puede salir</span></td></tr>
-            <tr><td><a href="#t-rendimiento">Rendimiento, Amdahl y potencia</a></td><td>Rendimiento y consumo</td><td>—</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><b>U1</b></td><td><a href="#t-rendimiento">Rendimiento, Amdahl y potencia</a></td><td>Rendimiento y consumo</td><td>—</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><b>U2</b></td><td><a href="#t-ciclos">Monociclo y multiciclo</a></td><td>Segmentación y riesgos</td><td>Diagrama temporal</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><b>U2</b></td><td><a href="#t-pipeline">Pipeline segmentado</a></td><td>Segmentación y riesgos</td><td>Calculadora de speedup</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U2</b></td><td><a href="#t-riesgos">Riesgos estructurales, de datos y de control</a></td><td>Segmentación y riesgos</td><td>Pipeline con riesgos, dominio y rango</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U2–3</b></td><td><a href="#t-excepciones">Excepciones precisas</a></td><td>Segmentación y riesgos · Paralelismo y ejecución avanzada</td><td>Vector de estado y ROB</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U2</b></td><td><a href="#t-predictores">Predictores de salto</a></td><td>Predicción de saltos</td><td>1 bit vs. 2 bits, local, global, híbrido</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U3</b></td><td><a href="#t-unrolling">Loop unrolling</a></td><td>Paralelismo y ejecución avanzada</td><td>Ciclos del bucle por versión</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U3</b></td><td><a href="#t-swp">Software pipelining</a></td><td>Paralelismo y ejecución avanzada</td><td>Ciclos del bucle por versión</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U3</b></td><td><a href="#t-estatica">Planificación estática</a></td><td>Paralelismo y ejecución avanzada</td><td>Sin planificar / estática / dinámica</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U3</b></td><td><a href="#t-dinamica">Planificación dinámica: ventajas y desventajas</a></td><td>Paralelismo y ejecución avanzada</td><td>Sin planificar / estática / dinámica</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U3</b></td><td><a href="#t-tomasulo">Tomasulo</a></td><td>Paralelismo y ejecución avanzada · Simulador de Tomasulo</td><td>Ejemplo de los apuntes y simulador completo</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U4</b></td><td><a href="#t-vliw">Superescalar y VLIW</a></td><td>Lanzamiento múltiple y multithreading</td><td>Emisión en dos vías y empaquetado VLIW</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><b>U4</b></td><td><a href="#t-mt">Multithreading</a></td><td>Lanzamiento múltiple y multithreading</td><td>Ocupación de vías por modelo</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><b>U5</b></td><td><a href="#t-cache">Memoria caché</a></td><td>Jerarquía de memoria y caché</td><td>Simulador de caché, tipos de fallo</td><td><span class="st">puede salir</span></td></tr>
+            <tr><td><b>U6</b></td><td><a href="#t-snoopy">Coherencia de caché: snoopy</a></td><td>Coherencia de caché</td><td>Dos estados, MSI / MESI, saturación del bus</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U6</b></td><td><a href="#t-directorios">Coherencia de caché: directorios</a></td><td>Coherencia de caché</td><td>Red de cuatro nodos, sobrecarga</td><td><span class="st ok">sale seguido</span></td></tr>
+            <tr><td><b>U6</b></td><td><a href="#t-consistencia">Consistencia de memoria</a></td><td>Coherencia de caché</td><td>Órdenes posibles con y sin SC</td><td><span class="st">puede salir</span></td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- ============ 3 COHERENCIA ============ -->
-    <section class="block col" id="s-multiproc">
-      <h2><span class="num">3</span> Coherencia de caché</h2>
-      <p class="sub">Unidad 6: varios procesadores con caché propia y un mismo dato.</p>
+    <section class="block col" id="s-rendimiento">
+      <h2><span class="num">1</span> Unidad 1: rendimiento y consumo</h2>
+      <p class="sub">Unidad 1: cómo se mide el rendimiento de un procesador y qué lo limita.</p>
       <div class="topics">
-        <article class="topic" id="t-snoopy">
-          <h3><a href="coherencia.html#s-familias">Coherencia snoopy</a><span class="st ok">sale seguido</span></h3>
-          <p>Con un bus, cada caché guarda el estado de sus bloques y espía todas las transacciones; el arbitraje del bus serializa las escrituras. El protocolo de dos estados (write-through) ocupa el bus en cada store y no escala; MSI pasa a write-back con BusRdX y Flush; MESI agrega E para escribir sin bus cuando nadie más tiene el bloque.</p>
-          <div class="links"><a href="coherencia.html#s-familias">Snoopy vs. directorios →</a><a href="coherencia.html#s-vi">Simulador de dos estados →</a><a href="coherencia.html#s-msi">Simulador MSI / MESI →</a></div>
-        </article>
-        <article class="topic" id="t-directorios">
-          <h3><a href="coherencia.html#s-directorio">Coherencia con directorios</a><span class="st ok">sale seguido</span></h3>
-          <p>Sin bus (NUMA), cada bloque tiene un nodo home con su entrada de directorio: bits de presencia y un bit limpio/sucio. Los mensajes van al home y de ahí solo a los nodos con copia. Escala mejor que el bus, a cambio de memoria extra para el directorio, que crece con la cantidad de nodos.</p>
-          <div class="links"><a href="coherencia.html#s-directorio">Ver en profundidad →</a><a href="coherencia.html#s-directorio-sobrecarga">Sobrecarga del directorio →</a></div>
+        <article class="topic" id="t-rendimiento">
+          <h3><a href="rendimiento.html">Rendimiento, Amdahl y potencia</a><span class="st">puede salir</span></h3>
+          <p>Tiempo de CPU = IC × CPI / f, y el CPI medio es la suma del CPI de cada tipo de instrucción por su frecuencia. MIPS depende del repertorio de instrucciones y MFLOPS de qué operaciones de punto flotante tenga cada máquina, así que ninguno sirve para comparar máquinas distintas. Amdahl: A = 1 / ((1 − Fm) + Fm / Am), así que la parte que no se mejora pone el techo (80 % paralelizable en 10 procesadores da ≈ 3,57). La potencia dinámica es C·V²·f y, como la tensión tiene que subir con la frecuencia, crece aproximadamente con f³: por eso se dejó de subir el reloj y se pasó a varios núcleos.</p>
+          <div class="links"><a href="rendimiento.html">Ver en profundidad →</a></div>
         </article>
       </div>
-      <p class="more-title">Para repasar más</p>
-      <details class="card">
-        <summary>Sincronización: cerrojos y operaciones atómicas</summary>
-        <div class="body">
-          <p>Para que varios procesos accedan seguros a una variable compartida hace falta una <strong>primitiva de hardware atómica</strong>: una instrucción que lee y actualiza una posición (el cerrojo: 0 libre, 1 tomado) sin que nada se meta en el medio. Las rutinas de sincronización de software se arman encima.</p>
-          <ul>
-            <li><strong>Primitivas</strong>: intercambio atómico (EXCH), test-and-set y fetch-and-increment. Si dos procesadores hacen EXCH a la vez, la serialización de escrituras hace que uno lea 0 (gana) y el otro 1.</li>
-            <li><strong>Par LL/SC</strong>: LL lee y guarda la dirección en el <em>link register</em>; SC escribe solo si ese registro sigue válido (se borra con un cambio de contexto o si otra escritura invalida el bloque) y devuelve 1 si escribió o 0 si falló.</li>
-            <li><strong>Spin lock</strong>: girar haciendo EXCH genera una escritura por intento, con invalidaciones y tráfico aunque el cerrojo esté tomado. Con coherencia conviene girar leyendo la copia local (sin tráfico) y hacer EXCH solo cuando se ve libre (test-and-exchange), o usar LL/SC.</li>
-          </ul>
-          <div class="note">Ojo: en el código de intercambio con LL/SC del apunte (p. 239) falta copiar en R3 el valor a intercambiar antes del SC, y la etiqueta <code>tryExchange</code> no coincide con el salto a <code>try</code>.</div>
-          <div class="links"><a href="coherencia.html#s-sincronizacion">Sincronización en la guía →</a></div>
-          <p class="src">Fuente: apuntes, unidad 6, "Sincronización" (p. 238–242).</p>
-        </div>
-      </details>
     </section>
 
-    <!-- ============ 4 PROCESADOR SEGMENTADO ============ -->
     <section class="block col" id="s-segmentado">
-      <h2><span class="num">4</span> Procesador segmentado</h2>
+      <h2><span class="num">2</span> Unidad 2: procesador segmentado</h2>
       <p class="sub">Unidad 2: cómo se implementa el procesador y qué frena al pipeline.</p>
       <div class="topics">
         <article class="topic" id="t-ciclos">
@@ -476,9 +455,8 @@
       </details>
     </section>
 
-    <!-- ============ 5 PLANIFICACIÓN ============ -->
     <section class="block col" id="s-planificacion">
-      <h2><span class="num">5</span> Planificación de instrucciones</h2>
+      <h2><span class="num">3</span> Unidad 3: planificación de instrucciones</h2>
       <p class="sub">Unidad 3: reordenar instrucciones para no frenar el pipeline, en el compilador o en el hardware.</p>
       <div class="topics">
         <article class="topic" id="t-unrolling">
@@ -536,9 +514,8 @@
       </details>
     </section>
 
-    <!-- ============ 6 LANZAMIENTO MÚLTIPLE ============ -->
     <section class="block col" id="s-paralelismo">
-      <h2><span class="num">6</span> Lanzamiento múltiple y multithreading</h2>
+      <h2><span class="num">4</span> Unidad 4: lanzamiento múltiple y multithreading</h2>
       <p class="sub">Unidad 4: bajar el CPI de 1 emitiendo varias instrucciones o varios hilos por ciclo.</p>
       <div class="topics">
         <article class="topic" id="t-vliw">
@@ -594,15 +571,32 @@
       </details>
     </section>
 
-    <!-- ============ 7 MEMORIA ============ -->
-    <section class="block col" id="s-memoria">
-      <h2><span class="num">7</span> Memoria: caché y consistencia</h2>
-      <p class="sub">Unidades 5 y 6: la jerarquía de memoria y qué orden ven los procesadores.</p>
+    <!-- ============ UNIDAD 5: MEMORIA CACHÉ ============ -->
+    <section class="block col" id="s-cache">
+      <h2><span class="num">5</span> Unidad 5: jerarquía de memoria y caché</h2>
+      <p class="sub">Cómo acercar los datos al procesador y medir el costo de los fallos de caché.</p>
       <div class="topics">
         <article class="topic" id="t-cache">
           <h3><a href="cache.html#s-fundamentos">Memoria caché</a><span class="st">puede salir</span></h3>
           <p>Emplazamiento directo, asociativo por conjuntos o totalmente asociativo; reemplazo aleatorio, FIFO, LRU o LFU; write-through o write-back. Fallos iniciales, de capacidad y de conflicto. Tiempo de CPU = IC × (CPI + accesos por instrucción × tasa de fallos × penalización) × Tc.</p>
           <div class="links"><a href="cache.html#s-simulador">Simulador de caché →</a><a href="cache.html#s-tiposfallo">Tipos de fallo →</a><a href="cache.html#s-rendimiento">Calculadora →</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block col" id="s-multiproc">
+      <h2><span class="num">6</span> Unidad 6: coherencia y consistencia</h2>
+      <p class="sub">Varios procesadores con caché propia: qué valor ven y en qué orden observan las operaciones de memoria.</p>
+      <div class="topics">
+        <article class="topic" id="t-snoopy">
+          <h3><a href="coherencia.html#s-familias">Coherencia snoopy</a><span class="st ok">sale seguido</span></h3>
+          <p>Con un bus, cada caché guarda el estado de sus bloques y espía todas las transacciones; el arbitraje del bus serializa las escrituras. El protocolo de dos estados (write-through) ocupa el bus en cada store y no escala; MSI pasa a write-back con BusRdX y Flush; MESI agrega E para escribir sin bus cuando nadie más tiene el bloque.</p>
+          <div class="links"><a href="coherencia.html#s-familias">Snoopy vs. directorios →</a><a href="coherencia.html#s-vi">Simulador de dos estados →</a><a href="coherencia.html#s-msi">Simulador MSI / MESI →</a></div>
+        </article>
+        <article class="topic" id="t-directorios">
+          <h3><a href="coherencia.html#s-directorio">Coherencia con directorios</a><span class="st ok">sale seguido</span></h3>
+          <p>Sin bus (NUMA), cada bloque tiene un nodo home con su entrada de directorio: bits de presencia y un bit limpio/sucio. Los mensajes van al home y de ahí solo a los nodos con copia. Escala mejor que el bus, a cambio de memoria extra para el directorio, que crece con la cantidad de nodos.</p>
+          <div class="links"><a href="coherencia.html#s-directorio">Ver en profundidad →</a><a href="coherencia.html#s-directorio-sobrecarga">Sobrecarga del directorio →</a></div>
         </article>
         <article class="topic" id="t-consistencia">
           <h3><a href="coherencia.html#s-consistencia">Consistencia de memoria</a><span class="st">puede salir</span></h3>
@@ -610,19 +604,21 @@
           <div class="links"><a href="coherencia.html#s-consistencia">Órdenes posibles →</a></div>
         </article>
       </div>
-    </section>
-
-    <!-- ============ 8 RENDIMIENTO ============ -->
-    <section class="block col" id="s-rendimiento">
-      <h2><span class="num">8</span> Rendimiento y consumo</h2>
-      <p class="sub">Unidad 1: cómo se mide el rendimiento de un procesador y qué lo limita.</p>
-      <div class="topics">
-        <article class="topic" id="t-rendimiento">
-          <h3><a href="rendimiento.html">Rendimiento, Amdahl y potencia</a><span class="st">puede salir</span></h3>
-          <p>Tiempo de CPU = IC × CPI / f, y el CPI medio es la suma del CPI de cada tipo de instrucción por su frecuencia. MIPS depende del repertorio de instrucciones y MFLOPS de qué operaciones de punto flotante tenga cada máquina, así que ninguno sirve para comparar máquinas distintas. Amdahl: A = 1 / ((1 − Fm) + Fm / Am), así que la parte que no se mejora pone el techo (80 % paralelizable en 10 procesadores da ≈ 3,57). La potencia dinámica es C·V²·f y, como la tensión tiene que subir con la frecuencia, crece aproximadamente con f³: por eso se dejó de subir el reloj y se pasó a varios núcleos.</p>
-          <div class="links"><a href="rendimiento.html">Ver en profundidad →</a></div>
-        </article>
-      </div>
+      <p class="more-title">Para repasar más</p>
+      <details class="card">
+        <summary>Sincronización: cerrojos y operaciones atómicas</summary>
+        <div class="body">
+          <p>Para que varios procesos accedan seguros a una variable compartida hace falta una <strong>primitiva de hardware atómica</strong>: una instrucción que lee y actualiza una posición (el cerrojo: 0 libre, 1 tomado) sin que nada se meta en el medio. Las rutinas de sincronización de software se arman encima.</p>
+          <ul>
+            <li><strong>Primitivas</strong>: intercambio atómico (EXCH), test-and-set y fetch-and-increment. Si dos procesadores hacen EXCH a la vez, la serialización de escrituras hace que uno lea 0 (gana) y el otro 1.</li>
+            <li><strong>Par LL/SC</strong>: LL lee y guarda la dirección en el <em>link register</em>; SC escribe solo si ese registro sigue válido (se borra con un cambio de contexto o si otra escritura invalida el bloque) y devuelve 1 si escribió o 0 si falló.</li>
+            <li><strong>Spin lock</strong>: girar haciendo EXCH genera una escritura por intento, con invalidaciones y tráfico aunque el cerrojo esté tomado. Con coherencia conviene girar leyendo la copia local (sin tráfico) y hacer EXCH solo cuando se ve libre (test-and-exchange), o usar LL/SC.</li>
+          </ul>
+          <div class="note">Ojo: en el código de intercambio con LL/SC del apunte (p. 239) falta copiar en R3 el valor a intercambiar antes del SC, y la etiqueta <code>tryExchange</code> no coincide con el salto a <code>try</code>.</div>
+          <div class="links"><a href="coherencia.html#s-sincronizacion">Sincronización en la guía →</a></div>
+          <p class="src">Fuente: apuntes, unidad 6, "Sincronización" (p. 238–242).</p>
+        </div>
+      </details>
     </section>
 
     <footer class="pagefoot">Modalidad y temas frecuentes según lo informado a octubre de 2026; los resúmenes salen de las guías del sitio, basadas en los apuntes de Arquitectura de Computadoras (FCEFyN, UNC). Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>

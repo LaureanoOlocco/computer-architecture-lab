@@ -136,6 +136,10 @@
         </div>
         <button id="btn-step" type="button" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span>Siguiente </span>→</button>
         <button id="btn-event" type="button" aria-label="Próximo evento" title="Saltar al próximo evento"><span>Próximo </span>evento</button>
+        <button id="fig-fullscreen" type="button" aria-label="Pantalla completa" title="Pantalla completa" disabled>⛶<span> Pantalla completa</span></button>
+        <label class="fig-focus-control" for="fig-focus">Ampliar
+          <select id="fig-focus" aria-controls="fig74"><option value="">Diagrama completo</option></select>
+        </label>
       </section>
 
       <div class="run-meta">
@@ -177,8 +181,14 @@
           </div>
           <div class="cell fig-panel">
             <h2>Procesador con Tomasulo · figura 74</h2>
-            <input type="checkbox" id="fig-zoom" aria-controls="fig74">
-            <label for="fig-zoom">Ampliar etiquetas</label>
+            <label for="fig-zoom">Zoom del diagrama</label>
+            <select id="fig-zoom" aria-controls="fig74">
+              <option value="fit" selected>Ver completo</option>
+              <option value="1">100 %</option>
+              <option value="1.25">125 %</option>
+              <option value="1.5">150 %</option>
+              <option value="2">200 %</option>
+            </select>
             <div class="fig-scroll" tabindex="0" role="region" aria-label="Diagrama del procesador. Al ampliar, desplazate dentro del recuadro.">
               <div id="fig74" class="fig-host"><p class="hint">Cargá un programa para ver el diagrama.</p></div>
             </div>

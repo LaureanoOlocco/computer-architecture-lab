@@ -125,12 +125,12 @@
   header.site .kicker{ color:var(--muted); font-family:var(--font-mono); font-size:13px; margin:0; }
   header.site h1{
     margin:12px 0 0; font-family:var(--font-serif); font-weight:500;
-    font-size:clamp(32px,4.2vw,50px); line-height:1.08; letter-spacing:-.012em; max-width:22ch;
+    font-size:clamp(32px,4.2vw,50px); line-height:1.08; letter-spacing:-.012em; max-width:none;
   }
-  header.site .lede{ color:var(--muted); font-size:18px; line-height:1.55; max-width:84ch; margin:18px 0 0; }
+  header.site .lede{ color:var(--muted); font-size:18px; line-height:1.55; max-width:none; margin:18px 0 0; }
   header.site .lede b{ color:var(--text); font-weight:600; }
   header.site .lede + .lede{ font-size:15.5px; margin-top:12px; }
-  header.site .hero{ max-width:760px; overflow-x:auto; margin-top:28px; }
+  header.site .hero{ max-width:none; overflow-x:auto; margin-top:28px; }
 
   .theme-toggle{
     flex:0 0 auto;
@@ -182,7 +182,7 @@
   section.block{
     padding:56px 64px 48px;
     border-bottom:1px solid var(--line);
-    max-width:1280px;
+    max-width:none;
     scroll-margin-top:12px;
   }
   section.block h2{
@@ -190,11 +190,11 @@
     margin:0 0 8px; display:flex; align-items:baseline; gap:14px;
   }
   section.block h2 .num{ color:var(--highlight); font-family:var(--font-mono); font-weight:400; font-size:1em; letter-spacing:-.02em; flex:0 0 auto; }
-  section.block .sub{ color:var(--muted); font-size:15.5px; margin:0 0 28px; max-width:90ch; }
+  section.block .sub{ color:var(--muted); font-size:15.5px; margin:0 0 28px; max-width:none; }
   section.block h3{ font-size:18px; font-weight:600; margin:40px 0 8px; scroll-margin-top:12px; }
-  section.block p, section.block li{ max-width:96ch; }
+  section.block p, section.block li{ max-width:none; }
 
-  footer.pagefoot{ padding:32px 64px; color:var(--muted); font-size:13px; max-width:1280px; }
+  footer.pagefoot{ padding:32px 64px; color:var(--muted); font-size:13px; max-width:none; }
 
   @media (max-width:860px){
     header.site{ padding:16px 20px 32px; }
@@ -263,7 +263,7 @@
     --note-c: var(--warn); --note-bg: var(--warn-soft);
     border:1px solid color-mix(in srgb, var(--note-c) 35%, transparent); border-radius:var(--radius);
     padding:12px 16px; background:var(--note-bg);
-    font-size:14.5px; margin:16px 0; color:var(--text); max-width:80ch;
+    font-size:14.5px; margin:16px 0; color:var(--text); max-width:none;
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
@@ -346,7 +346,7 @@
   table.cmp tr.is-remote td{ background:var(--warn-soft); }
   table.cmp tr.is-remote td:first-child{ box-shadow:inset 3px 0 0 var(--warn); }
   .sim-status{ display:flex; gap:14px; align-items:flex-start; margin:0; padding:14px 24px; border-top:1px solid var(--line); font-size:14.5px; }
-  .sim-status p{ margin:0; max-width:80ch; }
+  .sim-status p{ margin:0; max-width:none; }
   .sim-badge{
     flex:0 0 auto; display:inline-block; padding:1px 8px; border:1px solid currentColor;
     font-family:var(--font-mono); font-size:12px; line-height:1.6; color:var(--muted); white-space:nowrap;
@@ -373,7 +373,7 @@
   .sim-seg .btn + .btn{ border-left:1px solid var(--line-strong); }
   .sim-seg button.sel, .sim-seg .btn.ghost.sel{ background:var(--text); color:var(--bg); }
   .sim-status:has(> .msg:empty){ display:none; }
-  .sim-status > .msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:inherit; max-width:80ch; }
+  .sim-status > .msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:inherit; max-width:none; }
   .sim-status > .msg.ok, .sim-status > .msg.err{ background:none; color:var(--text); }
   .sim-status > .msg[data-ok].ok::before, .sim-status > .msg[data-err].err::before{
     display:inline-block; margin-right:12px; padding:0 8px; border:1px solid currentColor;
@@ -406,9 +406,9 @@
     --s: #157F63;
     --i: #8791A5;
     --bus: #D99A00;
-    --bus-soft: #FFF3D1;
+    --bus-soft: #f8eedc;
     --badge-ink: #ffffff;
-    --act: #2457B3;
+    --act: #1e48a8;
   }
   html[data-theme='dark']{
     --m: #F2729F;
@@ -416,9 +416,9 @@
     --s: #40C79E;
     --i: #7D889F;
     --bus: #F2BA34;
-    --bus-soft: #3A2F12;
-    --badge-ink: #0d1524;
-    --act: #7BA6F2;
+    --bus-soft: #2e2516;
+    --badge-ink: #151513;
+    --act: #8ab0ff;
   }
 
   /* ==== PAGE ==== widgets de coherencia */
@@ -433,14 +433,14 @@
   .coh .grid2 dl{ margin-bottom:0; }
   .coh .grid2 dd{ margin:2px 0 0; }
   .coh .grid2 dd + dt{ margin-top:12px; }
-  .coh table.cmp td:first-child{ font-weight:750; font-size:16px; }
+  .coh table.cmp td:first-child{ font-weight:600; font-size:16px; }
   .coh table.coh-cmp{ min-width:560px; }
   .coh table.coh-cmp td:first-child{ font-weight:600; font-size:13.5px; color:var(--muted); width:22%; }
   .coh table.coh-ex{ min-width:520px; }
   .coh table.coh-ex td:first-child{ font-weight:600; font-size:13.5px; }
-  .coh table.coh-ex td.c-M, .coh table.coh-ex td.c-E, .coh table.coh-ex td.c-S, .coh table.coh-ex td.c-I{ font-weight:800; }
+  .coh table.coh-ex td.c-M, .coh table.coh-ex td.c-E, .coh table.coh-ex td.c-S, .coh table.coh-ex td.c-I{ font-weight:600; }
   .coh details.card .body h3{ font-size:15px; margin:16px 0 8px; }
-  .coh pre.coh-code{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:8px 0 14px; overflow-x:auto; font:13px/1.55 var(--font-mono); color:var(--text); }
+  .coh pre.coh-code{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin:8px 0 14px; overflow-x:auto; font:13px/1.55 var(--font-mono); color:var(--text); }
   .coh table.sy-table{ min-width:640px; }
   .coh table.sy-table tbody tr.sy-cur td{ background:var(--bg-panel-2); box-shadow:inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
   .coh table.sy-table tbody tr.sy-done td{ color:var(--muted); }
@@ -456,25 +456,26 @@
   .coh .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .coh .sim-top h3, .coh .sim-top h4{ margin:0; font-size:16px; }
   .coh .sim-ctl{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .coh .seg{ display:inline-flex; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:999px; padding:4px; gap:2px; }
-  .coh .seg button{ font:inherit; font-size:13.5px; font-weight:600; border:0; background:transparent; color:var(--muted); padding:6px 14px; border-radius:999px; cursor:pointer; }
-  .coh .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  .coh .seg{ display:inline-flex; flex-wrap:wrap; border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden; }
+  .coh .seg button{ font:inherit; font-size:13.5px; border:0; background:transparent; color:var(--text); min-height:36px; padding:0 14px; border-radius:0; cursor:pointer; }
+  .coh .seg button + button{ border-left:1px solid var(--line-strong); }
+  .coh .seg button[aria-pressed="true"]{ background:var(--text); color:var(--bg); }
   .coh .cpus{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
   .coh .cpus-2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .coh .cpu{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--bg-panel-2); }
+  .coh .cpu{ border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; background:var(--bg-panel); }
   .coh .cpu .name{ font-weight:700; display:flex; justify-content:space-between; align-items:center; }
-  .coh .badge{ display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 8px; border-radius:9px; color:var(--badge-ink); background:var(--i); font-weight:800; font-size:17px; transition:background-color .25s; }
+  .coh .badge{ display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 8px; border-radius:var(--radius); color:var(--badge-ink); background:var(--i); font-weight:600; font-size:17px; transition:background-color .25s; }
   .coh .badge.M{ background:var(--m); } .coh .badge.E{ background:var(--e); } .coh .badge.S, .coh .badge.V{ background:var(--s); }
   .coh .cpu .val{ font-family:var(--font-mono); font-size:13px; color:var(--muted); margin:8px 0; }
   .coh .cpu .btns{ display:flex; flex-wrap:wrap; gap:6px; }
   .coh .cpu .btns .btn{ padding:6px 10px; font-size:12.5px; }
-  .coh .memrow{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:12px 0 4px; padding:10px 14px; border-radius:10px; background:var(--bg-panel-2); font-size:14px; }
+  .coh .memrow{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:12px 0 4px; padding:10px 14px; border-radius:var(--radius); background:var(--bg-panel-2); font-size:14px; }
   .coh .memrow-col{ flex-direction:column; align-items:flex-start; gap:4px; }
   .coh .mono{ font-size:13px; }
-  .coh .busbar{ flex:1; min-width:120px; height:10px; border-radius:5px; background:var(--line); position:relative; overflow:hidden; }
+  .coh .busbar{ flex:1; min-width:120px; height:10px; border-radius:var(--radius); background:var(--line); position:relative; overflow:hidden; }
   .coh .busbar i{ position:absolute; inset:0; background:var(--bus); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
   .coh .busbar.flash i{ transform:scaleX(1); }
-  .coh .log{ font:12.5px/1.55 var(--font-mono); background:var(--bg-panel-2); border-radius:10px; padding:10px 12px; max-height:190px; overflow:auto; margin:10px 0 0; }
+  .coh .log{ font:12.5px/1.55 var(--font-mono); background:var(--bg-panel-2); border-radius:var(--radius); padding:10px 12px; max-height:190px; overflow:auto; margin:10px 0 0; }
   .coh .log div{ border-bottom:1px dashed var(--line); padding:3px 0; }
   .coh .log div:first-child{ color:var(--text); font-weight:600; }
   .coh .log:empty::before{ content:"Registro de operaciones. Se completa al ejecutar una lectura o escritura."; color:var(--muted); }
@@ -494,7 +495,7 @@
   .coh svg text{ fill:var(--text); }
   .coh svg.fsm, .coh svg.chart, .coh svg.net{ width:100%; height:auto; display:block; }
   .coh .fsm .node circle{ stroke-width:3; fill:var(--bg-panel); }
-  .coh .fsm .node text{ font-weight:800; font-size:26px; }
+  .coh .fsm .node text{ font-weight:600; font-size:26px; }
   .coh .fsm .edge path{ fill:none; stroke:var(--i); stroke-width:1.8; transition:stroke .2s, stroke-width .2s; }
   .coh .fsm .edge text{ font-size:12.5px; paint-order:stroke; stroke:var(--bg-panel); stroke-width:4px; fill:var(--muted); }
   .coh .fsm .edge.hot path{ stroke:var(--act); stroke-width:3.6; }
@@ -522,8 +523,8 @@
   .coh .cs-list{ grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
   .coh .cpu.cs-bad{ border:2px solid var(--err); }
   .coh .cpu .val.cs-ord{ margin:0 0 6px; }
-  .coh .cs-tag{ font-size:11.5px; font-weight:700; color:var(--err); background:var(--err-soft); border-radius:999px; padding:2px 8px; }
-  .coh .cs-status{ margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--bg-panel-2); border:1px solid var(--line); font-size:14px; }
+  .coh .cs-tag{ font-size:11.5px; font-weight:700; color:var(--err); background:var(--err-soft); border-radius:var(--radius); padding:2px 8px; }
+  .coh .cs-status{ margin-top:12px; padding:12px 14px; border-radius:var(--radius); background:var(--bg-panel-2); border:1px solid var(--line); font-size:14px; }
   .coh .cs-status.good{ background:var(--ok-soft); border-color:var(--ok); }
   .coh .cs-status.bad{ background:var(--err-soft); border-color:var(--err); }
 
@@ -537,7 +538,7 @@
   .coh .wb-cells i.bus{ background:var(--bus); border-color:var(--bus); }
   .coh .wb-cells i.rd{ border:3px solid var(--act); }
   .coh .wb-outs{ margin-top:14px; }
-  .coh .wb-verdict{ margin:0 0 8px; padding:10px 14px; border-radius:10px; background:var(--bg-panel-2); font-size:14px; }
+  .coh .wb-verdict{ margin:0 0 8px; padding:10px 14px; border-radius:var(--radius); background:var(--bg-panel-2); font-size:14px; }
 
   @media (max-width:520px){
     .coh .cpus-2{ grid-template-columns:minmax(0,1fr); }
@@ -546,46 +547,46 @@
   @media (prefers-reduced-motion:reduce){ .coh .badge, .coh .busbar i, .coh .fsm .edge path{ transition:none; } }
   /* Recorrido didáctico y simuladores paso a paso. */
   .learning-route{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
-  .learning-route a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13px;background:var(--bg-panel-2)}
-  .learning-route a:first-child{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-  .learning-route a:hover{box-shadow:var(--shadow-sm);text-decoration:underline}
+  .learning-route a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;font-size:13.5px;color:var(--text);background:transparent}
+  .learning-route a:first-child{border-color:var(--text)}
+  .learning-route a:hover{border-color:var(--accent);color:var(--accent)}
   .lesson-lab{scroll-margin-top:24px}
   .coh .lab-toolbar{display:grid;grid-template-columns:minmax(0,26rem) minmax(0,11rem);gap:12px 16px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
-  .coh .lab-toolbar label{display:block;font-size:12px;font-weight:700;letter-spacing:.025em;color:var(--muted);margin-bottom:6px}
+  .coh .lab-toolbar label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
   .coh .lab-toolbar select{width:100%;min-width:0}
   .coh .lab-toolbar input[type=number]{width:8ch;max-width:100%}
   .coh .guided-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-  .coh .guide-progress{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin-right:auto}
-  .coh .guide-tip{background:var(--bg-panel-2);border-left:3px solid var(--accent);padding:11px 14px;border-radius:0 7px 7px 0;font-size:14px;margin:0 0 20px}
+  .coh .guide-progress{font:600 12px var(--font-mono);color:var(--muted);margin-right:auto}
+  .coh .guide-tip{background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);padding:11px 14px;border-radius:var(--radius);font-size:14px;margin:0 0 20px}
   .coh .lesson-lab .simgrid{grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr)}
   .coh .lesson-lab .cpu{border-top:3px solid var(--line);padding:13px 12px;min-width:0;transition:border-color .15s}
   .coh .lesson-lab .cpu.is-actor,.coh .compare-panel .cpu.is-actor{border-color:var(--act);box-shadow:inset 0 2px 0 var(--act)}
   .coh .lesson-lab .cpu.is-snoop,.coh .compare-panel .cpu.is-snoop{border-color:var(--warn);box-shadow:inset 0 2px 0 var(--warn)}
-  .coh .cpu .val b,.coh .cpu .val del{font-size:25px;font-weight:750;color:var(--text)}
+  .coh .cpu .val b,.coh .cpu .val del{font-size:25px;font-weight:600;color:var(--text)}
   .coh .cpu .val del{color:var(--i);text-decoration-thickness:2px}
   .coh .residual{display:block;font:11.5px/1.45 var(--font-sans);color:var(--muted);min-height:2.9em;margin-top:3px}
-  .coh .cache-meta{font:10.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+  .coh .cache-meta{font:10.5px/1.5 var(--font-mono);color:var(--muted)}
   .coh .cache-change{font-size:11px;line-height:1.4;font-weight:650;min-height:2.8em;padding:7px 0;color:var(--muted)}
   .coh .is-actor .cache-change{color:var(--accent)}
   .coh .is-snoop .cache-change{color:var(--warn)}
-  .coh .traffic-status{position:relative;margin:12px 0 0;padding:12px 14px;border-radius:9px;border:1px solid var(--line);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
-  .coh .traffic-status::before{content:"BUS COMPARTIDO";display:block;font:700 10px/1.5 var(--font-sans);letter-spacing:.12em;margin-bottom:4px;color:var(--muted)}
+  .coh .traffic-status{position:relative;margin:12px 0 0;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--line);font:12px/1.6 var(--font-mono);overflow-wrap:anywhere}
+  .coh .traffic-status::before{content:"Bus compartido";display:block;font:500 12px/1.5 var(--font-sans);margin-bottom:4px;color:var(--muted)}
   .coh .traffic-status.uses-bus{border-color:var(--warn);background:var(--bus-soft)}
   .coh .traffic-status.no-bus{background:var(--bg-panel-2)}
   .coh .memory-status{font-size:12.5px;line-height:1.5;color:var(--ok);margin:8px 0 12px}
   .coh .memory-status.memory-dirty{color:var(--warn)}
   .coh .lab-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0 14px}
-  .coh .lab-metrics>div{padding:9px;border:1px solid var(--line);border-radius:8px;min-width:0}
-  .coh .lab-metrics b{display:block;font:750 23px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .coh .lab-metrics>div{padding:9px;border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+  .coh .lab-metrics b{display:block;font:600 23px/1.2 var(--font-mono)}
   .coh .lab-metrics span{display:block;font-size:10.5px;line-height:1.3;color:var(--muted);margin-top:5px}
-  .coh .explain-panel{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:18px;background:var(--bg-panel)}
+  .coh .explain-panel{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:18px;background:var(--bg-panel)}
   .coh .explain-heading{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
   .coh .explain-heading h4{margin:0;font-size:15px}
-  .coh .bus-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:20px;padding:3px 9px;font:750 10px/1.5 var(--font-sans);letter-spacing:.04em;white-space:nowrap}
+  .coh .bus-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:3px 9px;font:600 10px/1.5 var(--font-sans);letter-spacing:.04em;white-space:nowrap}
   .coh .bus-chip.uses-bus{color:var(--warn);background:var(--warn-soft);border-color:var(--warn)}
   .coh .bus-chip.no-bus{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}
   .coh .explain-steps{list-style:none;counter-reset:steps;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0}
-  .coh .explain-steps li{position:relative;padding:10px 12px 10px 38px;background:var(--bg-panel-2);border-radius:8px;font-size:13px}
+  .coh .explain-steps li{position:relative;padding:10px 12px 10px 38px;background:var(--bg-panel-2);border-radius:var(--radius);font-size:13px}
   .coh .explain-steps li::before{counter-increment:steps;content:counter(steps);position:absolute;left:11px;top:10px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--bg-panel);color:var(--accent)}
   .coh .explain-steps b{display:block;font-size:11.5px;letter-spacing:.02em;margin-bottom:3px}
   .coh .explain-steps span{display:block}
@@ -602,24 +603,24 @@
   .coh #msi-key tr.hot2 th{color:var(--warn)}
   .coh .compare-intro{font-size:14px;color:var(--muted);margin-top:4px}
   .coh .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  .coh .compare-panel{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+  .coh .compare-panel{border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
   .coh .compare-panel:first-child{border-top:4px solid var(--act)}
   .coh .compare-panel:last-child{border-top:4px solid var(--m)}
   .coh .compare-panel h4{margin:0;font-size:16px}
   .coh .compare-panel .subtitle{margin:3px 0 14px;color:var(--muted);font-size:12px}
   .coh .compare-panel .cpus{grid-template-columns:repeat(2,minmax(0,1fr))}
   .coh .compare-panel .cpu{min-width:0}
-  .coh .compare-panel .mem-caption{font:700 17px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;margin:14px 0 6px}
+  .coh .compare-panel .mem-caption{font:700 17px/1.4 var(--font-mono);margin:14px 0 6px}
   .coh .compare-panel .mini-metrics{font-size:11.5px;color:var(--muted);margin:12px 0}
   .coh .compare-panel .mini-metrics b{color:var(--text)}
-  .coh .compare-reason{padding:11px 12px;background:var(--bg-panel-2);border-radius:8px;font-size:12.5px;margin-bottom:0}
+  .coh .compare-reason{padding:11px 12px;background:var(--bg-panel-2);border-radius:var(--radius);font-size:12.5px;margin-bottom:0}
   .coh .timeline{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;padding:0;margin:18px 0}
-  .coh .timeline li{border:1px solid var(--line);padding:9px;border-radius:8px;font-size:11px;color:var(--muted)}
-  .coh .timeline li>span{display:block;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:4px}
+  .coh .timeline li{border:1px solid var(--line);padding:9px;border-radius:var(--radius);font-size:11px;color:var(--muted)}
+  .coh .timeline li>span{display:block;font:700 11px var(--font-mono);margin-bottom:4px}
   .coh .timeline li.is-current{border-color:var(--accent);box-shadow:inset 0 2px var(--accent);color:var(--accent);background:var(--bg-panel-2);font-weight:700}
   .coh .timeline li.is-done{border-color:var(--ok);color:var(--ok)}
-  .coh .compare-action{margin:12px 0 3px;font-size:21px;font-weight:750}
-  .coh .lesson-route-note{padding:12px 16px;border-radius:9px;background:var(--ok-soft);color:var(--text);font-size:13px}
+  .coh .compare-action{margin:12px 0 3px;font-size:21px;font-weight:600}
+  .coh .lesson-route-note{padding:12px 16px;border-radius:var(--radius);background:var(--ok-soft);color:var(--text);font-size:13px}
   .coh .lesson-route-note a{font-weight:650}
   .coh table.captioned caption{text-align:left;color:var(--muted);font-size:12px;padding:5px 0}
   .coh .sim button:disabled{cursor:default;opacity:.55}
@@ -634,17 +635,17 @@
   @media print{nav.side,.theme-toggle,.lab-toolbar,.guided-controls,.cpu .btns,.advanced-control{display:none!important}.shell{display:block}section.block{padding:20px!important}.sim{break-inside:avoid}.coh .log{max-height:none}body{background:white}.coh .compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
   /* Clasificación de las políticas de escritura. */
-  .coh .policy-map{margin:26px 0;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--bg-panel)}
-  .coh .policy-map-root{position:relative;width:max-content;max-width:100%;margin:0 auto;padding:10px 24px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:750;text-align:center;font-size:16px}
+  .coh .policy-map{margin:26px 0;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-panel)}
+  .coh .policy-map-root{position:relative;width:max-content;max-width:100%;margin:0 auto;padding:10px 24px;border-radius:var(--radius);background:var(--accent);color:var(--accent-ink);font-weight:600;text-align:center;font-size:16px}
   .coh .policy-map-root::after{content:"";position:absolute;left:50%;bottom:-24px;height:24px;border-left:2px solid var(--line)}
   .coh .policy-map-branches{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px;padding-top:24px}
   .coh .policy-map-branches::before{content:"";position:absolute;top:0;left:calc(25% - 5.5px);right:calc(25% - 5.5px);border-top:2px solid var(--line)}
-  .coh .policy-map-group{position:relative;padding:17px 14px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg-panel-2);text-align:center}
+  .coh .policy-map-group{position:relative;padding:17px 14px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-panel-2);text-align:center}
   .coh .policy-map-group::before{content:"";position:absolute;left:50%;top:-25px;height:24px;border-left:2px solid var(--line)}
-  .coh .policy-map-category{font-size:19px;line-height:1.3;font-weight:750}
+  .coh .policy-map-category{font-size:19px;line-height:1.3;font-weight:600}
   .coh .policy-map-question{font-size:13px;color:var(--muted);margin:6px 0 17px}
   .coh .policy-map-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .coh .policy-map-options>div{padding:12px 7px;border-radius:8px;background:var(--bg-panel);border:1px solid var(--line);border-top:3px solid var(--accent)}
+  .coh .policy-map-options>div{padding:12px 7px;border-radius:var(--radius);background:var(--bg-panel);border:1px solid var(--line);border-top:3px solid var(--accent)}
   .coh .policy-map-group:nth-child(2) .policy-map-options>div{border-top-color:var(--ok)}
   .coh .policy-map-options strong{display:block;font-size:13px;line-height:1.35}
   .coh .policy-map-options span{display:block;font-size:11.5px;line-height:1.4;color:var(--muted);margin-top:6px}
@@ -652,8 +653,30 @@
   .coh .policy-examples{margin:16px 0}
   .coh .policy-examples ol{padding-left:20px;margin:12px 0;font-size:14px}
   .coh .policy-examples li{margin-bottom:9px}
-  .coh .policy-example-state{display:grid;gap:5px;padding:11px 13px;background:var(--bg-panel-2);border-radius:8px;font-size:13px;margin-bottom:0}
+  .coh .policy-example-state{display:grid;gap:5px;padding:11px 13px;background:var(--bg-panel-2);border-radius:var(--radius);font-size:13px;margin-bottom:0}
   @media(max-width:700px){.coh .policy-map{padding:18px 12px}.coh .policy-map-branches{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:18px;margin-top:0}.coh .policy-map-branches::before,.coh .policy-map-group::before,.coh .policy-map-root::after{display:none}.coh .policy-map-group{border-top:3px solid var(--accent)}.coh .policy-map-group:nth-child(2){border-top-color:var(--ok)}}
+
+  /* Anatomía de simulador en esta guía */
+  .coh .sim.framed .sim-after{ border-top:1px solid var(--line); }
+  .coh .sim.framed .sim-after > .explain-panel{ margin-top:0; border:0; padding:0; background:none; }
+  .coh .sim-bar .lab-toolbar{ flex:1 1 100%; border-bottom:0; padding-bottom:0; margin-bottom:0; }
+  .coh .sim-bar .lab-intro, .coh .sim-bar .policy-intro, .coh .sim-bar .compare-intro{ flex:1 1 100%; margin:0; font-size:14px; color:var(--muted); }
+  .coh .sim-bar .sim-fields{ flex:1 1 100%; margin:0; }
+  .coh .sim-bar > .small, .coh .sim-bar > .src{ flex:1 1 100%; margin:0; }
+  .coh .sim-bar .timeline{ flex:1 1 100%; margin:0; }
+  .coh .sim-status .guide-tip{ margin:0; padding:0; border:0; background:none; border-radius:0; font-size:14.5px; }
+  .coh .sim-status:has(> .guide-tip:empty){ display:none; }
+  .coh .sim-status.compare-status{ flex-direction:column; gap:4px; }
+  .coh .sim-status .compare-action{ margin:0; font-size:17px; font-weight:600; }
+  .coh .sim-status .cs-status{ margin:0; padding:0; border:0; background:none; border-radius:0; }
+  .coh .sim-status .cs-status.good::before, .coh .sim-status .cs-status.bad::before{
+    content:""; display:inline-block; width:10px; height:10px; margin-right:10px;
+  }
+  .coh .sim-status .cs-status.good::before{ background:var(--ok); }
+  .coh .sim-status .cs-status.bad::before{ background:var(--err); }
+  .coh .sim-foot .guide-progress{ margin-right:0; }
+  .coh .sim-stage .policy-src{ margin:14px 0 0; }
+  .coh .sim-head h4 .mono{ font-size:inherit; font-weight:500; }
 
 </style>
 </head>
@@ -818,12 +841,16 @@
       </details>
 
       <!-- Simulador de políticas: una CPU, una caché y un bloque. -->
-<div class="sim" id="policy-sim" aria-labelledby="policy-title">
-  <div class="sim-top">
-    <h3 id="policy-title">Simulador de políticas de escritura</h3>
-    <button type="button" class="btn ghost" id="policy-reset">Reiniciar</button>
+<div class="sim framed" id="policy-sim" role="group" aria-labelledby="policy-title">
+  <div class="sim-head">
+    <div>
+      <p class="sim-kicker">Simulador · 0</p>
+      <h4 id="policy-title">Políticas de escritura</h4>
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" id="policy-reset">Reiniciar</button></div>
   </div>
-  <p>El modelo contiene una CPU y una línea de caché. Se representa el valor X; cada carga o devolución de la línea transfiere <strong>el bloque completo</strong>.</p>
+  <div class="sim-bar">
+  <p class="small policy-intro">El modelo contiene una CPU y una línea de caché. Se representa el valor X; cada carga o devolución de la línea transfiere <strong>el bloque completo</strong>.</p>
   <div class="cfg">
     <div>
       <label for="policy-update">Actualización de memoria</label>
@@ -846,12 +873,8 @@
   </div>
   <p class="small" id="policy-mode-help">El cambio de política restablece las condiciones iniciales: X = 10 en memoria, caché vacía y contadores en cero.</p>
   <p class="src" id="policy-input-help">El campo acepta valores enteros, por ejemplo 20 o −5. El valor se aplica mediante «Escribir X».</p>
-  <div class="actions" role="group" aria-label="Operaciones de la CPU">
-    <button type="button" class="btn" id="policy-read">Leer X</button>
-    <button type="button" class="btn" id="policy-write">Escribir X</button>
-    <button type="button" class="btn ghost" id="policy-evict">Reemplazar bloque</button>
-    <button type="button" class="btn ghost" id="policy-back" disabled>Anterior</button>
   </div>
+  <div class="sim-stage">
   <p class="msg err" id="policy-error" role="alert" hidden></p>
   <div class="grid2">
     <div class="panel">
@@ -866,12 +889,23 @@
       <p class="src" id="policy-memory-note">La memoria contiene el valor actual.</p>
     </div>
   </div>
-  <div class="stat-row" aria-label="Accesos a memoria principal">
-    <div class="stat"><div class="n" id="policy-ram-reads">0</div><div class="l">Lecturas de RAM</div></div>
-    <div class="stat"><div class="n" id="policy-ram-writes">0</div><div class="l">Escrituras a RAM</div></div>
+  <p class="src policy-src">Una lectura que falla carga el bloque en las cuatro combinaciones. «Reemplazar» expulsa este bloque sin cargar otro. Los contadores miden accesos a RAM, no tiempo ni bytes transferidos.</p>
   </div>
-  <div class="note info" id="policy-last" role="status" aria-live="polite" aria-atomic="true">Estado inicial: X = 10 en memoria y la caché no tiene el bloque.</div>
-  <p class="src">Una lectura que falla carga el bloque en las cuatro combinaciones. «Reemplazar» expulsa este bloque sin cargar otro. Los contadores miden accesos a RAM, no tiempo ni bytes transferidos.</p>
+  <div class="sim-status">
+    <p class="msg" id="policy-last" role="status" aria-live="polite" aria-atomic="true">Estado inicial: X = 10 en memoria y la caché no tiene el bloque.</p>
+  </div>
+  <dl class="sim-readout" aria-label="Accesos a memoria principal">
+    <div><dt>Lecturas de RAM</dt><dd id="policy-ram-reads">0</dd></div>
+    <div><dt>Escrituras a RAM</dt><dd id="policy-ram-writes">0</dd></div>
+  </dl>
+  <div class="sim-foot">
+    <button type="button" class="btn ghost" id="policy-back" disabled>Anterior</button>
+    <div class="actions" role="group" aria-label="Operaciones de la CPU">
+      <button type="button" class="btn ghost" id="policy-evict">Reemplazar bloque</button>
+      <button type="button" class="btn ghost" id="policy-write">Escribir X</button>
+      <button type="button" class="btn ghost" id="policy-read">Leer X</button>
+    </div>
+  </div>
 </div>
 
 <p><strong>Aplicación a los protocolos de coherencia.</strong> Ante una primera escritura con el bloque ausente, <a href="#s-vi">VI</a> (No Write Allocate + Write Through) actualiza memoria y conserva el estado I. En <a href="#s-msi">MSI y MESI</a> (Write Allocate + Write Back), el bloque se carga, se modifica y queda en M; memoria conserva el valor anterior.</p>
@@ -1060,15 +1094,22 @@
       </table></div>
       <div class="note"><strong>Transición local y remota.</strong> Una escritura de P0 desde V provoca T1b en P0 y T4 en las cachés que conservan una copia válida. Si P0 parte de I, ejecuta T3, pero el mensaje BUS_Wr también provoca T4 en esas cachés. Una lectura ajena (<code>BUS_Rd</code>) no invalida copias.</div>
 
-      <div class="sim lesson-lab" id="vi-lab">
-        <div class="sim-top"><h3>Simulador: tres procesadores y un bloque X</h3><button type="button" class="btn ghost" id="vi-reset">Reiniciar</button></div>
-        <p>Avanzá con «Siguiente». Cuando P0 escriba en X, fijate qué pasa con la copia de P1 y de dónde sale el dato cuando P1 vuelve a leer.</p>
+      <div class="sim framed lesson-lab" id="vi-lab" role="group" aria-labelledby="vi-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 4</p>
+            <h4 id="vi-title">Protocolo VI: tres procesadores y un bloque X</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="vi-reset">Reiniciar</button></div>
+        </div>
+        <div class="sim-bar">
+        <p class="small lab-intro">Avanzá con «Siguiente». Cuando P0 escriba en X, fijate qué pasa con la copia de P1 y de dónde sale el dato cuando P1 vuelve a leer.</p>
         <div class="lab-toolbar">
       <div><label for="vi-case">Ejemplo guiado</label><select id="vi-case"></select></div>
       <div><label for="vi-value">Valor de X para «Escribir»</label><input type="number" id="vi-value" value="20" step="1"></div>
     </div>
-    <div class="guided-controls"><span class="guide-progress" id="vi-progress"></span><button type="button" class="btn ghost" id="vi-back" disabled>Anterior</button><button type="button" class="btn" id="vi-next">Siguiente</button></div>
-    <p class="guide-tip" id="vi-tip" aria-live="polite"></p>
+        </div>
+        <div class="sim-stage">
 <div class="simgrid">
           <div>
             <div class="cpus" id="vi-cpus"></div><div class="traffic-status" id="vi-traffic" role="status"></div>
@@ -1090,7 +1131,17 @@
           </figure>
         </div>
         <div class="legend"><span><i class="k-act"></i>transición del procesador que actúa</span><span><i class="k-snoop"></i>transición remota por observación del bus</span></div>
+        </div>
+        <div class="sim-status">
+          <p class="guide-tip" id="vi-tip" aria-live="polite"></p>
+        </div>
+        <div class="sim-stage sim-after">
         <div class="explain-panel" id="vi-explain" aria-live="polite" aria-atomic="true"></div><details class="lab-history"><summary>Historial de operaciones · orden cronológico inverso</summary><div class="log" id="vi-log"></div></details>
+        </div>
+        <div class="sim-foot">
+          <span class="step guide-progress" id="vi-progress"></span>
+          <div class="actions"><button type="button" class="btn ghost" id="vi-back" disabled>Anterior</button><button type="button" class="btn" id="vi-next">Siguiente</button></div>
+        </div>
       </div>
 
       <div class="panel"><h4>Propagación y serialización en VI</h4>
@@ -1137,11 +1188,19 @@
         <p>P1 recibe 50 porque no realizó lecturas durante las escrituras intermedias. La coherencia exige que su lectura obtenga el valor correspondiente al orden de las operaciones; no requiere transmitirle los valores 20 y 30 que no solicitó.</p>
         <div class="note info"><strong>Reducción del tráfico.</strong> La exclusividad permite modificar la copia local sin invalidaciones adicionales. Write Back difiere las escrituras a memoria. Con Write Through, cada escritura sigue actualizando memoria aunque las otras copias ya estén invalidadas.</div>
       </div>
-      <div class="sim lesson-lab" id="sim-comparar">
-  <div class="sim-top"><h3>Comparación de escrituras consecutivas: VI y MSI</h3><button type="button" class="btn ghost" id="compare-reset">Reiniciar comparación</button></div>
+      <div class="sim framed lesson-lab" id="sim-comparar" role="group" aria-labelledby="compare-title">
+  <div class="sim-head">
+    <div>
+      <p class="sim-kicker">Simulador · 4</p>
+      <h4 id="compare-title">Escrituras consecutivas: VI y MSI</h4>
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" id="compare-reset">Reiniciar comparación</button></div>
+  </div>
+  <div class="sim-bar">
   <p class="compare-intro">La misma secuencia de operaciones se ejecuta en VI y MSI. «Siguiente» completa una operación y «Anterior» restablece el estado previo, incluidos los contadores.</p>
-  <div class="guided-controls"><span class="guide-progress" id="compare-progress"></span><button type="button" class="btn ghost" id="compare-prev">Anterior</button><button type="button" class="btn" id="compare-next">Siguiente</button></div>
-  <div aria-live="polite" aria-atomic="true"><p class="compare-action" id="compare-action"></p><p class="guide-tip" id="compare-tip"></p></div>
+  <ol class="timeline" id="compare-timeline" aria-label="Secuencia del ejemplo"></ol>
+  </div>
+  <div class="sim-stage">
   <div class="compare-grid">
     <div class="compare-panel">
       <h4>Dos estados · V / I</h4><p class="subtitle">Write Through + No Write Allocate</p>
@@ -1158,9 +1217,14 @@
       <p class="mini-metrics" id="compare-msi-metrics"></p><p class="compare-reason" id="compare-msi-reason"></p>
     </div>
   </div>
-  <ol class="timeline" id="compare-timeline" aria-label="Secuencia del ejemplo"></ol>
   <details class="lab-history"><summary>Mensajes del bus por operación</summary><div class="table-scroll"><table class="cmp coh-cmp"><thead><tr><th>Operación</th><th>Dos estados</th><th>MSI</th></tr></thead><tbody id="compare-history"></tbody></table></div></details>
   <p class="src">En MSI, Flush es la respuesta con el bloque modificado a BusRd. Se muestra separado de la solicitud. P2 no participa en este recorrido. No se modelan tiempos, buffers ni estados transitorios.</p>
+  </div>
+  <div class="sim-status compare-status" aria-live="polite" aria-atomic="true"><p class="compare-action" id="compare-action"></p><p class="guide-tip" id="compare-tip"></p></div>
+  <div class="sim-foot">
+    <span class="step guide-progress" id="compare-progress"></span>
+    <div class="actions"><button type="button" class="btn ghost" id="compare-prev">Anterior</button><button type="button" class="btn" id="compare-next">Siguiente</button></div>
+  </div>
 </div>
 <details class="card">
         <summary>Tráfico de datos para N escrituras consecutivas</summary>
@@ -1211,20 +1275,23 @@
       <p>Suponé que solo P0 lee X. En MSI queda en S: puede leer, pero no sabe si es la única caché con una copia. Para escribir necesita otro pedido al bus. En MESI, si ninguna otra caché indica que tiene X durante la lectura (señal <em>shared</em>), P0 queda en <b class="c-E">E · Exclusivo</b>. Ya sabe que la copia es solo suya y está limpia. Al escribir pasa de E a M <strong>sin usar el bus</strong>.</p>
 
 
-      <div class="sim lesson-lab" id="msi-lab">
-        <div class="sim-top">
-          <h3>Simulador MSI / MESI</h3>
-          <div class="sim-ctl">
-            <div class="seg" role="group" aria-label="Protocolo"><button type="button" id="msi-p-msi" aria-pressed="true">MSI</button><button type="button" id="msi-p-mesi" aria-pressed="false">MESI</button></div>
-            <button type="button" class="btn ghost" id="msi-reset">Reiniciar</button>
+      <div class="sim framed lesson-lab" id="msi-lab" role="group" aria-labelledby="msi-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5</p>
+            <h4 id="msi-title">Protocolos MSI y MESI</h4>
           </div>
+          <div class="actions"><button type="button" class="btn ghost" id="msi-reset">Reiniciar</button></div>
         </div>
+        <div class="sim-bar">
+          <span class="lbl" id="msi-proto-lbl">Protocolo</span>
+          <div class="sim-seg" role="group" aria-labelledby="msi-proto-lbl"><button type="button" id="msi-p-msi" aria-pressed="true">MSI</button><button type="button" id="msi-p-mesi" aria-pressed="false">MESI</button></div>
         <div class="lab-toolbar">
       <div><label for="msi-case">Ejemplo guiado</label><select id="msi-case"></select></div>
       <div><label for="msi-value">Valor de X para «Escribir»</label><input type="number" id="msi-value" value="20" step="1"></div>
     </div>
-    <div class="guided-controls"><span class="guide-progress" id="msi-progress"></span><button type="button" class="btn ghost" id="msi-back" disabled>Anterior</button><button type="button" class="btn" id="msi-next">Siguiente</button></div>
-    <p class="guide-tip" id="msi-tip" aria-live="polite"></p>
+        </div>
+        <div class="sim-stage">
 <div class="simgrid">
           <div>
             <div class="cpus" id="msi-cpus"></div><div class="traffic-status" id="msi-traffic" role="status"></div>
@@ -1242,8 +1309,18 @@
             </table></div>
           </figure>
         </div>
-        <div class="explain-panel" id="msi-explain" aria-live="polite" aria-atomic="true"></div><details class="lab-history"><summary>Historial de operaciones · orden cronológico inverso</summary><div class="log" id="msi-log"></div></details>
         <div class="legend"><span><i class="k-act"></i>procesador que actúa</span><span><i class="k-snoop"></i>otras cachés reaccionando al bus</span></div>
+        </div>
+        <div class="sim-status">
+          <p class="guide-tip" id="msi-tip" aria-live="polite"></p>
+        </div>
+        <div class="sim-stage sim-after">
+        <div class="explain-panel" id="msi-explain" aria-live="polite" aria-atomic="true"></div><details class="lab-history"><summary>Historial de operaciones · orden cronológico inverso</summary><div class="log" id="msi-log"></div></details>
+        </div>
+        <div class="sim-foot">
+          <span class="step guide-progress" id="msi-progress"></span>
+          <div class="actions"><button type="button" class="btn ghost" id="msi-back" disabled>Anterior</button><button type="button" class="btn" id="msi-next">Siguiente</button></div>
+        </div>
       </div>
 
       <h3 id="s-msi-escenarios">Solicitudes y respuestas de bus por escenario</h3>
@@ -1349,18 +1426,27 @@
         <li><strong>Ordenamiento de solicitudes.</strong> El arbitraje del bus proporciona un orden común. En una red, los mensajes pueden llegar en distinto orden a cada nodo y el protocolo debe coordinar su procesamiento.</li>
       </ul>
       <p>El <strong>directorio</strong> registra las cachés que conservan una copia de cada bloque. Si existen k copias, las invalidaciones se dirigen a esos k nodos. El nodo de origen, o <em>home</em>, coordina las solicitudes del bloque y establece su orden. Esta organización requiere espacio para el directorio y comunicaciones adicionales con el nodo home.</p>
-      <div class="sim bc">
-        <div class="sim-top"><h3>Mensajes por escritura: broadcast contra directorio</h3></div>
+      <div class="sim framed bc" role="group" aria-labelledby="bc-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 7</p>
+            <h4 id="bc-title">Mensajes por escritura: broadcast contra directorio</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="sim-fields">
           <label>Nodos: <b id="bc-nv">64</b><input type="range" id="bc-n" min="2" max="8" value="6"></label>
           <label>Otras copias del bloque (k): <b id="bc-kv">2</b><input type="range" id="bc-k" min="0" max="8" value="2"></label>
         </div>
+        </div>
+        <div class="sim-stage">
         <div class="grid2">
           <div><div class="out" id="bc-out1">—</div><div class="out" id="bc-out2">—</div></div>
           <svg id="bc-chart" class="chart" viewBox="0 0 460 220" role="img" aria-label="Mensajes por escritura según la cantidad de nodos"></svg>
         </div>
         <div class="legend"><span><i class="k-err"></i>broadcast por la red</span><span><i class="k-act"></i>directorio</span></div>
         <p class="src">Modelo simplificado propio de una escritura sobre un bloque limpio. Broadcast: una invalidación y un ack por cada uno de los otros N − 1 nodos. Directorio: petición al home, respuesta con la lista y una invalidación y un ack por cada una de las k copias (2 + 2k, como en el gráfico de más abajo). Escala logarítmica.</p>
+        </div>
       </div>
       <div class="note info"><strong>Escalabilidad.</strong> El directorio reduce la cantidad de destinatarios de las invalidaciones. Su costo depende del número de copias del bloque, además de las solicitudes y respuestas que intercambian el peticionario y el nodo home.</div>
       <p class="src">Fuente: apuntes, «Protocolos según la red de interconexión» (p. 219) y sección 6.18 (p. 232). El N² del tráfico, la pérdida del orden y el costo de procesar snoops en cada nodo son un desarrollo propio de esta guía.</p>
@@ -1371,8 +1457,15 @@
       <p><strong>Distribución del directorio.</strong> Cada bloque tiene un único home, calculado a partir de su dirección. Las entradas se distribuyen entre los nodos para evitar que todas las solicitudes dependan de un directorio central. Una asignación posible utiliza rangos de direcciones físicas; en ese caso, determinados bits de la dirección identifican el nodo home.</p>
       <p><strong>Intercambio de mensajes.</strong> en las figuras de los apuntes el home proporciona la información necesaria para continuar la operación. Si el bloque está limpio, responde con el dato y, en una escritura, con la lista de nodos que tienen copia. Si está sucio, responde con la identidad del owner. El <b>peticionario</b> utiliza esa información para invalidar las copias compartidas o solicitar el bloque al propietario. Este último envía una revisión (Revision/WB) al home para actualizar el directorio.</p>
 
-      <div class="sim">
-        <div class="sim-top"><h3>Simulador: cuatro nodos, bloque X con home en P0</h3><button type="button" class="btn ghost" id="dir-reset">Reiniciar</button></div>
+      <div class="sim framed" role="group" aria-labelledby="dir-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 7</p>
+            <h4 id="dir-title">Directorio: cuatro nodos, bloque X con home en P0</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="dir-reset">Reiniciar</button></div>
+        </div>
+        <div class="sim-stage">
         <div class="grid2">
           <svg id="dir-net" class="net" viewBox="0 0 440 340" role="img" aria-label="Red de cuatro nodos"></svg>
           <div>
@@ -1386,6 +1479,7 @@
         <div class="log" id="dir-log" aria-live="polite"></div>
         <div class="legend"><span><i class="k-act"></i>petición, respuesta o datos</span><span><i class="k-snoop"></i>invalidación o intervención</span><span><i class="k-i"></i>ack o revisión al home</span></div>
         <p class="src">Mensajes con los nombres de las figuras de los apuntes (p. 233–235). Un caso que las figuras no dibujan: si el owner es el propio home (P0 en M), el simulador hace que P0 resuelva la intervención localmente y responda con el dato.</p>
+        </div>
       </div>
 
       <details class="card">
@@ -1481,14 +1575,24 @@
       <p>Un multiprocesador es <strong>secuencialmente consistente</strong> si el resultado es el mismo que si las operaciones de todos se ejecutaran en algún orden secuencial, respetando el orden de programa de cada procesador. Requiere dos cosas: <strong>orden de programa</strong> (las operaciones de cada proceso se hacen visibles, a él y a los demás, en el orden del programa) y <strong>atomicidad</strong> (antes de emitir la siguiente operación, la actual tiene que estar completa, visible para todos). La atomicidad de las escrituras es la clave: antes de que se vea un valor nuevo, la escritura anterior tiene que ser visible para todos los procesadores.</p>
       <div class="note info"><strong>Ejemplo de orden de programa.</strong> P1 escribe A = 1 antes de B = 2. Si P2 lee primero B y obtiene 2, una lectura posterior de A debe obtener 1 bajo consistencia secuencial, suponiendo que no hay otras escrituras sobre esas variables.</div>
 
-      <div class="sim">
-        <div class="sim-top">
-          <h3>P1: A = 1; B = 2 &nbsp;·&nbsp; P2: print B; print A</h3>
-          <div class="seg" role="group" aria-label="Modelo"><button type="button" id="cs-sc" aria-pressed="true">Consistencia secuencial</button><button type="button" id="cs-no" aria-pressed="false">Escrituras reordenadas</button></div>
+      <div class="sim framed" role="group" aria-labelledby="cs-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 8</p>
+            <h4 id="cs-title"><span class="mono">P1: A = 1; B = 2 · P2: print B; print A</span></h4>
+          </div>
         </div>
+        <div class="sim-bar">
+          <span class="lbl" id="cs-model-lbl">Modelo</span>
+          <div class="sim-seg" role="group" aria-labelledby="cs-model-lbl"><button type="button" id="cs-sc" aria-pressed="true">Consistencia secuencial</button><button type="button" id="cs-no" aria-pressed="false">Escrituras reordenadas</button></div>
+        </div>
+        <div class="sim-stage">
         <div id="cs-list" class="cpus cs-list"></div>
-        <div class="cs-status" id="cs-status" aria-live="polite"></div>
         <p class="src">Valores iniciales A = B = 0. Se listan todos los órdenes globales posibles de las cuatro operaciones y el par (A, B) que imprime P2.</p>
+        </div>
+        <div class="sim-status">
+          <div class="cs-status" id="cs-status" aria-live="polite"></div>
+        </div>
       </div>
       <div class="note info"><strong>Equivalencia observable.</strong> Un orden de ejecución distinto del orden de programa puede producir un resultado compatible con la consistencia secuencial. Por ejemplo, la secuencia 1b → 1a → 2b → 2a produce (1, 2), resultado que también admite una ejecución secuencial. El simulador distingue estos casos del resultado (0, 2), incompatible con el orden de programa del ejemplo.</div>
       <div class="panel"><h4>Condiciones suficientes para consistencia secuencial</h4>
@@ -1563,15 +1667,15 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
 
       <h3 id="s-sincronizacion-ejemplo">Ejemplo: adquisición de un cerrojo por tres procesadores</h3>
       <p>En la secuencia de test-and-exchange, P0 posee inicialmente el cerrojo, mientras P1 y P2 esperan. Cada paso muestra las operaciones realizadas, el estado del bloque en las cachés y la actividad del bus o del directorio.</p>
-      <div class="sim">
-        <div class="sim-top">
-          <h4 id="sy-title">Estado inicial</h4>
-          <div class="sim-ctl">
-            <button type="button" class="btn ghost" id="sy-prev">&larr; Anterior</button>
-            <button type="button" class="btn" id="sy-next">Siguiente &rarr;</button>
-            <button type="button" class="btn ghost" id="sy-reset">Reiniciar</button>
+      <div class="sim framed" role="group" aria-labelledby="sy-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 9 · cerrojo con test-and-exchange</p>
+            <h4 id="sy-title" aria-live="polite">Estado inicial</h4>
           </div>
+          <div class="actions"><button type="button" class="btn ghost" id="sy-reset">Reiniciar</button></div>
         </div>
+        <div class="sim-stage">
         <div class="cpus" id="sy-cpus"></div>
         <div class="memrow memrow-col">
           <span>Cerrojo: <b class="mono" id="sy-lock"></b> · estado al final del paso: <b id="sy-glob"></b></span>
@@ -1593,6 +1697,14 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
           </table>
         </div>
         <p class="src">La tabla es la de los apuntes (figura de la p. 241, en inglés en el original). La figura solo da el estado global del cerrojo; los estados por caché (M, S, I) los deduce esta guía en términos de MSI, donde «exclusivo» equivale a M. También es un supuesto de la guía que, antes del paso 1, P0 tiene el cerrojo en M.</p>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Secuencia de los apuntes (p. 241)</span>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="sy-prev">&larr; Anterior</button>
+            <button type="button" class="btn" id="sy-next">Siguiente &rarr;</button>
+          </div>
+        </div>
       </div>
       <div class="note info"><strong>Espera local.</strong> En el paso 7, P1 obtiene acceso al bus después de P2. El intercambio devuelve 1, por lo que P1 continúa esperando. Como conserva el bloque en M, las lecturas del paso 8 se resuelven localmente y no generan tráfico en el bus.</div>
       <p class="src">Fuente: apuntes, «Sincronización» (p. 238–242).</p>

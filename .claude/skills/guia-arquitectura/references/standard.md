@@ -61,13 +61,25 @@ Base (en STD:TOKENS, claro en `:root`, oscuro en `html[data-theme='dark']`):
 
 | Token | Uso |
 | --- | --- |
-| `--bg`, `--bg-grad` | fondo de la página |
-| `--bg-panel`, `--bg-panel-2` | superficies (tarjetas, nav) y superficie secundaria (th, chips, hover) |
-| `--line`, `--line-soft` | bordes |
+| `--font-sans`, `--font-serif`, `--font-mono` | texto (IBM Plex Sans), títulos (Source Serif 4), código y números (IBM Plex Mono) |
+| `--radius` | radio único de bordes (4px); no usar radios mayores ni píldoras |
+| `--bg` (`--bg-grad` queda como alias plano) | fondo de la página |
+| `--bg-panel`, `--bg-panel-2` | superficies (tarjetas, widgets) y superficie secundaria (hover, fondos suaves) |
+| `--line`, `--line-soft`, `--line-strong` | filetes y bordes; `--line-strong` para campos y botones secundarios |
 | `--text`, `--muted` | texto principal y secundario |
-| `--accent`, `--accent-ink`, `--focus` | *chrome*: links, foco, activo en nav, botón primario |
-| `--highlight` | numeración de secciones, `<strong>` dentro de tarjetas |
+| `--accent`, `--accent-ink`, `--accent-soft`, `--focus` | *chrome*: links, foco, activo en nav, botón primario; `--accent-soft` para fondos de resalte |
+| `--highlight` | numeración de secciones |
 | `--ok`/`--ok-soft`, `--err`/`--err-soft`, `--warn`/`--warn-soft` | estados: acierto/fallo/advertencia |
+| `--shadow`, `--shadow-sm` | valen `none`: el estándar no usa sombras; se conservan por compatibilidad |
+
+Las tipografías se alojan en `web/fonts/` (woff2, subconjunto latino) y se declaran con
+`@font-face` en `STD:SHELL` con rutas relativas (`fonts/…`): funcionan abriendo el HTML
+sin servidor y Vite las empaqueta en `dist/assets/`. Las licencias OFL están en
+`web/public/licenses/`. Nada de fuentes externas.
+
+Criterio visual: el color se reserva para la semántica (estados, actor/observador,
+categorías de un diagrama). La estructura se marca con filetes, espacio y tipografía,
+no con cajas de color, degradados, sombras ni emojis (los íconos son SVG de trazo).
 
 Semánticos de la página (en `PAGE:TOKENS`, siempre con par claro + oscuro): nombres por
 significado (`--taken`, `--tag`, `--page`…), no por color. `cache.html` usa
@@ -131,13 +143,13 @@ Una página nueva no existe hasta que:
 
 1. está en `rollupOptions.input` de `web/vite.config.ts` (si no, Vite no la copia a
    `dist/` y no se despliega — falla silenciosa);
-2. tiene una tarjeta `article.card.<clave>#p-<clave>` en `web/index.html`, en orden de
-   unidad o dentro de «Práctica y examen». El enlace principal `a.open` apunta directo a
-   la página y contiene `span.tag`, `h3` (referido por `aria-labelledby`) y `p.desc`.
-   Debajo del enlace principal va una lista siempre visible `ul.toc`
-   con **un link por cada sección de nivel superior**
-   (`<a href="pagina.html#s-x"><span class="n">N</span>Título</a>`).
-   La clase de la tarjeta asigna `--c` al token `--c-<clave>`, definido en ambos temas;
+2. tiene su entrada en `web/index.html`: una guía de unidad es un `li.unit#p-<clave>`
+   dentro de `ol.units`, en orden de unidad; lo demás va en «Práctica y examen»
+   (`.practice > article#p-<clave>`). La entrada de unidad tiene un enlace principal
+   `a.unit-main` que apunta a la página y contiene `span.unit-n` (número de dos cifras),
+   `span.unit-tag`, `h3` (referido por `aria-labelledby`) y `span.unit-desc`; debajo, un
+   `details.unit-toc` («N secciones») con **un link por cada sección de nivel superior**
+   (`<li><a href="pagina.html#s-x"><span class="n">N</span><span>Título</span></a></li>`);
 3. el README (tabla de páginas + árbol de `web/`) y el `CLAUDE.md` del repo la mencionan.
 
 Una sección nueva dentro de una guía existente: nav lateral + link en la tarjeta del

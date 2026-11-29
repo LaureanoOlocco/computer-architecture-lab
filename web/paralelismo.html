@@ -448,9 +448,10 @@
   .pipe .src{ font-size:13px; color:var(--muted); }
   .pipe .sim-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .pipe .sim-top h3, .pipe .sim-top h4{ margin:0; font-size:16px; }
-  .pipe .seg{ display:inline-flex; flex-wrap:wrap; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:999px; padding:4px; gap:2px; }
-  .pipe .seg button{ font:inherit; font-size:13.5px; font-weight:600; border:0; background:transparent; color:var(--muted); padding:6px 14px; border-radius:999px; cursor:pointer; }
-  .pipe .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  .pipe .seg{ display:inline-flex; flex-wrap:wrap; border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden; }
+  .pipe .seg button{ font:inherit; font-size:13.5px; border:0; background:transparent; color:var(--text); min-height:36px; padding:0 14px; border-radius:0; cursor:pointer; }
+  .pipe .seg button + button{ border-left:1px solid var(--line-strong); }
+  .pipe .seg button[aria-pressed="true"]{ background:var(--text); color:var(--bg); }
   .pipe .btns{ display:flex; flex-wrap:wrap; gap:8px; }
   .pipe .scroll{ overflow-x:auto; }
   .pipe svg{ display:block; height:auto; }
@@ -467,7 +468,7 @@
   /* Tabla del pipeline en orden */
   .pipe table.ptab{ border-collapse:separate; border-spacing:3px; font-size:13px; min-width:640px; }
   .pipe table.ptab th{ font-weight:600; color:var(--muted); padding:2px 4px; font-family:var(--font-mono); font-size:12px; }
-  .pipe table.ptab td{ width:42px; height:30px; text-align:center; border-radius:6px; font:600 12px var(--font-mono); }
+  .pipe table.ptab td{ width:42px; height:30px; text-align:center; border-radius:var(--radius); font:600 12px var(--font-mono); }
   .pipe table.ptab td.ins{ width:auto; text-align:left; padding-right:10px; white-space:nowrap; }
   .pipe table.ptab td.st{ background:var(--bg-panel-2); }
   .pipe table.ptab td.now{ outline:2px solid var(--act); }
@@ -475,7 +476,7 @@
   .pipe table.ptab td.fl{ background:repeating-linear-gradient(45deg, var(--bg-panel-2) 0 4px, transparent 4px 8px); color:var(--muted); }
   .pipe table.ptab td.done{ background:var(--ok); color:var(--on-fill); }
   .pipe table.ptab td.vec{ width:auto; padding:0 8px; letter-spacing:.12em; }
-  .pipe .status{ margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--bg-panel-2); border:1px solid var(--line); font-size:14px; }
+  .pipe .status{ margin-top:12px; padding:12px 14px; border-radius:var(--radius); background:var(--bg-panel-2); border:1px solid var(--line); font-size:14px; }
   .pipe .status.good{ background:var(--ok-soft); border-color:var(--ok); }
   .pipe .status.bad{ background:var(--err-soft); border-color:var(--err); }
 
@@ -484,7 +485,7 @@
   .pipe .rob-cyc b{ color:var(--text); font-family:var(--font-mono); }
   .pipe input[type=range]{ width:100%; accent-color:var(--accent); }
   .pipe .regs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-  .pipe .reg{ font:600 13px var(--font-mono); padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg-panel-2); }
+  .pipe .reg{ font:600 13px var(--font-mono); padding:6px 10px; border-radius:var(--radius); border:1px solid var(--line); background:var(--bg-panel-2); }
   .pipe .reg.w{ background:var(--ok); color:var(--on-fill); border-color:var(--ok); }
   .pipe .double-active{ background:var(--act-soft); box-shadow:-3px 0 var(--act); }
 
@@ -496,20 +497,18 @@
   .pipe :is(.grid2,.simgrid) > *{ min-width:0; }
   .pipe .grid2 > .panel{ align-self:stretch; margin:0; }
   .pipe .status + .simgrid{ margin-top:16px; }
-  .pipe .versions{ width:100%; border-radius:10px; gap:4px; }
-  .pipe .versions button{ flex:1 1 9rem; border-radius:6px; }
+  .pipe .versions{ width:100%; border-radius:var(--radius); gap:4px; }
+  .pipe .versions button{ flex:1 1 9rem; border-radius:var(--radius); }
   @media (max-width:640px){
     .pipe.block h2{ display:block; }
     .pipe.block h2 .num{ display:block; margin-bottom:2px; }
     .pipe :is(.panel,.sim){ padding:16px; }
-    .pipe .seg{ border-radius:10px; }
-    .pipe .seg button{ border-radius:6px; }
   }
   @media (max-width:1000px){ .pipe .simgrid{ grid-template-columns:minmax(0,1fr); } }
   .pipe .panel h3, .pipe .panel h4{ margin:0 0 10px; font-size:15px; }
   .pipe .tbl-h{ margin:14px 0 6px; font-size:14.5px; }
   .pipe .lbl-sm{ display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:6px; }
-  .pipe textarea{ width:100%; font:600 13.5px var(--font-mono); color:var(--text); background:var(--bg-panel); border:1px solid var(--line); border-radius:8px; padding:8px; resize:vertical; }
+  .pipe textarea{ width:100%; font:600 13.5px var(--font-mono); color:var(--text); background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:8px; resize:vertical; }
   .pipe .opts{ display:flex; flex-direction:column; gap:10px; font-size:14px; }
   .pipe .ex-row{ margin:12px 0 0; }
   .pipe .t-err{ color:var(--err); }
@@ -521,10 +520,10 @@
   .pipe .k-warn{ background:var(--warn); }
   .pipe table.ptab td.stall{ background:repeating-linear-gradient(45deg, var(--err-soft) 0 3px, transparent 3px 6px); box-shadow:inset 0 0 0 1px var(--err); color:var(--muted); }
   .pipe table.ptab td.flush{ background:var(--gray); color:var(--on-fill); }
-  .pipe .log{ font:12.5px/1.6 var(--font-mono); background:var(--bg-panel-2); border-radius:10px; padding:10px 12px; white-space:pre; overflow-x:auto; }
+  .pipe .log{ font:12.5px/1.6 var(--font-mono); background:var(--bg-panel-2); border-radius:var(--radius); padding:10px 12px; white-space:pre; overflow-x:auto; }
   .pipe .log .src{ white-space:normal; font-family:inherit; margin-top:8px; }
   .pipe .cards2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .pipe .statc{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .pipe .statc{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; }
   .pipe .statc .l{ font-size:12px; color:var(--muted); }
   .pipe .statc .n{ font-size:20px; font-weight:700; font-family:var(--font-mono); }
   .pipe table.cmp.tm{ margin:0; }
@@ -556,9 +555,9 @@
 
   /* Tomasulo (3.6): ideas, etapas, laboratorio de riesgos y ejemplo ciclo a ciclo */
   .pipe .tm-ideas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; margin:10px 0 18px; }
-  .pipe .tm-idea, .pipe .tm-stage{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .pipe .tm-idea, .pipe .tm-stage{ background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; gap:6px; min-width:0; }
   .pipe .tm-idea p, .pipe .tm-stage p{ margin:0; font-size:14px; }
-  .pipe .tm-idea-n, .pipe .tm-stage-n{ font:700 12px var(--font-mono); color:var(--highlight); text-transform:uppercase; letter-spacing:.06em; }
+  .pipe .tm-idea-n, .pipe .tm-stage-n{ font:700 12px var(--font-mono); color:var(--highlight); text-transform:none; letter-spacing:0; }
   .pipe .tm-stages{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; margin:10px 0 14px; }
   .pipe .tm-stage ol{ margin:0; padding-left:20px; font-size:14px; display:grid; gap:4px; }
   .pipe .tm-stage .tm-cond{ color:var(--muted); }
@@ -570,8 +569,8 @@
   .pipe .tm-dep[data-t="EDE"] .seg button[aria-pressed="true"]{ background:var(--hz-ede); color:var(--on-fill); }
   .pipe .tm-dep-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:18px; align-items:start; }
   @media (max-width:760px){ .pipe .tm-dep-grid{ grid-template-columns:1fr; } }
-  .pipe .tm-prog{ display:flex; flex-direction:column; gap:2px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:8px; }
-  .pipe .tm-row{ display:grid; grid-template-columns:28px 58px minmax(0,1fr) auto; gap:8px; align-items:center; padding:6px 8px; border-radius:6px; font-size:13.5px; transition:opacity .2s; }
+  .pipe .tm-prog{ display:flex; flex-direction:column; gap:2px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:8px; }
+  .pipe .tm-row{ display:grid; grid-template-columns:28px 58px minmax(0,1fr) auto; gap:8px; align-items:center; padding:6px 8px; border-radius:var(--radius); font-size:13.5px; transition:opacity .2s; }
   .pipe .tm-row.dim{ opacity:.38; }
   .pipe .tm-n{ color:var(--muted); font:600 12px var(--font-mono); }
   .pipe .tm-op{ font:700 13px var(--font-mono); color:var(--act); }
@@ -583,31 +582,31 @@
   .pipe .tm-dep[data-t="EDE"] .tm-r.on{ border-color:var(--hz-ede); color:var(--hz-ede); background:var(--hz-ede-soft); font-weight:700; }
   .pipe .tm-dep-side{ display:flex; flex-direction:column; gap:12px; min-width:0; align-items:flex-start; }
   .pipe .tm-pairs{ display:flex; flex-wrap:wrap; gap:6px; }
-  .pipe .tm-pair{ font:600 12.5px var(--font-mono); padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text); cursor:pointer; }
+  .pipe .tm-pair{ font:600 12.5px var(--font-mono); padding:5px 10px; border-radius:var(--radius); border:1px solid var(--line); background:var(--bg-panel-2); color:var(--text); cursor:pointer; }
   .pipe .tm-pair[aria-pressed="true"]{ border-color:var(--text); }
   .pipe .tm-pair:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
   .pipe .tm-dinfo{ margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; font-size:14px; }
-  .pipe .tm-dinfo dt{ font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; padding-top:2px; }
+  .pipe .tm-dinfo dt{ font-size:11.5px; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:700; padding-top:2px; }
   .pipe .tm-dinfo dd{ margin:0; }
-  .pipe .tm-verdict{ display:inline-block; font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px; }
+  .pipe .tm-verdict{ display:inline-block; font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:var(--radius); }
   .pipe .tm-verdict.yes{ background:var(--ok-soft); color:var(--ok); }
   .pipe .tm-verdict.no{ background:var(--err-soft); color:var(--err); }
   @media (max-width:520px){ .pipe .tm-dinfo{ grid-template-columns:1fr; gap:2px; } .pipe .tm-dinfo dd{ margin-bottom:8px; } }
 
-  .pipe .tm-say{ border-inline-start:4px solid var(--act); background:var(--bg-panel-2); border-radius:0 10px 10px 0; padding:12px 14px; min-height:96px; font-size:14px; }
+  .pipe .tm-say{ border-inline-start:4px solid var(--act); background:var(--bg-panel-2); border-radius:0; padding:12px 14px; min-height:96px; font-size:14px; }
   .pipe .tm-say p{ margin:0; }
   .pipe .tm-say-h{ font-weight:700; margin-bottom:6px !important; }
   .pipe .tm-say ul{ margin:0; padding:0; list-style:none; display:grid; gap:10px; }
   .pipe .tm-say li p{ margin-top:4px; }
   .pipe .tm-k{ font-weight:700; margin-right:8px; }
-  .pipe .tm-chip{ display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; margin-right:4px; vertical-align:1px; }
+  .pipe .tm-chip{ display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:var(--radius); margin-right:4px; vertical-align:1px; }
   .pipe .tm-chip.idea{ background:var(--act-soft); color:var(--act); }
   .pipe .tm-chip.lde{ background:var(--hz-lde-soft); color:var(--hz-lde); }
   .pipe .tm-chip.edl{ background:var(--hz-edl-soft); color:var(--hz-edl); }
   .pipe .tm-chip.ede{ background:var(--hz-ede-soft); color:var(--hz-ede); }
   .pipe .tm-chip.est{ background:var(--bg-panel); color:var(--muted); border:1px solid var(--line); }
   .pipe .tm-fin{ margin-top:10px !important; color:var(--ok); font-weight:600; }
-  .pipe .tm-cdb{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:12px 0 0; padding:9px 14px; border:1px dashed var(--line); border-radius:10px; font-size:13.5px; }
+  .pipe .tm-cdb{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:12px 0 0; padding:9px 14px; border:1px dashed var(--line); border-radius:var(--radius); font-size:13.5px; }
   .pipe .tm-cdb.live{ border-style:solid; border-color:var(--act); background:var(--act-soft); }
   .pipe .tm-cdb-l{ font:700 11.5px var(--font-mono); letter-spacing:.08em; color:var(--muted); }
   .pipe .tm-muted{ color:var(--muted); }
@@ -622,7 +621,7 @@
   .pipe .rb-steps{ display:grid; gap:8px; padding-left:22px; }
   .pipe .tm-chip.ok{ background:var(--ok-soft); color:var(--ok); }
   @container (min-width:760px){ .pipe .rb-grid{ grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr); } }
-  .pipe .rb-ptr{ display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:0 6px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+  .pipe .rb-ptr{ display:inline-block; font-size:10.5px; font-weight:700; text-transform:none; letter-spacing:0; padding:0 6px; border-radius:var(--radius); margin-left:6px; vertical-align:1px; }
   .pipe .rb-ptr.head{ background:var(--err-soft); color:var(--err); }
   .pipe .rb-ptr.tail{ background:var(--ok-soft); color:var(--ok); }
   .pipe table.cmp.tm tr.spec td:not(.chg){ background:var(--hz-edl-soft); }
@@ -633,9 +632,9 @@
   .pipe .tm-legend .k-head{ background:var(--err); }
   .pipe .fwd-sim{ padding:20px; }
   .risks .risk-index{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:22px 0 32px; }
-  .risks .risk-index a{ display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--bg-panel); color:var(--text); text-decoration:none; font-size:13px; }
+  .risks .risk-index a{ display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg-panel); color:var(--text); text-decoration:none; font-size:13px; }
   .risks .risk-index a:hover{ border-color:var(--accent); background:var(--bg-panel-2); }
-  .risks .risk-index b{ color:var(--highlight); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .risks .risk-index b{ color:var(--highlight); font-family:var(--font-mono); }
   .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
   .risks h3.risk-heading span{ color:var(--highlight); font:inherit; }
   .risks details.card{ scroll-margin-top:16px; }
@@ -726,6 +725,24 @@
   .pipe svg.lsg .el{ font:700 10.5px var(--font-mono); fill:var(--err); }
   .pipe svg.lsg .el.w{ fill:var(--gray); }
   .pipe svg.lsg .colh{ font-size:11.5px; fill:var(--muted); text-anchor:middle; }
+
+  /* Anatomía de simulador en esta guía */
+  .sim-bar .lab-intro{ flex:1 1 100%; margin:0; font-size:14px; color:var(--muted); }
+  .pipe .sim-bar .tm-dep .seg, .pipe .tm-dep .sim-bar .seg{ margin:0; }
+  .pipe .sim-bar .tm-cyc, .pipe .sim-bar .rob-cyc{ flex:1 1 280px; display:flex; align-items:center; gap:12px; min-width:0; font-size:13.5px; font-weight:500; color:var(--muted); }
+  .pipe .sim-bar .tm-cyc b, .pipe .sim-bar .rob-cyc b{ color:var(--text); font-family:var(--font-mono); min-width:2.5ch; }
+  .pipe .sim-bar .tm-cyc input, .pipe .sim-bar .rob-cyc input{ flex:1 1 auto; width:auto; height:auto; min-height:36px; accent-color:var(--accent); }
+  .pipe .sim-stage pre{ margin:0; }
+  .block .sim-status > .status, .block .sim-status > .status.good, .block .sim-status > .status.bad{ margin:0; padding:0; border:0; background:none; border-radius:0; font-size:14.5px; }
+  .sim-status > .status.good::before, .sim-status > .status.bad::before{ content:""; display:inline-block; width:10px; height:10px; margin-right:10px; }
+  .sim-status > .status.good::before{ background:var(--ok); }
+  .sim-status > .status.bad::before{ background:var(--err); }
+  .sim-status:has(> .status:empty){ display:none; }
+  .block .sim-status > .tm-say{ margin:0; padding:0; border:0; background:none; border-radius:0; min-height:0; font-size:14.5px; }
+  .sim-status:has(> .tm-say:empty){ display:none; }
+  .pipe .tm-sim.framed{ padding:0; }
+  .pipe .tm-sim .sim-stage > .grid2{ gap:24px; margin:0; }
+  .pipe .tm-sim .sim-stage > .grid2 + .grid2, .pipe .tm-sim .sim-stage > .grid2 + h4{ margin-top:24px; }
 
 </style>
 <script>
@@ -942,17 +959,27 @@
       <div class="note info"><strong>En una frase:</strong> la estática pone la inteligencia en el compilador y se queda sin información de ejecución; la dinámica la pone en el hardware y paga en consumo y complejidad.</div>
       <div class="note">La terminación fuera de orden deja expuesta la planificación dinámica a <strong>excepciones imprecisas</strong>. La definición (excepción precisa e imprecisa, estado arquitectónico) y el caso de un pipeline en orden están en <a href="pipeline.html#s-excepciones">2.5 Excepciones precisas en el pipeline</a>; acá interesa la solución para ejecución fuera de orden, el <a href="#s-rob-excepciones">ROB</a>.</div>
 
-      <div class="sim">
-        <div class="sim-top">
-          <h3>El ejemplo de los apuntes: MULTD con latencia 5</h3>
+      <div class="sim framed" role="group" aria-labelledby="sd-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.2–3.3</p>
+            <h4 id="sd-title">El ejemplo de los apuntes: MULTD con latencia 5</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl">Modo</span>
           <div class="seg" role="group" aria-label="Modo" id="sd-mode">
             <button type="button" data-m="none" aria-pressed="true">Sin planificación</button><button type="button" data-m="static" aria-pressed="false">Estática (compilador)</button><button type="button" data-m="dyn" aria-pressed="false">Dinámica (hardware)</button>
           </div>
         </div>
+        <div class="sim-stage">
         <div class="scroll"><svg id="sd-svg" class="wide" viewBox="0 0 760 230" role="img" aria-label="Diagrama de ejecución"></svg></div>
         <div class="legend"><span><i class="k-stage"></i>IF / ID</span><span><i class="k-stall"></i>esperando</span><span><i class="k-act"></i>ejecución</span><span><i class="k-ok"></i>WB</span></div>
-        <div class="status" id="sd-status" aria-live="polite"></div>
         <p class="src">Modelo propio, simplificado: etapas IF, ID (o Issue), EX y WB, sin MEM; una instrucción emitida por ciclo; sin cortocircuito (el operando se lee cuando la productora hace WB); multiplicación de 5 ciclos y suma o resta de 2, unidades segmentadas. Sin planificación da 13 ciclos, igual que la figura del apunte (p. 103), pero por otro camino: la figura tiene etapa MEM y la i2 arranca su EX apenas termina el de la i1, es decir, con anticipación. Con planificación dinámica la figura da 12 ciclos (agrega una etapa de issue separada de ID, además de MEM) y este modelo da 11. Lo que importa es igual en los dos: i3 e i4 terminan antes que i2.</p>
+        </div>
+        <div class="sim-status">
+        <div class="status" id="sd-status" aria-live="polite"></div>
+        </div>
       </div>
 
       <div class="table-scroll">
@@ -1023,16 +1050,24 @@
       <p class="sub">Replicar el cuerpo del bucle para ejecutar menos control y exponer instrucciones independientes.</p>
       <p>Se replica el cuerpo del bucle k veces dentro de una misma vuelta (k es el <strong>factor de unrolling</strong>), con registros distintos en cada copia. El bucle da k veces menos vueltas, se ejecutan menos instrucciones de control y las copias, al ser independientes, pueden intercalarse para ocupar las esperas.</p>
       <h3>Ejemplo: duplicar cuatro enteros</h3>
-      <div class="sim" id="double-lab">
-        <div class="sim-top">
+      <div class="sim framed" id="double-lab" role="group" aria-labelledby="double-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.5.3</p>
+            <h4 id="double-title">Duplicar cuatro enteros: original y unrolling ×2</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="double-reset">Reiniciar</button></div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl">Versión</span>
           <div class="seg" role="group" aria-label="Versión del bucle">
             <button type="button" data-factor="1" aria-pressed="false">Original</button>
             <button type="button" data-factor="2" aria-pressed="true">Unrolling ×2</button>
           </div>
-          <div class="btns"><button type="button" class="btn" id="double-next">Siguiente paso</button><button type="button" class="btn ghost" id="double-reset">Reiniciar</button></div>
+          <p class="small lab-intro">Cada entero ocupa 4 bytes. Avanzá para ver cuándo cambia el vector y cuándo avanza el puntero <code>a0</code>.</p>
         </div>
-        <p>Cada entero ocupa 4 bytes. Avanzá para ver cuándo cambia el vector y cuándo avanza el puntero <code>a0</code>.</p>
-        <pre class="scroll"><code>    addi a1, a0, 16    # fin del vector
+        <div class="sim-stage two">
+          <div><pre class="scroll"><code>    addi a1, a0, 16    # fin del vector
 bucle:
 <span id="double-first">    lw   t0, 0(a0)
     add  t0, t0, t0
@@ -1041,9 +1076,16 @@ bucle:
     add  t1, t1, t1
     sw   t1, 4(a0)
 </span><span id="double-advance">    addi a0, a0, <span id="double-stride">8</span>
-    bne  a0, a1, bucle</span></code></pre>
-        <div class="regs" id="double-array" aria-label="Elementos del vector"></div>
-        <p class="small" id="double-status" role="status"></p>
+    bne  a0, a1, bucle</span></code></pre></div>
+          <div><div class="regs" id="double-array" aria-label="Elementos del vector"></div></div>
+        </div>
+        <div class="sim-status">
+          <p class="msg" id="double-status" role="status"></p>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Avanzá una instrucción por vez</span>
+          <div class="actions"><button type="button" class="btn" id="double-next">Siguiente paso</button></div>
+        </div>
       </div>
 
       <h3>Desenrollado y planificación: sumar una constante</h3>
@@ -1095,13 +1137,21 @@ bucle:
 
       <details class="card">
         <summary>Probá el factor de unrolling</summary>
-        <div class="sim">
+        <div class="sim framed" role="group" aria-labelledby="un-title">
+          <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.5.3</p>
+            <h4 id="un-title">Factor de unrolling, renombrado y planificación</h4>
+          </div>
+        </div>
+          <div class="sim-bar">
           <div class="cfg">
             <div><label for="un-k">Factor de unrolling: <b id="un-kv">4</b></label><input type="range" id="un-k" min="1" max="8" value="4"></div>
             <div><label for="un-n">Elementos del vector</label><input type="number" id="un-n" min="1" max="200" value="10"></div>
             <div class="opts"><label><input type="checkbox" id="un-ren" checked> Renombrar registros</label><label><input type="checkbox" id="un-sch" checked> Planificar</label></div>
           </div>
-          <div class="status" id="un-status" aria-live="polite"></div>
+          </div>
+          <div class="sim-stage">
           <div class="simgrid">
             <div>
               <h4 class="tbl-h">Código generado (una vuelta)</h4>
@@ -1116,6 +1166,10 @@ bucle:
           </div>
           <p class="src">Modelo: pipeline de 5 etapas con cortocircuito; 1 ciclo de espera entre un lw y la instrucción que usa su resultado; salto bien predicho. Las iteraciones sobrantes las ejecuta un bucle de limpieza sin unrolling (5 ciclos por elemento si se planifica, 6 si no). Hay 7 temporales (t0–t6); a partir de k = 8 el ejemplo toma registros de argumento libres.</p>
           <div class="note"><strong>Para probar:</strong> desmarcá "Renombrar": con todas las copias usando t0, planificar no sirve, porque las copias quedan encadenadas. Desmarcá "Planificar": el unrolling solo ahorra control. Con 10 elementos y k = 4, fijate cuántas iteraciones quedan para el bucle de limpieza.</div>
+          </div>
+          <div class="sim-status">
+          <div class="status" id="un-status" aria-live="polite"></div>
+          </div>
         </div>
       </details>
 
@@ -1127,46 +1181,74 @@ bucle:
       <h2><span class="num">3.5.5</span> Software pipelining</h2>
       <p class="sub">Para duplicar <code>a[i]</code> hay que leerlo, multiplicarlo por 2 y guardarlo, en ese orden. Como <code>a[i+1]</code> no depende del resultado de <code>a[i]</code>, el compilador puede intercalar las operaciones de ambos.</p>
 
-      <div class="sim">
-        <div class="sim-top">
-          <h3>Seguí un elemento por columna y un paso por fila</h3>
-          <div class="btns"><button type="button" class="btn ghost" id="sp-prev">Anterior</button><button type="button" class="btn" id="sp-next">Siguiente paso</button><button type="button" class="btn ghost" id="sp-rst">Reiniciar</button></div>
+      <div class="sim framed" role="group" aria-labelledby="sp-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.5.5</p>
+            <h4 id="sp-title">Seguí un elemento por columna y un paso por fila</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="sp-rst">Reiniciar</button></div>
         </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div><label for="sp-op">Operación</label><select id="sp-op"><option value="double">Multiplicar por 2</option><option value="add">Sumar una constante</option></select></div>
           <div><label for="sp-n">Elementos del vector: <b id="sp-nv">4</b></label><input type="range" id="sp-n" min="3" max="8" value="4"></div>
           <div id="sp-constant" hidden><label for="sp-c">Constante (a2)</label><input type="number" id="sp-c" value="10"></div>
         </div>
+        </div>
+        <div class="sim-stage">
         <div class="table-scroll"><table id="sp-grid" class="sp-trace" aria-label="Operaciones por paso y elemento"></table></div>
         <p class="src">Una fila es un paso del recorrido, no un ciclo de reloj. El assembly muestra las operaciones sobre los datos; <code>a0</code> avanza 4 bytes entre filas.</p>
-        <div class="status" id="sp-status" aria-live="polite"></div>
         <div class="grid2">
           <div><h4 class="tbl-h">Assembly del paso</h4><div class="table-scroll"><table class="asm" id="sp-code"></table></div></div>
           <div><h4 class="tbl-h">Registros y memoria</h4><div class="regs" id="sp-regs"></div><div class="table-scroll" style="margin-top:10px"><table class="cmp tm" id="sp-mem"></table></div></div>
+        </div>
+        </div>
+        <div class="sim-status">
+        <div class="status" id="sp-status" aria-live="polite"></div>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Un paso del recorrido por vez</span>
+          <div class="actions"><button type="button" class="btn ghost" id="sp-prev">Anterior</button><button type="button" class="btn" id="sp-next">Siguiente paso</button></div>
         </div>
       </div>
 
       <h3>¿Cuándo conviene?</h3>
       <p>Si la planificación dentro de una iteración ya cubre la latencia, intercalar iteraciones no ahorra ciclos. En el núcleo, separar la carga de su uso hasta la vuelta siguiente deja más instrucciones para cubrir esa espera.</p>
-      <div class="sim">
-        <div class="sim-top"><h3>Aumentá las latencias</h3></div>
+      <div class="sim framed" role="group" aria-labelledby="lt-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.5.5</p>
+            <h4 id="lt-title">Ciclos por elemento según la latencia</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div><label for="lt-ld">Espera después de un lw: <b id="lt-ldv">1</b> ciclo(s)</label><input type="range" id="lt-ld" min="0" max="4" value="1"></div>
           <div><label for="lt-al">Espera después de un add: <b id="lt-alv">0</b> ciclo(s)</label><input type="range" id="lt-al" min="0" max="3" value="0"></div>
         </div>
+        </div>
+        <div class="sim-stage">
         <div class="scroll"><svg id="lt-chart" class="chart" role="img" aria-label="Ciclos por elemento según la latencia"></svg></div>
         <div class="legend"><span><i class="k-act"></i>trabajo</span><span><i class="k-warn"></i>control</span><span><i class="k-stall"></i>espera</span></div>
         <p class="src">Ciclos por elemento en régimen, contando también las esperas entre una vuelta y la siguiente. Una latencia larga equivale, por ejemplo, a operaciones de punto flotante o a una caché más lenta.</p>
+        </div>
       </div>
 
-      <div class="sim">
-        <div class="sim-top">
-          <h3>Comparación de todas las versiones</h3>
+      <div class="sim framed" role="group" aria-labelledby="lp-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · comparación</p>
+            <h4 id="lp-title">Todas las versiones del bucle</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl">Versión</span>
           <div class="seg versions" role="group" aria-label="Versión" id="lp-ver">
             <button type="button" data-v="orig" aria-pressed="true">Original</button><button type="button" data-v="sched" aria-pressed="false">Planificado</button><button type="button" data-v="unroll" aria-pressed="false">Unrolling ×4</button><button type="button" data-v="unsched" aria-pressed="false">Unrolling + planificación</button><button type="button" data-v="swp" aria-pressed="false">Software pipelining</button>
           </div>
         </div>
-        <div class="status" id="lp-what" aria-live="polite" style="margin:0 0 14px"></div>
+        <div class="sim-stage">
         <h4 class="tbl-h">Una vuelta, ciclo a ciclo</h4>
         <div class="scroll"><svg id="lp-strip" class="lpstrip" role="img" aria-label="Uso de cada ciclo de una vuelta"></svg></div>
         <div class="simgrid">
@@ -1179,6 +1261,10 @@ bucle:
         </div>
         <div class="legend"><span><i class="k-act"></i>trabajo (lw, add, sw)</span><span><i class="k-warn"></i>control (addi, bne)</span><span><i class="k-stall"></i>espera</span><span><i class="k-ok"></i>instrucción que cambió respecto de la versión anterior</span></div>
         <p class="src">Mismo modelo que antes: 1 ciclo de espera entre un lw y su consumidora. En software pipelining se muestra solo el núcleo.</p>
+        </div>
+        <div class="sim-status">
+        <div class="status" id="lp-what" aria-live="polite"></div>
+        </div>
       </div>
 
       <div class="table-scroll">
@@ -1288,12 +1374,22 @@ bucle:
       </div>
       <p>Para el hardware son dos valores distintos con dos nombres distintos (Load1 y Add2), aunque el programa los guarde en el mismo registro. Las acciones del issue garantizan que cada instrucción reciba el que le corresponde. Elegí un riesgo y un par de instrucciones del ejemplo para ver cómo se resuelve:</p>
 
-      <div class="sim tm-dep">
-        <div class="seg" role="group" aria-label="Tipo de riesgo">
+      <div class="sim framed tm-dep" role="group" aria-labelledby="tmdep-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.6</p>
+            <h4 id="tmdep-title">Riesgos y renombrado en el ejemplo</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl">Tipo de riesgo</span>
+          <div class="seg" role="group" aria-label="Tipo de riesgo">
           <button type="button" data-t="LDE" aria-pressed="true">LDE · verdadera</button>
           <button type="button" data-t="EDL" aria-pressed="false">EDL · antidependencia</button>
           <button type="button" data-t="EDE" aria-pressed="false">EDE · de salida</button>
         </div>
+        </div>
+        <div class="sim-stage">
         <div class="tm-dep-grid">
           <div class="tm-prog" id="tm-dprog"></div>
           <div class="tm-dep-side">
@@ -1302,19 +1398,26 @@ bucle:
             <button type="button" class="btn ghost" id="tm-dgo">Ver en el ejemplo</button>
           </div>
         </div>
+        </div>
       </div>
       <p>La regla de fondo: <strong>el renombrado elimina lo que es solo coincidencia de nombre, pero no puede eliminar un flujo real de datos.</strong> Por eso LDE se sigue esperando (en la estación, sin frenar la emisión), mientras que EDL y EDE dejan de existir.</p>
 
       <h3 id="s-tomasulo-ejemplo">6. Ejemplo 2 de los apuntes, ciclo a ciclo</h3>
       <p>Latencias de los apuntes: load 2, suma y resta 2, multiplicación 10 y división 40 ciclos. Mové el selector y seguí los cambios resaltados en los registros y las estaciones. Debajo de las tablas podés leer la explicación del ciclo.</p>
-      <div class="sim tm-sim" id="tm-sim">
-        <div class="tm-bar" role="group" aria-label="Controles del ejemplo de Tomasulo">
-          <button type="button" class="btn ghost" id="tm-prev" aria-label="Ciclo anterior" title="Ciclo anterior">←<span class="tm-long"> Anterior</span></button>
-          <label class="tm-cyc" for="tm-c">Ciclo <b id="tm-cv">0</b><input type="range" id="tm-c" min="0" max="57" value="0"></label>
-          <button type="button" class="btn" id="tm-next" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span class="tm-long">Siguiente </span>→</button>
-          <button type="button" class="btn ghost" id="tm-jump" aria-label="Próximo evento" title="Saltar al próximo evento">Evento<span class="tm-long"> siguiente</span></button>
-          <button type="button" class="btn ghost" id="tm-rst" aria-label="Reiniciar" title="Reiniciar">↺<span class="tm-long"> Reiniciar</span></button>
+      <div class="sim framed tm-sim" id="tm-sim" role="group" aria-labelledby="tm-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.6</p>
+            <h4 id="tm-title">Ejemplo 2 de los apuntes, ciclo a ciclo</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="tm-rst" aria-label="Reiniciar" title="Reiniciar">Reiniciar</button></div>
         </div>
+        <div class="sim-bar">
+          
+          <label class="tm-cyc" for="tm-c">Ciclo <b id="tm-cv">0</b><input type="range" id="tm-c" min="0" max="57" value="0"></label>
+          <div class="actions"><button type="button" class="btn ghost" id="tm-jump" aria-label="Próximo evento" title="Saltar al próximo evento">Evento<span class="tm-long"> siguiente</span></button></div>
+        </div>
+        <div class="sim-stage">
         <div class="grid2">
           <div><h4 class="tbl-h">Registros (Qi y valor)</h4><div class="table-scroll"><table class="cmp tm" id="tm-reg"></table></div></div>
           <div><h4 class="tbl-h">Estado de las instrucciones</h4><div class="table-scroll"><table class="cmp tm" id="tm-ins"></table></div></div>
@@ -1325,11 +1428,16 @@ bucle:
         </div>
         <div class="tm-cdb" id="tm-cdb"></div>
         <p class="tm-legend"><span><i class="k-chg"></i>cambió en este ciclo</span><span><i class="k-tag"></i>etiqueta (operando o registro pendiente)</span><span><i class="k-busy"></i>estación ocupada</span></p>
-        <details>
-          <summary>Qué pasó en este ciclo</summary>
-          <div class="tm-say" id="tm-status" aria-live="polite"></div>
-        </details>
+        
         <p class="src">Notación: <span class="mono">Regs[F4]</span> es el valor inicial de F4; <span class="mono">M[34+R2]</span>, el dato leído de memoria; <span class="mono">val(SUBD)</span>, el resultado de la SUBD. Estaciones: 3 de load, 3 de suma y 2 de multiplicación, la configuración de Hennessy y Patterson (el apunte habla de 6 de load, 3 de suma, 2 de multiplicación y 3 de store en p. 105, y la figura de p. 111 muestra 3 de multiplicación). Con este programa no cambia nada: solo hay 2 loads y 2 instrucciones de multiplicación o división. Una instrucción empieza a ejecutar el ciclo siguiente al que recibe su último operando, y el CDB lleva un resultado por ciclo.</p>
+        </div>
+        <div class="sim-status">
+          <div class="tm-say" id="tm-status" aria-live="polite"></div>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Mové el ciclo o avanzá de a uno</span>
+          <div class="actions"><button type="button" class="btn ghost" id="tm-prev" aria-label="Ciclo anterior" title="Ciclo anterior">←<span class="tm-long"> Anterior</span></button><button type="button" class="btn" id="tm-next" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span class="tm-long">Siguiente </span>→</button></div>
+        </div>
       </div>
       <div class="note"><strong>Para mirar:</strong> la ADDD es la última en emitirse y termina en el ciclo 11, antes que la MULTD (16) y la DIVD (57). El orden de escritura es LD, LD, SUBD, ADDD, MULTD, DIVD: emisión en orden, terminación fuera de orden.</div>
       <div class="note info">El <a href="tomasulo.html">simulador completo de Tomasulo</a> corre este mismo programa (ejemplo «Ejemplo canónico (PDF)») con las mismas latencias y da el mismo orden de emisión, ejecución y escritura. También narra cada ciclo y permite retroceder. Los números de ciclo no coinciden exactamente porque cuenta con otra convención: arranca en 0 y los loads ocupan un ciclo más.</div>
@@ -1448,15 +1556,21 @@ bucle:
 
       <h3 id="s-rob-ejemplo">5. Ejemplo de los apuntes, ciclo a ciclo</h3>
       <p>Secuencia del apunte: <code>LD F0,10(R2) · ADDD F10,F4,F0 · DIVD F2,F10,F6 · BNE F2,… · LD F4,0(R3) · ADDD F0,F4,F6 · ST 0(R3),F4</code>. El BNE depende de la DIVD (40 ciclos), así que tarda mucho en resolverse; las tres instrucciones que vienen detrás se emiten y ejecutan antes, de forma especulativa. Elegí si la predicción del BNE acierta o falla y avanzá ciclo a ciclo.</p>
-      <div class="sim tm-sim" id="rb-sim">
-        <div class="seg" role="group" aria-label="Resultado de la predicción"><button type="button" id="rb-ok" aria-pressed="true">Predicción correcta</button><button type="button" id="rb-miss" aria-pressed="false">Predicción fallida</button></div>
-        <div class="tm-bar" role="group" aria-label="Controles del ejemplo con ROB">
-          <button type="button" class="btn ghost" id="rb-prev" aria-label="Ciclo anterior" title="Ciclo anterior">←<span class="tm-long"> Anterior</span></button>
-          <label class="tm-cyc" for="rb-c">Ciclo <b id="rb-cv">0</b><input type="range" id="rb-c" min="0" max="54" value="0"></label>
-          <button type="button" class="btn" id="rb-next" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span class="tm-long">Siguiente </span>→</button>
-          <button type="button" class="btn ghost" id="rb-jump" aria-label="Próximo evento" title="Saltar al próximo evento">Evento<span class="tm-long"> siguiente</span></button>
-          <button type="button" class="btn ghost" id="rb-rst" aria-label="Reiniciar" title="Reiniciar">↺<span class="tm-long"> Reiniciar</span></button>
+      <div class="sim framed tm-sim" id="rb-sim" role="group" aria-labelledby="rb-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.11</p>
+            <h4 id="rb-title">Tomasulo con ROB, ciclo a ciclo</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="rb-rst" aria-label="Reiniciar" title="Reiniciar">Reiniciar</button></div>
         </div>
+        <div class="sim-bar">
+          <span class="lbl">Predicción del salto</span>
+          <div class="seg" role="group" aria-label="Resultado de la predicción"><button type="button" id="rb-ok" aria-pressed="true">Predicción correcta</button><button type="button" id="rb-miss" aria-pressed="false">Predicción fallida</button></div>
+          <label class="tm-cyc" for="rb-c">Ciclo <b id="rb-cv">0</b><input type="range" id="rb-c" min="0" max="54" value="0"></label>
+          <div class="actions"><button type="button" class="btn ghost" id="rb-jump" aria-label="Próximo evento" title="Saltar al próximo evento">Evento<span class="tm-long"> siguiente</span></button></div>
+        </div>
+        <div class="sim-stage">
         <div class="grid2 rb-grid">
           <div><h4 class="tbl-h">Registros y memoria</h4><div class="table-scroll"><table class="cmp tm" id="rb-reg"></table></div></div>
           <div>
@@ -1475,11 +1589,16 @@ bucle:
         <div class="table-scroll"><table class="cmp tm" id="rb-rs"></table></div>
         <div class="tm-cdb" id="rb-cdb"></div>
         <p class="tm-legend"><span><i class="k-chg"></i>cambió en este ciclo</span><span><i class="k-spec"></i>entrada especulativa (detrás del BNE)</span><span><i class="k-head"></i>cabecera del ROB</span></p>
-        <details>
-          <summary>Qué pasó en este ciclo</summary>
-          <div class="tm-say" id="rb-status" aria-live="polite"></div>
-        </details>
+        
         <p class="src">Supuestos de la simulación: load 2 ciclos, suma 2, división 40, comparación del salto 1; una instrucción emitida y un commit por ciclo; el CDB lleva un resultado por ciclo; los stores y los saltos completan su entrada sin usar el CDB; el BNE se predice <b>no tomado</b> y se resuelve al llegar a la cabecera, como dice el apunte. Notación: <span class="mono">Regs[F4]</span> es el valor inicial de F4; <span class="mono">M[10+R2]</span>, el dato leído; <span class="mono">v(ROB3)</span>, el resultado guardado en la entrada 3.</p>
+        </div>
+        <div class="sim-status">
+          <div class="tm-say" id="rb-status" aria-live="polite"></div>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Mové el ciclo o avanzá de a uno</span>
+          <div class="actions"><button type="button" class="btn ghost" id="rb-prev" aria-label="Ciclo anterior" title="Ciclo anterior">←<span class="tm-long"> Anterior</span></button><button type="button" class="btn" id="rb-next" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span class="tm-long">Siguiente </span>→</button></div>
+        </div>
       </div>
       <div class="note"><strong>Para mirar:</strong> en el ciclo 11 los resultados de las tres instrucciones especulativas ya están en el ROB. F0 todavía guarda el valor del primer LD; F4 y la memoria conservan sus valores iniciales. Si la predicción acierta, esas instrucciones hacen commit en los ciclos 52 a 54. Si falla, en el ciclo 51 se descartan las tres sin modificar ese estado.</div>
       <details class="card">
@@ -1537,15 +1656,26 @@ bucle:
 
       <h3 id="s-rob-excepciones">7. Excepciones precisas con el ROB</h3>
       <p>El mismo mecanismo resuelve las excepciones. Sin ROB, cada instrucción escribe su registro apenas termina: cuando una genera una excepción, puede haber posteriores que ya escribieron y anteriores que todavía no (las dos situaciones que definen una excepción <strong>imprecisa</strong>; ver <a href="pipeline.html#s-excepciones">2.5</a>). Con ROB, la excepción se marca con un flag en la entrada y se reconoce solo cuando esa entrada llega a la cabecera, y solo si la instrucción no era especulativa. En ese momento todas las anteriores ya hicieron commit y ninguna posterior lo hizo.</p>
-      <div class="sim">
-        <div class="sim-top">
+      <div class="sim framed" role="group" aria-labelledby="robx-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 3.11</p>
+            <h4 id="robx-title">Excepciones con y sin ROB</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl">Modo</span>
           <div class="seg" role="group" aria-label="Modo"><button type="button" id="rob-no" aria-pressed="true">Sin ROB</button><button type="button" id="rob-yes" aria-pressed="false">Con ROB</button></div>
           <label class="rob-cyc" for="rob-c">Ciclo <b id="rob-cv">1</b><input type="range" id="rob-c" min="1" max="13" value="1"></label>
         </div>
+        <div class="sim-stage">
         <div class="scroll"><svg id="rob-svg" class="wide" viewBox="0 0 760 250" role="img" aria-label="Línea de tiempo de ejecución"></svg></div>
         <div class="regs" id="rob-regs"></div>
-        <div class="status" id="rob-status" aria-live="polite"></div>
         <div class="legend"><span><i class="k-act"></i>ejecución</span><span><i class="k-ok"></i><span id="rob-write-label">escritura del registro</span></span><span><i class="k-err"></i>excepción</span></div>
+        </div>
+        <div class="sim-status">
+        <div class="status" id="rob-status" aria-live="polite"></div>
+        </div>
       </div>
       <div class="note"><strong>Con varios hilos:</strong> los apuntes dan dos respuestas. En la unidad 3 (p. 158) dicen que un ROB por hilo desperdicia lugar cuando un hilo no ejecuta, y proponen un ROB compartido más grande con salidas hacia los bancos de registros de cada hilo. En la unidad 4 (p. 183) hablan de un ROB por hilo, que puede ser lógico (punteros de cabecera y cola por hilo dentro de una estructura compartida) o físico (un bit de hilo en cada entrada). Las dos ideas son compatibles: es una sola estructura compartida, con commit independiente por hilo.</div>
       <p class="src">Fuente: apuntes, secciones 3.6 (excepciones imprecisas, p. 103–104) y 3.11 a 3.11.3 (p. 148–158).</p>

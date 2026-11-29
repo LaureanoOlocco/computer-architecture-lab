@@ -153,6 +153,18 @@ Reglas:
 `.sim` sin `.framed` (con `.cfg`, `.actions`, `.msg`) sigue siendo válido para widgets
 chicos, como una calculadora de una sola fórmula, y para los simuladores aún no migrados.
 
+Al migrar un simulador existente no hace falta reescribir su JS:
+- Un `.cfg` puede ir tal cual dentro de `.sim-bar`.
+- Los botones `.btn.ghost` de una secuencia pueden ir dentro de `.sim-seg`; la clase `.sel`
+  que pone el JS se ve igual que `aria-pressed="true"`.
+- El `p.msg` del widget va dentro de `.sim-status` y pierde la caja. Si el JS empieza el
+  texto con `<strong>Acierto.</strong>` o `<strong>Fallo.</strong>` y pone `.ok`/`.err`, ese
+  primer `strong` se muestra como rótulo. Si el texto no nombra el evento, se puede poner
+  el rótulo con `data-ok="…"` / `data-err="…"` en el `p.msg`.
+- Un `.sim-status` con el `.msg` vacío no se muestra.
+- Si hay una nota fija después del estado (por ejemplo, un `details` con el resultado
+  esperado), va en otro `.sim-stage` al final.
+
 ## 6. Widgets interactivos
 
 - CSS en `PAGE`, todo bajo la clase de la sección: `<section class="block vm" …>` →

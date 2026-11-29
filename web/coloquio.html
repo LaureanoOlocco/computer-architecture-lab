@@ -214,7 +214,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v4 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -331,8 +331,10 @@
   .sim-trace .r{ font-size:10.5px; }
   .sim-trace .r.ok{ color:var(--ok); }
   .sim-trace .r.err{ color:var(--err); }
-  .sim-stage{ display:grid; gap:32px 40px; padding:24px; }
-  .sim-stage.two{ grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+  .sim-stage{ padding:24px; }
+  .sim-stage > :first-child{ margin-top:0; }
+  .sim-stage > :last-child{ margin-bottom:0; }
+  .sim-stage.two{ display:grid; gap:32px 40px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
   .sim-stage > * { min-width:0; }
   .sim-stage h4{ margin:0 0 12px; font-size:14px; font-weight:600; }
   .sim-stage h4 small{ font-weight:400; color:var(--muted); font-size:inherit; }
@@ -362,9 +364,36 @@
   .sim-readout .err dd{ color:var(--err); }
   .sim-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 24px; border-top:1px solid var(--line); }
   .sim-foot .step{ font-family:var(--font-mono); font-size:13px; color:var(--muted); }
+  /* Piezas heredadas dentro de la anatomía: .cfg en la barra, botones .btn y .sel en el segmentado,
+     y el p.msg de los widgets existentes como texto de estado (su JS sigue poniendo .ok/.err). */
+  .sim-bar .cfg{ flex:1 1 100%; margin:0; }
+  .sim-bar .cfg + .cfg{ margin-top:-4px; }
+  .sim-bar input[type=range]{ width:100%; margin:0; min-height:36px; accent-color:var(--accent); }
+  .sim-seg .btn, .sim-seg .btn.ghost{ min-height:36px; border:0; border-radius:0; background:transparent; color:var(--text); font-size:13.5px; font-weight:400; }
+  .sim-seg .btn + .btn{ border-left:1px solid var(--line-strong); }
+  .sim-seg button.sel, .sim-seg .btn.ghost.sel{ background:var(--text); color:var(--bg); }
+  .sim-status:has(> .msg:empty){ display:none; }
+  .sim-status > .msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:inherit; max-width:80ch; }
+  .sim-status > .msg.ok, .sim-status > .msg.err{ background:none; color:var(--text); }
+  .sim-status > .msg[data-ok].ok::before, .sim-status > .msg[data-err].err::before{
+    display:inline-block; margin-right:12px; padding:0 8px; border:1px solid currentColor;
+    font-family:var(--font-mono); font-size:12px; line-height:1.6; vertical-align:1px;
+  }
+  .sim-status > .msg[data-ok].ok::before{ content:attr(data-ok); color:var(--ok); background:var(--ok-soft); }
+  .sim-status > .msg[data-err].err::before{ content:attr(data-err); color:var(--err); background:var(--err-soft); }
+  .sim-status > .msg.ok > strong:first-child, .sim-status > .msg.err > strong:first-child{
+    display:inline-block; margin-right:8px; padding:0 8px; border:1px solid currentColor;
+    font-family:var(--font-mono); font-size:12px; font-weight:500; line-height:1.6; vertical-align:1px;
+  }
+  .sim-status > .msg.ok > strong:first-child{ color:var(--ok); background:var(--ok-soft); }
+  .sim-status > .msg.err > strong:first-child{ color:var(--err); background:var(--err-soft); }
+  .sim-stage > .note:last-child, .sim-stage > details.note:last-child{ margin-bottom:0; }
   @media (max-width:640px){
     .sim-head, .sim-bar, .sim-stage, .sim-status, .sim-foot{ padding-left:16px; padding-right:16px; }
     .sim-readout > div{ padding:12px 16px; }
+    .sim-seg{ display:flex; flex-direction:column; width:100%; }
+    .sim-seg button + button, .sim-seg .btn + .btn{ border-left:0; border-top:1px solid var(--line-strong); }
+    .sim-seg button, .sim-seg .btn{ justify-content:flex-start; text-align:left; }
   }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }

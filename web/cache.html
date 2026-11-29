@@ -214,7 +214,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v4 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -331,8 +331,10 @@
   .sim-trace .r{ font-size:10.5px; }
   .sim-trace .r.ok{ color:var(--ok); }
   .sim-trace .r.err{ color:var(--err); }
-  .sim-stage{ display:grid; gap:32px 40px; padding:24px; }
-  .sim-stage.two{ grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+  .sim-stage{ padding:24px; }
+  .sim-stage > :first-child{ margin-top:0; }
+  .sim-stage > :last-child{ margin-bottom:0; }
+  .sim-stage.two{ display:grid; gap:32px 40px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
   .sim-stage > * { min-width:0; }
   .sim-stage h4{ margin:0 0 12px; font-size:14px; font-weight:600; }
   .sim-stage h4 small{ font-weight:400; color:var(--muted); font-size:inherit; }
@@ -362,9 +364,36 @@
   .sim-readout .err dd{ color:var(--err); }
   .sim-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 24px; border-top:1px solid var(--line); }
   .sim-foot .step{ font-family:var(--font-mono); font-size:13px; color:var(--muted); }
+  /* Piezas heredadas dentro de la anatomía: .cfg en la barra, botones .btn y .sel en el segmentado,
+     y el p.msg de los widgets existentes como texto de estado (su JS sigue poniendo .ok/.err). */
+  .sim-bar .cfg{ flex:1 1 100%; margin:0; }
+  .sim-bar .cfg + .cfg{ margin-top:-4px; }
+  .sim-bar input[type=range]{ width:100%; margin:0; min-height:36px; accent-color:var(--accent); }
+  .sim-seg .btn, .sim-seg .btn.ghost{ min-height:36px; border:0; border-radius:0; background:transparent; color:var(--text); font-size:13.5px; font-weight:400; }
+  .sim-seg .btn + .btn{ border-left:1px solid var(--line-strong); }
+  .sim-seg button.sel, .sim-seg .btn.ghost.sel{ background:var(--text); color:var(--bg); }
+  .sim-status:has(> .msg:empty){ display:none; }
+  .sim-status > .msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:inherit; max-width:80ch; }
+  .sim-status > .msg.ok, .sim-status > .msg.err{ background:none; color:var(--text); }
+  .sim-status > .msg[data-ok].ok::before, .sim-status > .msg[data-err].err::before{
+    display:inline-block; margin-right:12px; padding:0 8px; border:1px solid currentColor;
+    font-family:var(--font-mono); font-size:12px; line-height:1.6; vertical-align:1px;
+  }
+  .sim-status > .msg[data-ok].ok::before{ content:attr(data-ok); color:var(--ok); background:var(--ok-soft); }
+  .sim-status > .msg[data-err].err::before{ content:attr(data-err); color:var(--err); background:var(--err-soft); }
+  .sim-status > .msg.ok > strong:first-child, .sim-status > .msg.err > strong:first-child{
+    display:inline-block; margin-right:8px; padding:0 8px; border:1px solid currentColor;
+    font-family:var(--font-mono); font-size:12px; font-weight:500; line-height:1.6; vertical-align:1px;
+  }
+  .sim-status > .msg.ok > strong:first-child{ color:var(--ok); background:var(--ok-soft); }
+  .sim-status > .msg.err > strong:first-child{ color:var(--err); background:var(--err-soft); }
+  .sim-stage > .note:last-child, .sim-stage > details.note:last-child{ margin-bottom:0; }
   @media (max-width:640px){
     .sim-head, .sim-bar, .sim-stage, .sim-status, .sim-foot{ padding-left:16px; padding-right:16px; }
     .sim-readout > div{ padding:12px 16px; }
+    .sim-seg{ display:flex; flex-direction:column; width:100%; }
+    .sim-seg button + button, .sim-seg .btn + .btn{ border-left:0; border-top:1px solid var(--line-strong); }
+    .sim-seg button, .sim-seg .btn{ justify-content:flex-start; text-align:left; }
   }
 
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
@@ -372,25 +401,25 @@
 
   /* ==== PAGE:TOKENS ==== tag / índice / desplazamiento y estados del simulador */
   :root{
-    --amber: #a84d08;
-    --amber-soft: #fdf2e3;
+    --amber: #a3570c;
+    --amber-soft: #f7eee3;
     --teal: #0f766e;
-    --teal-soft: #e6f4f2;
-    --rust: #c0392b;
-    --rust-soft: #fbeae7;
-    --violet: #6d4fd1;
-    --violet-soft: #ede9fb;
+    --teal-soft: #e3f1ef;
+    --rust: #b4233c;
+    --rust-soft: #f8e6e8;
+    --violet: #5b4bb7;
+    --violet-soft: #eeebf8;
     --blk-ink: #12161c;
   }
   html[data-theme='dark']{
-    --amber: #e2a640;
-    --amber-soft: #3a2c17;
-    --teal: #4fc9b8;
-    --teal-soft: #163431;
-    --rust: #e2664f;
-    --rust-soft: #3a2019;
-    --violet: #9b8cf2;
-    --violet-soft: #241c3a;
+    --amber: #e7a866;
+    --amber-soft: #2e2418;
+    --teal: #5cc8b8;
+    --teal-soft: #16302c;
+    --rust: #f08a9c;
+    --rust-soft: #33191e;
+    --violet: #b3a8f0;
+    --violet-soft: #25223a;
     --blk-ink: #12161c;
   }
 
@@ -398,7 +427,7 @@
   /* Cada recuadro ocupa su contenedor; los que comparten una fila se reparten el ancho. */
   section.block, .block :is(.note, .msg, .vm-msg), .block .note > p{ max-width:none; }
   .block .pill-row > .pill, .block .breakdown > .chip, .block .stat-row > .stat{ flex:auto; }
-  main .block > ul, main .block > ol{ max-width:72ch; padding-inline-start:24px; }
+  main .block > ul, main .block > ol{ max-width:96ch; padding-inline-start:24px; }
   main .block > ul > li + li, main .block > ol > li + li{ margin-top:6px; }
   @media (max-width:640px){
     main .block h2{ display:block; }
@@ -408,21 +437,21 @@
     display:flex; flex-wrap:wrap; gap:2px; align-items:stretch; font-family:var(--font-mono);
   }
   .addr-hero .seg{
-    padding:14px 10px; text-align:center; border-radius:8px; flex:1; min-width:70px;
+    padding:12px 10px; text-align:center; border-radius:var(--radius); flex:1; min-width:70px;
+    background:var(--bg-panel); border:1px solid var(--line); border-top:3px solid var(--seg-c, var(--line));
   }
-  .addr-hero .seg .lbl{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; letter-spacing:.06em;}
-  .addr-hero .seg .val{ font-size:15px; font-weight:600; }
-  .addr-hero .tag{ background:var(--violet-soft); border:1px solid var(--violet); }
-  .addr-hero .tag .val{ color:var(--violet); }
-  .addr-hero .idx{ background:var(--amber-soft); border:1px solid var(--amber); }
-  .addr-hero .idx .val{ color:var(--amber); }
-  .addr-hero .off{ background:var(--teal-soft); border:1px solid var(--teal); }
-  .addr-hero .off .val{ color:var(--teal); }
+  .addr-hero .seg .lbl{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; letter-spacing:.04em; }
+  .addr-hero .seg .val{ font-size:17px; font-weight:500; color:var(--seg-c); }
+  .addr-hero .tag{ --seg-c:var(--violet); }
+  .addr-hero .idx{ --seg-c:var(--amber); }
+  .addr-hero .off{ --seg-c:var(--teal); }
 
-  header .hero-caption{ color:var(--muted); font-size:13px; margin:0 0 8px; }
+  header .hero-caption{ color:var(--muted); font-size:13px; margin:28px 0 8px; }
   header .addr-hero{ align-items:flex-start; }
   header .addr-hero .seg{ padding:0; }
-  header .addr-hero summary{ cursor:pointer; padding:10px 4px; border-radius:inherit; }
+  header .addr-hero summary{ cursor:pointer; padding:10px 4px; border-radius:inherit; list-style:none; }
+  header .addr-hero summary::-webkit-details-marker{ display:none; }
+  header .addr-hero summary:hover{ background:var(--bg-panel-2); }
   header .addr-hero summary .lbl{ display:inline; }
   header .addr-hero summary .val{ display:block; }
   header .addr-hero details p{ font:13px/1.45 var(--font-sans); margin:0; padding:0 10px 12px; }
@@ -435,7 +464,7 @@
   .practica-cache .lab-label{ margin:16px 0 6px; font-size:13px; font-weight:600; color:var(--muted); }
   .practica-cache .sim > .lab-label:first-child{ margin-top:0; }
   .practica-cache .lab-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-  .practica-cache .lab-cell{ padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg-panel-2); text-align:center; font-size:13px; }
+  .practica-cache .lab-cell{ padding:8px; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg-panel); text-align:center; font-size:13px; }
   .practica-cache .lab-cell > strong, .practica-cache .lab-cell > small{ display:block; }
   .practica-cache .lab-cell > small{ font-size:12px; color:var(--muted); }
   .practica-cache .lec-par{ display:flex; gap:4px; margin-top:4px; }
@@ -448,13 +477,12 @@
   @media (max-width:640px){ .practica-cache .lab-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
   button.btn.ghost.running{ background:var(--rust-soft); border-color:var(--rust); color:var(--rust); }
-  button.btn:disabled{ opacity:.4; cursor:not-allowed; }
 
   .breakdown{
     display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; font-family:var(--font-mono); font-size:13px;
   }
   .breakdown .chip{
-    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; padding:8px 12px;
+    background:transparent; border:1px solid var(--line); border-radius:var(--radius); padding:8px 12px;
   }
   .breakdown .chip .k{ color:var(--muted); font-size:12px; font-weight:600; display:block; margin-bottom:3px;}
 
@@ -477,7 +505,7 @@
   .memmap-col{ flex:1 1 300px; }
   .memmap{ display:flex; flex-wrap:wrap; gap:5px; }
   .memmap .blk{
-    width:30px; height:30px; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:var(--radius); display:flex; align-items:center; justify-content:center;
     font-family:var(--font-mono); font-size:10.5px; color:var(--blk-ink); font-weight:700;
   }
   .memmap .blk.more{ background:transparent !important; border:1px dashed var(--line); color:var(--muted); font-weight:400; }
@@ -487,7 +515,7 @@
   .memmap-caption{ font-size:12px; color:var(--muted); margin-top:12px; }
 
   .log{
-    max-height:190px; overflow-y:auto; background:var(--bg); border:1px solid var(--line); border-radius:8px;
+    max-height:190px; overflow-y:auto; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius);
     padding:8px 4px; font-family:var(--font-mono); font-size:12.5px;
   }
   .log .row{ padding:6px 12px; border-bottom:1px solid var(--line-soft); display:flex; gap:10px; align-items:center;}
@@ -498,7 +526,7 @@
   .log .detail{ color:var(--muted); font-size:12px; }
 
   /* ---------- classic diagram (5.2.2) ---------- */
-  .diagram-wrap{ background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:20px; overflow-x:auto; }
+  .diagram-wrap{ background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:20px; overflow-x:auto; }
   .addr-split{ display:flex; gap:2px; font-family:var(--font-mono); }
   .aseg{ border:1px solid var(--line); padding:10px 8px; text-align:center; }
   .aseg .albl{ display:block; font-weight:600; font-size:12.5px; }
@@ -517,20 +545,20 @@
   .way-label{ font-family:var(--font-mono); font-size:11.5px; color:var(--amber); font-weight:600; letter-spacing:.04em; }
   .wire-arrow{ font-size:16px; color:var(--muted); line-height:1; }
   .gate{
-    border:1px solid var(--line); border-radius:999px; padding:8px 16px; text-align:center;
+    border:1px solid var(--line); border-radius:var(--radius); padding:8px 16px; text-align:center;
     background:var(--bg-panel-2); font-family:var(--font-mono); font-size:12px; color:var(--text);
   }
   .gate small{ display:block; color:var(--muted); font-size:12px; margin-top:2px; }
   .gate.cmp{ border-color:var(--violet); color:var(--violet); }
-  .gate.and{ border-radius:6px; }
+  .gate.and{ border-radius:var(--radius); }
   .gate.or{ border-color:var(--teal); color:var(--teal); font-weight:600; }
-  .gate.mux{ border-radius:8px; border-color:var(--amber); color:var(--amber); padding:10px 20px; font-weight:600; }
+  .gate.mux{ border-radius:var(--radius); border-color:var(--amber); color:var(--amber); padding:10px 20px; font-weight:600; }
   .merge-stack{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:16px; }
 
   /* ---------- 5.19.4–5.19.7 caché y memoria virtual (física / parcial / total) ---------- */
   .vm h3{ font-size:17px; margin:34px 0 6px; scroll-margin-top:20px; }
   /* La franja conserva la escala en bits; los rótulos se distribuyen debajo. */
-  .vm .vm-bar{ display:flex; height:16px; border-radius:6px; overflow:hidden; }
+  .vm .vm-bar{ display:flex; height:16px; border-radius:var(--radius); overflow:hidden; }
   .vm .vm-bar > span{ box-shadow:inset 0 0 0 1px currentColor; }
   .vm .vm-key .pill{ border-color:currentColor; }
   .vm .vm-cap{ font-size:12.5px; color:var(--muted); margin:14px 0 6px; }
@@ -542,8 +570,7 @@
   .vm .c-mem{ background:var(--amber-soft); color:var(--amber); }
   .vm .vm-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
   .vm .vm-hint{ font-size:13px; color:var(--muted); }
-  .vm button.btn.ghost.sel{ border-color:var(--accent); color:var(--accent); background:var(--bg-panel-2); }
-  .vm .vm-msg{ padding:11px 14px; border-radius:8px; font-size:13.5px; margin:12px 0; background:var(--bg-panel-2); border:1px solid var(--line); }
+  .vm .vm-msg{ padding:11px 14px; border-radius:var(--radius); font-size:13.5px; margin:12px 0; background:var(--bg-panel-2); border:1px solid var(--line); }
   .vm .vm-msg.ok{ background:var(--teal-soft); border-color:var(--teal); color:var(--teal); }
   .vm .vm-msg.err{ background:var(--rust-soft); border-color:var(--rust); color:var(--rust); }
   .vm .vm-scroll{ overflow-x:auto; }
@@ -562,11 +589,11 @@
   }
   .vm .vm-tag-label{ position:absolute; left:calc(100% + 5px); white-space:nowrap; color:var(--text); }
   .vm .vm-phs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-  .vm .vm-ph{ border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.55; }
+  .vm .vm-ph{ border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; font-size:13px; line-height:1.55; }
   .vm .vm-ph.on{ border:2px solid var(--accent); }
   .vm .vm-ph h4{ font-size:12.5px; font-weight:600; margin:0 0 4px; color:var(--muted); }
   .vm .vm-ways{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:6px; margin-top:10px; }
-  .vm .vm-way{ font-family:var(--font-mono); font-size:12px; padding:8px; border-radius:8px; border:1px solid var(--line); }
+  .vm .vm-way{ font-family:var(--font-mono); font-size:12px; padding:8px; border-radius:var(--radius); border:1px solid var(--line); }
   .vm .vm-way.hit{ border:2px solid var(--teal); }
   .vm .t-ok{ color:var(--teal); } .vm .t-err{ color:var(--rust); } .vm .t-warn{ color:var(--amber); }
   .vm label.vm-check{ display:flex; align-items:center; gap:6px; font-size:13.5px; margin-left:8px; }
@@ -636,23 +663,25 @@
   .mapas .g1{ --group:var(--amber); --group-bg:var(--amber-soft); }
   .mapas .g2{ --group:var(--teal); --group-bg:var(--teal-soft); }
   .mapas .g3{ --group:var(--rust); --group-bg:var(--rust-soft); }
-  .mapas .dp-cell, .mapas .dp-chip{ color:var(--group); background:var(--group-bg); border:1px solid var(--group); }
-  .mapas .dp-cell{ min-width:0; border-radius:8px; padding:4px 2px; font:inherit; cursor:pointer; }
+  .mapas .dp-chip{ color:var(--group); background:var(--group-bg); border:1px solid var(--group); }
+  .mapas .dp-cell{ color:var(--text); background:var(--bg-panel); border:1px solid var(--line); border-top:3px solid var(--group); }
+  .mapas .dp-cell.in{ background:var(--group-bg); border-color:var(--group); }
+  .mapas .dp-cell:hover{ border-color:var(--group); }
+  .mapas .dp-cell{ min-width:0; border-radius:var(--radius); padding:4px 2px; font:inherit; cursor:pointer; }
   .mapas .dp-cell .b{ display:block; font:12px var(--font-mono); color:var(--muted); }
   .mapas .dp-cell em{ color:var(--group); font-style:normal; font-weight:700; }
   .mapas .dp-cell::after{ content:""; display:block; min-height:1.4em; font-size:12px; }
   .mapas .dp-cell.in::after{ content:"En caché"; }
-  .mapas .dp-cell.last{ box-shadow:inset 0 0 0 2px var(--group); }
+  .mapas .dp-cell.last{ outline:2px solid var(--text); outline-offset:1px; }
   .mapas .dp-table td{ font-family:var(--font-mono); }
   .mapas .dp-table .f-hit td{ background:var(--ok-soft); }
   .mapas .dp-table .f-miss td{ background:var(--err-soft); }
   .mapas .dp-chip{ display:inline-block; white-space:nowrap; }
   .mapas .trace{ display:flex; flex-wrap:wrap; gap:6px; }
-  .mapas .trace .pill{ text-align:center; }
-  .mapas .trace .next{ border-color:var(--text); color:var(--text); }
+  .mapas .trace .pill{ min-width:34px; text-align:center; border-radius:0; font-family:var(--font-mono); background:var(--bg-panel); }
+  .mapas .trace .next{ border-color:var(--text); color:var(--text); box-shadow:inset 0 -2px 0 var(--accent); }
   .mapas .trace .hit{ color:var(--ok); background:var(--ok-soft); border-color:var(--ok); }
   .mapas .trace .miss{ color:var(--err); background:var(--err-soft); border-color:var(--err); }
-  .mapas .dp .actions:last-child{ margin:14px 0 0; }
   .mapas .cmpx .cfg{ grid-template-columns:minmax(0,1fr) auto; align-items:end; }
   .mapas .cmpx-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; padding:12px 0; border-top:1px solid var(--line-soft); }
   .mapas .cmpx-row .trace{ grid-column:1/-1; }
@@ -664,6 +693,35 @@
     .mapas .cmpx .cfg{ grid-template-columns:minmax(0,1fr); }
     .mapas .cmpx-row{ grid-template-columns:minmax(0,1fr); }
   }
+
+  /* Anatomía de simulador: piezas propias de esta guía */
+  .sim.framed .sim-after{ border-top:1px solid var(--line); padding-top:16px; padding-bottom:16px; }
+  .sim.framed .sim-after > details.note{ margin:0; }
+  .vsim .vsim-examples{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .vsim .vsim-examples .lbl{ margin-right:4px; }
+  .vsim .sim-stage .breakdown{ margin-bottom:20px; }
+  .vsim .sim-stage .log{ margin-top:4px; }
+  .vsim .vsim-addr{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+  .vsim .vsim-addr input{
+    width:12ch; min-height:40px; padding:8px 10px; background:var(--bg-panel); color:var(--text);
+    border:1px solid var(--line-strong); border-radius:var(--radius); font-family:var(--font-mono); font-size:14px;
+  }
+  .vm .sim-bar .vm-hint{ flex:1 1 100%; }
+  .vm .sim-bar .vm-hint:empty{ display:none; }
+  .vm .sim-bar label.vm-check{ margin-left:0; }
+  .vm .vm-acc{ margin:14px 0 12px; }
+  .vm .vm-acc:empty{ display:none; }
+  .vm .vm-foot-hint{ margin:12px 0 0; }
+  .vm .sim-status > .vm-msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:14.5px; }
+  .vm .sim-status > .vm-msg.ok, .vm .sim-status > .vm-msg.err{ background:none; color:var(--text); }
+  .vm .sim-status > .vm-msg.ok::before, .vm .sim-status > .vm-msg.err::before{
+    content:""; display:inline-block; width:10px; height:10px; margin-right:10px; vertical-align:0;
+  }
+  .vm .sim-status > .vm-msg.ok::before{ background:var(--ok); }
+  .vm .sim-status > .vm-msg.err::before{ background:var(--err); }
+  .vm .sim-status:has(> .vm-msg:empty){ display:none; }
+  .tf .sim-bar .cfg.tf-seq{ margin-top:0; }
+
 </style>
 </head>
 <body>
@@ -953,18 +1011,28 @@
       </ul>
       <h3 id="s-terminologia-lectura">Laboratorio de lectura: pedí un byte, seguí el bloque</h3>
       <p>Cada número es una dirección, no el valor guardado. Con la caché vacía, leé <code>0 → 1 → 8 → 0</code>. Antes de cada lectura, mirá si la línea todavía contiene el bloque que necesitás.</p>
-      <div class="sim" role="group" aria-labelledby="s-terminologia-lectura">
-        <p class="lab-label">RAM · elegí uno de los 16 bytes para leerlo</p>
-        <div class="lab-grid" id="lec-ram"></div>
-        <p class="lab-label">Caché directa · cuatro líneas de 2 bytes</p>
-        <div class="lab-grid" id="lec-lineas"></div>
-        <p class="msg" id="lec-msg" role="status">La caché está vacía. Elegí la primera dirección.</p>
-        <div class="pill-row">
-          <span class="pill">Aciertos: <b id="lec-aciertos">0</b></span>
-          <span class="pill">Fallos: <b id="lec-fallos">0</b></span>
-          <span class="pill">Desde la RAM: <b id="lec-trafico">0 B</b></span>
+      <div class="sim framed" role="group" aria-labelledby="s-terminologia-lectura">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.2</p>
+            <h4>Lecturas en una caché directa</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="lec-reiniciar">Reiniciar lecturas</button></div>
         </div>
-        <button type="button" class="btn ghost" id="lec-reiniciar">Reiniciar lecturas</button>
+        <div class="sim-stage">
+          <p class="lab-label">RAM · elegí uno de los 16 bytes para leerlo</p>
+          <div class="lab-grid" id="lec-ram"></div>
+          <p class="lab-label">Caché directa · cuatro líneas de 2 bytes</p>
+          <div class="lab-grid" id="lec-lineas"></div>
+        </div>
+        <div class="sim-status" role="status" aria-live="polite">
+          <p class="msg" id="lec-msg">La caché está vacía. Elegí la primera dirección.</p>
+        </div>
+        <dl class="sim-readout">
+          <div class="ok"><dt>Aciertos</dt><dd id="lec-aciertos">0</dd></div>
+          <div class="err"><dt>Fallos</dt><dd id="lec-fallos">0</dd></div>
+          <div><dt>Desde la RAM</dt><dd id="lec-trafico">0 B</dd></div>
+        </dl>
       </div>
       <p class="src">Fuente: apuntes, secciones 5.2–5.2.2 (p. 189–190). La secuencia es un ejemplo de aplicación.</p>
     </section>
@@ -983,7 +1051,15 @@
         <li><strong>Memoria caché (Mc):</strong> tiene <em>nM</em> marcos. Por lo general, <em>nM</em> ≪ <em>nB</em>: por ejemplo, con bloques de 32 B caben 32 bloques en una caché de 1 KB, frente a 2<sup>27</sup> en una memoria de 2<sup>32</sup> bytes.</li>
         <li><strong>Directorio:</strong> como muchos bloques comparten los mismos marcos posibles, cada marco guarda una etiqueta y un bit de validez. Con ellos se distingue qué bloque está ahí, o si el marco está vacío.</li>
       </ul>
-      <div class="sim mapint" id="mapint" role="group" aria-label="Lectura y actualización del directorio">
+      <div class="sim framed mapint" id="mapint" role="group" aria-label="Lectura y actualización del directorio">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.6</p>
+            <h4>Directorio: etiqueta y bit de validez</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="miReset">Vaciar caché</button></div>
+        </div>
+        <div class="sim-stage">
         <p class="mi-hint">Seleccioná un byte en la memoria de la izquierda y seguí el bloque hasta su línea. Para repetir el laboratorio, vaciá la caché y leé <code>0 → 1 → 8 → 0</code>. ¿En qué acceso cambia la etiqueta de una línea que ya era válida?</p>
         <p class="scroll-hint">↔ Desplazá el diagrama para ver la caché a la derecha.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Mapa de bloques y líneas"><svg id="miSvg" viewBox="0 0 740 440" role="group" aria-label="Memoria de 16 bytes, bloques de 2 bytes y caché directa de 4 líneas"></svg></div>
@@ -991,12 +1067,16 @@
           <span class="mi-addr-lbl" id="miAddrLbl">Dirección</span>
           <div class="addr-hero" id="miAddr"></div>
         </div>
-        <p class="msg" id="miMsg" role="status"></p>
-        <button type="button" class="btn ghost" id="miReset">Vaciar caché</button>
+        </div>
+        <div class="sim-status" role="status" aria-live="polite">
+          <p class="msg" id="miMsg"></p>
+        </div>
+        <div class="sim-stage sim-after">
         <details class="note info">
           <summary>Resultado esperado de la secuencia 0, 1, 8, 0</summary>
           <p><code>0</code> trae el bloque 0 a la línea 0; <code>1</code> acierta porque llegó con él. Al leer <code>8</code>, el bloque 4 desaloja al 0: V sigue en 1, pero la etiqueta cambia de 0 a 1. Al volver a <code>0</code> hay que traer el bloque original. Es un <a href="#s-directa-paso">fallo por conflicto</a>, aunque las otras tres líneas estén vacías.</p>
         </details>
+        </div>
       </div>
 
       <h3>Etiqueta y bit de validez</h3>
@@ -1052,7 +1132,14 @@
 
       <h3 id="s-emplazamiento-lineas">Líneas candidatas de una dirección</h3>
       <p>Usá los mismos 16 bytes de RAM y las cuatro líneas de 2 bytes del laboratorio. Dejá la dirección en 10 y cambiá la cantidad de vías. Después pasá a la 11: ¿cambian las líneas candidatas o solo el byte dentro del bloque?</p>
-      <div class="sim" role="group" aria-labelledby="s-emplazamiento-lineas">
+      <div class="sim framed" role="group" aria-labelledby="s-emplazamiento-lineas">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.2.1</p>
+            <h4>Líneas candidatas según la política</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div>
             <label for="emp-dir">Dirección del byte (0–15): <b id="emp-valor">10</b></label>
@@ -1067,6 +1154,8 @@
             </select>
           </div>
         </div>
+        </div>
+        <div class="sim-stage">
         <p class="lab-label">Dirección en binario, de mayor a menor peso</p>
         <div class="addr-hero">
           <div class="seg tag"><span class="lbl">ETIQUETA</span><b class="val" id="emp-tag"></b></div>
@@ -1075,7 +1164,10 @@
         </div>
         <p class="lab-label">Líneas de caché, numeradas por conjunto y vía</p>
         <div class="lab-grid" id="emp-lineas"></div>
-        <p class="msg" id="emp-regla" role="status"></p>
+        </div>
+        <div class="sim-status" role="status" aria-live="polite">
+          <p class="msg" id="emp-regla"></p>
+        </div>
       </div>
       <p>Una línea <strong>candidata</strong> es una ubicación permitida, no un acierto. Hay acierto solo si alguna candidata es válida y tiene la etiqueta buscada. Si el bloque no está y todas sus candidatas están ocupadas, la <a href="#s-reemplazo">política de reemplazo</a> elige cuál desalojar.</p>
       <p class="src">Fuente: apuntes, secciones 5.2.1–5.4 (p. 189–193).</p>
@@ -1110,32 +1202,46 @@
 
       <h3 id="s-directa-paso">Paso a paso: emplazamiento directo</h3>
       <p>Elegí una secuencia y avanzá de a una lectura, o seleccioná un byte de la memoria. En cada botón, los dos bits de la derecha son el índice; las direcciones con el mismo índice comparten color y compiten por la misma línea.</p>
-      <div class="sim dp" id="dp" role="group" aria-labelledby="s-directa-paso">
-        <div class="dp-bench">
+      <div class="sim framed dp" id="dp" role="group" aria-labelledby="s-directa-paso">
+        <div class="sim-head">
           <div>
-            <p class="dp-head"><b>Memoria principal</b> · etiqueta e índice</p>
+            <p class="sim-kicker">Simulador · 5.2.2</p>
+            <h4>Caché directa: lecturas paso a paso</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="dpReset">Vaciar caché</button></div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl" id="dpSeqLbl">Secuencia</span>
+          <div class="sim-seg" role="group" aria-labelledby="dpSeqLbl">
+            <button type="button" class="btn ghost" data-dpseq="0,1,2,3,0,1,2,3">Líneas distintas</button>
+            <button type="button" class="btn ghost" data-dpseq="0,4,0,4,0,4">Dos en la misma línea</button>
+            <button type="button" class="btn ghost" data-dpseq="1,5,9,1,5,9">Tres en la misma línea</button>
+          </div>
+          <div class="trace" id="dpQueue"></div>
+        </div>
+        <div class="sim-stage two dp-bench">
+          <div>
+            <h4>Memoria principal <small>· etiqueta e índice</small></h4>
             <div class="dp-mem" id="dpMem"></div>
           </div>
           <div>
-            <p class="dp-head"><b>Caché directa</b> · 4 líneas de 1 byte</p>
+            <h4>Caché directa <small>· 4 líneas de 1 byte</small></h4>
             <div class="table-scroll"><table class="cmp dp-table"><thead><tr><th>Línea</th><th>V</th><th>Etiqueta</th><th>Contenido</th></tr></thead><tbody id="dpCache"></tbody></table></div>
-            <div class="pill-row">
-              <span class="pill">Aciertos: <b id="dpHits">0</b></span>
-              <span class="pill">Fallos: <b id="dpMiss">0</b></span>
-            </div>
           </div>
         </div>
-        <p class="msg" id="dpMsg" role="status"></p>
-        <div class="actions" role="group" aria-label="Secuencias de ejemplo">
-          <button type="button" class="btn ghost" data-dpseq="0,1,2,3,0,1,2,3">Direcciones en líneas distintas</button>
-          <button type="button" class="btn ghost" data-dpseq="0,4,0,4,0,4">Dos direcciones en la misma línea</button>
-          <button type="button" class="btn ghost" data-dpseq="1,5,9,1,5,9">Tres direcciones en la misma línea</button>
+        <div class="sim-status" role="status" aria-live="polite">
+          <p class="msg" id="dpMsg"></p>
         </div>
-        <div class="trace" id="dpQueue"></div>
-        <div class="actions">
-          <button type="button" class="btn" id="dpStep" disabled>Siguiente acceso</button>
-          <button type="button" class="btn ghost" id="dpAll" disabled>Ejecutar todo</button>
-          <button type="button" class="btn ghost" id="dpReset">Vaciar caché</button>
+        <dl class="sim-readout">
+          <div class="ok"><dt>Aciertos</dt><dd id="dpHits">0</dd></div>
+          <div class="err"><dt>Fallos</dt><dd id="dpMiss">0</dd></div>
+        </dl>
+        <div class="sim-foot">
+          <span class="step">Elegí una secuencia o hacé clic en una dirección</span>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="dpAll" disabled>Ejecutar todo</button>
+            <button type="button" class="btn" id="dpStep" disabled>Siguiente acceso</button>
+          </div>
         </div>
       </div>
 
@@ -1286,7 +1392,15 @@
         <li>Las N etiquetas del conjunto se comparan en paralelo con la de la dirección.</li>
         <li>Si una etiqueta coincide y su línea es válida, un multiplexor entrega el dato de esa vía. Si ninguna cumple ambas condiciones, hay fallo.</li>
       </ol>
-      <div class="sim mapint" id="mapnw" role="group" aria-label="Lectura en dos conjuntos de dos vías">
+      <div class="sim framed mapint" id="mapnw" role="group" aria-label="Lectura en dos conjuntos de dos vías">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.3</p>
+            <h4>Dos conjuntos de dos vías con LRU</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="nwReset">Vaciar caché</button></div>
+        </div>
+        <div class="sim-stage">
         <p class="mi-hint">Son las mismas cuatro líneas de 1 byte, ahora repartidas en dos conjuntos de dos vías. Vaciá la caché y leé <code>0 → 4 → 0 → 4 → 8 → 0</code>. Antes de elegir el 8, fijate cuál de las dos vías del conjunto 0 lleva más tiempo sin usarse.</p>
         <p class="scroll-hint">↔ Desplazá el diagrama para ver las dos vías a la derecha.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Mapa de conjuntos y vías"><svg id="nwSvg" viewBox="0 0 740 440" role="group" aria-label="Memoria de 16 bytes y caché asociativa de 2 vías"></svg></div>
@@ -1294,12 +1408,16 @@
           <span class="mi-addr-lbl" id="nwAddrLbl">Dirección</span>
           <div class="addr-hero" id="nwAddr"></div>
         </div>
-        <p class="msg" id="nwMsg" role="status"></p>
-        <button type="button" class="btn ghost" id="nwReset">Vaciar caché</button>
+        </div>
+        <div class="sim-status" role="status" aria-live="polite">
+          <p class="msg" id="nwMsg"></p>
+        </div>
+        <div class="sim-stage sim-after">
         <details class="note info">
           <summary>Resultado esperado de la secuencia 0, 4, 0, 4, 8, 0</summary>
           <p><code>0</code> y <code>4</code>: fallos iniciales; ambos van al conjunto 0, uno en cada vía. <code>0</code> y <code>4</code>: aciertos. <code>8</code>: fallo; el conjunto 0 está lleno y por LRU se desaloja <code>0</code>, usado hace más tiempo. <code>0</code>: fallo; ahora se desaloja <code>4</code>. Con la caché directa, los seis accesos serían fallos.</p>
         </details>
+        </div>
       </div>
       <p>Dos bloques con el mismo índice, que en la caché directa se desalojarían mutuamente, pueden convivir mientras no haya más de N bloques en uso para el mismo conjunto.</p>
 
@@ -1413,7 +1531,14 @@
       <h2><span class="num">↳</span> Comparación de las tres políticas</h2>
       <p class="sub">Si las tres cachés tienen cuatro líneas de 1 byte y empiezan vacías, ¿por qué la misma lectura puede acertar en una y fallar en otra?</p>
       <p>Compará <code>0, 4, 0, 4</code>. En la directa, 0 y 4 se disputan la línea 0; con dos vías, cada uno tiene lugar en el conjunto 0. Agregá un 8 y volvé a probar: ¿en cuál de las tres cachés pueden convivir los tres bloques?</p>
-      <form class="sim cmpx" id="cmpxForm">
+      <form class="sim framed cmpx" id="cmpxForm">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · comparación</p>
+            <h4>La misma secuencia en las tres cachés</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div>
             <label for="cmpxSeq">Secuencia de direcciones (0–15, también A–F en hexadecimal)</label>
@@ -1421,8 +1546,11 @@
           </div>
           <button type="submit" class="btn" id="cmpxBtn">Comparar</button>
         </div>
+        </div>
+        <div class="sim-stage">
         <p class="msg err" id="cmpxErr" role="alert" hidden></p>
         <div id="cmpxRows" aria-live="polite"></div>
+        </div>
       </form>
       <p>El primer acceso a cada bloque falla en las tres cachés. Si un conjunto se llena, el reemplazo LRU desaloja el bloque que lleva más tiempo sin usarse. Un fallo que sería un acierto en la caché totalmente asociativa de igual capacidad con LRU es un <a href="#s-tiposfallo">fallo por conflicto</a>.</p>
       <h3>Compromisos</h3>
@@ -1488,7 +1616,15 @@
       </ul>
       <p>El caso de manual: una caché <strong>directa</strong> chica, con solo <strong>2 bloques que compiten por el mismo conjunto</strong>. Sin víctima, alternar entre ambos falla siempre (aliasing) — y de hecho, con una sola entrada de víctima ya alcanzaría para resolverlo. El botón <b>"Ejemplo de caché víctima"</b> de abajo arma ese escenario con 4 entradas (la cifra típica citada más abajo, en 5.16): tras las dos primeras pérdidas (compulsorias), todos los accesos siguientes vuelven a ser aciertos de víctima.</p>
 
-      <div class="sim">
+      <div class="sim framed vsim" role="group" aria-labelledby="vsim-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · caché configurable</p>
+            <h4 id="vsim-title">Caché principal y caché víctima</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="btnReset">Reiniciar caché</button></div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div>
             <label for="cfgMem">Memoria principal</label>
@@ -1544,24 +1680,16 @@
             </select>
           </div>
         </div>
+        <div class="vsim-examples">
+          <span class="lbl">Ejemplos</span>
+          <button type="button" class="btn ghost" id="btnAlias">Aliasing</button>
+          <button type="button" class="btn ghost" id="btnVictimDemo">Caché víctima</button>
+          <button type="button" class="btn ghost" id="btnRandom">Secuencia aleatoria</button>
+        </div>
+        </div>
 
+        <div class="sim-stage">
         <div class="breakdown" id="breakdown"></div>
-
-        <div class="actions">
-          <input type="text" id="addrInput" placeholder="dirección decimal, ej. 6" style="max-width:180px;">
-          <button class="btn" id="btnAccess">Acceder</button>
-          <button class="btn ghost" id="btnAlias">Ejemplo de aliasing</button>
-          <button class="btn ghost" id="btnVictimDemo">Ejemplo de caché víctima</button>
-          <button class="btn ghost" id="btnRandom">Secuencia aleatoria</button>
-          <button class="btn ghost" id="btnReset">Reiniciar caché</button>
-        </div>
-
-        <div class="stat-row">
-          <div class="stat ok"><div class="n" id="statHits">0</div><div class="l">Aciertos</div></div>
-          <div class="stat" id="statVictimBox" hidden><div class="n" id="statVictimHits">0</div><div class="l">De los cuales, víctima</div></div>
-          <div class="stat err"><div class="n" id="statMiss">0</div><div class="l">Fallos (a memoria)</div></div>
-          <div class="stat"><div class="n" id="statRatio">—</div><div class="l">Tasa de aciertos</div></div>
-        </div>
 
         <div class="grid-wrap">
           <div class="gridcol">
@@ -1581,7 +1709,22 @@
         </div>
 
         <div class="log" id="accessLog"></div>
-        <p class="note info" id="simNote"></p>
+        </div>
+        <div class="sim-status" role="status" aria-live="polite">
+          <p class="msg" id="simNote"></p>
+        </div>
+        <dl class="sim-readout">
+          <div class="ok"><dt>Aciertos</dt><dd id="statHits">0</dd></div>
+          <div id="statVictimBox" hidden><dt>De los cuales, víctima</dt><dd id="statVictimHits">0</dd></div>
+          <div class="err"><dt>Fallos (a memoria)</dt><dd id="statMiss">0</dd></div>
+          <div><dt>Tasa de aciertos</dt><dd id="statRatio">—</dd></div>
+        </dl>
+        <div class="sim-foot">
+          <label class="vsim-addr" for="addrInput">Dirección (decimal)
+            <input type="text" id="addrInput" placeholder="ej. 6" inputmode="numeric">
+          </label>
+          <div class="actions"><button type="button" class="btn" id="btnAccess">Acceder</button></div>
+        </div>
       </div>
     </section>
 
@@ -1694,19 +1837,29 @@
       <p>En la caché <strong>directa</strong> cada bloque va a un único marco (B mod M): es simple, pero sufre aliasing. La <strong>asociativa por conjuntos</strong> de N vías elige un conjunto con el índice y compara N tags en paralelo. La <strong>totalmente asociativa</strong> permite cualquier marco: menos fallos, pero muchos comparadores y tags largos.</p>
       <div class="formula">Tiempo CPU = IC × (CPI + accesos por instrucción × tasa de fallos × penalización) × Tc</div>
       <div class="note info">La fórmula ya tiene su calculadora en <a href="#s-rendimiento">5.15</a>. Acá se ve de dónde sale la <strong>tasa de fallos</strong> y qué parte se puede bajar cambiando la organización.</div>
-      <div class="sim">
+      <div class="sim framed" role="group" aria-labelledby="tf-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.16.1</p>
+            <h4 id="tf-title">Clasificación de fallos: las 3 C</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div><label for="tf-l">Marcos en total</label><select id="tf-l"><option>4</option><option selected>8</option></select></div>
           <div><label for="tf-a">Organización</label><select id="tf-a"><option value="1">Directa</option><option value="2">2 vías</option><option value="4">4 vías</option><option value="0">Totalmente asociativa</option></select></div>
           <div><label for="tf-p">Reemplazo</label><select id="tf-p"><option>LRU</option><option>FIFO</option><option value="RND">Aleatorio</option></select></div>
         </div>
         <div class="cfg tf-seq"><div><label for="tf-seq">Secuencia de bloques referenciados</label><input type="text" id="tf-seq" value="0 8 0 8 1 9 1 9 2 3 0 8"></div></div>
+        </div>
+        <div class="sim-stage">
         <div class="table-scroll"><table class="cmp tf-tab" id="tf-table"></table></div>
         <div class="tf-grid">
           <div id="tf-out"></div>
           <svg id="tf-chart" class="tf-chart" viewBox="0 0 420 200" role="img" aria-label="Tasa de fallos según organización"></svg>
         </div>
         <p class="tf-src">Clasificación de fallos: inicial si es el primer acceso al bloque; capacidad si también falla una caché totalmente asociativa LRU del mismo tamaño; conflicto si no (falla solo por el emplazamiento). Este criterio de clasificación es el de Hennessy-Patterson y no está en el apunte, que solo define los fallos de capacidad como los que se deben al tamaño limitado de la caché (p. 196). Con la secuencia por defecto y caché directa, 0 y 8 (y también 1 y 9) compiten por el mismo marco: todo falla. Con 2 vías caben juntos y solo quedan los fallos iniciales. Agregá más bloques distintos para ver fallos de capacidad.</p>
+        </div>
       </div>
       <p class="tf-src">Fuente: apuntes, secciones 5.2 a 5.16.1.</p>
     </section>
@@ -1822,39 +1975,65 @@
 
       <h3 id="s-virtual-tiempo">Las tres variantes en el tiempo</h3>
       <p class="sub">La caché <b>física</b> traduce y después busca. La <b>parcial</b> busca mientras traduce y confirma con la etiqueta física. La <b>total</b> busca con la dirección virtual y traduce si falla. Cada barra marca cuándo trabaja ese recurso: en este ejemplo, TLB y caché tardan 1 unidad cada una; comparar la etiqueta en la parcial agrega 0,3 y acceder a memoria, 4.</p>
-      <div class="sim">
-        <div class="vm-row">
-          <button type="button" class="btn ghost sel" id="vm-bHit">Acierto en caché</button>
-          <button type="button" class="btn ghost" id="vm-bMiss">Fallo en caché</button>
-          <button type="button" class="btn ghost" id="vm-bPlay">Reproducir</button>
+      <div class="sim framed" role="group" aria-labelledby="vm-tl-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.19.4–5.19.6</p>
+            <h4 id="vm-tl-title">Física, parcial y total en el tiempo</h4>
+          </div>
         </div>
-        <div id="vm-tl"></div>
+        <div class="sim-bar">
+          <span class="lbl" id="vm-case-lbl">Caso</span>
+          <div class="sim-seg" role="group" aria-labelledby="vm-case-lbl">
+            <button type="button" class="btn ghost sel" id="vm-bHit">Acierto en caché</button>
+            <button type="button" class="btn ghost" id="vm-bMiss">Fallo en caché</button>
+          </div>
+        </div>
+        <div class="sim-stage">
+          <div id="vm-tl"></div>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Las barras se dibujan en orden temporal</span>
+          <div class="actions"><button type="button" class="btn" id="vm-bPlay">Reproducir</button></div>
+        </div>
       </div>
 
       <h3 id="s-virtual-parcial">5.19.5 · Direccionamiento virtual parcial (solapamiento)</h3>
       <p class="sub">Cambiá el tamaño de página o la cantidad de vías. El solapamiento funciona si los bits de índice y de byte caben en el desplazamiento de página: <b>tamaño de caché ≤ tamaño de página × asociatividad</b>.</p>
-      <div class="sim">
+      <div class="sim framed" role="group" aria-labelledby="vm-par-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.19.5</p>
+            <h4 id="vm-par-title">Solapamiento de TLB y caché</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="vm-reset">Reiniciar caché</button></div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div><label for="vm-pg">Tamaño de página</label><select id="vm-pg"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096" selected>4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option></select></div>
           <div><label for="vm-cs">Tamaño de caché</label><select id="vm-cs"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096">4 KB</option><option value="8192" selected>8 KB</option><option value="16384">16 KB</option><option value="32768">32 KB</option><option value="65536">64 KB</option></select></div>
           <div><label for="vm-bk">Tamaño de bloque</label><select id="vm-bk"><option value="16">16 B</option><option value="32">32 B</option><option value="64" selected>64 B</option><option value="128">128 B</option></select></div>
           <div><label for="vm-as">Asociatividad</label><select id="vm-as"><option value="1">Directa (1 vía)</option><option value="2" selected>2 vías</option><option value="4">4 vías</option><option value="8">8 vías</option></select></div>
         </div>
-        <p class="vm-cap" style="margin-top:0">Vista de la memoria virtual</p><div id="vm-vaBar"></div>
-        <p class="vm-cap">Vista de la caché</p><div id="vm-cBar"></div>
-        <div id="vm-st" class="vm-msg"></div>
-        <div class="vm-row">
-          <button type="button" class="btn" id="vm-step">Siguiente paso</button>
-          <button type="button" class="btn ghost" id="vm-reset">Reiniciar caché</button>
-          <span id="vm-cnt" class="vm-hint" style="margin-left:auto"></span>
         </div>
-        <div id="vm-acc" class="vm-hint mono" style="margin-bottom:10px" aria-live="polite"></div>
+        <div class="sim-stage">
+        <p class="vm-cap">Vista de la memoria virtual</p><div id="vm-vaBar"></div>
+        <p class="vm-cap">Vista de la caché</p><div id="vm-cBar"></div>
+        <div id="vm-acc" class="vm-hint mono vm-acc" aria-live="polite"></div>
         <div class="vm-phs">
           <div class="vm-ph" id="vm-ph1"><h4>1. La CPU emite la dirección</h4><div id="vm-t1">—</div></div>
           <div class="vm-ph" id="vm-ph2"><h4>2. TLB y caché en paralelo</h4><div id="vm-t2">—</div></div>
           <div class="vm-ph" id="vm-ph3"><h4>3. Comparar la etiqueta física</h4><div id="vm-t3">—</div></div>
         </div>
         <div id="vm-setv"></div>
+        </div>
+        <div class="sim-status">
+          <div id="vm-st" class="vm-msg"></div>
+        </div>
+        <div class="sim-foot">
+          <span id="vm-cnt" class="step"></span>
+          <div class="actions"><button type="button" class="btn" id="vm-step">Siguiente paso</button></div>
+        </div>
       </div>
 
       <h3 id="s-virtual-total">5.19.6 · Direccionamiento virtual total</h3>
@@ -1863,21 +2042,24 @@
         <li><strong>Homónimos:</strong> A y B usan la misma dirección virtual para datos físicos distintos. Sin un identificador de proceso (PID) en el tag, B podría leer el dato de A. Agregar el PID o vaciar la caché al cambiar de proceso evita el falso acierto.</li>
         <li><strong>Sinónimos:</strong> dos direcciones virtuales apuntan al mismo dato físico. Pueden quedar dos copias en caché: al escribir una, la otra queda desactualizada. El PID no detecta esa duplicación.</li>
       </ul>
-      <div class="sim">
-        <div class="vm-row">
-          <span class="vm-hint">Proceso activo</span>
-          <button type="button" class="btn ghost" id="vm-pA">Proceso A</button>
-          <button type="button" class="btn ghost" id="vm-pB">Proceso B</button>
+      <div class="sim framed" role="group" aria-labelledby="vm-tot-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 5.19.6</p>
+            <h4 id="vm-tot-title">Homónimos y sinónimos</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="vm-flush">Vaciar caché</button></div>
+        </div>
+        <div class="sim-bar">
+          <span class="lbl" id="vm-proc-lbl">Proceso activo</span>
+          <div class="sim-seg" role="group" aria-labelledby="vm-proc-lbl">
+            <button type="button" class="btn ghost" id="vm-pA">Proceso A</button>
+            <button type="button" class="btn ghost" id="vm-pB">Proceso B</button>
+          </div>
           <label class="vm-check"><input type="checkbox" id="vm-pid"> Agregar PID al tag</label>
-          <button type="button" class="btn ghost" id="vm-flush" style="margin-left:auto">Vaciar caché</button>
+          <div id="vm-vas" class="vm-hint"></div>
         </div>
-        <div class="vm-row">
-          <button type="button" class="btn ghost" id="vm-rdPriv">Leer dato privado</button>
-          <button type="button" class="btn ghost" id="vm-wrSh">Escribir compartido</button>
-          <button type="button" class="btn ghost" id="vm-rdSh">Leer compartido</button>
-        </div>
-        <div id="vm-vas" class="vm-hint"></div>
-        <div id="vm-msg" class="vm-msg" aria-live="polite">Probá un homónimo: sin PID, A lee el dato privado, cambiá a B y que B lea el dato privado.</div>
+        <div class="sim-stage">
         <div class="vm-grid2">
           <div class="vm-scroll">
             <div class="vm-cap" style="margin-top:0">Caché (tag = página virtual)</div>
@@ -1888,7 +2070,19 @@
             <table class="cmp mono"><thead><tr><th>Física</th><th>Dato</th></tr></thead><tbody id="vm-mem"></tbody></table>
           </div>
         </div>
-        <p class="vm-hint" style="margin:4px 0 0">El asterisco marca una línea modificada que todavía no pasó a memoria (post-escritura). La columna «Física real» es lo que la caché no conoce.</p>
+        <p class="vm-hint vm-foot-hint">El asterisco marca una línea modificada que todavía no pasó a memoria (post-escritura). La columna «Física real» es lo que la caché no conoce.</p>
+        </div>
+        <div class="sim-status">
+          <div id="vm-msg" class="vm-msg" aria-live="polite">Probá un homónimo: sin PID, A lee el dato privado, cambiá a B y que B lea el dato privado.</div>
+        </div>
+        <div class="sim-foot">
+          <span class="step">Operaciones del proceso activo</span>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="vm-rdPriv">Leer dato privado</button>
+            <button type="button" class="btn ghost" id="vm-wrSh">Escribir compartido</button>
+            <button type="button" class="btn ghost" id="vm-rdSh">Leer compartido</button>
+          </div>
+        </div>
       </div>
       <details class="note" open>
         <summary>Aclaración: el PID distingue homónimos, pero no detecta dos copias del mismo bloque físico.</summary>

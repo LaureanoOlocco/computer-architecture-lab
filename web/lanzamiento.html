@@ -125,12 +125,12 @@
   header.site .kicker{ color:var(--muted); font-family:var(--font-mono); font-size:13px; margin:0; }
   header.site h1{
     margin:12px 0 0; font-family:var(--font-serif); font-weight:500;
-    font-size:clamp(32px,4.2vw,50px); line-height:1.08; letter-spacing:-.012em; max-width:22ch;
+    font-size:clamp(32px,4.2vw,50px); line-height:1.08; letter-spacing:-.012em; max-width:none;
   }
-  header.site .lede{ color:var(--muted); font-size:18px; line-height:1.55; max-width:84ch; margin:18px 0 0; }
+  header.site .lede{ color:var(--muted); font-size:18px; line-height:1.55; max-width:none; margin:18px 0 0; }
   header.site .lede b{ color:var(--text); font-weight:600; }
   header.site .lede + .lede{ font-size:15.5px; margin-top:12px; }
-  header.site .hero{ max-width:760px; overflow-x:auto; margin-top:28px; }
+  header.site .hero{ max-width:none; overflow-x:auto; margin-top:28px; }
 
   .theme-toggle{
     flex:0 0 auto;
@@ -182,7 +182,7 @@
   section.block{
     padding:56px 64px 48px;
     border-bottom:1px solid var(--line);
-    max-width:1280px;
+    max-width:none;
     scroll-margin-top:12px;
   }
   section.block h2{
@@ -190,11 +190,11 @@
     margin:0 0 8px; display:flex; align-items:baseline; gap:14px;
   }
   section.block h2 .num{ color:var(--highlight); font-family:var(--font-mono); font-weight:400; font-size:1em; letter-spacing:-.02em; flex:0 0 auto; }
-  section.block .sub{ color:var(--muted); font-size:15.5px; margin:0 0 28px; max-width:90ch; }
+  section.block .sub{ color:var(--muted); font-size:15.5px; margin:0 0 28px; max-width:none; }
   section.block h3{ font-size:18px; font-weight:600; margin:40px 0 8px; scroll-margin-top:12px; }
-  section.block p, section.block li{ max-width:96ch; }
+  section.block p, section.block li{ max-width:none; }
 
-  footer.pagefoot{ padding:32px 64px; color:var(--muted); font-size:13px; max-width:1280px; }
+  footer.pagefoot{ padding:32px 64px; color:var(--muted); font-size:13px; max-width:none; }
 
   @media (max-width:860px){
     header.site{ padding:16px 20px 32px; }
@@ -263,7 +263,7 @@
     --note-c: var(--warn); --note-bg: var(--warn-soft);
     border:1px solid color-mix(in srgb, var(--note-c) 35%, transparent); border-radius:var(--radius);
     padding:12px 16px; background:var(--note-bg);
-    font-size:14.5px; margin:16px 0; color:var(--text); max-width:80ch;
+    font-size:14.5px; margin:16px 0; color:var(--text); max-width:none;
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
@@ -346,7 +346,7 @@
   table.cmp tr.is-remote td{ background:var(--warn-soft); }
   table.cmp tr.is-remote td:first-child{ box-shadow:inset 3px 0 0 var(--warn); }
   .sim-status{ display:flex; gap:14px; align-items:flex-start; margin:0; padding:14px 24px; border-top:1px solid var(--line); font-size:14.5px; }
-  .sim-status p{ margin:0; max-width:80ch; }
+  .sim-status p{ margin:0; max-width:none; }
   .sim-badge{
     flex:0 0 auto; display:inline-block; padding:1px 8px; border:1px solid currentColor;
     font-family:var(--font-mono); font-size:12px; line-height:1.6; color:var(--muted); white-space:nowrap;
@@ -373,7 +373,7 @@
   .sim-seg .btn + .btn{ border-left:1px solid var(--line-strong); }
   .sim-seg button.sel, .sim-seg .btn.ghost.sel{ background:var(--text); color:var(--bg); }
   .sim-status:has(> .msg:empty){ display:none; }
-  .sim-status > .msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:inherit; max-width:80ch; }
+  .sim-status > .msg{ margin:0; padding:0; border:0; background:none; color:var(--text); font-size:inherit; max-width:none; }
   .sim-status > .msg.ok, .sim-status > .msg.err{ background:none; color:var(--text); }
   .sim-status > .msg[data-ok].ok::before, .sim-status > .msg[data-err].err::before{
     display:inline-block; margin-right:12px; padding:0 8px; border:1px solid currentColor;
@@ -446,7 +446,7 @@
   .lz .issue-flow{ fill:none; stroke:var(--muted); stroke-width:2.2; stroke-linejoin:round; }
   .lz .issue-flow.emit{ stroke:var(--act); }
   .lz .issue-tip{ fill:var(--act); }
-  .lz > ul, .lz > ol{ max-width:72ch; padding-inline-start:24px; }
+  .lz > ul, .lz > ol{ padding-inline-start:24px; }
   .lz > ul > li + li, .lz > ol > li + li{ margin-top:6px; }
   .lz svg .br{ stroke:var(--muted); stroke-width:1.2; fill:none; }
   .lz .cap{ font-size:13px; color:var(--muted); margin:8px 0 0; }

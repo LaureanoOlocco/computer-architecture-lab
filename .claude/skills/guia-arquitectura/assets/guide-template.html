@@ -127,7 +127,7 @@
     margin:12px 0 0; font-family:var(--font-serif); font-weight:500;
     font-size:clamp(32px,4.2vw,50px); line-height:1.08; letter-spacing:-.012em; max-width:22ch;
   }
-  header.site .lede{ color:var(--muted); font-size:18px; line-height:1.55; max-width:64ch; margin:18px 0 0; }
+  header.site .lede{ color:var(--muted); font-size:18px; line-height:1.55; max-width:84ch; margin:18px 0 0; }
   header.site .lede b{ color:var(--text); font-weight:600; }
   header.site .lede + .lede{ font-size:15.5px; margin-top:12px; }
   header.site .hero{ max-width:760px; overflow-x:auto; margin-top:28px; }
@@ -182,19 +182,19 @@
   section.block{
     padding:56px 64px 48px;
     border-bottom:1px solid var(--line);
-    max-width:1100px;
+    max-width:1280px;
     scroll-margin-top:12px;
   }
   section.block h2{
     font-family:var(--font-serif); font-weight:600; font-size:30px; line-height:1.2; letter-spacing:-.005em;
     margin:0 0 8px; display:flex; align-items:baseline; gap:14px;
   }
-  section.block h2 .num{ color:var(--highlight); font-family:var(--font-mono); font-weight:400; font-size:.62em; letter-spacing:0; flex:0 0 auto; }
-  section.block .sub{ color:var(--muted); font-size:15.5px; margin:0 0 28px; max-width:66ch; }
+  section.block h2 .num{ color:var(--highlight); font-family:var(--font-mono); font-weight:400; font-size:1em; letter-spacing:-.02em; flex:0 0 auto; }
+  section.block .sub{ color:var(--muted); font-size:15.5px; margin:0 0 28px; max-width:90ch; }
   section.block h3{ font-size:18px; font-weight:600; margin:40px 0 8px; scroll-margin-top:12px; }
-  section.block p, section.block li{ max-width:72ch; }
+  section.block p, section.block li{ max-width:96ch; }
 
-  footer.pagefoot{ padding:32px 64px; color:var(--muted); font-size:13px; max-width:1100px; }
+  footer.pagefoot{ padding:32px 64px; color:var(--muted); font-size:13px; max-width:1280px; }
 
   @media (max-width:860px){
     header.site{ padding:16px 20px 32px; }
@@ -214,7 +214,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v3 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v4 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -304,6 +304,69 @@
   .stat.ok .n{ color:var(--ok); }
   .stat.err .n{ color:var(--err); }
 
+  /* Anatomía de simulador (.sim.framed): encabezado → barra → escenario → estado → lecturas → pie */
+  .sim.framed{ padding:0; overflow:hidden; }
+  .sim-head{ display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; padding:16px 24px; border-bottom:1px solid var(--line); }
+  .sim-head .sim-kicker{ margin:0; font-family:var(--font-mono); font-size:12.5px; color:var(--accent); }
+  .sim-head h3, .sim-head h4{ margin:2px 0 0; font-family:var(--font-serif); font-weight:600; font-size:21px; line-height:1.25; }
+  .sim-head .actions, .sim-foot .actions, .sim-bar .actions{ margin:0; }
+  .sim-bar, .sim-status{ background:color-mix(in srgb, var(--bg-panel) 55%, var(--bg)); }
+  .sim-bar{ display:flex; align-items:center; gap:12px 24px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--line); }
+  .sim-bar .lbl{ font-size:13px; color:var(--muted); }
+  .sim-seg{ display:inline-flex; flex-wrap:wrap; border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden; }
+  .sim-seg button{
+    min-height:36px; padding:0 14px; border:0; background:transparent; color:var(--text);
+    font-family:inherit; font-size:13.5px; cursor:pointer;
+  }
+  .sim-seg button + button{ border-left:1px solid var(--line-strong); }
+  .sim-seg button:hover{ background:var(--bg-panel-2); }
+  .sim-seg button[aria-pressed="true"], .sim-seg button[aria-checked="true"]{ background:var(--text); color:var(--bg); }
+  .sim-trace{ display:flex; gap:6px; flex-wrap:wrap; margin:0; padding:0; list-style:none; font-family:var(--font-mono); font-size:13px; }
+  .sim-trace li{
+    min-width:34px; height:40px; padding:0 6px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    line-height:1.15; border:1px solid var(--line); background:var(--bg-panel); color:var(--muted);
+  }
+  .sim-trace li.done{ color:var(--text); }
+  .sim-trace li.next{ color:var(--text); border-color:var(--text); box-shadow:inset 0 -2px 0 var(--accent); }
+  .sim-trace .r{ font-size:10.5px; }
+  .sim-trace .r.ok{ color:var(--ok); }
+  .sim-trace .r.err{ color:var(--err); }
+  .sim-stage{ display:grid; gap:32px 40px; padding:24px; }
+  .sim-stage.two{ grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+  .sim-stage > * { min-width:0; }
+  .sim-stage h4{ margin:0 0 12px; font-size:14px; font-weight:600; }
+  .sim-stage h4 small{ font-weight:400; color:var(--muted); font-size:inherit; }
+  .sim-stage table.cmp{ margin:0; }
+  table.cmp tr.is-hit td{ background:var(--ok-soft); }
+  table.cmp tr.is-miss td{ background:var(--err-soft); }
+  table.cmp tr.is-active td{ background:var(--accent-soft); }
+  table.cmp tr.is-active td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
+  table.cmp tr.is-remote td{ background:var(--warn-soft); }
+  table.cmp tr.is-remote td:first-child{ box-shadow:inset 3px 0 0 var(--warn); }
+  .sim-status{ display:flex; gap:14px; align-items:flex-start; margin:0; padding:14px 24px; border-top:1px solid var(--line); font-size:14.5px; }
+  .sim-status p{ margin:0; max-width:80ch; }
+  .sim-badge{
+    flex:0 0 auto; display:inline-block; padding:1px 8px; border:1px solid currentColor;
+    font-family:var(--font-mono); font-size:12px; line-height:1.6; color:var(--muted); white-space:nowrap;
+  }
+  .sim-badge.ok{ color:var(--ok); background:var(--ok-soft); }
+  .sim-badge.err{ color:var(--err); background:var(--err-soft); }
+  .sim-badge.warn{ color:var(--warn); background:var(--warn-soft); }
+  .sim-badge.info{ color:var(--accent); background:var(--accent-soft); }
+  .sim-readout{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); margin:0; border-top:1px solid var(--line); }
+  .sim-readout > div{ padding:12px 24px; }
+  .sim-readout > div + div{ border-left:1px solid var(--line); }
+  .sim-readout dt{ font-size:12.5px; color:var(--muted); }
+  .sim-readout dd{ margin:2px 0 0; font-family:var(--font-mono); font-size:24px; font-weight:500; line-height:1.25; font-variant-numeric:tabular-nums; }
+  .sim-readout .ok dd{ color:var(--ok); }
+  .sim-readout .err dd{ color:var(--err); }
+  .sim-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 24px; border-top:1px solid var(--line); }
+  .sim-foot .step{ font-family:var(--font-mono); font-size:13px; color:var(--muted); }
+  @media (max-width:640px){
+    .sim-head, .sim-bar, .sim-stage, .sim-status, .sim-foot{ padding-left:16px; padding-right:16px; }
+    .sim-readout > div{ padding:12px 16px; }
+  }
+
   @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
   /* ==== /STD:COMPONENTS ==== */
 
@@ -380,15 +443,50 @@
     <section class="block ej" id="s-{{slug-2}}">
       <h2><span class="num">{{NUM}}</span> {{Titulo de la sección}}</h2>
       <p class="sub">{{Una oración}}</p>
-      <div class="sim">
-        <div class="cfg">
-          <div><label for="ej-param">{{Parámetro}}</label><select id="ej-param"><option>…</option></select></div>
+      <!-- Anatomía de simulador: ver references/standard.md §5.1. Las piezas opcionales se borran si no aplican. -->
+      <div class="sim framed" role="group" aria-labelledby="ej-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · {{NUM}}</p>
+            <h4 id="ej-title">{{Título del simulador}}</h4>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="ej-reset">Reiniciar</button>
+          </div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn" id="ej-step">Siguiente paso</button>
-          <button type="button" class="btn ghost" id="ej-reset">Reiniciar</button>
+        <div class="sim-bar">
+          <span class="lbl" id="ej-seq-lbl">Secuencia</span>
+          <div class="sim-seg" role="group" aria-labelledby="ej-seq-lbl">
+            <button type="button" aria-pressed="true">{{Opción A}}</button>
+            <button type="button" aria-pressed="false">{{Opción B}}</button>
+          </div>
+          <ol class="sim-trace" id="ej-trace" aria-label="Pasos de la secuencia">
+            <li class="done">{{0}}<span class="r ok">A</span></li>
+            <li class="next">{{4}}<span class="r"></span></li>
+          </ol>
         </div>
-        <div class="msg" id="ej-msg" aria-live="polite">{{estado inicial}}</div>
+        <div class="sim-stage two">
+          <div><h4>{{Vista 1}} <small>· {{detalle}}</small></h4>{{visualización}}</div>
+          <div><h4>{{Vista 2}}</h4>
+            <div class="table-scroll"><table class="cmp"><thead><tr><th>{{Col}}</th><th>{{Col}}</th></tr></thead>
+              <tbody><tr class="is-hit"><td>{{fila resaltada}}</td><td>…</td></tr></tbody></table></div>
+          </div>
+        </div>
+        <div class="sim-status" role="status" aria-live="polite">
+          <span class="sim-badge" id="ej-badge">Inicio</span>
+          <p id="ej-msg">{{estado inicial: qué hay y qué podés hacer}}</p>
+        </div>
+        <dl class="sim-readout">
+          <div class="ok"><dt>{{Aciertos}}</dt><dd id="ej-hits">0</dd></div>
+          <div class="err"><dt>{{Fallos}}</dt><dd id="ej-miss">0</dd></div>
+        </dl>
+        <div class="sim-foot">
+          <span class="step" id="ej-step-lbl">Paso 0 de {{N}}</span>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="ej-all">Ejecutar todo</button>
+            <button type="button" class="btn" id="ej-step">Siguiente paso</button>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -119,11 +119,39 @@ revisarla en claro y oscuro.
 | `div.note` / `div.note.info` | advertencia / aclaración al margen |
 | `div.pill-row > span.pill` | etiquetas cortas (`<b>` para el valor) |
 | `div.sim` | contenedor de todo widget: `.cfg` (grilla de `label`+`select`), `.actions` (botones), `.msg[.ok/.err]` (estado, con `aria-live`) |
+| `div.sim.framed` | simulador con la anatomía estándar (§5.1): `.sim-head`, `.sim-bar`, `.sim-stage`, `.sim-status`, `.sim-readout`, `.sim-foot` |
 | `button.btn`, `button.btn.ghost`, `.ghost.sel` | primario, secundario, seleccionado |
 | `div.stat-row > div.stat[.ok/.err] > .n + .l` | contadores (aciertos, fallos…) |
 
 Antes de inventar una clase nueva, revisar si una de estas alcanza. Si un patrón
 nuevo aparece en dos páginas, es candidato a componente (§10).
+
+### 5.1 Anatomía de simulador (`.sim.framed`)
+
+Todo simulador nuevo, y cada uno que se migre, usa la misma estructura, en este orden.
+Las piezas marcadas como opcionales se omiten si no aplican; el orden no cambia.
+
+| Pieza | Marcado | Contenido |
+| --- | --- | --- |
+| Encabezado | `div.sim-head` | `p.sim-kicker` («Simulador · N»), `h4` con el título (referido por `aria-labelledby` del `.sim`) y, a la derecha, `.actions` con acciones globales (Reiniciar, tema propio si lo hubiera) |
+| Barra (opcional) | `div.sim-bar` | configuración: `span.lbl` + `div.sim-seg` (control segmentado de botones con `aria-pressed`), `select` o campos; `ol.sim-trace` para la traza de pasos (`li.done`, `li.next`, `span.r.ok/.err` con «A»/«F») |
+| Escenario | `div.sim-stage` (`.two` = dos columnas) | la visualización y una tabla de referencia `table.cmp`; resaltar la fila aplicada con `tr.is-hit`, `is-miss`, `is-active` (actor) o `is-remote` (observador) |
+| Estado | `div.sim-status[role=status][aria-live=polite]` | `span.sim-badge[.ok/.err/.warn/.info]` con el nombre del evento («Acierto», «T2», «Fallo por conflicto») y un `p` con la explicación causal de lo que acaba de pasar |
+| Lecturas (opcional) | `dl.sim-readout > div[.ok/.err] > dt + dd` | contadores tabulares |
+| Pie | `div.sim-foot` | `span.step` («Paso k de n») y `.actions` con **un solo** `button.btn` primario (avanzar) y secundarios `btn ghost` (Anterior, Ejecutar todo) |
+
+Reglas:
+- Un único botón primario por simulador, en el pie. Todo lo demás es `ghost` o `sim-seg`.
+- El color se usa solo para semántica: acierto/fallo (`--ok`/`--err`), actor/observador
+  (`--accent`/`--warn`), categorías propias del diagrama (tokens de `PAGE:TOKENS`).
+  Nada de fondos de color para separar zonas: eso lo hacen los filetes de la anatomía.
+- Sin cajas dentro de cajas: dentro del escenario no se anidan `.panel` ni `.sim`.
+- La explicación del estado dice qué pasó y por qué, no solo el resultado.
+- Botones deshabilitados con el atributo `disabled` cuando no hay nada que hacer
+  (fin de la secuencia, paso 0).
+
+`.sim` sin `.framed` (con `.cfg`, `.actions`, `.msg`) sigue siendo válido para widgets
+chicos, como una calculadora de una sola fórmula, y para los simuladores aún no migrados.
 
 ## 6. Widgets interactivos
 

@@ -122,7 +122,7 @@
   .hero{ padding-top:96px; padding-bottom:80px; }
   .kicker{ margin:0 0 20px; font-family:var(--font-mono); font-size:14px; color:var(--muted); }
   .hero h1{
-    margin:0; max-width:18ch; font-family:var(--font-serif); font-weight:500;
+    margin:0; max-width:26ch; font-family:var(--font-serif); font-weight:500;
     font-size:clamp(40px,6.2vw,64px); line-height:1.04; letter-spacing:-.015em;
   }
   .lede{ margin:28px 0 0; max-width:58ch; font-size:19px; color:var(--muted); }
@@ -147,15 +147,16 @@
   .units{ list-style:none; margin:0; padding:0; }
   .unit{ border-bottom:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; }
   .unit-main{
-    display:grid; grid-template-columns:56px minmax(0,1fr); gap:0 24px;
+    display:grid; grid-template-columns:48px minmax(0,1fr); gap:0 24px;
     padding:28px 16px 28px 8px; color:var(--text); text-decoration:none; min-width:0;
   }
-  .unit-main:hover{ background:var(--bg-panel-2); }
-  .unit-main:hover h3{ color:var(--accent); }
-  .unit-n{ font-family:var(--font-mono); font-size:15px; color:var(--accent); padding-top:5px; }
+  .unit{ transition:background-color .12s ease; }
+  .unit:has(.unit-main:hover, .unit-toc > summary:hover){ background:var(--bg-panel-2); }
+  .unit:has(.unit-main:hover) h3{ color:var(--accent); }
+  .unit-n{ font-family:var(--font-mono); font-size:24px; line-height:1.25; color:var(--accent); padding-top:23px; letter-spacing:-.02em; }
   .unit-tag{ display:block; font-size:13px; color:var(--muted); }
   .unit h3{ margin:2px 0 0; font-family:var(--font-serif); font-weight:600; font-size:24px; line-height:1.25; }
-  .unit-desc{ display:block; margin-top:6px; color:var(--muted); font-size:15.5px; max-width:62ch; }
+  .unit-desc{ display:block; margin-top:6px; color:var(--muted); font-size:15.5px; max-width:80ch; }
   .unit-toc{ display:contents; }
   .unit-toc > summary{
     grid-column:2; grid-row:1; align-self:start; margin-top:30px;
@@ -173,12 +174,12 @@
   }
   .unit-toc li{ break-inside:avoid; }
   .unit-toc li a, .col-toc li a{
-    display:grid; grid-template-columns:minmax(7.5ch,auto) minmax(0,1fr); gap:12px;
+    display:grid; grid-template-columns:minmax(8.5ch,auto) minmax(0,1fr); gap:12px;
     padding:6px 8px; margin:0 -8px; border-radius:var(--radius);
     color:var(--text); text-decoration:none; font-size:14.5px; line-height:1.45;
   }
   .unit-toc li a:hover, .col-toc li a:hover{ background:var(--bg-panel-2); color:var(--accent); }
-  .unit-toc .n, .col-toc .n{ font-family:var(--font-mono); font-size:13px; color:var(--muted); padding-top:1px; }
+  .unit-toc .n, .col-toc .n{ font-family:var(--font-mono); font-size:inherit; color:var(--muted); }
 
   /* Práctica y examen */
   .practice{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
@@ -193,7 +194,7 @@
   .practice .more{ display:inline-block; margin-top:22px; font-weight:500; }
   .col-toc{ list-style:none; margin:20px 0 0; padding:0; columns:2 200px; column-gap:24px; }
   .col-toc li{ break-inside:avoid; }
-  .col-toc li a{ grid-template-columns:2ch minmax(0,1fr); }
+  .col-toc li a{ grid-template-columns:2.5ch minmax(0,1fr); }
 
   footer.pagefoot{ border-top:1px solid var(--line); }
   footer.pagefoot .wrap{ padding-top:28px; padding-bottom:48px; display:flex; justify-content:space-between; gap:12px 32px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); }
@@ -232,8 +233,8 @@
 
 <main id="main">
   <section class="hero wrap">
-    <p class="kicker">Arquitectura de Computadoras — material interactivo</p>
-    <h1>Arquitectura de computadoras, para estudiar tocando.</h1>
+    <p class="kicker">Material interactivo de estudio</p>
+    <h1>Guías y simuladores de Arquitectura de Computadoras</h1>
     <p class="lede">Guías por unidad con simuladores, calculadoras y diagramas ciclo a ciclo. Todo corre en el navegador.</p>
     <div class="cta">
       <a class="primary" href="rendimiento.html">Empezar por la Unidad 1</a>

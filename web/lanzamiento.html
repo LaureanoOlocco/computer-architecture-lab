@@ -401,26 +401,26 @@
 
   /* ==== PAGE:TOKENS ==== vías y unidades (entera, FP, memoria), actividad, gris de descarte y texto sobre rellenos */
   :root{
-    --u-int: #2457B3;
-    --u-int-soft: #e8eefb;
-    --u-fp: #B45309;
-    --u-fp-soft: #fbeedd;
-    --u-mem: #20835A;
-    --u-mem-soft: #e2f3ea;
-    --act: #2457B3;
-    --gray: #8C95A4;
+    --u-int: #1e48a8;
+    --u-int-soft: #e6ecf8;
+    --u-fp: #a3570c;
+    --u-fp-soft: #f7eee3;
+    --u-mem: #1f7a45;
+    --u-mem-soft: #e5f2e9;
+    --act: #1e48a8;
+    --gray: #8a8678;
     --on-fill: #ffffff;
   }
   html[data-theme='dark']{
-    --u-int: #7BA6F2;
-    --u-int-soft: #1b2a45;
-    --u-fp: #F0A85A;
-    --u-fp-soft: #3a2a17;
-    --u-mem: #4DC48C;
-    --u-mem-soft: #17332a;
-    --act: #7BA6F2;
-    --gray: #7D8797;
-    --on-fill: #0d1524;
+    --u-int: #8ab0ff;
+    --u-int-soft: #1d2536;
+    --u-fp: #e7a866;
+    --u-fp-soft: #2e2418;
+    --u-mem: #6bcb8e;
+    --u-mem-soft: #1a2b20;
+    --act: #8ab0ff;
+    --gray: #6b685f;
+    --on-fill: #151513;
   }
 
   /* ==== PAGE ==== diagramas y simuladores (todo bajo .lz) */
@@ -450,7 +450,7 @@
   .lz > ul > li + li, .lz > ol > li + li{ margin-top:6px; }
   .lz svg .br{ stroke:var(--muted); stroke-width:1.2; fill:none; }
   .lz .cap{ font-size:13px; color:var(--muted); margin:8px 0 0; }
-  .lz pre.code{ font:12.5px/1.6 var(--font-mono); background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; padding:10px 14px; overflow-x:auto; margin:8px 0 12px; }
+  .lz pre.code{ font:12.5px/1.6 var(--font-mono); background:var(--bg-panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; overflow-x:auto; margin:8px 0 12px; }
   .lz .mono{ font-family:var(--font-mono); font-size:12.5px; }
   .lz .legend{ display:flex; gap:6px 16px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
   .lz .legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
@@ -462,7 +462,7 @@
   /* Tablas de emisión ciclo a ciclo (superescalar y VLIW) */
   .lz table.slots{ border-collapse:separate; border-spacing:3px; font-size:12.5px; }
   .lz table.slots th{ font-weight:600; color:var(--muted); padding:2px 8px; font-family:var(--font-mono); font-size:12px; text-align:left; white-space:nowrap; }
-  .lz table.slots td{ height:28px; padding:0 9px; border-radius:6px; font:600 12px var(--font-mono); white-space:nowrap; }
+  .lz table.slots td{ height:28px; padding:0 9px; border-radius:var(--radius); font:600 12px var(--font-mono); white-space:nowrap; }
   .lz table.slots td.cyc{ color:var(--muted); text-align:right; padding-right:6px; }
   .lz table.slots td.s-int{ background:var(--u-int-soft); color:var(--u-int); }
   .lz table.slots td.s-fp{ background:var(--u-fp-soft); color:var(--u-fp); }
@@ -477,6 +477,12 @@
     .lz.block h2{ display:block; }
     .lz.block h2 .num{ display:block; margin-bottom:2px; }
   }
+
+  /* Anatomía de simulador en esta guía */
+  .sim-bar .bar-field{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+  .sim-bar .bar-field select{ width:auto; min-width:8ch; }
+  .sim-stage > .stat-row:first-child{ margin-top:0; padding-top:0; border-top:0; }
+  .sim-stage .hint{ font-size:13px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -746,18 +752,29 @@
       </ul>
       <p>Para que la regla de emisión sirva, en el código tienen que alternarse instrucciones FP y no FP independientes entre sí. Eso lo arma el compilador. El simulador ejecuta el bucle de los apuntes, <code>x[i] = x[i] + s</code>, en las tres versiones del código.</p>
 
-      <div class="sim">
-        <div class="sim-top"><h3>Emisión en orden: escalar contra superescalar de 2 vías</h3></div>
+      <div class="sim framed" role="group" aria-labelledby="ss-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 4.2</p>
+            <h4 id="ss-title">Emisión en orden: escalar contra superescalar de 2 vías</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div><label for="ss-proc">Procesador</label><select id="ss-proc"><option value="1">Escalar (1 por ciclo)</option><option value="2" selected>Superescalar de 2 vías (1 FP + 1 otra)</option></select></div>
           <div><label for="ss-code">Código</label><select id="ss-code"><option value="base">Bucle sin desenrollar</option><option value="unroll">Desenrollado, sin reordenar</option><option value="sched" selected>Desenrollado y reordenado</option></select></div>
           <div class="ss-cfg-n" id="ss-nwrap"><label for="ss-n">Factor de desenrollado</label><select id="ss-n"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></div>
         </div>
+        </div>
+        <div class="sim-stage">
         <div class="stat-row" id="ss-stats"></div>
         <div class="scroll"><table class="slots" id="ss-table"></table></div>
         <div class="legend"><span><i class="k-int"></i>vía entera (load, store, entera, salto)</span><span><i class="k-fp"></i>vía FP</span><span><i class="k-empty"></i>slot vacío</span></div>
-        <div class="msg" id="ss-msg" aria-live="polite"></div>
         <p class="src">Una vuelta del bucle. Latencias como en <a href="paralelismo.html#s-loop">loop unrolling</a>: entre un <code>fld</code> y el <code>fadd.d</code> que usa su dato tiene que pasar 1 ciclo; entre el <code>fadd.d</code> y el <code>fsd</code> que guarda su resultado, 2; entre el <code>addi</code> y el <code>bne</code>, 1. El compilador puede subir el <code>addi</code> y corregir los desplazamientos de lo que queda después (por eso aparecen <code>fsd f5,40(x1)</code> y similares).</p>
+        </div>
+        <div class="sim-status">
+        <p class="msg" id="ss-msg" aria-live="polite"></p>
+        </div>
       </div>
 
       <details class="card">
@@ -851,15 +868,22 @@
       </ul>
       <p>Para llenar los campos el compilador necesita mucho paralelismo independiente, y lo saca de <a href="paralelismo.html#s-loop">desenrollar bucles</a> y <strong>renombrar registros</strong>: cada copia del cuerpo usa registros distintos, así las copias no dependen entre sí y sus operaciones pueden ir en la misma palabra. Para el ejemplo de los apuntes hace falta además poder acceder a varias direcciones de memoria por ciclo, muchos más registros que en el código original y al menos un buffer para los resultados de los stores.</p>
 
-      <div class="sim">
-        <div class="sim-top">
-          <h3>Empaquetado VLIW del bucle desenrollado</h3>
-          <div><label id="vw-nv" for="vw-n">Factor de desenrollado</label> <select id="vw-n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option></select></div>
+      <div class="sim framed" role="group" aria-labelledby="vw-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 4.3</p>
+            <h4 id="vw-title">Empaquetado VLIW del bucle desenrollado</h4>
+          </div>
         </div>
+        <div class="sim-bar">
+        <div class="bar-field"><label id="vw-nv" for="vw-n">Factor de desenrollado</label> <select id="vw-n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option></select></div>
+        </div>
+        <div class="sim-stage">
         <div class="stat-row" id="vw-stats"></div>
         <div class="scroll"><table class="slots" id="vw-table"></table></div>
         <svg id="vw-chart" class="chart vw-chart" viewBox="0 0 420 200" role="img" aria-label="Ciclos por elemento según el factor de desenrollado"></svg>
         <p class="src">Instrucción de 5 campos: 2 accesos a memoria, 2 operaciones FP y 1 entera o salto, con las mismas latencias que el simulador del superescalar. Con factor 7 sale el ejemplo de los apuntes (p. 167): 9 ciclos para 7 elementos, 23 operaciones en 45 campos. Fijate en el gráfico que desenrollar más siempre baja los ciclos por elemento, pero cada elemento nuevo pide dos registros FP más.</p>
+        </div>
       </div>
 
       <details class="card">
@@ -1163,11 +1187,19 @@
       </div>
       <div class="note info"><strong>En una frase:</strong> grano fino y grano grueso eliminan ciclos vacíos completos (desperdicio vertical); solo SMT también llena las vías vacías dentro de un ciclo (desperdicio horizontal), porque mezcla hilos en el mismo ciclo.</div>
 
-      <div class="sim">
-        <div class="sim-top"><h3>Ocupación de un procesador de 4 vías con tres hilos</h3><button type="button" class="btn ghost" id="mt-shuffle">Otro escenario</button></div>
+      <div class="sim framed" role="group" aria-labelledby="mt-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 4.11–4.13</p>
+            <h4 id="mt-title">Ocupación de un procesador de 4 vías con tres hilos</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="mt-shuffle">Otro escenario</button></div>
+        </div>
+        <div class="sim-stage">
         <div class="scroll"><svg id="mt-svg" class="wide mtw" viewBox="0 0 900 420" role="img" aria-label="Ocupación de vías por modelo"></svg></div>
         <div class="legend"><span><i class="k-ok"></i>hilo 1</span><span><i class="k-err"></i>hilo 2</span><span><i class="k-warn"></i>hilo 3</span><span><i class="k-empty"></i>vía desaprovechada</span><span><i class="k-flush"></i>vaciado por cambio de hilo</span></div>
         <p class="src">Cada columna es una vía y cada fila un ciclo: es la grilla de slots de la sección 0. Cada hilo tiene ráfagas de 1 a 3 instrucciones independientes y paradas cortas (1 ciclo) y largas (fallos de caché). Grano grueso cambia de hilo solo ante paradas largas y pierde un ciclo en el cambio. En multiprocesamiento, dos núcleos de 2 vías corren los hilos 1 y 2: no hay vías vacías por falta de hilos, pero es más hardware.</p>
+        </div>
       </div>
 
       <details class="card">

@@ -401,24 +401,24 @@
 
   /* ==== PAGE:TOKENS ==== parte serial/paralela (Amdahl), curvas de los gráficos y barras de contribución */
   :root{
-    --serial: #b4542b;
-    --serial-soft: #f8e6dd;
-    --parallel: #2f6fb3;
-    --parallel-soft: #e0ebf7;
-    --curve: #2f6fb3;
-    --curve-ref: #8791a5;
-    --grid: #e1e6ee;
+    --serial: #a3570c;
+    --serial-soft: #f7eee3;
+    --parallel: #1e48a8;
+    --parallel-soft: #e6ecf8;
+    --curve: #1e48a8;
+    --curve-ref: #8a8678;
+    --grid: #e8e4da;
     --bar-ink: #ffffff;
   }
   html[data-theme='dark']{
-    --serial: #ec8a5e;
-    --serial-soft: #3a2219;
-    --parallel: #6fa8ea;
-    --parallel-soft: #182c45;
-    --curve: #6fa8ea;
-    --curve-ref: #7d889f;
-    --grid: #26364d;
-    --bar-ink: #0d1524;
+    --serial: #e7a866;
+    --serial-soft: #2e2418;
+    --parallel: #8ab0ff;
+    --parallel-soft: #1d2536;
+    --curve: #8ab0ff;
+    --curve-ref: #6b685f;
+    --grid: #2e2d29;
+    --bar-ink: #151513;
   }
 
   /* ==== PAGE ==== CSS propio de esta guía (todo bajo .rend y la clase de cada widget) */
@@ -433,7 +433,7 @@
   /* Calculadora de CPI */
   .cpi table.cmp input[type=number]{ min-width:70px; }
   .cpi table.cmp td{ vertical-align:middle; }
-  .cpi .cpi-bar{ display:flex; height:26px; border-radius:6px; overflow:hidden; border:1px solid var(--line); margin:4px 0 6px; }
+  .cpi .cpi-bar{ display:flex; height:26px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); margin:4px 0 6px; }
   .cpi .cpi-bar span{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; color:var(--bar-ink); white-space:nowrap; overflow:hidden; }
   .cpi .cpi-bar .t0{ background:var(--parallel); }
   .cpi .cpi-bar .t1{ background:var(--serial); }
@@ -444,7 +444,7 @@
   .amd .amd-range{ display:flex; align-items:center; gap:10px; }
   .amd .amd-range input[type=range]{ flex:1; min-width:0; accent-color:var(--accent); }
   .amd .amd-range output{ font-family:var(--font-mono); font-size:13.5px; min-width:48px; text-align:right; }
-  .amd .amd-time{ display:flex; height:28px; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:var(--bg-panel-2); margin:4px 0 4px; }
+  .amd .amd-time{ display:flex; height:28px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:var(--bg-panel-2); margin:4px 0 4px; }
   .amd .amd-time span{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; color:var(--bar-ink); white-space:nowrap; overflow:hidden; }
   .amd .amd-time .s{ background:var(--serial); }
   .amd .amd-time .p{ background:var(--parallel); }
@@ -466,10 +466,16 @@
   .pot .pot-range input[type=range]{ flex:1; min-width:0; accent-color:var(--accent); }
   .pot .pot-range output{ font-family:var(--font-mono); font-size:13.5px; min-width:48px; text-align:right; }
   .pot .pot-blocks{ display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px; }
-  .pot .pot-blk{ border:1px solid var(--line); background:var(--parallel-soft); border-radius:6px; padding:6px 10px; font-size:12px; font-family:var(--font-mono); }
+  .pot .pot-blk{ border:1px solid var(--line); background:var(--parallel-soft); border-radius:var(--radius); padding:6px 10px; font-size:12px; font-family:var(--font-mono); }
 
   /* Costo */
   .cost .cost-cmp{ font-size:13px; color:var(--muted); }
+
+  /* Anatomía de simulador en esta guía */
+  .sim-bar .bar-field{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+  .sim-bar .bar-field select{ width:auto; min-width:8ch; }
+  .sim-stage > .stat-row:first-child{ margin-top:0; padding-top:0; border-top:0; }
+  .sim-stage .hint{ font-size:13px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -683,7 +689,15 @@
 
       <h3 id="s-potencia-sim">Calculadora: escalar tensión, frecuencia y bloques</h3>
       <p>Todos los valores son relativos a un bloque de referencia (área 1, potencia 1, throughput 1). Solo se modela la potencia dinámica, P ∝ V²·f por bloque.</p>
-      <div class="sim">
+      <div class="sim framed" role="group" aria-labelledby="pot-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 1.6.3–1.7.1</p>
+            <h4 id="pot-title">Tensión, frecuencia y bloques en paralelo</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="pot-reset">Reiniciar</button></div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div>
             <label for="pot-mode">Relación V–f</label>
@@ -705,22 +719,22 @@
             <div class="pot-range"><input type="range" id="pot-v" min="25" max="200" step="5" value="100"><output id="pot-v-out" for="pot-v">1,00</output></div>
           </div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn ghost" id="pot-fig13">Figura 13: 2 bloques a V/2 y f/2</button>
-          <button type="button" class="btn ghost" id="pot-up">Subir f un 25 % (V ∝ f)</button>
-          <button type="button" class="btn ghost" id="pot-dvfs">Bajar f a la mitad con V fija</button>
-          <button type="button" class="btn ghost" id="pot-reset">Reiniciar</button>
+        <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="pot-fig13">Figura 13: 2 bloques a V/2 y f/2</button><button type="button" class="btn ghost" id="pot-up">Subir f un 25 % (V ∝ f)</button><button type="button" class="btn ghost" id="pot-dvfs">Bajar f a la mitad con V fija</button></div>
         </div>
+        <div class="sim-stage">
         <div class="pot-blocks" id="pot-blocks" aria-hidden="true"></div>
-        <div class="stat-row">
-          <div class="stat"><div class="n" id="pot-thr">1</div><div class="l">Throughput</div></div>
-          <div class="stat"><div class="n" id="pot-p">1</div><div class="l">Potencia total</div></div>
-          <div class="stat"><div class="n" id="pot-a">1</div><div class="l">Área</div></div>
-          <div class="stat"><div class="n" id="pot-d">1</div><div class="l">Densidad P/A</div></div>
-          <div class="stat"><div class="n" id="pot-e">1</div><div class="l">Energía por op.</div></div>
-        </div>
-        <div class="msg" id="pot-msg" aria-live="polite">Referencia: un bloque a tensión V y frecuencia f.</div>
         <p class="hint">Energía por operación = potencia / throughput ∝ V². Por eso bajar la tensión es lo que de verdad ahorra energía; bajar solo f reduce la potencia pero no la energía de cada operación.</p>
+        </div>
+        <div class="sim-status">
+        <p class="msg" id="pot-msg" aria-live="polite">Referencia: un bloque a tensión V y frecuencia f.</p>
+        </div>
+        <dl class="sim-readout">
+          <div><dt>Throughput</dt><dd id="pot-thr">1</dd></div>
+          <div><dt>Potencia total</dt><dd id="pot-p">1</dd></div>
+          <div><dt>Área</dt><dd id="pot-a">1</dd></div>
+          <div><dt>Densidad P/A</dt><dd id="pot-d">1</dd></div>
+          <div><dt>Energía por op.</dt><dd id="pot-e">1</dd></div>
+        </dl>
       </div>
       <p class="src">Fuente: apuntes, secciones 1.6.3 a 1.7.1 (p. 19–22) y escalado de Dennard en 1.8.5 (p. 37–38).</p>
     </section>
@@ -951,7 +965,21 @@
       </details>
 
       <h3 id="s-cpi-sim">Calculadora: mezcla de instrucciones → CPI, MIPS e IC</h3>
-      <div class="sim">
+      <div class="sim framed" role="group" aria-labelledby="cpi-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 1.7.10–1.8.2</p>
+            <h4 id="cpi-title">Mezcla de instrucciones: CPI, MIPS e IC</h4>
+          </div>
+        </div>
+        <div class="sim-bar">
+        <div class="cfg">
+          <div><label for="cpi-f">Frecuencia (MHz)</label><input type="number" id="cpi-f" min="1" step="1" value="160"></div>
+          <div><label for="cpi-t">Tiempo de ejecución (s)</label><input type="number" id="cpi-t" min="0.001" step="0.5" value="6"></div>
+        </div>
+        <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="cpi-ex1">Ejemplo 1 (p. 32)</button><button type="button" class="btn ghost" id="cpi-ex2">Ejemplo 2 (p. 33)</button><button type="button" class="btn ghost" id="cpi-fast">Saltos de 1 ciclo</button></div>
+        </div>
+        <div class="sim-stage">
         <div class="table-scroll">
           <table class="cmp">
             <thead><tr><th>Tipo</th><th>% de instrucciones</th><th>Ciclos</th><th>Aporte al CPI</th></tr></thead>
@@ -963,24 +991,18 @@
             </tbody>
           </table>
         </div>
-        <div class="cfg">
-          <div><label for="cpi-f">Frecuencia (MHz)</label><input type="number" id="cpi-f" min="1" step="1" value="160"></div>
-          <div><label for="cpi-t">Tiempo de ejecución (s)</label><input type="number" id="cpi-t" min="0.001" step="0.5" value="6"></div>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn ghost" id="cpi-ex1">Ejemplo 1 (p. 32)</button>
-          <button type="button" class="btn ghost" id="cpi-ex2">Ejemplo 2 (p. 33)</button>
-          <button type="button" class="btn ghost" id="cpi-fast">Saltos de 1 ciclo</button>
-        </div>
         <p class="hint">Cómo se reparten los ciclos (aporte de cada tipo al CPI):</p>
         <div class="cpi-bar" id="cpi-bar" aria-hidden="true"></div>
-        <div class="stat-row">
-          <div class="stat"><div class="n" id="cpi-cpi">–</div><div class="l">CPI</div></div>
-          <div class="stat"><div class="n" id="cpi-mips">–</div><div class="l">MIPS</div></div>
-          <div class="stat"><div class="n" id="cpi-ic">–</div><div class="l">IC (millones)</div></div>
-          <div class="stat"><div class="n" id="cpi-ti">–</div><div class="l">ns por instr.</div></div>
         </div>
-        <div class="msg" id="cpi-msg" aria-live="polite"></div>
+        <div class="sim-status">
+        <p class="msg" id="cpi-msg" aria-live="polite"></p>
+        </div>
+        <dl class="sim-readout">
+          <div><dt>CPI</dt><dd id="cpi-cpi">–</dd></div>
+          <div><dt>MIPS</dt><dd id="cpi-mips">–</dd></div>
+          <div><dt>IC (millones)</dt><dd id="cpi-ic">–</dd></div>
+          <div><dt>ns por instr.</dt><dd id="cpi-ti">–</dd></div>
+        </dl>
       </div>
       <p class="src">Fuente: apuntes, secciones 1.7.10 a 1.8.2 (p. 31–34).</p>
     </section>
@@ -1070,7 +1092,14 @@
       </details>
 
       <h3 id="s-amdahl-sim">Calculadora: speedup en función de N y F<sub>m</sub></h3>
-      <div class="sim">
+      <div class="sim framed" role="group" aria-labelledby="amd-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 1.8.6</p>
+            <h4 id="amd-title">Ley de Amdahl: speedup según N y F<sub>m</sub></h4>
+          </div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div>
             <label for="amd-fm">Fracción paralelizable F<sub>m</sub></label>
@@ -1081,23 +1110,24 @@
             <div class="amd-range"><input type="range" id="amd-n" min="1" max="128" step="1" value="10"><output id="amd-n-out" for="amd-n">10</output></div>
           </div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn ghost" id="amd-ex">Ejemplo del apunte (80 %, 10)</button>
-          <button type="button" class="btn ghost" id="amd-tortuga">Tortuga y conejo (50 %)</button>
-          <button type="button" class="btn ghost" id="amd-95">95 % paralelizable</button>
+        <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="amd-ex">Ejemplo del apunte (80 %, 10)</button><button type="button" class="btn ghost" id="amd-tortuga">Tortuga y conejo (50 %)</button><button type="button" class="btn ghost" id="amd-95">95 % paralelizable</button></div>
         </div>
-        <div class="stat-row">
-          <div class="stat ok"><div class="n" id="amd-s">–</div><div class="l">Speedup</div></div>
-          <div class="stat err"><div class="n" id="amd-lim">–</div><div class="l">Techo 1/(1−F<sub>m</sub>)</div></div>
-          <div class="stat"><div class="n" id="amd-eff">–</div><div class="l">Eficiencia S/N</div></div>
-        </div>
+        <div class="sim-stage">
         <p class="amd-lbl" id="amd-t0-lbl">Tiempo original:</p>
         <div class="amd-time" id="amd-t0" aria-hidden="true"></div>
         <p class="amd-lbl" id="amd-t1-lbl">Tiempo con N procesadores:</p>
         <div class="amd-time" id="amd-t1" aria-hidden="true"></div>
         <svg id="amd-chart" viewBox="0 0 560 260" role="img" aria-label="Speedup en función de la cantidad de procesadores"></svg>
-        <div class="msg" id="amd-msg" aria-live="polite"></div>
         <p class="hint">Eje horizontal en escala logarítmica (1 a 128 procesadores). Línea punteada gris: speedup ideal S = N. Línea discontinua: techo de Amdahl.</p>
+        </div>
+        <div class="sim-status">
+        <p class="msg" id="amd-msg" aria-live="polite"></p>
+        </div>
+        <dl class="sim-readout">
+          <div class="ok"><dt>Speedup</dt><dd id="amd-s">–</dd></div>
+          <div class="err"><dt>Techo 1/(1−F<sub>m</sub>)</dt><dd id="amd-lim">–</dd></div>
+          <div><dt>Eficiencia S/N</dt><dd id="amd-eff">–</dd></div>
+        </dl>
       </div>
       <p class="src">Fuente: apuntes, sección 1.8.6 (p. 38–39).</p>
     </section>
@@ -1172,7 +1202,15 @@
 
       <h3 id="s-costo-sim">Calculadora de costo</h3>
       <p>Los valores iniciales son de ejemplo (no vienen del apunte); cambialos para ver qué pesa más.</p>
-      <div class="sim">
+      <div class="sim framed" role="group" aria-labelledby="cost-title">
+        <div class="sim-head">
+          <div>
+            <p class="sim-kicker">Simulador · 1.8.9</p>
+            <h4 id="cost-title">Costo del circuito integrado</h4>
+          </div>
+          <div class="actions"><button type="button" class="btn ghost" id="cost-reset">Valores de ejemplo</button></div>
+        </div>
+        <div class="sim-bar">
         <div class="cfg">
           <div><label for="cost-wafer">Costo del wafer ($)</label><input type="number" id="cost-wafer" min="1" step="100" value="5000"></div>
           <div><label for="cost-dies">Dies por wafer</label><input type="number" id="cost-dies" min="1" step="1" value="400"></div>
@@ -1181,16 +1219,18 @@
           <div><label for="cost-pack">Encapsulado ($)</label><input type="number" id="cost-pack" min="0" step="1" value="5"></div>
           <div><label for="cost-final">Final test yield (%)</label><input type="number" id="cost-final" min="1" max="100" step="1" value="95"></div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn ghost" id="cost-big">Die el doble de grande</button>
-          <button type="button" class="btn ghost" id="cost-reset">Valores de ejemplo</button>
+        <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="cost-big">Die el doble de grande</button></div>
         </div>
-        <div class="stat-row">
-          <div class="stat"><div class="n" id="cost-die">–</div><div class="l">Costo del die</div></div>
-          <div class="stat ok"><div class="n" id="cost-ci">–</div><div class="l">Costo del CI</div></div>
-        </div>
-        <div class="msg" id="cost-msg" aria-live="polite"></div>
+        <div class="sim-stage">
         <p class="hint">"Die el doble de grande" supone que entran la mitad de dies por wafer y que el yield se eleva al cuadrado (las dos mitades del die tienen que salir sanas). Es un modelo simplificado propio, no está en los apuntes, pero muestra por qué el costo crece más rápido que el área.</p>
+        </div>
+        <div class="sim-status">
+        <p class="msg" id="cost-msg" aria-live="polite"></p>
+        </div>
+        <dl class="sim-readout">
+          <div><dt>Costo del die</dt><dd id="cost-die">–</dd></div>
+          <div class="ok"><dt>Costo del CI</dt><dd id="cost-ci">–</dd></div>
+        </dl>
       </div>
       <p class="src">Fuente: apuntes, sección 1.8.9 (p. 42–43).</p>
     </section>

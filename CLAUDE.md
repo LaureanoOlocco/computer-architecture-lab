@@ -30,7 +30,9 @@ El sitio tiene nueve páginas de contenido y una redirección HTML, servidas com
 - `web/coloquio.html`, `web/pipeline.html`, `web/paralelismo.html`, `web/lanzamiento.html`, `web/cache.html`,
   `web/coherencia.html` y `web/rendimiento.html`: guías interactivas
   **autocontenidas** — CSS y JS inline en el propio archivo, sin imports de
-  `src/`, sin dependencias externas (ni siquiera fuentes de Google Fonts).
+  `src/`, sin dependencias externas (ni siquiera fuentes de Google Fonts). Las
+  tipografías (IBM Plex Sans/Mono, Source Serif 4) se alojan en `web/fonts/` y se
+  cargan con `@font-face` relativo; Vite las empaqueta en el build.
 - `web/pipeline.html`: segmentación y riesgos, predicción de saltos integrada
   (anclas `s-pred-*`) y excepciones en orden.
 - `web/paralelismo.html`: dependencias, planificación, unrolling, Tomasulo, ROB
@@ -82,8 +84,9 @@ Las nueve páginas de contenido comparten el mismo mecanismo:
 - En las guías los tokens base viven en el bloque `STD:TOKENS` (nombres canónicos
   `--bg-panel`, `--line`, `--text`, `--highlight`, `--ok`/`--err`/`--warn`…) y los
   semánticos de cada página en `PAGE:TOKENS`, siempre con par claro/oscuro.
-  `src/style.css` (Tomasulo) y `index.html` (home) tienen su propia copia con los
-  mismos valores hex pero otros nombres (`--ink`/`--border`, `--panel`).
+  `index.html` (home) tiene su propia copia de `STD:TOKENS` con los mismos nombres;
+  `src/style.css` (Tomasulo) usa los mismos valores hex con otros nombres
+  (`--ink`/`--border`, `--panel`).
 - `--accent` queda reservado para el "chrome" (links, foco, activo del nav, botón
   primario).
 - Nada de colores literales fuera de los tokens: el toggle no los cambia.

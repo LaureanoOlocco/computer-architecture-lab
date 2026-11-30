@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -427,9 +465,9 @@
 
   /* desplegables de repaso debajo de las fichas */
   .col .more-title{ margin:22px 0 10px; font-size:15px; color:var(--muted); font-weight:600; }
-  .col details.card .links{ margin-top:4px; padding-top:0; }
-  .col details.card .src{ margin:10px 0 0; font-size:12.5px; color:var(--muted); }
-  .col details.card .note{ margin:10px 0; }
+  .col .concept .links{ margin-top:4px; padding-top:0; }
+  .col .concept .src{ margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+  .col .concept .note{ margin:10px 0; }
 </style>
 </head>
 <body>
@@ -558,8 +596,8 @@
         </article>
       </div>
       <p class="more-title">Para repasar más</p>
-      <details class="card">
-        <summary>Profundidad del pipeline y consumo</summary>
+      <div class="concept">
+        <h3>Profundidad del pipeline y consumo</h3>
         <div class="body">
           <p>Más etapas acortan el ciclo y suben el rendimiento, pero solo hasta un óptimo. Pasado ese punto el rendimiento cae por dos motivos: el tiempo de pasar por los latches entre etapas pesa cada vez más frente al de la lógica, y cada vaciado (un salto, una excepción) tira más instrucciones.</p>
           <ul>
@@ -571,7 +609,7 @@
           <div class="links"><a href="pipeline.html#s-pipeline">Speedup del pipeline →</a><a href="rendimiento.html">Rendimiento y consumo →</a></div>
           <p class="src">Fuente: apuntes, unidad 1, "Espacio de diseño" y "Rendimiento del pipeline" (p. 23–24).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <section class="block col" id="s-planificacion">
@@ -581,7 +619,7 @@
         <article class="topic" id="t-unrolling">
           <h3><a href="paralelismo.html#s-loop">Loop unrolling</a><span class="st ok">sale seguido</span></h3>
           <p>El compilador replica el cuerpo del bucle con registros distintos: elimina saltos y decrementos y, planificado, separa cada LD de su ADDD y cada ADDD de su SD. Cuesta más registros y código más largo. En el ejemplo de los apuntes pasa de 10 ciclos por elemento (sin planificar, contando las esperas, también la que sigue al salto) a 3,5.</p>
-          <p class="where">Ojo: el apunte da 10 (p. 96), 9 (p. 97) y ~8 (p. 98) ciclos para la misma versión sin planificar; acá se usa 10, el de la tabla ciclo a ciclo.</p>
+          <p class="where">Para la versión sin planificar se toman 10 ciclos, los de la tabla ciclo a ciclo.</p>
           <div class="links"><a href="paralelismo.html#s-loop">Ciclos por versión →</a></div>
         </article>
         <article class="topic" id="t-swp">
@@ -616,8 +654,8 @@
         </article>
       </div>
       <p class="more-title">Para repasar más</p>
-      <details class="card">
-        <summary>Tomasulo con especulación (ROB)</summary>
+      <div class="concept">
+        <h3>Tomasulo con especulación (ROB)</h3>
         <div class="body">
           <p>El Tomasulo clásico termina fuera de orden: si una instrucción que depende de un salto predicho ya escribió su registro y la predicción falla, no hay cómo deshacerlo. La solución es agregar un <strong>buffer de reordenamiento (ROB)</strong> y una etapa de <strong>commit</strong>: se ejecuta fuera de orden, pero el estado (registros y memoria) se actualiza en orden.</p>
           <ul>
@@ -630,7 +668,7 @@
           <div class="links"><a href="paralelismo.html#s-rob">ROB en la guía →</a></div>
           <p class="src">Fuente: apuntes, unidad 3, "Especulación" a "Riesgos a través de la memoria" (p. 148–158).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <section class="block col" id="s-paralelismo">
@@ -649,8 +687,8 @@
         </article>
       </div>
       <p class="more-title">Para repasar más</p>
-      <details class="card">
-        <summary>Límites del ILP</summary>
+      <div class="concept">
+        <h3>Límites del ILP</h3>
         <div class="body">
           <p>Para medir cuánto ILP tienen los programas, el apunte parte de un <strong>procesador ideal</strong>: registros de renombrado infinitos, predicción de saltos perfecta, cachés sin fallos, emisión sin límite y desambiguación de memoria perfecta. Después ve cuánto se pierde al hacer realizable cada factor.</p>
           <ul>
@@ -661,22 +699,22 @@
           <div class="links"><a href="lanzamiento.html#s-limites">Límites del ILP →</a></div>
           <p class="src">Fuente: apuntes, unidad 4, "Límites de ILP" (p. 175–177) y "Conclusiones sobre el límite de ILP" (p. 184–185).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>EPIC y ejecución con predicados</summary>
+      </div>
+      <div class="concept">
+        <h3>EPIC y ejecución con predicados</h3>
         <div class="body">
           <ul>
             <li><strong>Ejecución con predicados</strong>: cada instrucción lleva una condición (predicado); si es verdadera se ejecuta y si no se comporta como una NOP. Saca saltos del código a cambio de instrucciones más complejas; en la práctica quedó en instrucciones condicionales sueltas, como CMOV en x86.</li>
             <li><strong>EPIC</strong> (Intel y HP, IA-64/Itanium) es una evolución del VLIW: paquetes de 128 bits con hasta 3 operaciones de 41 bits y un campo de template que marca los <em>stop bits</em> entre grupos de instrucciones independientes.</li>
             <li>Agrega 128 registros enteros y 128 de punto flotante, 64 registros de predicado de 1 bit y cargas especulativas con una instrucción que verifica si la carga fue correcta.</li>
           </ul>
-          <div class="note">Ojo: el apunte dice que cada operación tiene "un bit de predicado". Con 64 registros de predicado, el campo necesita 6 bits para elegir cuál; lo que es de 1 bit es cada registro.</div>
+          <div class="note info">Cada operación lleva un campo que elige uno de los 64 registros de predicado, así que ocupa 6 bits; lo que es de 1 bit es cada registro de predicado.</div>
           <div class="links"><a href="lanzamiento.html#s-epic">EPIC →</a></div>
           <p class="src">Fuente: apuntes, unidad 3, "Ejecución con predicados" (p. 147–148); unidad 4, "Arquitectura EPIC" (p. 168–170).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>Paralelismo de datos (DLP): SIMD, vectoriales y GPU</summary>
+      </div>
+      <div class="concept">
+        <h3>Paralelismo de datos (DLP): SIMD, vectoriales y GPU</h3>
         <div class="body">
           <ul>
             <li><strong>SIMD</strong> (taxonomía de Flynn: SISD, SIMD, MISD, MIMD): una misma instrucción opera sobre muchos datos a la vez.</li>
@@ -687,7 +725,7 @@
           <div class="links"><a href="paralelismo.html#s-dlp">DLP en la guía →</a></div>
           <p class="src">Fuente: apuntes, anexo "Paralelismo a nivel de datos" (p. 243–256).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <!-- ============ UNIDAD 5: MEMORIA CACHÉ ============ -->
@@ -724,8 +762,8 @@
         </article>
       </div>
       <p class="more-title">Para repasar más</p>
-      <details class="card">
-        <summary>Sincronización: cerrojos y operaciones atómicas</summary>
+      <div class="concept">
+        <h3>Sincronización: cerrojos y operaciones atómicas</h3>
         <div class="body">
           <p>Para que varios procesos accedan seguros a una variable compartida hace falta una <strong>primitiva de hardware atómica</strong>: una instrucción que lee y actualiza una posición (el cerrojo: 0 libre, 1 tomado) sin que nada se meta en el medio. Las rutinas de sincronización de software se arman encima.</p>
           <ul>
@@ -733,11 +771,11 @@
             <li><strong>Par LL/SC</strong>: LL lee y guarda la dirección en el <em>link register</em>; SC escribe solo si ese registro sigue válido (se borra con un cambio de contexto o si otra escritura invalida el bloque) y devuelve 1 si escribió o 0 si falló.</li>
             <li><strong>Spin lock</strong>: girar haciendo EXCH genera una escritura por intento, con invalidaciones y tráfico aunque el cerrojo esté tomado. Con coherencia conviene girar leyendo la copia local (sin tráfico) y hacer EXCH solo cuando se ve libre (test-and-exchange), o usar LL/SC.</li>
           </ul>
-          <div class="note">Ojo: en el código de intercambio con LL/SC del apunte (p. 239) falta copiar en R3 el valor a intercambiar antes del SC, y la etiqueta <code>tryExchange</code> no coincide con el salto a <code>try</code>.</div>
+          <div class="note info">En el intercambio atómico con LL/SC, el valor a intercambiar se copia en R3 antes del SC, porque el SC sobrescribe R3 con el resultado (1 si tuvo éxito); si falla, se vuelve a la misma etiqueta: <code>try: MOV R3,R4 · LL R2,0(R1) · SC R3,0(R1) · BEQZ R3,try · MOV R4,R2</code> (Hennessy y Patterson, cap. 5).</div>
           <div class="links"><a href="coherencia.html#s-sincronizacion">Sincronización en la guía →</a></div>
           <p class="src">Fuente: apuntes, unidad 6, "Sincronización" (p. 238–242).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <footer class="pagefoot">Modalidad y temas frecuentes según lo informado a octubre de 2026; los resúmenes salen de las guías del sitio, basadas en los apuntes de Arquitectura de Computadoras (FCEFyN, UNC). Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>

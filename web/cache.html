@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -823,10 +861,7 @@
         <li><strong>Localidad espacial</strong>: si después de leer un dato leés otro cercano, traer un bloque completo puede resolver ambas lecturas con una sola transferencia.</li>
         <li><strong>Localidad secuencial</strong>: un caso de localidad espacial. Por ejemplo, mientras no haya un salto, se buscan instrucciones en direcciones consecutivas.</li>
       </ul>
-      <details class="note" open>
-        <summary>Ojo con la p. 188: el apunte intercambia los nombres «temporal» y «espacial».</summary>
-        <p>Probalo en el <a href="#s-terminologia-lectura">laboratorio de lectura</a>: leé <code>0 → 1 → 0</code>. El byte 1 ya llegó junto con el 0 (localidad <strong>espacial</strong>); el segundo acceso al 0 reutiliza el mismo dato (localidad <strong>temporal</strong>).</p>
-      </details>
+      <div class="note info"><p><strong>Localidad temporal y espacial.</strong> La temporal es volver a usar el mismo dato; la espacial, usar datos cercanos a uno ya accedido.</p><p>Probalo en el <a href="#s-terminologia-lectura">laboratorio de lectura</a>: leé <code>0 → 1 → 0</code>. El byte 1 ya llegó junto con el 0 (localidad <strong>espacial</strong>); el segundo acceso al 0 reutiliza el mismo dato (localidad <strong>temporal</strong>).</p></div>
       <p>En una jerarquía <strong>inclusiva</strong>, todo bloque presente en un nivel rápido también está presente en el siguiente. La inclusión se refiere a qué bloques están presentes, no a que ambas copias tengan el mismo valor: con <em>write-back</em> (5.14), la copia de la caché puede ser la única actualizada.</p>
 
       <h3>5.1.2–5.1.4 · Niveles y gestión</h3>
@@ -844,10 +879,7 @@
         </table>
       </div>
       <p>La gestión dinámica (en tiempo de ejecución) abarca la caché, la memoria principal y la memoria secundaria. El costo del sistema de memoria suele superar al del procesador, por lo que su organización tiene un peso directo en el costo total.</p>
-      <details class="note">
-        <summary>Aclaración sobre el apunte (p. 189): la memoria secundaria es el nivel 3, no el 4.</summary>
-        <p>La p. 189 incluye la «memoria secundaria (nivel 4)» en la gestión dinámica, pero según la lista de la p. 188 el disco es el nivel 3 y las cintas el 4. Ante un fallo de caché cuya página está en memoria principal, el hardware trae el bloque. Si la página está en disco, interviene además el sistema operativo para cargarla. Las cintas no participan en ese proceso.</p>
-      </details>
+      <div class="note info"><p><strong>Quién interviene ante un fallo.</strong> En la jerarquía, el disco es el nivel 3 y las cintas el 4. Ante un fallo de caché cuya página está en memoria principal, el hardware trae el bloque. Si la página está en disco, interviene además el sistema operativo para cargarla. Las cintas no participan en ese proceso.</p></div>
       <p class="src">Fuente: apuntes, secciones 5.0.1–5.1.4 (p. 187–189).</p>
     </section>
 
@@ -993,10 +1025,7 @@
         </div>
         <figcaption>Las direcciones están en hexadecimal: A y B son 10 y 11. La línea 1 contiene el bloque 5, así que leer cualquiera de esos dos bytes es un <strong>acierto</strong>. Leer el byte 0 es un <strong>fallo</strong>: la caché trae el bloque 0 entero (bytes 0 y 1).</figcaption>
       </figure>
-      <details class="note">
-        <summary>Terminología del apunte: marco, línea y «bloque de caché» designan lo mismo.</summary>
-        <p>Acá usamos <strong>bloque</strong> para los datos y <strong>línea</strong> o <strong>marco</strong> para el lugar que los aloja. Cuando una línea recibe otro bloque, cambia el contenido; la línea sigue siendo la misma.</p>
-      </details>
+      <div class="note info"><p><strong>Terminología.</strong> Marco, línea y «bloque de caché» designan lo mismo. Acá usamos <strong>bloque</strong> para los datos y <strong>línea</strong> o <strong>marco</strong> para el lugar que los aloja. Cuando una línea recibe otro bloque, cambia el contenido; la línea sigue siendo la misma.</p></div>
       <h3>Acierto y fallo</h3>
       <p>Estas medidas se definen para cualquier par de niveles consecutivos. Llamemos <em>i</em> al nivel que consultás primero (acá, la caché) e <em>i + 1</em> al siguiente (acá, la memoria principal).</p>
       <p><strong>Acierto (hit)</strong>: el dato pedido está en el nivel <em>i</em>.</p>
@@ -1085,10 +1114,7 @@
         <li><strong>Bit de validez (V)</strong>: indica si la línea contiene un bloque. Al encender el sistema todos valen 0, de modo que ninguna etiqueta residual produce un acierto falso.</li>
       </ul>
       <p>Las etiquetas y los bits de validez de todas las líneas forman el directorio. Con <em>write-back</em> (5.14) se agrega un bit de modificado (<em>dirty</em>).</p>
-      <details class="note">
-        <summary>Aclaración sobre el apunte (p. 190): el bit de validez no indica si el dato está actualizado.</summary>
-        <p>V indica si se puede usar la línea. En <em>write-back</em>, otro bit (D) registra si se escribió en ella desde que se cargó o se volcó al nivel siguiente. Una línea puede ser válida y estar modificada a la vez.</p>
-      </details>
+      <div class="note info"><p><strong>El bit de validez no indica si el dato está actualizado.</strong> V indica si se puede usar la línea. En <em>write-back</em>, otro bit (D, <em>dirty</em>) registra si se escribió en ella desde que se cargó. Una línea puede ser válida y estar modificada a la vez.</p></div>
 
       <h3>Cómo se interpreta una dirección</h3>
       <p>Como la caché almacena bloques, la dirección de un byte se divide en dos partes:</p>
@@ -1179,7 +1205,7 @@
       <p class="sub">Cada bloque de memoria principal tiene una única línea posible.</p>
 
       <h3>Regla de emplazamiento</h3>
-      <div class="formula">MB = B mod M</div>
+      <div class="formula"><span class="eq">MB = <var>B</var> mod <var>M</var></span></div>
       <p><em>B</em> es el número de bloque de memoria principal, <em>M</em> la cantidad de líneas (marcos) de la caché y <em>MB</em> el número de línea asignado; <em>mod</em> es el resto de la división entera. Si <em>M</em> = 2<sup>k</sup>, ese resto son los <em>k</em> bits menos significativos del número de bloque: el índice se toma directamente de la dirección, sin hacer ninguna división.</p>
 
       <h3>Ejemplo del apunte: memoria de 16 B y caché de 4 B</h3>
@@ -1187,10 +1213,7 @@
         <p class="scroll-hint">↔ Desplazá el diagrama para seguir las flechas hasta la línea 0.</p>
         <figcaption>Ahora cada bloque mide <strong>1 byte</strong>. Las direcciones 0, 4, 8 y C (12 en decimal) terminan en <code>00</code> en binario: las cuatro flechas llegan a la línea 0. Solo uno de esos bloques cabe allí; la etiqueta distingue cuál.</figcaption>
       </figure>
-      <details class="note">
-        <summary>Aclaración sobre el apunte (p. 190): con bloques de 1 byte no hay desplazamiento.</summary>
-        <p>El texto dice que los bits bajos seleccionan el byte dentro del grupo, pero en su propia figura esos bits son el índice. Con <code>4 = 01|00</code> y <code>12 = 11|00</code>, ambas direcciones van a la línea <code>00</code> y solo cambia la etiqueta (<code>01</code> o <code>11</code>). Cada bloque tiene un único byte, así que no hay nada que seleccionar dentro de él.</p>
-      </details>
+      <div class="note info"><p><strong>Con bloques de 1 byte no hay desplazamiento.</strong> Los bits bajos de la dirección son directamente el índice. Con <code>4 = 01|00</code> y <code>12 = 11|00</code>, ambas direcciones van a la línea <code>00</code> y solo cambia la etiqueta (<code>01</code> o <code>11</code>). Cada bloque tiene un único byte, así que no hay nada que seleccionar dentro de él.</p></div>
 
       <h3>Acceso</h3>
       <ol>
@@ -1285,10 +1308,7 @@
         </div>
       </div>
       <p class="note info">Seguí la dirección <code>0x00014020</code>: el índice 1 selecciona la segunda línea, V vale 1 y la etiqueta coincide con <code>0x50</code>. El desplazamiento 0 elige el primer byte. Si después leés <code>0x00014021</code>, solo cambia el desplazamiento: el segundo byte ya está en esa línea.</p>
-      <details class="note">
-        <summary>Aclaración sobre el apunte (p. 190): «caché de 2<sup>N</sup> direcciones» y «N bloques» no usan la misma N.</summary>
-        <p>Conviene partir de la división: 1024 B / 32 B = 32 líneas. De ahí salen 5 bits de selección de byte, 5 de índice y 22 de etiqueta.</p>
-      </details>
+      <div class="note info"><p><strong>Cómo repartir los bits.</strong> Conviene partir de la división: 1024 B / 32 B = 32 líneas. De ahí salen 5 bits de selección de byte, 5 de índice y 22 de etiqueta.</p></div>
 
       <h3>Condiciones de carga y tiempo de acceso</h3>
       <ul>
@@ -1483,10 +1503,7 @@
         <p class="scroll-hint">↔ Desplazá el diagrama para ver las cuatro líneas candidatas.</p>
         <figcaption>El bloque 5 puede ocupar cualquiera de las cuatro líneas. Las flechas indican alternativas: se guarda una sola copia. Como no hay índice ni desplazamiento en este ejemplo, los cuatro bits de la dirección forman la etiqueta.</figcaption>
       </figure>
-      <details class="note">
-        <summary>Aclaración sobre el apunte (p. 192): la etiqueta no es la dirección completa.</summary>
-        <p>El apunte dice que la etiqueta es la «dirección completa de 32 bits». Eso solo vale con bloques de 1 byte. En general la etiqueta es el número de bloque, y el desplazamiento queda fuera de ella.</p>
-      </details>
+      <div class="note info"><p><strong>La etiqueta no es la dirección completa.</strong> Coincide con ella solo cuando los bloques son de 1 byte. En general la etiqueta se forma con el número de bloque, y el desplazamiento queda fuera de ella.</p></div>
       <div class="table-scroll">
         <table class="cmp">
           <tr><th>Ventajas</th><th>Desventajas</th></tr>
@@ -1770,7 +1787,7 @@
       <h2><span class="num">5.15</span> Rendimiento de la caché</h2>
       <p class="sub">Cómo la tasa de fallos y la penalización terminan afectando el tiempo total de CPU.</p>
       <h3>5.15.1 · De los fallos de caché al tiempo de CPU</h3>
-      <div class="formula">Tiempo CPU = IC × (CPI + accesos_por_instr × MR × MP) × Tc</div>
+      <div class="formula"><span class="eq">Tiempo<sub>CPU</sub> = IC × (CPI + accesos por instrucción × MR × MP) × T<sub>c</sub></span></div>
       <p>IC: instrucciones · CPI: ciclos por instrucción (sin memoria) · MR: tasa de fallos · MP: penalización por fallo (en ciclos) · Tc: tiempo de ciclo.</p>
       <div class="sim">
         <div class="cfg">
@@ -1835,7 +1852,7 @@
       <h2><span class="num">↳</span> Simulador: iniciales, de capacidad y de conflicto</h2>
       <p class="sub">Qué tipo de fallo produce cada acceso de una secuencia, según la organización y la política de reemplazo.</p>
       <p>En la caché <strong>directa</strong> cada bloque va a un único marco (B mod M): es simple, pero sufre aliasing. La <strong>asociativa por conjuntos</strong> de N vías elige un conjunto con el índice y compara N tags en paralelo. La <strong>totalmente asociativa</strong> permite cualquier marco: menos fallos, pero muchos comparadores y tags largos.</p>
-      <div class="formula">Tiempo CPU = IC × (CPI + accesos por instrucción × tasa de fallos × penalización) × Tc</div>
+      <div class="formula"><span class="eq">Tiempo<sub>CPU</sub> = IC × (CPI + accesos por instrucción × tasa de fallos × penalización) × T<sub>c</sub></span></div>
       <div class="note info">La fórmula ya tiene su calculadora en <a href="#s-rendimiento">5.15</a>. Acá se ve de dónde sale la <strong>tasa de fallos</strong> y qué parte se puede bajar cambiando la organización.</div>
       <div class="sim framed" role="group" aria-labelledby="tf-title">
         <div class="sim-head">
@@ -1913,11 +1930,7 @@
         </table>
       </div>
       <p>La ganancia depende del tamaño de bloque: es útil con bloques grandes y casi nula con bloques chicos, donde el bloque completo llega casi tan rápido como una palabra.</p>
-      <details class="note" open>
-        <summary>Aclaración sobre el apunte (p. 204): entregar primero una palabra no cancela el resto de la transferencia.</summary>
-        <p>Con un bloque de cuatro palabras y <em>Critical Word First</em>, si se pide la tercera, llega primero y el procesador puede usarla. Si a continuación se pide la cuarta y todavía no llegó, se la espera como parte de la misma transferencia.</p>
-        <p>El apunte sugiere que esa espera exige volver a pedir el bloque a memoria. No es así: se espera una transferencia en curso. Solo se inicia otra si se pide una palabra de un bloque distinto que tampoco está en la caché.</p>
-      </details>
+      <div class="note info"><p><strong>Entregar primero una palabra no cancela el resto de la transferencia.</strong> Con un bloque de cuatro palabras y <em>Critical Word First</em>, si se pide la tercera, llega primero y el procesador puede usarla. Si a continuación se pide la cuarta y todavía no llegó, se la espera como parte de la misma transferencia; no se vuelve a pedir el bloque a memoria. Solo se inicia otra transferencia si se pide una palabra de un bloque distinto que tampoco está en la caché.</p></div>
       <p class="src">Fuente: apuntes, sección 5.18 (p. 204).</p>
     </section>
 
@@ -1942,7 +1955,7 @@
         <li><strong>Tasa local de L2:</strong> 2 de los 10 accesos que recibió L2, es decir, 20 %. Se usa para calcular la penalización media de un fallo de L1.</li>
         <li><strong>Tasa global de L2:</strong> 2 de los 100 accesos de la CPU, es decir, 2 %. En este ejemplo es la fracción que llega a memoria principal.</li>
       </ul>
-      <div class="formula">TAMA = tiempo L1 + tasa de fallos L1 × (tiempo L2 + tasa local de fallos L2 × penalización L2)</div>
+      <div class="formula"><span class="eq">TAMA = tiempo<sub>L1</sub> + tasa de fallos<sub>L1</sub> × (tiempo<sub>L2</sub> + tasa local de fallos<sub>L2</sub> × penalización<sub>L2</sub>)</span></div>
       <p>Si L1 tarda 1 ciclo, consultar L2 agrega 5 y llegar a memoria agrega otros 50, el tiempo medio de acceso (TAMA) es <strong>1 + 0,10 × (5 + 0,20 × 50) = 2,5 ciclos</strong>. El ciclo de L1 se paga siempre; solo los dos accesos que fallan en ambos niveles pagan los 50 adicionales.</p>
       <p class="src">Fuente: apuntes, sección 5.19.2 (p. 206–207). Los números son un ejemplo de aplicación.</p>
     </section>
@@ -2084,11 +2097,8 @@
           </div>
         </div>
       </div>
-      <details class="note" open>
-        <summary>Aclaración: el PID distingue homónimos, pero no detecta dos copias del mismo bloque físico.</summary>
-        <p>Si A y B usan la misma dirección virtual para datos privados distintos, comparar <code>(PID, tag virtual)</code> evita que B lea el dato de A. Pero si dos direcciones virtuales apuntan al mismo dato compartido, sus etiquetas pueden ser distintas y las dos copias pueden quedar en caché.</p>
-        <p>Probalo arriba: activá el PID, escribí el compartido desde A y leelo desde B. El PID distingue quién accede; no le dice a la caché que debe actualizar la otra copia. Aunque la p. 208 propone el PID para ambos casos, la p. 209 distingue este problema de <strong>sinónimos</strong>. No es el <a href="#s-directa">conflicto de emplazamiento</a>, donde dos bloques físicos distintos se disputan una línea.</p>
-      </details>
+      <div class="note info"><p><strong>El PID distingue homónimos, pero no detecta dos copias del mismo bloque físico.</strong> Si A y B usan la misma dirección virtual para datos privados distintos, comparar <code>(PID, tag virtual)</code> evita que B lea el dato de A. Pero si dos direcciones virtuales apuntan al mismo dato compartido, sus etiquetas pueden ser distintas y las dos copias pueden quedar en caché.</p>
+        <p>Probalo arriba: activá el PID, escribí el compartido desde A y leelo desde B. El PID distingue quién accede; no le dice a la caché que debe actualizar la otra copia. Aunque la p. 208 propone el PID para ambos casos, la p. 209 distingue este problema de <strong>sinónimos</strong>. No es el <a href="#s-directa">conflicto de emplazamiento</a>, donde dos bloques físicos distintos se disputan una línea.</p></div>
 
       <h3 id="s-virtual-resumen">Resumen</h3>
       <div class="vm-scroll">

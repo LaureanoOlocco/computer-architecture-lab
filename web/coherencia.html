@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -439,7 +477,7 @@
   .coh table.coh-ex{ min-width:520px; }
   .coh table.coh-ex td:first-child{ font-weight:600; font-size:13.5px; }
   .coh table.coh-ex td.c-M, .coh table.coh-ex td.c-E, .coh table.coh-ex td.c-S, .coh table.coh-ex td.c-I{ font-weight:600; }
-  .coh details.card .body h3{ font-size:15px; margin:16px 0 8px; }
+  .coh .concept .body h4{ font-size:15px; margin:16px 0 8px; }
   .coh pre.coh-code{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin:8px 0 14px; overflow-x:auto; font:13px/1.55 var(--font-mono); color:var(--text); }
   .coh table.sy-table{ min-width:640px; }
   .coh table.sy-table tbody tr.sy-cur td{ background:var(--bg-panel-2); box-shadow:inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
@@ -822,8 +860,8 @@
       <p>Estas son combinaciones habituales, pero las cuatro combinaciones son posibles. <strong>Write Through + Write Allocate</strong> también carga el bloque y puede beneficiar a las lecturas posteriores, aunque cada escritura siga actualizando memoria.</p>
       <p>Con <strong>Write Back + No Write Allocate</strong>, una escritura que falla se envía directamente a memoria: Write Back regula las escrituras realizadas sobre una copia en caché. Si una lectura posterior carga el bloque, las nuevas escrituras que acierten sí podrán acumularse en esa copia.</p>
 
-      <details class="card">
-        <summary>Comportamiento de las cuatro combinaciones ante un hit y un miss</summary>
+      <div class="concept">
+        <h3>Comportamiento de las cuatro combinaciones ante un hit y un miss</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp coh-cmp">
@@ -838,7 +876,7 @@
           </div>
           <p>La tabla considera una caché y memoria principal. En un multiprocesador también intervienen los permisos del protocolo de coherencia. Por ello, un acierto en caché no garantiza que una escritura pueda completarse sin utilizar el bus.</p>
         </div>
-      </details>
+      </div>
 
       <!-- Simulador de políticas: una CPU, una caché y un bloque. -->
 <div class="sim framed" id="policy-sim" role="group" aria-labelledby="policy-title">
@@ -1050,8 +1088,8 @@
         </table>
       </div>
 
-      <details class="card">
-        <summary>Calculadora de saturación del bus</summary>
+      <div class="concept">
+        <h3>Calculadora de saturación del bus</h3>
         <div class="body" id="s-familias-bus">
           <p>La calculadora estima la demanda de ancho de banda de las escrituras directas a partir de la frecuencia, el CPI, la proporción de stores y su tamaño.</p>
           <div class="sim">
@@ -1069,7 +1107,7 @@
             <p class="src">Con los valores iniciales, cada procesador genera 300 millones de stores por segundo × 8 B = 2400 MB/s. Cuatro procesadores demandan 9,6 GB/s; cinco demandan 12 GB/s y superan la capacidad de un bus de 10 GB/s. Write Back reduce esta demanda al retener modificaciones en caché.</p>
           </div>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 6.4, 6.7.3 a 6.7.5 y 6.9.1.</p>
     </section>
 
@@ -1226,8 +1264,8 @@
     <div class="actions"><button type="button" class="btn ghost" id="compare-prev">Anterior</button><button type="button" class="btn" id="compare-next">Siguiente</button></div>
   </div>
 </div>
-<details class="card">
-        <summary>Tráfico de datos para N escrituras consecutivas</summary>
+<div class="concept">
+        <h3>Tráfico de datos para N escrituras consecutivas</h3>
         <div class="body wb">
           <div class="sim-top">
             <b>Tamaño de bloque</b>
@@ -1248,7 +1286,7 @@
           <p class="wb-verdict" id="wb-verdict"></p>
           <p class="src">Modelo con stores de 8 B y cachés inicialmente vacías. Se cuentan bytes de datos, sin direcciones, mensajes de control ni tiempos de arbitraje.  Dos estados: cada escritura es un <code>BusWr</code> de 8 B, y la lectura de P1 es un <code>BusRd</code> que trae el bloque de memoria. MSI: la primera escritura es un <code>BusRdX</code> que trae el bloque (write-allocate), las demás son locales, y la lectura de P1 es un <code>BusRd</code> que P0 responde con <code>Flush</code> (Flush es una respuesta con datos; se muestra por separado de las solicitudes, como en la sección 5). El tráfico por procesador reparte los bytes totales (incluida la lectura de P1) entre los N stores y los multiplica por los 300 millones de stores/s del ejemplo; con N grande, dos estados tiende a los 8 B por store de la diapositiva.</p>
         </div>
-      </details>
+      </div>
       <div class="note info"><strong>Localidad de escritura.</strong> El ahorro aumenta con el número de escrituras realizadas durante cada período de exclusividad. Compartir, transferir o reemplazar el bloque puede requerir nuevas solicitudes y transferencias de datos.</div>
       <p class="src">Fuente: apuntes, sección 6.9.1 (p. 221–223).</p>
     </section>
@@ -1331,7 +1369,7 @@
         <p class="src" id="msi-chart-notes"></p><details class="lab-history"><summary>Datos del gráfico</summary><div class="table-scroll"><table class="cmp coh-cmp"><thead><tr><th>Escenario</th><th>MSI: solicitudes</th><th>MSI: Flush</th><th>MESI: solicitudes</th><th>MESI: Flush</th></tr></thead><tbody id="msi-chart-data"></tbody></table></div></details>
       </div>
 
-      <div class="note"><strong>T10: E → S ante BusRd.</strong> Los apuntes incluyen Flush en el diagrama, pero también describen E como un estado sin obligación de suministrar el bloque (p. 226). En el ejemplo de la p. 229 responde memoria. El simulador adopta esta variante: T10 muestra «BusRd / –» y no cuenta Flush desde E. Otras implementaciones pueden suministrar el dato desde caché.</div>
+      <div class="note info"><strong>T10: E → S ante BusRd.</strong> Una línea en E está limpia, así que no tiene obligación de suministrar el bloque: puede responder la memoria. El simulador adopta esa variante: T10 muestra «BusRd / –» y no cuenta Flush desde E. Otras implementaciones suministran el dato desde la caché para ahorrar la latencia de memoria.</div>
       <div class="note"><strong>Reemplazo de bloques.</strong> <code>Replace</code> es un evento local que desaloja un bloque para liberar su línea. Desde M requiere <code>Flush</code> antes de pasar a I; desde S, la copia puede descartarse sin mensaje porque memoria está actualizada. Los apuntes lo agrupan con los eventos de bus, aunque su origen es local. El botón «Reemplazar» ejecuta esta operación.</div>
       <div class="note"><strong>Reemplazo en MESI.</strong> Los apuntes representan Replace en MSI (T5 y T7), pero no en las transiciones correspondientes de MESI. El simulador incorpora esas transiciones y las identifica con <b>Replace*</b>: desde M con Flush y desde S o E sin mensaje.</div>
 
@@ -1347,11 +1385,11 @@
       <p>En las tablas de ejemplo (p. 225) la escritura de P3 sobre un bloque que ya tenía en S figura como <code>BusRdX (BusUpg)</code>, con los datos de memoria «ignorados»: P3 ya tiene el dato y solo necesita la exclusividad. Ese <strong>BusUpg</strong> (upgrade) solo aparece en la figura; el texto siempre habla de BusRdX.</p>
       <p class="src">Fuente: apuntes, sección 6.10 (p. 223–224) y figura de 6.10.2 (p. 225).</p>
 
-      <details class="card">
-        <summary>Ejemplo paso a paso con tabla de estados (MSI y MESI)</summary>
+      <div class="concept">
+        <h3>Ejemplo paso a paso con tabla de estados (MSI y MESI)</h3>
         <div class="body">
           <p>La secuencia de los apuntes parte de U = 5 en memoria y tres procesadores; P3 escribe 7. Cada fila indica el estado de U en las cachés, la solicitud y el origen del dato. En el simulador, P0, P1 y P2 corresponden respectivamente a P1, P2 y P3 de la tabla.</p>
-          <h3>MSI</h3>
+          <h4>MSI</h4>
           <div class="table-scroll">
             <table class="cmp coh-ex">
               <thead><tr><th>Operación</th><th>P1</th><th>P2</th><th>P3</th><th>Transacción</th><th>Datos de</th></tr></thead>
@@ -1364,7 +1402,7 @@
               </tbody>
             </table>
           </div>
-          <h3>MESI</h3>
+          <h4>MESI</h4>
           <div class="table-scroll">
             <table class="cmp coh-ex">
               <thead><tr><th>Operación</th><th>P1</th><th>P2</th><th>P3</th><th>Transacción</th><th>Datos de</th></tr></thead>
@@ -1381,7 +1419,7 @@
           <p>En la segunda fila de MESI, P1 pasa de E a S y memoria suministra el dato. La señal <strong>S</strong> utiliza una línea <strong>OR-cableada</strong>: basta con que una caché la active para que el solicitante entre en S en lugar de E.</p>
           <p class="src">Fuente: apuntes, figuras de 6.10.2 (p. 225) y del ejemplo MESI (p. 229).</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 6.10 a 6.10.7 (p. 223–228).</p>
     </section>
 
@@ -1482,8 +1520,8 @@
         </div>
       </div>
 
-      <details class="card">
-        <summary>Los cuatro casos del directorio basado en memoria, mensaje por mensaje</summary>
+      <div class="concept">
+        <h3>Los cuatro casos del directorio basado en memoria, mensaje por mensaje</h3>
         <div class="body">
           <p>La tabla describe los cuatro casos del protocolo. Cuando interviene un propietario remoto, los dos mensajes del cuarto paso pueden enviarse en paralelo.</p>
           <div class="table-scroll">
@@ -1500,7 +1538,7 @@
           <p>En esta variante del protocolo, el peticionario envía las invalidaciones después de recibir la lista de compartidores y espera sus confirmaciones. Este intercambio corresponde a la figura de la p. 234 del material de cátedra.</p>
           <p class="src">Fuente: apuntes, figuras de 6.19.1 (p. 233–234) y de 6.22.1 (p. 235).</p>
         </div>
-      </details>
+      </div>
 
       <div class="grid2">
         <div class="panel">
@@ -1516,12 +1554,12 @@
             <label>Línea (bytes)<select id="dir-ov-l"><option>4</option><option>16</option><option>32</option><option selected>64</option><option>128</option></select></label>
           </div>
           <p class="small">Cada entrada contiene un <b>bit de presencia</b> por nodo y un bit limpio/sucio: aproximadamente N + 1 bits. La sobrecarga de almacenamiento se obtiene al comparar ese tamaño con el del bloque de datos. El cálculo siguiente considera los N bits de presencia y omite el bit de estado:</p>
-          <div class="formula">Sobrecarga = N<sub>nodos</sub> / (línea en bytes × 8) × 100</div>
+          <div class="formula"><span class="eq">Sobrecarga = <span class="frac"><span><var>N</var><sub>nodos</sub></span><span>línea en bytes × 8</span></span> × 100 %</span></div>
           <p class="small">El directorio reserva una entrada por cada bloque de <b>memoria principal</b>, aunque ninguna caché lo contenga. La sobrecarga crece linealmente con el número de nodos y puede superar el 100 % del tamaño de los datos.</p>
           <div class="out" id="dir-ov-out">—</div>
           <svg id="dir-ov-chart" class="chart" viewBox="0 0 420 180" role="img" aria-label="Sobrecarga por cantidad de nodos"></svg>
           <p class="src">Cálculo: N bits de presencia / bits de la línea (el bit sucio suma uno más, despreciable). Con línea de 64 B salen 64 nodos 12,5 %, 256 nodos 50 % y 1024 nodos 200 %, que son los porcentajes de los apuntes. Soluciones: un bit por nodo multiprocesador, punteros en lugar de bits (menos ancho) u organizar el directorio como caché (menos alto).</p>
-          <div class="note"><strong>Nota sobre la sección 6.24.</strong> la fórmula figura como «número de entradas en el directorio / M × 100» (M = bloques de memoria), que no reproduce los porcentajes del ejemplo; lo que se compara son los bits de directorio contra los bits de datos, como en la fórmula de arriba. Los datos tienen erratas que siguen un patrón (se pierde un «6»): el apunte dice «4 nodos», «25 nodos» y «línea de 4 bytes», mientras que los porcentajes corresponden a 64 nodos, 256 nodos y 64 bytes. El mismo patrón aparece en el ejemplo de las soluciones: dice «25 procesadores, 4 por nodo, línea de 128 B: 0,25 %»; con 256 procesadores son 64 nodos y 64 / (128 × 8) = <b>6,25 %</b>. Estas discrepancias deben contrastarse con la edición del material utilizada en la cátedra.</div>
+          <div class="note info"><strong>Qué se compara.</strong> La sobrecarga del directorio compara los bits de presencia de cada línea con sus bits de datos, como en la fórmula de arriba. Con líneas de 64 B (512 bits): 64 nodos dan 64 / 512 = 12,5 % y 256 nodos, 256 / 512 = 50 %. Con 256 procesadores, 4 por nodo (64 nodos) y líneas de 128 B: 64 / (128 × 8) = <b>6,25 %</b>.</div>
         </div>
       </div>
 
@@ -1638,23 +1676,23 @@
       <p>El apunte agrega que entre LL y SC puede haber operaciones sobre registros, como la instrucción DADDUI del ejemplo. Las condiciones que pueden invalidar la reserva dependen de la arquitectura; la descripción del material de referencia sobre operaciones intermedias es incompleta.</p>
       <p class="src">Fuente: apuntes, «Sincronización con un par de operaciones» e «Implementación de otras primitivas con LL+SC» (p. 239).</p>
 
-      <details class="card">
-        <summary>Spin locks: con EXCH, test-and-exchange y LL/SC</summary>
+      <div class="concept">
+        <h3>Spin locks: con EXCH, test-and-exchange y LL/SC</h3>
         <div class="body">
           <p>Un <strong>spin lock</strong> es un bucle en el que el proceso sigue intentando tomar el cerrojo hasta que lo consigue. El cerrojo está en <code>0(R1)</code>.</p>
-          <h3>Versión simple con EXCH</h3>
+          <h4>Versión simple con EXCH</h4>
 <pre class="coh-code">        DADDUI R2, R0, 1    ; R2 = 1
 lockit: EXCH   R2, 0(R1)    ; intercambio atómico
         BNEZ   R2, lockit   ; ¿ya estaba ocupado? reintentar</pre>
           <p>Sin coherencia, cada intento va a memoria por la red y, con varios procesadores compitiendo, eso es un cuello de botella. Con coherencia no mejora mucho: cada EXCH es una escritura, así que genera fallos de escritura e invalidaciones aunque el cerrojo siga ocupado.</p>
-          <h3>Test-and-exchange: primero leer, después intercambiar</h3>
+          <h4>Test-and-exchange: primero leer, después intercambiar</h4>
 <pre class="coh-code">lockit: LD     R2, 0(R1)    ; lectura preliminar del cerrojo
         BNEZ   R2, lockit   ; ocupado: seguir leyendo la copia local
         DADDUI R2, R0, 1    ; R2 = 1
         EXCH   R2, 0(R1)    ; intercambio atómico
         BNEZ   R2, lockit   ; si no estaba en 0, volver a esperar</pre>
           <p>Mientras el cerrojo está ocupado, cada procesador repite lecturas de su copia local en S: no hay tráfico ni invalidaciones. Cuando el dueño lo libera (escribe un 0), las copias se invalidan, todos ven el 0 y compiten con EXCH. El ganador recibe un 0 en el registro y los demás un 1, y los procesadores que no adquirieron el cerrojo reanudan la espera cuando el cerrojo se vuelva a liberar.</p>
-          <h3>Spin lock con LL/SC</h3>
+          <h4>Spin lock con LL/SC</h4>
 <pre class="coh-code">lockit: LL     R2, 0(R1)    ; leer el cerrojo (sin tráfico si está en caché)
         BNEZ   R2, lockit   ; ocupado: seguir girando
         DADDUI R2, R0, 1    ; libre: R2 = 1
@@ -1663,7 +1701,7 @@ lockit: EXCH   R2, 0(R1)    ; intercambio atómico
           <p>No usa ninguna instrucción atómica de lectura-modificación-escritura. El LL no genera tráfico mientras el cerrojo esté en la caché local, y el SC solo tiene éxito si nadie escribió el cerrojo entre el LL y el SC (por ejemplo, otro procesador que lo tomó antes o una interrupción).</p>
           <p class="src">Fuente: apuntes, «Spin lock», «Implementación con coherencia de caché» e «Implementación de spin lock usando LL+SC» (p. 240–242).</p>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-sincronizacion-ejemplo">Ejemplo: adquisición de un cerrojo por tres procesadores</h3>
       <p>En la secuencia de test-and-exchange, P0 posee inicialmente el cerrojo, mientras P1 y P2 esperan. Cada paso muestra las operaciones realizadas, el estado del bloque en las cachés y la actividad del bus o del directorio.</p>

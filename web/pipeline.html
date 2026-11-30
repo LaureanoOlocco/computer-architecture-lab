@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -524,9 +562,9 @@
   .risks .risk-index b{ color:var(--highlight); font-family:var(--font-mono); }
   .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
   .risks h3.risk-heading span{ color:var(--highlight); font:inherit; }
-  .risks details.card{ scroll-margin-top:16px; }
-  .risks details.card > .body > h3{ margin:24px 0 10px; font-size:15px; }
-  .risks details.card > .body > h3:first-child{ margin-top:8px; }
+  .risks .concept{ scroll-margin-top:16px; }
+  .risks .concept > .body > h4{ margin:24px 0 10px; font-size:15px; }
+  .risks .concept > .body > h4:first-child{ margin-top:8px; }
   .pipe .fwd-figure{ margin:8px 0; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); padding:10px 0; }
   .pipe .fwd-figure svg{ width:100%; min-width:860px; }
   .pipe .fwd-figure .cycle{ fill:var(--muted); font-size:12px; font-weight:600; }
@@ -706,7 +744,7 @@
   #s-pred-local .panel h4{ font-size:1rem; margin:24px 0 12px; }
   #s-pred-local .src, #s-pred-local .note, #s-pred-local .field,
   #s-pred-local .btn, #s-pred-local select, #s-pred-local table.cmp,
-  #s-pred-local details.card .body, #s-pred-local details.card summary{ font-size:.9375rem; }
+  #s-pred-local details.card .body, #s-pred-local details.card summary, #s-pred-local .concept .body{ font-size:.9375rem; }
   #s-pred-local .src{ line-height:1.5; }
   #s-pred-local table.cmp th{ text-transform:none; }
   #s-pred-local table.cmp tbody th{ color:var(--text); }
@@ -910,10 +948,10 @@
         <p class="src">Duraciones supuestas para el diagrama: IF 10, ID 5, EX 10, MEM 10, WB 10 ns (suman los 45 ns de los apuntes). <code>lw</code> usa 5 etapas, <code>add</code> y <code>sw</code> 4, <code>beq</code> 3.</p>
       </div>
 
-      <details class="card" id="s-ciclos-calc">
-        <summary>Calculadora de tiempo total</summary>
+      <div class="concept" id="s-ciclos-calc">
+        <h3>Calculadora de tiempo total</h3>
         <div class="body">
-          <div class="formula">monociclo = T<sub>mono</sub> × N &nbsp;·&nbsp; multiciclo = T<sub>ciclo</sub> × CPI × N &nbsp;·&nbsp; segmentado = T<sub>ciclo</sub> × (N + k − 1)</div>
+          <div class="formula"><span class="eq">T<sub>monociclo</sub> = T<sub>mono</sub> × <var>N</var></span><span class="eq">T<sub>multiciclo</sub> = T<sub>ciclo</sub> × CPI × <var>N</var></span><span class="eq">T<sub>segmentado</sub> = T<sub>ciclo</sub> × (<var>N</var> + <var>k</var> − 1)</span><span class="where"><var>N</var>: cantidad de instrucciones; <var>k</var>: cantidad de etapas.</span></div>
           <div class="sim">
             <div class="cfg">
               <div><label for="cc-n">Instrucciones</label><input type="number" id="cc-n" value="100" min="1"></div>
@@ -926,7 +964,7 @@
             <p class="src">Con los valores de los apuntes: monociclo 45 × 100 = 4500 ns; multiciclo 10 × 4,6 × 100 = 4600 ns; segmentado 10 × (100 + 4) = 1040 ns.</p>
           </div>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 2.1.1 a 2.1.3. La reutilización de unidades y los registros intermedios complementan los apuntes con Patterson y Hennessy.</p>
     </section>
 
@@ -958,8 +996,8 @@
       <p>En el ejemplo de la calculadora, las cinco etapas suman 800 ps, la más lenta tarda 200 ps y se supone nulo el retardo del registro. Para cuatro instrucciones, el tiempo pasa de 3200 ps a 1600 ps: la aceleración es <strong>2×</strong>. Para secuencias largas se aproxima a <strong>4×</strong> (800/200), por el desbalance de las etapas.</p>
       <p>Aumentar la profundidad puede elevar la frecuencia de reloj, pero el retardo de los registros limita esa mejora. Además, si un salto mal predicho se resuelve más tarde, hay que descartar más trabajo. El rendimiento efectivo depende tanto de la frecuencia como de las instrucciones completadas por ciclo (<strong>IPC</strong>).</p>
 
-      <details class="card">
-        <summary>Calculadora de speedup</summary>
+      <div class="concept">
+        <h3>Calculadora de speedup</h3>
         <div class="sim">
           <div class="cfg" id="ps-cfg">
             <div><label for="ps-if">IF (ps)</label><input type="number" class="ps-st" id="ps-if" value="200" min="1"></div>
@@ -975,7 +1013,7 @@
           </div>
           <p class="src">Probá igualar las cinco etapas a 160 ps y dejar el retardo del registro en cero: el ciclo se acorta y la aceleración se aproxima a 5× para secuencias largas.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 2.2, 2.3 y 2.3.1 (p. 53–55); el retardo de los latches y la profundidad del pipeline, sección "Rendimiento del Pipeline" de la unidad 1 (p. 24).</p>
     </section>
 
@@ -990,36 +1028,36 @@
 
       <h3 class="risk-heading" id="s-riesgos-estructurales"><span>01</span> Riesgos estructurales</h3>
       <p class="sub">El recurso no alcanza: dos etapas quieren usar el mismo hardware.</p>
-      <details class="card" open>
-        <summary>Solución a los riesgos estructurales</summary>
+      <div class="concept">
+        <h3>Solución a los riesgos estructurales</h3>
         <div class="body">
           <p>El conflicto aparece cuando dos etapas necesitan el mismo recurso al mismo tiempo. La ruta de datos lo evita por construcción, con medidas para cada recurso:</p>
-          <h3>Memoria: una para instrucciones y otra para datos</h3>
+          <h4>Memoria: una para instrucciones y otra para datos</h4>
           <p>Se utiliza <strong>una memoria de instrucciones</strong>, a la que accede IF, y <strong>otra memoria de datos</strong>, a la que accede MEM. Así se puede buscar una instrucción y leer o escribir un dato en el mismo ciclo, sin competir por un único puerto de memoria.</p>
-          <h3>Registros: dos lecturas y una escritura en el mismo ciclo</h3>
+          <h4>Registros: dos lecturas y una escritura en el mismo ciclo</h4>
           <ol>
             <li><strong>Dos puertos de lectura en el banco de registros:</strong> ID obtiene <code>rs</code> y <code>rt</code> simultáneamente.</li>
             <li><strong>Ciclo dividido en dos mitades:</strong> WB escribe en la primera mitad e ID lee en la segunda. Se puede escribir y leer un registro en el mismo ciclo, e ID recibe el valor que WB acaba de guardar.</li>
           </ol>
-          <h3>ALU: sumador agregado</h3>
+          <h4>ALU: sumador agregado</h4>
           <p>Se incorpora un <strong>sumador dedicado para actualizar el PC</strong>, de modo que esa suma no compita con la ALU que EX usa para operar con los datos o calcular una dirección de memoria.</p>
-          <div class="note"><strong>Ojo con los flancos:</strong> el texto del apunte (p. 57) dice que "la lectura ocurre en el flanco ascendente y la escritura en el flanco descendente", pero la Figura 39 de esa misma página indica escritura en la primera mitad del ciclo y lectura en la segunda. Acá seguimos ese orden: WB escribe primero para que ID pueda leer el valor nuevo en el mismo ciclo.</div>
+          <div class="note info"><strong>Orden dentro del ciclo:</strong> el banco de registros se escribe en la primera mitad del ciclo y se lee en la segunda (Hennessy y Patterson, ap. C). Así WB escribe primero e ID puede leer el valor nuevo en el mismo ciclo.</div>
           <p class="src">Fuente: apuntes, sección 2.4.1, solución a los riesgos estructurales (p. 57).</p>
         </div>
-      </details>
+      </div>
       <h3 class="risk-heading" id="s-riesgos-datos"><span>02</span> Riesgos de datos</h3>
       <p class="sub">El dato todavía no está listo: primero identificá la dependencia, después elegí cómo resolverla.</p>
-      <details class="card" open>
-        <summary>Dependencias: LDE, EDL y EDE</summary>
+      <div class="concept">
+        <h3>Dependencias: LDE, EDL y EDE</h3>
         <div class="body"><p>Una instrucción usa un dato que todavía no está listo. En el pipeline entero de 5 etapas, <strong>LDE (RAW)</strong> es el único que aparece: EDL (WAR) y EDE (WAW) no pueden darse porque todas las instrucciones escriben en WB, que es la última etapa, y lo hacen en orden. Con unidades de punto flotante multiciclo de distinta latencia, en cambio, las instrucciones pueden terminar fuera de orden aunque se emitan en orden, y ahí sí aparece EDE (por ejemplo, un <code>LD F2</code> que escribe antes que un <code>ADDD F2</code> anterior). LDE entre tipo R se resuelve con <strong>cortocircuito (forwarding)</strong>; el caso <strong>load-use</strong> no, porque el dato sale de MEM y la siguiente lo necesita en EX: la unidad de detección de riesgos, en ID, inserta una burbuja.</p></div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Identificar la dependencia: dominio y rango</summary>
+      <div class="concept">
+        <h3>Identificar la dependencia: dominio y rango</h3>
         <div class="body">
-          <h3 id="s-riesgos-teorema">Teorema de riesgos: dominio y rango</h3>
+          <h4 id="s-riesgos-teorema">Teorema de riesgos: dominio y rango</h4>
           <p>Escribí dos instrucciones (i antes que j). El dominio D son los operandos que se leen y el rango R es el resultado.</p>
-          <div class="note"><strong>Ojo con las siglas del apunte:</strong> en el teorema (p. 61) etiqueta D(i) ∩ R(j) como "Lectura Después de Escritura (EDL) (WAR)"; lo correcto es <em>Escritura Después de Lectura</em>. En otras partes expande mal las siglas: "Load Data Execution (LDE)", "Execution Data Execution (EDE)" y "Execution Data Load (EDL)" (p. 108 y 125), o "EDE (Escritura después de Ejecución)" y "ELD" (p. 83–84). Las correctas son LDE = lectura después de escritura (RAW), EDL = escritura después de lectura (WAR) y EDE = escritura después de escritura (WAW).</div>
+          <div class="note info"><strong>Siglas:</strong> LDE = lectura después de escritura (RAW), EDL = escritura después de lectura (WAR) y EDE = escritura después de escritura (WAW). En el teorema, D(i) ∩ R(j) ≠ ∅ corresponde a EDL (WAR): j escribe algo que i lee.</div>
           <div class="sim framed" role="group" aria-labelledby="hz-title">
   <div class="sim-head">
     <div>
@@ -1044,10 +1082,10 @@
   </div>
 </div>
         </div>
-      </details>
+      </div>
 
-      <details class="card" open>
-        <summary>Cortocircuito: cómo leer la Figura 47</summary>
+      <div class="concept">
+        <h3>Cortocircuito: cómo leer la Figura 47</h3>
         <div class="body">
           <p>La primera instrucción calcula el resultado al final de EX, pero no lo escribe en el banco hasta WB. El <strong>cortocircuito</strong> (<em>forwarding</em> o <em>bypassing</em>) lo lleva directamente a quien lo necesita apenas está disponible, sin esperar esa escritura.</p>
 
@@ -1090,7 +1128,7 @@
             </table>
           </div>
 
-          <h3>Qué hardware lo implementa</h3>
+          <h4>Qué hardware lo implementa</h4>
           <p>Se agrega <strong>un multiplexor en cada entrada de la ALU</strong>. Cada uno puede elegir entre:</p>
           <ul>
             <li>el registro A (o B) que viene de ID, como siempre;</li>
@@ -1100,12 +1138,12 @@
           <p>La <strong>unidad de cortocircuito</strong> controla esos multiplexores. Compara el registro destino que viaja con las instrucciones anteriores (<code>rd</code> en tipo R o <code>rt</code> en tipo I) con los fuentes <code>rs</code> y <code>rt</code> de la instrucción que está en EX, y verifica <code>Write_Reg</code> para no reenviar desde una instrucción que no escribe.</p>
           <p class="src">Fuente: apuntes, sección 2.4.2, Figura 47 e implementación del cortocircuito (p. 62–64).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card" open>
-        <summary>Riesgo de carga seguida de uso (load-use hazard)</summary>
+      <div class="concept">
+        <h3>Riesgo de carga seguida de uso (load-use hazard)</h3>
         <div class="body">
-          <h3>El problema</h3>
+          <h4>El problema</h4>
           <p>Una instrucción de ALU tiene su resultado listo al <strong>final de EX</strong>. Una carga (<code>lw</code>), en cambio, recién obtiene el dato al <strong>final de MEM</strong>, porque tiene que leerlo de memoria.</p>
           <p>Si la instrucción siguiente usa ese dato, lo necesita al <strong>comienzo de su EX</strong>. Pero su EX ocurre en el mismo ciclo que el MEM de la carga:</p>
           <div class="table-scroll"><table class="cmp"><thead><tr><th>Ciclo</th><th><code>lw r1, 0(r2)</code></th><th>Instrucción que usa <code>r1</code></th></tr></thead><tbody>
@@ -1114,7 +1152,7 @@
           </tbody></table></div>
           <p>El dato se necesita antes de que exista. A esto se refiere el apunte con una “dependencia hacia atrás en el tiempo”: <strong>ningún cortocircuito puede enviar un dato al pasado</strong>.</p>
 
-          <h3>La solución</h3>
+          <h4>La solución</h4>
           <p>El hardware detecta la situación y hace que la instrucción dependiente <strong>espere un ciclo</strong>:</p>
           <div class="table-scroll"><table class="cmp"><thead><tr><th>Ciclo</th><th><code>lw r1, 0(r2)</code></th><th>Instrucción que usa <code>r1</code></th></tr></thead><tbody>
             <tr><td>3</td><td>EX</td><td>ID</td></tr>
@@ -1151,10 +1189,10 @@
 
           <p class="src">Fuente: apuntes, sección 2.4.2, caso load-use (p. 64–66).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Unidad de detección: cuándo detener y qué bloquear</summary>
+      <div class="concept">
+        <h3>Unidad de detección: cuándo detener y qué bloquear</h3>
         <div class="body">
           <p>El cortocircuito no alcanza por sí solo: además de la unidad de anticipación de datos hace falta una <strong>unidad de detección de riesgos</strong> (<em>Hazard Detection Unit</em>) que evite conflictos en el pipeline. Opera durante la etapa <strong>ID</strong>, para poder insertar un bloqueo entre una instrucción de tipo <code>load</code> y la que depende de su resultado.</p>
           <p>Para detectar el caso del <code>load</code> evalúa tres cosas:</p>
@@ -1163,9 +1201,9 @@
             <li>El registro <code>rt</code> de la instrucción anterior, que indica dónde se almacena el resultado del <code>load</code>.</li>
             <li>Los registros <code>rs</code> y <code>rt</code> de la instrucción actual (la que está en ID).</li>
           </ol>
-          <h3>¿Bloquear el pipeline por un ciclo?</h3>
+          <h4>¿Bloquear el pipeline por un ciclo?</h4>
           <p>Se bloquea un ciclo si se cumple:</p>
-          <div class="formula">Mem_Read_EX &amp;&amp; (rt_EX == rs_ID || rt_EX == rt_ID)</div>
+          <div class="formula code"><span class="eq">Mem_Read_EX &amp;&amp; (rt_EX == rs_ID || rt_EX == rt_ID)</span></div>
           <div class="table-scroll"><table class="cmp"><thead><tr><th>Parte de la condición</th><th>Qué comprueba</th></tr></thead><tbody>
             <tr><td class="mono">Mem_Read_EX</td><td>La instrucción anterior es un load, la única que lee memoria.</td></tr>
             <tr><td class="mono">rt_EX == rs_ID</td><td>El destino del load coincide con el primer fuente de la instrucción en ID.</td></tr>
@@ -1179,10 +1217,10 @@
           <p>El compilador también puede evitar el costo si coloca una instrucción independiente entre el <code>lw</code> y su uso.</p>
           <p class="src">Fuente: apuntes, sección 2.4.2, solución para riesgos de datos y manejo del bloqueo (p. 65).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card" id="s-riesgos-burbuja">
-        <summary>Burbuja y NOP: mismo retraso, distinto origen</summary>
+      <div class="concept" id="s-riesgos-burbuja">
+        <h3>Burbuja y NOP: mismo retraso, distinto origen</h3>
         <div class="body">
           <p>Las dos dejan una etapa sin hacer nada, pero no son lo mismo. La diferencia está en <strong>qué es</strong> cada una y en <strong>por dónde pasa</strong>:</p>
           <ul>
@@ -1225,11 +1263,11 @@
           <div class="note info"><strong>En el hardware:</strong> para insertar la burbuja se mantienen el PC y IF/ID (IF y ID repiten su trabajo) y se ponen en cero los controles de EX, MEM y WB en ID/EX. Lo que viaja hacia adelante no escribe memoria ni registros, pero nunca salió de la memoria de programa.</div>
           <p class="src">Fuente: apuntes, sección 2.4.2, nota sobre burbuja y NOP y manejo del bloqueo (p. 64–65).</p>
         </div>
-      </details>
+      </div>
       <h3 class="risk-heading" id="s-riesgos-control"><span>03</span> Riesgos de control</h3>
       <p class="sub">No se sabe qué instrucción sigue: el salto todavía no está resuelto.</p>
-      <details class="card" open>
-        <summary>El problema y el costo de resolver un salto</summary>
+      <div class="concept">
+        <h3>El problema y el costo de resolver un salto</h3>
         <div class="body">
           <p>Al buscar la instrucción siguiente a un salto, todavía no se sabe cuál corresponde, porque el salto no está resuelto. Para resolverlo hacen falta dos datos:</p>
           <ul>
@@ -1248,35 +1286,35 @@
           </table></div>
           <p class="src">Los costos suponen el pipeline del ejemplo, con operandos disponibles. Acertar la decisión del salto no elimina por sí solo la espera por su dirección destino.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card" open>
-        <summary>Opciones I y II: detener o resolver antes</summary>
+      <div class="concept">
+        <h3>Opciones I y II: detener o resolver antes</h3>
         <div class="body">
-          <h3>Opción I: detener el pipeline</h3>
+          <h4>Opción I: detener el pipeline</h4>
           <p>Se deja de buscar instrucciones hasta que el salto se resuelve en MEM. Esta política cuesta <strong>3 ciclos en cada salto</strong>, se tome o no.</p>
-          <h3>Opción II: resolver el salto en ID</h3>
+          <h4>Opción II: resolver el salto en ID</h4>
           <p>Se agregan en ID un <strong>comparador</strong>, para evaluar la condición, y un <strong>sumador</strong>, para calcular el destino. Los registros se leen del banco en ID, y el PC y el desplazamiento están disponibles a través de IF/ID. La penalización baja a <strong>1 ciclo</strong>.</p>
           <div class="note info"><strong>¿Y si el salto necesita un resultado anterior?</strong> El comparador necesita los operandos en ID, antes que una operación de ALU que los consume en EX. Si una instrucción anterior todavía está produciendo uno de esos registros, puede hacer falta un camino de cortocircuito hacia ID o una espera adicional. Por eso la penalización de un ciclo supone que los operandos ya están disponibles.</div>
           <p class="src">Fuente: apuntes, sección 2.4.3, Figura 54 (p. 68), que señala la necesidad de forwarding al adelantar la comparación.</p>
-          <div class="note"><strong>Ojo con el nombre:</strong> el apunte (p. 67–68) llama a esta opción “OPCIÓN II (Branch Delay Slot)”. Son dos cosas distintas: mover la resolución a ID baja la penalización a 1 ciclo; el <a href="#s-riesgos-delay">salto retardado</a> aprovecha ese ciclo con una instrucción útil.</div>
+          <div class="note info"><strong>Dos técnicas distintas:</strong> mover la resolución del salto a ID baja la penalización a 1 ciclo; el <a href="#s-riesgos-delay">salto retardado</a> aprovecha ese ciclo con una instrucción útil.</div>
         </div>
-      </details>
+      </div>
 
-      <details class="card" open>
-        <summary>Opción III: predicción de saltos</summary>
+      <div class="concept">
+        <h3>Opción III: predicción de saltos</h3>
         <div class="body">
           <p>El hardware apuesta por un resultado del salto y sigue buscando instrucciones según esa apuesta, sin esperar a resolverlo. Si acierta y la próxima dirección está disponible a tiempo, puede evitar la penalización; si falla, descarta las instrucciones del camino incorrecto (<strong>flush</strong>) y retoma por el correcto. El apunte describe el vaciado anulando las señales de control de IF, ID y EX; qué etapas se anulan depende de dónde se detecte el fallo.</p>
           <p>La apuesta puede ser <strong>estática</strong> (una regla fija) o <strong>dinámica</strong> (aprendida durante la ejecución). Ambas se desarrollan en el <a href="#s-pred-problema">recorrido de predicción de saltos</a>.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card" open>
-        <summary>Tipos de saltos: dos clasificaciones independientes</summary>
+      <div class="concept">
+        <h3>Tipos de saltos: dos clasificaciones independientes</h3>
         <div class="body">
-          <h3 id="s-riesgos-tipos-saltos">Tipos de saltos</h3>
+          <h4 id="s-riesgos-tipos-saltos">Tipos de saltos</h4>
           <p>Un salto es <strong>condicional</strong> cuando se toma solo si se cumple una condición: puede tomarse o no. Es <strong>incondicional</strong> cuando, al ejecutar esa instrucción, se salta siempre. Además, puede ser <strong>directo o indirecto</strong> según de dónde sale la dirección destino.</p>
-          <h3>1. Condicional o incondicional</h3>
+          <h4>1. Condicional o incondicional</h4>
           <div class="table-scroll">
             <table class="cmp">
               <thead><tr><th>Tipo</th><th>¿Siempre se toma?</th><th>Qué hay que predecir</th><th>Ejemplos en MIPS</th></tr></thead>
@@ -1292,11 +1330,11 @@
 0x104  add r6, r7, r8
 ...
 0x200  j   0x300       # destino 0x300, sin condición</code></pre>
-          <div class="formula">Destino del beq = PC + 4 + desplazamiento × 4<br>0x100 + 4 + 3 × 4 = 0x110</div>
+          <div class="formula"><span class="eq">Destino del beq = PC + 4 + desplazamiento × 4</span><span class="eq">0x100 + 4 + 3 × 4 = 0x110</span></div>
           <p class="src">Ejemplo didáctico sin delay slot para mostrar la elección del camino. En MIPS clásico con <a href="#s-riesgos-delay">salto retardado</a>, la instrucción de 0x104 se ejecuta incluso si el beq se toma, antes de continuar en 0x110.</p>
           <p>En un lenguaje de alto nivel, <code>if</code>, <code>while</code> y <code>for</code> suelen traducirse a saltos condicionales. Las llamadas a funciones, los <code>return</code> y los <code>goto</code> suelen usar saltos incondicionales. El código concreto depende del compilador y sus optimizaciones.</p>
 
-          <h3>2. Directo o indirecto</h3>
+          <h4>2. Directo o indirecto</h4>
           <div class="table-scroll"><table class="cmp">
             <thead><tr><th>Tipo</th><th>De dónde sale la dirección destino</th><th>Cuándo se conoce en el modelo del apunte</th><th>Ejemplos</th></tr></thead>
             <tbody>
@@ -1306,7 +1344,7 @@
           </table></div>
           <p class="src">Directo/indirecto describe cómo se obtiene el destino. La etapa concreta en que está disponible depende de la implementación; aquí se indica la clasificación temporal del apunte (p. 68–69).</p>
 
-          <h3>3. Combinación de ambas clasificaciones</h3>
+          <h4>3. Combinación de ambas clasificaciones</h4>
           <div class="table-scroll"><table class="cmp">
             <thead><tr><th></th><th>Directo</th><th>Indirecto</th></tr></thead>
             <tbody>
@@ -1314,20 +1352,20 @@
               <tr><th scope="row">Incondicional</th><td><code>j</code>, <code>jal</code></td><td><code>jr r31</code></td></tr>
             </tbody>
           </table></div>
-          <details class="card">
-            <summary>Penalización y aclaraciones sobre las figuras del apunte</summary>
+          <div class="concept">
+            <h3>Penalización según el tipo de salto</h3>
             <div class="body">
-              <p>El apunte destaca una <strong>penalización alta</strong> para el fallo de un condicional directo. Para los incondicionales describe vaciado parcial en los directos y completo en los indirectos, como retornos y algunas llamadas.</p>
-              <p><strong>Contradicción (p. 68–69):</strong> atribuye un vaciado completo al condicional directo y, después, uno parcial a los saltos directos en general. No se puede inferir un tamaño de vaciado universal solo con esta clasificación: también importa dónde se resuelve el salto.</p>
-              <p><strong>Errata de la Figura 56 (p. 70):</strong> <code>bne $t0, $t1, label</code> figura como “condicional indirecto”, pero es <strong>condicional directo</strong>. Los registros se comparan para decidir; no contienen el destino. En <code>jr $ra</code> (r31), en cambio, el registro sí contiene el destino.</p>
+              <p>Un fallo en un salto condicional directo tiene una <strong>penalización alta</strong>. En los incondicionales, los directos requieren un vaciado parcial y los indirectos (retornos y algunas llamadas), uno completo.</p>
+              <p>El tamaño del vaciado no se deduce solo de esta clasificación: también depende de la etapa en la que se resuelve el salto.</p>
+              <p><code>bne $t0, $t1, label</code> es un condicional <strong>directo</strong>: los registros se comparan para decidir, pero no contienen el destino. En <code>jr $ra</code> (r31), en cambio, el registro sí contiene el destino: es un salto indirecto.</p>
             </div>
-          </details>
+          </div>
           <p class="src">Fuente: apuntes, sección 2.4.3 (p. 68–70). Los ejemplos numéricos y la explicación del desplazamiento MIPS complementan la clasificación.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card" open id="s-riesgos-delay">
-        <summary>Salto retardado: aprovechar el delay slot</summary>
+      <div class="concept" id="s-riesgos-delay">
+        <h3>Salto retardado: aprovechar el delay slot</h3>
         <div class="body">
           <p>La instrucción que sigue al salto se ejecuta <strong>siempre</strong>, se tome o no. Por eso debe ser independiente del salto. El compilador elige una instrucción útil para ocupar ese lugar:</p>
           <ol>
@@ -1338,12 +1376,12 @@
           <p>La instrucción elegida debe ser válida aunque el salto tome el otro camino. Si no encuentra ninguna, el compilador coloca un <strong>NOP y se pierde 1 ciclo</strong>. Esta técnica no es transparente: el compilador tiene que conocer el delay slot.</p>
           <p class="src">Fuente: apuntes, sección 2.4.3 (p. 66–71).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card" id="s-riesgos-cpi">
-        <summary>Costo de los saltos en el CPI</summary>
+      <div class="concept" id="s-riesgos-cpi">
+        <h3>Costo de los saltos en el CPI</h3>
         <div class="body">
-          <div class="formula">CPI real = 1 + frecuencia de saltos × penalización &nbsp;·&nbsp; speedup = etapas / CPI</div>
+          <div class="formula"><span class="eq">CPI<sub>real</sub> = 1 + frecuencia de saltos × penalización</span><span class="eq">Speedup = <span class="frac"><span>etapas</span><span>CPI<sub>real</sub></span></span></span></div>
           <div class="sim">
             <div class="cfg">
               <div><label for="cp-f">Saltos en el programa: <b id="cp-fv">30 %</b></label><input type="range" id="cp-f" min="0" max="50" value="30"></div>
@@ -1353,7 +1391,7 @@
             <p class="src">Ejemplo de los apuntes: 30 % de saltos con 1 ciclo de penalización da CPI 1,3 y speedup 3,84, un 24 % menos que el ideal.</p>
           </div>
         </div>
-      </details>
+      </div>
 
       <p class="src">Fuente: apuntes, secciones 2.3.1 a 2.4.4.</p>
     </section>
@@ -1400,10 +1438,10 @@
         </ol>
       </div>
 
-      <div class="note">Ojo con la frecuencia de saltos: el apunte no es consistente. En la unidad 3 (p. 126) dice "un salto cada 7–8 instrucciones", y en la unidad 2 (p. 73) calcula el CPI suponiendo que el 30 % de las instrucciones son saltos (uno cada ~3). Las dos cifras sirven como orden de magnitud: la frecuencia depende del tipo de programa (p. 127).</div>
+      <div class="note info"><strong>Frecuencia de saltos:</strong> depende del tipo de programa. Hennessy y Patterson la ubican entre el 15 % y el 25 % de las instrucciones (un salto cada 4 a 7); un 30 % es una cota pesimista útil para acotar el CPI.</div>
 
-      <details class="card">
-        <summary>Frecuencia y penalización de las predicciones</summary>
+      <div class="concept">
+        <h3>Frecuencia y penalización de las predicciones</h3>
         <div class="body">
           <p>La <a href="#s-riesgos-tipos-saltos">tabla de tipos de saltos</a> distingue qué hay que predecir y cuándo está disponible el destino. Acá miramos la frecuencia y el costo de las predicciones en el modelo del apunte.</p>
           <p>¿Cuántos se toman? El apunte los reparte así: incondicionales ≈ 33 % (siempre tomados), condicionales de bucle ≈ 33 % (tomados salvo en la última iteración) y otros condicionales ≈ 33 %, que se toman la mitad de las veces. Resultado: <strong>5/6 de los saltos se toman</strong> y solo 1/6 no.</p>
@@ -1417,7 +1455,7 @@
           </table></div>
           <p class="src">Fuente: apuntes, secciones 2.4.3 (p. 68–69), 3.7 (p. 125–126) y 3.7.1 (p. 128). La detención de 3 ciclos, el salto retardado y el CPI de 1,3 están en la <a href="#s-riesgos">sección correspondiente</a>.</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <section class="block pred" id="s-pred-estatica">
@@ -1472,7 +1510,7 @@
           <li><strong>Comprobar:</strong> cuando el salto se resuelve, se compara el resultado real con lo predicho.</li>
           <li><strong>Actualizar:</strong> el bit queda con el resultado real. Si la predicción falló, el bit cambia y se descartan las instrucciones del camino incorrecto para retomar por el correcto.</li>
         </ol>
-        <div class="formula">bit = 0 → no tomado · bit = 1 → tomado<br>Al resolver el salto: bit nuevo = resultado real</div>
+        <div class="formula code"><span class="eq">bit = 0 → no tomado;  bit = 1 → tomado</span><span class="eq">al resolver el salto: bit nuevo = resultado real</span></div>
         <div class="note info"><strong>Decisión no es destino:</strong> ese bit dice si conviene saltar, pero no guarda a dónde. Para buscar en el destino también hace falta su dirección; más adelante distinguimos <a href="#s-pred-destino">BHT, BTAC y BTB</a>.</div>
         <p class="src">Fuente: apuntes, sección 2.4.4, predicción dinámica y funcionamiento del búfer de predicción (p. 71–72).</p>
       </div>
@@ -1505,7 +1543,7 @@
         <div class="sim-stage">
         <div class="fsm-row" id="fsmRow"></div>
         <p class="small fsm-note">Notá que desde un estado fuerte hace falta <b>fallar dos veces seguidas</b> para que la predicción cambie de bando (de "Fuertemente Tomado" a "Débilmente No Tomado" hacen falta dos No Tomado consecutivos). Desde un estado débil, en cambio, un solo fallo la da vuelta: probá arrancar en <code>00</code> y apretar Tomado dos veces.</p>
-        <div class="note">Ojo: el apunte describe el bimodal como si guardara "las últimas dos ejecuciones" del salto (p. 133). No es exacto: el contador resume la tendencia, no recuerda los dos últimos resultados. Por ejemplo, T, N, T, N desde <code>00</code> lo deja en <code>00</code>, no en "N, T".</div>
+        <div class="note info">El contador de 2 bits resume la tendencia del salto; no recuerda sus dos últimos resultados. Por ejemplo, T, N, T, N desde <code>00</code> lo deja en <code>00</code>, no en «N, T».</div>
         </div>
         <dl class="sim-readout">
           <div><dt>Predicción actual</dt><dd id="fsmPred">–</dd></div>
@@ -1565,23 +1603,23 @@
         </tbody>
       </table></div>
 
-      <details class="card">
-        <summary>BTAC y BTB en detalle</summary>
+      <div class="concept">
+        <h3>BTAC y BTB en detalle</h3>
         <div class="body">
           <p>La BTAC se consulta en el fetch, en paralelo con la búsqueda de la instrucción. No decide si el salto se toma: solo entrega el destino si hay acierto (hit). Un multiplexor elige la próxima dirección a buscar:</p>
-          <div class="formula">next_PC = BTAC[PC].target   si pred_taken = 1 y hay hit<br>next_PC = PC + 4            si pred_taken = 0 o no hay hit</div>
+          <div class="formula code"><span class="eq">next_PC = BTAC[PC].target   si pred_taken = 1 y hay hit</span><span class="eq">next_PC = PC + 4            si pred_taken = 0 o no hay hit</span></div>
           <p>Donde <code>next_PC</code> es la dirección de la próxima instrucción a buscar, <code>BTAC[PC].target</code> es el destino guardado en la entrada de ese salto y <code>pred_taken</code> es la decisión del predictor (1 = tomado).</p>
           <ul>
             <li><strong>Actualización:</strong> cuando el salto se resuelve como tomado, se actualiza su destino o se inserta la entrada; si no se tomó y estaba, se elimina. Para no recorrer las entradas una por una ni compararlas todas en paralelo, se organiza como una caché asociativa.</li>
             <li><strong>Predicción implícita con BTB:</strong> con un solo bit, si el salto está en la BTB se predice tomado y, si no está, no tomado. Su limitación es que solo predice los saltos presentes en la BTB.</li>
           </ul>
-          <div class="note">Ojo con los nombres: en la literatura BTAC y BTB se usan casi como sinónimos. El apunte distingue BTAC = destino, BHT = tomado o no, y BTB = BTAC con bits de predicción.</div>
+          <div class="note info"><strong>Nombres:</strong> en la literatura BTAC y BTB se usan casi como sinónimos. Esta guía distingue BTAC = destino, BHT = tomado o no tomado, y BTB = BTAC con bits de predicción.</div>
           <p class="src">Fuente: apuntes, secciones 3.8 (p. 129–130) y 3.8.5 (p. 135–138).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Predicción de retornos (RAS)</summary>
+      <div class="concept">
+        <h3>Predicción de retornos (RAS)</h3>
         <div class="body">
           <p>Un <code>return</code> es un salto indirecto cuyo destino cambia según quién llamó a la función, así que la BTAC (que recuerda el último destino) lo predice muy mal. La solución es una pila de direcciones de retorno (<strong>RAS</strong>, Return Address Stack) de 8 a 16 entradas:</p>
           <ul>
@@ -1591,7 +1629,7 @@
           </ul>
           <p class="src">Fuente: apuntes, secciones 3.8 (p. 130) y 3.10 (p. 144–145).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <section class="block pred" id="s-pred-local">
@@ -1739,23 +1777,23 @@
         </div>
       </div>
 
-      <details class="card">
-        <summary>Qué observar en los ejemplos</summary>
+      <div class="concept">
+        <h3>Qué observar en los ejemplos</h3>
         <div class="body">
           <p><strong>A alterna T / NT:</strong> con <code>m = 1</code> ya hay dos contadores: uno para cuando A viene de tomado y otro para cuando viene de no tomado. Cada patrón anticipa siempre el mismo resultado, así que se aprende tras el arranque. En las 12 ejecuciones del preset se obtienen 11 aciertos con <code>n = 1</code> y 10 con <code>n = 2</code>. Con <code>m = 2</code> o <code>m = 3</code> y <code>n = 2</code>, son 9/12.</p>
           <p><strong>Bucle en A:</strong> se repite tres veces la secuencia de nueve tomados y un no tomado. Con <code>m = 2</code>, <code>n = 2</code> se obtienen 20/30 aciertos; con <code>m = 1</code>, <code>n = 2</code>, 23/30. En trazas cortas, más historia implica más contadores que hay que entrenar desde 0.</p>
           <p><strong>A y B intercalados:</strong> seguí las dos historias mientras se alternan las instrucciones. Cada resultado actualiza únicamente la historia y un contador del salto que se ejecutó, aunque entre dos ejecuciones de A haya ocurrido B.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Cómo se implementa con tablas de tamaño limitado</summary>
+      <div class="concept">
+        <h3>Cómo se implementa con tablas de tamaño limitado</h3>
         <div class="body">
           <p><strong>Modelo de esta página:</strong> cada instrucción tiene una historia y un grupo de <code>2^m</code> contadores. El simulador conserva separados A y B.</p>
           <p><strong>Aliasing:</strong> en hardware las tablas tienen un número finito de entradas. Si se indexan con algunos bits del PC, dos instrucciones distintas pueden seleccionar la misma entrada y compartir información, lo que puede perjudicar la precisión.</p>
           <p><strong>Contadores compartidos por diseño:</strong> también existen predictores con historias locales por salto y una tabla común de contadores. «Local» describe de dónde vienen los resultados de la historia; por sí solo no garantiza contadores exclusivos.</p>
         </div>
-      </details>
+      </div>
     </section>
 
 
@@ -1771,8 +1809,8 @@
         <p class="src">Diferencia con el esquema local: el registro que elige el contador ya no pertenece al salto B, sino que lo comparten todos y lo actualiza cualquier salto que se resuelve.</p>
       </div>
 
-      <details class="card">
-        <summary>Predictor de dos niveles (m,n): la notación del apunte</summary>
+      <div class="concept">
+        <h3>Predictor de dos niveles (m,n): la notación del apunte</h3>
         <div class="body">
           <p>Un predictor <strong>(m,n)</strong> usa la historia de los últimos <code>m</code> saltos para elegir, para cada salto, uno de sus <code>2^m</code> predictores de <code>n</code> bits.</p>
           <p><strong>Caso (1,1)</strong>: cada salto tiene dos predictores de 1 bit (no uno de 2 bits). El primero se usa si el último salto no se tomó y el segundo si se tomó. El apunte los escribe como un par "predictor si el último fue NT / predictor si el último fue T":</p>
@@ -1787,12 +1825,12 @@
           </table></div>
           <p><strong>Ejemplo del apunte</strong> (caso 2, <code>d = 2, 0, 2, 0, …</code>): <code>b1</code> se toma si <code>d ≠ 0</code>; si <code>d</code> era 0 pasa a valer 1, y <code>b2</code> se toma si <code>d ≠ 1</code>. Con <code>d</code> alternando entre 2 y 0, los dos saltos dan T, T, NT, NT, … Un predictor de 1 bit sin historia falla el 100 % de las veces. El (1,1), arrancando con todo en NT, falla solo en las dos primeras predicciones (la primera iteración) y después acierta siempre. Es el preset "Apunte, caso 2" del simulador de abajo: 14/16 con <code>m=1</code>, <code>n=1</code>.</p>
           <p><strong>Caso (2,2)</strong> con 16 entradas (Fig. 121 del apunte): 4 bits de la dirección del salto eligen la fila y los 2 bits del GHR eligen una de 4 columnas, cada una con un contador de 2 bits. Por ejemplo, la historia <code>01</code> significa "el penúltimo no se tomó y el último sí".</p>
-          <div class="formula">Tamaño = 2^m × n × entradas → (2,2) con 4K entradas: 4 × 2 × 4K = 32 Kbits</div>
-          <div class="note">Ojo: al describir el (2,2), el apunte (p. 141–142) dice que cada predictor tiene "2 bits de historia global" y anota los estados con el par NT/T, que es la notación del (1,1). Lo correcto es que los 2 bits de historia son el GHR (<code>m=2</code>) y que cada uno de los 4 predictores es un contador saturado de 2 bits (<code>n=2</code>).</div>
+          <div class="formula"><span class="eq">Tamaño = 2<sup><var>m</var></sup> × <var>n</var> × entradas</span><span class="eq">Predictor (2,2) con 4K entradas: 2<sup>2</sup> × 2 × 4K = 32 Kbits</span></div>
+          <div class="note info">En el predictor (2,2), los 2 bits de historia forman el GHR (<code>m=2</code>), que elige uno de 4 predictores; cada uno es un contador saturado de 2 bits (<code>n=2</code>).</div>
           <p>Un detalle: en el caso 2 cada salto, mirado solo, también alterna. Por eso un predictor <em>local</em> de dos niveles con <code>m=1</code> también lo resuelve (el simulador de historia local lo aprende). Lo que este ejemplo muestra es la falla del predictor de 1 bit <em>sin</em> historia.</p>
           <p class="src">Fuente: apuntes, secciones 3.8.5 (p. 138–140), 3.9 (p. 140–141) y 3.10 (p. 141–142).</p>
         </div>
-      </details>
+      </div>
 
       <div class="sim framed global-lab" role="group" aria-labelledby="global-title">
         <div class="sim-head">
@@ -1927,11 +1965,11 @@
         </ul>
         <div class="scroll"><svg class="schem" viewBox="0 0 760 245" role="img" aria-label="Esquema del predictor híbrido con juez"><defs><marker id="sch-ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx key" x="10" y="100" width="100" height="50" rx="8"/><text class="t" x="60.0" y="130.0" text-anchor="middle">PC del salto</text><rect class="bx" x="170" y="20" width="180" height="50" rx="8"/><text class="t" x="260.0" y="41.0" text-anchor="middle">Predictor local</text><text class="s" x="260.0" y="58.0" text-anchor="middle">P1 → Tomado</text><rect class="bx" x="170" y="100" width="180" height="50" rx="8"/><text class="t" x="260.0" y="121.0" text-anchor="middle">Predictor global</text><text class="s" x="260.0" y="138.0" text-anchor="middle">P2 → No tomado</text><rect class="bx key" x="170" y="180" width="180" height="55" rx="8"/><text class="t" x="260.0" y="203.5" text-anchor="middle">Juez</text><text class="s" x="260.0" y="220.5" text-anchor="middle">contador del salto: 10</text><path class="ar" d="M110,125 L140,125 L140,45 L168,45" marker-end="url(#sch-ar4)"/><path class="ar" d="M110,125 L168,125" marker-end="url(#sch-ar4)"/><path class="ar" d="M140,125 L140,207 L168,207" marker-end="url(#sch-ar4)"/><polygon class="bx" points="420,30 520,60 520,170 420,200"/><text class="t" x="470" y="112" text-anchor="middle">Selector</text><text class="s" x="470" y="130" text-anchor="middle">P1 o P2</text><path class="ar" d="M350,45 L418,60" marker-end="url(#sch-ar4)"/><path class="ar" d="M350,125 L418,125" marker-end="url(#sch-ar4)"/><path class="ar" d="M350,207 L470,207 L470,188" marker-end="url(#sch-ar4)"/><text class="s" x="560" y="224" text-anchor="middle">bit alto del juez: 0 → P1, 1 → P2</text><path class="ar" d="M520,115 L578,115" marker-end="url(#sch-ar4)"/><rect class="bx key" x="580" y="90" width="165" height="50" rx="8"/><text class="t" x="662.5" y="111.0" text-anchor="middle">Predicción</text><text class="s" x="662.5" y="128.0" text-anchor="middle">usa P2: No tomado</text></svg></div>
         <p>El juez <b>solo se mueve cuando P1 y P2 discrepan</b>: sube si acertó P2 y baja si acertó P1. Si ambos aciertan o ambos fallan, no cambia, porque no hay evidencia de cuál es mejor.</p>
-        <div class="note">Dos aclaraciones sobre el apunte (p. 143). Primero, en el apunte P1 y P2 son dos predictores cualesquiera; que P1 sea el local y P2 el global es una convención de esta guía, la que usa el simulador. Segundo, el apunte rotula los estados como "P1 fuertemente <em>tomado</em>", "P2 débilmente <em>tomado</em>", etc. Es una errata: el juez no predice si el salto se toma, sino a cuál de los dos predictores conviene creerle, por eso acá dice "preferido".</div>
+        <div class="note info">P1 y P2 son dos predictores cualesquiera; en esta guía P1 es el local y P2 el global, igual que en el simulador. Los estados del juez («P1 fuertemente preferido», «P2 débilmente preferido», etc.) no predicen si el salto se toma: indican a cuál de los dos predictores conviene creerle.</div>
       </div>
 
-      <details class="card">
-        <summary>Ejemplo real: el predictor de torneo del Alpha 21264</summary>
+      <div class="concept">
+        <h3>Ejemplo real: el predictor de torneo del Alpha 21264</h3>
         <div class="body">
           <p>El apunte da como ejemplo un predictor competitivo (<em>tournament predictor</em>) que combina:</p>
           <ul>
@@ -1942,7 +1980,7 @@
           <p>Al resolverse cada salto se actualizan los dos predictores según hayan acertado o no. El juez se actualiza solo si los dos predijeron distinto, para favorecer al que acertó. Este mecanismo es lo que sostiene la ejecución especulativa del Alpha 21264, con hasta 80 instrucciones en la ventana, y logra tasas de acierto de 90–100 % en benchmarks.</p>
           <p class="src">Fuente: apuntes, sección 3.10 (p. 144).</p>
         </div>
-      </details>
+      </div>
 
       <div class="sim framed" role="group" aria-labelledby="judge-title">
         <div class="sim-head">
@@ -1972,8 +2010,8 @@
       <h2><span class="num">3.10.1–3.10.4</span> Fallos de predicción: detección, recuperación y alternativas</h2>
       <p class="sub">Lo que hace falta cualquiera sea el predictor: detectar el salto a tiempo, recuperarse de un fallo o evitar el salto.</p>
 
-      <details class="card" open>
-        <summary>Cuando la predicción falla: detección y recuperación</summary>
+      <div class="concept">
+        <h3>Cuando la predicción falla: detección y recuperación</h3>
         <div class="body">
           <p><strong>Detectar el salto a tiempo.</strong> Para predecir hay que saber que la instrucción es un salto, y eso normalmente se sabe al terminar la decodificación, lo que ya cuesta ciclos. El apunte da tres formas de adelantarlo: un decodificador de saltos dedicado en paralelo con la decodificación, reconocerlo en el buffer de instrucciones apenas termina el fetch, o detectarlo durante el fetch, mientras se lee la caché de instrucciones.</p>
           <p><strong>Recuperarse de un fallo</strong> se hace en dos pasos:</p>
@@ -1984,10 +2022,10 @@
           <p>Para recuperarse más rápido también puede prebuscar las primeras instrucciones del camino alternativo, aunque esa prebúsqueda puede generar fallos de caché que agregan otro retardo.</p>
            <p class="src">Fuente: apuntes, secciones 3.10.1 a 3.10.3 (p. 145–147). La recuperación con ROB se desarrolla en <a href="paralelismo.html#s-rob">Paralelismo y ejecución avanzada</a>.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Otra salida: eliminar el salto (ejecución condicional y predicada)</summary>
+      <div class="concept">
+        <h3>Otra salida: eliminar el salto (ejecución condicional y predicada)</h3>
         <div class="body">
           <p>En vez de predecir el salto, el compilador puede sacarlo. Una instrucción de <strong>ejecución condicional</strong> lleva una condición y una operación: si la condición es cierta se ejecuta y, si no, se comporta como un NOP. Por ejemplo, <code>BNEZ R1, L</code> + <code>MOV R2, R3</code> se reemplaza por <code>CMOVZ R2, R3, R1</code>.</p>
           <ul>
@@ -1997,7 +2035,7 @@
           </ul>
           <p class="src">Fuente: apuntes, sección 3.10.4 (p. 147–148).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <section class="block pipe" id="s-excepciones">
@@ -2069,8 +2107,8 @@
       </div>
       <p>i2 e i3 fallan primero, pero se atiende i1 porque es anterior. Las otras excepciones se descartan y pueden reaparecer al reejecutar.</p>
 
-      <details class="card">
-        <summary>Ejemplo: terminación fuera de orden</summary>
+      <div class="concept">
+        <h3>Ejemplo: terminación fuera de orden</h3>
         <div class="body">
           <p><code>i1: DIVD F0,F2,F4</code> ocupa una unidad de división durante 24 ciclos de EX y detecta un desbordamiento al terminar. <code>i2: ADDD F6,F6,F10</code> usa una unidad independiente y escribe en el ciclo 7, antes de que i1 falle en el 26. El ejemplo supone que el desbordamiento genera una excepción y que los resultados se escriben al terminar.</p>
           <div class="sim framed" role="group" aria-labelledby="exfp-title">
@@ -2101,7 +2139,7 @@
           </div>
           <p>Al atender el fallo de i1, la suma posterior ya modificó F6: el estado es impreciso. Si se reanuda desde i1 sin restaurar F6, i2 vuelve a sumar F10 y su efecto se aplica dos veces. A la inversa, si se descartara una instrucción anterior sin completar y se reanudara desde i1, su efecto se perdería.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 2.5 y 2.5.1.</p>
     </section>
 
@@ -2201,24 +2239,6 @@ var TW_ICONS = {
 </script>
 <script>
 /* ==== PAGE:SCRIPT ==== un IIFE por widget, ids con el prefijo de su sección */
-/* Abre la tarjeta enlazada antes de mostrar su contenido. */
-(function () {
-  function revealTarget() {
-    var target = document.getElementById(location.hash.slice(1));
-    if (!target || !(target.id === "s-ciclos-calc" || target.closest("#s-riesgos"))) return;
-    var node = target;
-    while (node && node.id !== "s-riesgos") {
-      if (node.tagName === "DETAILS") node.open = true;
-      node = node.parentElement;
-    }
-    target.scrollIntoView({ block: "start" });
-  }
-  document.querySelector('nav.side a[href="#s-ciclos-calc"]').addEventListener("click", function () {
-    document.getElementById("s-ciclos-calc").open = true;
-  }, true);
-  window.addEventListener("hashchange", revealTarget);
-  window.addEventListener("load", revealTarget);
-})();
 /* ---------- 2.1 diagrama temporal ---------- */
 (function () {
   var S = function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };

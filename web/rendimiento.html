@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -423,8 +461,6 @@
 
   /* ==== PAGE ==== CSS propio de esta guía (todo bajo .rend y la clase de cada widget) */
   .rend .src{ font-size:13px; color:var(--muted); }
-  .rend .formula{ overflow-x:auto; white-space:normal; overflow-wrap:anywhere; }
-  .rend .formula .big{ font-size:15px; font-weight:600; }
   .rend .two{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
   .rend .two .panel{ margin:0; }
   .rend .sim .stat{ min-width:96px; }
@@ -544,29 +580,29 @@
       <h2><span class="num">1.1–1.3</span> Arquitectura, microarquitectura y niveles</h2>
       <p class="sub">Qué ve el programador, qué decide el diseñador del procesador y en qué capas se estudia una computadora.</p>
 
-      <details class="card" open>
-        <summary>Arquitectura (ISA) y microarquitectura</summary>
+      <div class="concept">
+        <h3>Arquitectura (ISA) y microarquitectura</h3>
         <div class="body">
           <p>La <strong>arquitectura</strong> es la máquina tal como la ve el programador: su estructura conceptual y su comportamiento funcional. Su parte central es la <strong>ISA</strong> (Instruction Set Architecture): tipos y tamaños de operandos, registros visibles, modelo de memoria, manejo de interrupciones y excepciones, y qué instrucciones hay y qué hace cada una.</p>
           <p>La <strong>microarquitectura</strong> es la organización de un procesador concreto que implementa esa ISA: segmentación, paralelismo a nivel de instrucción, ejecución fuera de orden y especulativa, predicción de saltos, cachés. Dos procesadores con la misma ISA pueden tener microarquitecturas muy distintas.</p>
           <p>Cuando se habla de "arquitectura de computadoras" en sentido amplio se incluyen las dos cosas, más cuestiones de sistema como la interconexión en multiprocesadores.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Niveles de descripción y diseño</summary>
+      <div class="concept">
+        <h3>Niveles de descripción y diseño</h3>
         <div class="body">
           <p>La computadora se estudia como una pila de capas: aplicación → lenguaje de alto nivel → sistema operativo / compilador → <strong>ISA</strong> → organización del hardware → circuito digital → sistema físico. El circuito digital interesa por los retardos entre compuertas; el sistema físico, por cómo se genera calor.</p>
           <p>En cada nivel hay dos procesos opuestos: la <strong>síntesis</strong> parte de la especificación y llega a una implementación con los elementos del nivel de abajo; el <strong>análisis</strong> parte de esa implementación y recupera la función que cumple. Ejemplo del apunte: se especifica un sumador, la síntesis da la red de compuertas y el análisis de esa red confirma que suma.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Una arquitectura tiene que soportar el paso del tiempo</summary>
+      <div class="concept">
+        <h3>Una arquitectura tiene que soportar el paso del tiempo</h3>
         <div class="body">
           <p>Tecnología, software y aplicaciones cambian siempre. Arquitecturas como IBM 360 (1964), x86 (1978) o SPARC (1992) sobrevivieron décadas cambiando la <strong>microarquitectura</strong> y conservando la <strong>arquitectura</strong>: del 286 al Pentium 4 se ejecuta el mismo código.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 1.1 a 1.3 y 1.6.2 (p. 9–11 y 18).</p>
     </section>
 
@@ -575,32 +611,32 @@
       <h2><span class="num">1.4–1.6</span> Escalado tecnológico y ley de Moore</h2>
       <p class="sub">Por qué durante décadas alcanzó con esperar al próximo nodo, y qué se rompió alrededor de 2004.</p>
 
-      <details class="card" open>
-        <summary>De válvulas a CMOS</summary>
+      <div class="concept">
+        <h3>De válvulas a CMOS</h3>
         <div class="body">
           <p>Desde las primeras computadoras de válvulas (1930) hasta los chips CMOS actuales, el tamaño de una computadora pasó de un edificio (~10⁶ m³) a un chip (~10⁻¹² m³), el retardo de compuerta bajó a nanosegundos o menos y la energía para conmutar un dispositivo pasó de ~100 J a ~10⁻¹⁴ J. El rendimiento se mide en operaciones de punto flotante por segundo: unas 100 op/s en la EDSAC (1949), 10⁶ con los circuitos integrados (1965), 1 petaflop (10¹⁵) en 2012.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>La ley de Moore</summary>
+      <div class="concept">
+        <h3>La ley de Moore</h3>
         <div class="body">
           <p>En 1965 Gordon Moore anticipó que la complejidad de los circuitos integrados se duplicaría cada año con una baja de costo proporcional; en 1975 corrigió la predicción a <strong>el doble de transistores por chip cada dos años</strong>. Más transistores por el mismo costo es lo que llevó procesadores a todas partes.</p>
           <p>La mejora no vino solo de la tecnología. El apunte da un ejemplo: la tecnología multiplicó la frecuencia por 13 y la microarquitectura (más etapas, menos retardo por etapa) por otros 4, en total ×52. En rendimiento, la tecnología aportó ×13 y la microarquitectura (mejores predictores, ejecución fuera de orden) ×6, en total ×78. Solo mejora la frecuencia lo que reduce el retardo del camino crítico.</p>
           <p>El escalado está cerca de su fin: las predicciones lo ubican en el nodo de 3 nm, alrededor de 2022–2025. Las salidas que se exploran van desde transistores gate-all-around y chips 3D hasta computación cuántica o neuromórfica.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>El Pentium 4 y el fin de la carrera por la frecuencia</summary>
+      <div class="concept">
+        <h3>El Pentium 4 y el fin de la carrera por la frecuencia</h3>
         <div class="body">
           <p>El Pentium 4 (2000, NetBurst) apostó todo a la frecuencia: pipeline de hasta 31 etapas (Prescott), de 1,3 a ~3,8 GHz, pero con un IPC bajo (0,5 a 1) y de 75 a más de 100 W. Más transistores, frecuencia que se estanca, potencia que se dispara y rendimiento monohilo que crece poco.</p>
           <p>La respuesta fue el <strong>Intel Core 2</strong> (2006): pipelines más cortos, frecuencia más baja, mayor IPC y <strong>varios núcleos por chip</strong>. Desde ahí el rendimiento depende de paralelizar, no solo del reloj.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Retos: potencia, soft errors, paralelismo y cables</summary>
+      <div class="concept">
+        <h3>Retos: potencia, soft errors, paralelismo y cables</h3>
         <div class="body">
           <ul>
             <li><strong>Potencia:</strong> la disipación crece con el cubo de la frecuencia (ver 1.7.1); no se puede subir f sin pagar en vatios.</li>
@@ -609,10 +645,10 @@
             <li><strong>Wire delay:</strong> la fracción del chip que una señal alcanza en un ciclo es cada vez menor (ver 1.7.8).</li>
           </ul>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>¿Por qué no se puede subir la frecuencia indefinidamente?</summary>
+      <div class="concept">
+        <h3>¿Por qué no se puede subir la frecuencia indefinidamente?</h3>
         <div class="body">
           <ul>
             <li><strong>Cierre de timing:</strong> todas las señales tienen que estabilizarse dentro del período; a frecuencias muy altas el período es menor que los retardos de compuertas, cables y memorias.</li>
@@ -622,10 +658,10 @@
             <li><strong>Variabilidad y ruido:</strong> las variaciones de proceso, tensión y temperatura (PVT) se comen el margen de tiempo.</li>
           </ul>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Ancho de banda frente a latencia</summary>
+      <div class="concept">
+        <h3>Ancho de banda frente a latencia</h3>
         <div class="body">
           <p>No todo evoluciona al mismo ritmo:</p>
           <div class="table-scroll">
@@ -640,7 +676,7 @@
           </div>
           <p>En procesadores, Ethernet, memoria y discos, el <strong>ancho de banda</strong> mejoró mucho más que la <strong>latencia</strong>. El ancho de banda se compra con infraestructura (más recursos en paralelo); la latencia solo baja con mejor tecnología, materiales o algoritmos, y es mucho más cara de mejorar.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 1.4 a 1.6.2 (p. 11–19).</p>
     </section>
 
@@ -649,16 +685,16 @@
       <h2><span class="num">1.6.3–1.7.1</span> Energía y potencia</h2>
       <p class="sub">Qué consume un procesador, por qué la potencia crece con el cubo de la frecuencia y qué es el power wall.</p>
 
-      <details class="card" open>
-        <summary>Energía no es lo mismo que potencia</summary>
+      <div class="concept">
+        <h3>Energía no es lo mismo que potencia</h3>
         <div class="body">
           <p>Toda la energía que entra al procesador termina como <strong>calor</strong>: transforma información, no hace trabajo mecánico. La <strong>potencia</strong> es energía por unidad de tiempo (la derivada); la <strong>energía</strong> es la potencia integrada en el tiempo (el área bajo la curva).</p>
           <p>La misma energía entregada en menos tiempo es más potencia. Y la potencia es la que define la temperatura: el chip se comporta como un capacitor térmico (capacidad + resistencia térmica, con una constante de tiempo), así que a más potencia, mayor salto térmico. Si además esa potencia se concentra en un área chica, la <strong>densidad de potencia</strong> sube y el material puede fundirse.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Componentes: dinámica y estática</summary>
+      <div class="concept">
+        <h3>Componentes: dinámica y estática</h3>
         <div class="body">
           <ul>
             <li><strong>Conmutación (dinámica):</strong> P = C·V²·f. Es capacitiva: se gasta al cargar y descargar las capacidades cada vez que un nodo cambia de estado.</li>
@@ -667,25 +703,25 @@
           </ul>
           <p>Lo deseable es que la mayor parte de la potencia sea dinámica, o sea, gastada en trabajo útil.</p>
         </div>
-      </details>
+      </div>
 
-      <div class="formula"><span class="big">P<sub>dinámica</sub> = C · V² · f</span> &nbsp;·&nbsp; si V ∝ f &nbsp;⇒&nbsp; P ∝ f³</div>
+      <div class="formula"><span class="eq"><var>P</var><sub>dinámica</sub> = <var>C</var> · <var>V</var><sup>2</sup> · <var>f</var></span><span class="eq"><var>V</var> ∝ <var>f</var>  ⇒  <var>P</var> ∝ <var>f</var><sup>3</sup></span></div>
 
-      <details class="card">
-        <summary>Por qué P crece con f³</summary>
+      <div class="concept">
+        <h3>Por qué P crece con f³</h3>
         <div class="body">
           <p>Para que un transistor conmute a cierta frecuencia hace falta una tensión mínima, y a más frecuencia, más tensión. Si se toma V proporcional a f, la potencia dinámica queda C·(kf)²·f ∝ <strong>f³</strong>: subir la frecuencia un 26 % casi duplica la potencia (1,26³ ≈ 2), y bajarla a la mitad la divide por 8.</p>
-          <div class="note">Ojo: el apunte (p. 22) dice que "la tensión aumentará con el cubo de la frecuencia". Lo que crece con f³ es la <strong>potencia</strong>; la tensión crece aproximadamente en proporción a f. Así lo usa el mismo apunte en p. 24 y 27.</div>
+          <div class="note info">Lo que crece con f³ es la <strong>potencia</strong>; la tensión crece aproximadamente en proporción a f.</div>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Power wall y fin del escalado de Dennard</summary>
+      <div class="concept">
+        <h3>Power wall y fin del escalado de Dennard</h3>
         <div class="body">
           <p>La densidad de potencia creció con cada generación hasta chocar con un límite físico (en la figura del apunte, a la altura del Pentium III). En 2004–2005 los procesadores directamente se rompían por calor, y se fijó un techo de unos <strong>100 W/cm²</strong>. La refrigeración por aire permite estirar un poco ese límite, pero no eliminarlo.</p>
           <p>El <strong>escalado de Dennard</strong> decía que, al achicar el transistor, tensión y corriente bajan con la longitud y la <strong>densidad de potencia se mantiene constante</strong>. Mientras se cumplió, achicar los transistores no subía la densidad de potencia. Hacia 2003, los límites de potencia por el fin del escalado de Dennard, junto con el límite del ILP disponible, frenaron el crecimiento del rendimiento monohilo (ver 1.8.5).</p>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-potencia-sim">Calculadora: escalar tensión, frecuencia y bloques</h3>
       <p>Todos los valores son relativos a un bloque de referencia (área 1, potencia 1, throughput 1). Solo se modela la potencia dinámica, P ∝ V²·f por bloque.</p>
@@ -744,8 +780,8 @@
       <h2><span class="num">1.7.2–1.7.4</span> Cómo seguir mejorando: núcleos y profundidad del pipeline</h2>
       <p class="sub">Si la frecuencia ya no puede subir libremente, dónde se gana rendimiento y cuántas etapas conviene poner.</p>
 
-      <details class="card" open>
-        <summary>La estrategia después del power wall</summary>
+      <div class="concept">
+        <h3>La estrategia después del power wall</h3>
         <div class="body">
           <ul>
             <li>Trabajar a nivel de <strong>core</strong> balanceando potencia y rendimiento: se fija una potencia máxima (por ejemplo 100 W) y, dentro de ese presupuesto, se evalúa si agregar núcleos mejora y de qué tipo.</li>
@@ -754,18 +790,18 @@
           </ul>
           <p>El precio: cores distintos necesitan compiladores y código distintos, mezclados en el mismo espacio de memoria.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>¿Cuántas etapas poner? El retardo FO4</summary>
+      <div class="concept">
+        <h3>¿Cuántas etapas poner? El retardo FO4</h3>
         <div class="body">
           <p>Segmentar solapa instrucciones y, en el caso ideal, multiplica el throughput por la cantidad de etapas. Para comparar profundidades sin depender de la tecnología, el retardo de cada etapa se mide en <strong>FO4</strong> (fan-out of four): el retardo de un inversor que maneja cuatro copias de sí mismo. Menos FO4 por etapa = etapas más cortas = pipeline más profundo.</p>
           <p>Más etapas suben los bips (miles de millones de instrucciones por segundo) hasta un óptimo, y después bajan por dos motivos: el tiempo de los latches entre etapas pesa cada vez más frente a la lógica útil, y cada vaciado del pipeline (salto mal predicho, excepción) tira más instrucciones.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Métricas: bips/W, bips²/W y bips³/W</summary>
+      <div class="concept">
+        <h3>Métricas: bips/W, bips²/W y bips³/W</h3>
         <div class="body">
           <p>El gráfico del apunte (figura 11) normaliza cinco curvas contra la profundidad: IPC, bips, bips/W, bips²/W y bips³/W.</p>
           <ul>
@@ -783,9 +819,9 @@
               </tbody>
             </table>
           </div>
-          <div class="note">Ojo: el apunte (p. 24) dice que la métrica independiente de la tensión es bips²/W, "ya que bips² contiene V²". Con la misma relación V ∝ f que usa el apunte, la que no cambia al escalar tensión y frecuencia es <strong>bips³/W</strong> (f³/f³), como muestra la tabla. La tabla es una derivación propia a partir de las fórmulas del apunte.</div>
+          <div class="note info">Con V ∝ f, la métrica que no cambia al escalar tensión y frecuencia es <strong>bips³/W</strong> (f³/f³), como muestra la tabla; bips²/W todavía depende de f.</div>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 1.7.2 a 1.7.4 (p. 22–24).</p>
     </section>
 
@@ -794,8 +830,8 @@
       <h2><span class="num">1.7.5–1.7.7</span> Técnicas power aware y paralelismo frente a frecuencia</h2>
       <p class="sub">Cómo se recorta la potencia sin perder rendimiento, y por qué dos bloques lentos le ganan a uno rápido.</p>
 
-      <details class="card" open>
-        <summary>Técnicas power aware</summary>
+      <div class="concept">
+        <h3>Técnicas power aware</h3>
         <div class="body">
           <ul>
             <li><strong>Clock gating:</strong> se corta el reloj de una parte del circuito; sus flip-flops dejan de conmutar y no gastan potencia dinámica.</li>
@@ -805,12 +841,12 @@
             <li><strong>Distintas tensiones de umbral</strong> (el apunte lo llama voltage gating): transistores con umbrales distintos en el mismo diseño, para optimizar retardo o fuga según el bloque (cachés, por ejemplo).</li>
             <li><strong>Cores simples:</strong> consumen menos que los complejos.</li>
           </ul>
-          <div class="note">Ojo: el apunte (p. 24) dice que los dominios de reloj convienen porque "la potencia aumenta con el cubo de la frecuencia". Eso vale si la tensión baja junto con f (DVFS). Si un dominio solo baja la frecuencia y mantiene V, el ahorro de potencia es lineal en f. Probalo en la calculadora de 1.6.3 con "V fija".</div>
+          <div class="note info">El ahorro cúbico de los dominios de reloj vale si la tensión baja junto con f (DVFS). Si un dominio solo baja la frecuencia y mantiene V, el ahorro de potencia es lineal en f. Probalo en la calculadora de 1.6.3 con «V fija».</div>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Cores simples frente a cores complejos</summary>
+      <div class="concept">
+        <h3>Cores simples frente a cores complejos</h3>
         <div class="body">
           <p>Un <strong>core simple</strong> ejecuta en orden, sin especulación ni predicción ni reordenamiento: sirve para paralelismo de datos. Un <strong>core complejo</strong> reordena, predice y extrae ILP con muchos más transistores y más potencia, y rinde también en código sin paralelismo.</p>
           <ul>
@@ -818,12 +854,12 @@
             <li>Con <strong>buen paralelismo y muchos núcleos</strong>, para el mismo throughput los simples consumen mucho menos (en la figura del apunte, a 2,5 de throughput relativo, 8 simples contra 8 complejos).</li>
           </ul>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Diseño para bajo consumo: qué perilla tocar</summary>
+      <div class="concept">
+        <h3>Diseño para bajo consumo: qué perilla tocar</h3>
         <div class="body">
-          <div class="formula">P<sub>chip</sub> = N · V<sub>dd</sub>² · C · f · A &nbsp; (N transistores, A factor de actividad)</div>
+          <div class="formula"><span class="eq"><var>P</var><sub>chip</sub> = <var>N</var> · <var>V</var><sub>dd</sub><sup>2</sup> · <var>C</var> · <var>f</var> · <var>A</var></span><span class="where"><var>N</var>: cantidad de transistores; <var>A</var>: factor de actividad.</span></div>
           <ul>
             <li>Bajar <strong>f</strong>: menos instrucciones por segundo.</li>
             <li>Bajar <strong>V<sub>dd</sub></strong>: obliga a bajar la frecuencia y achica el margen de ruido entre 0 y 1.</li>
@@ -833,15 +869,15 @@
           </ul>
           <p>Todas cuestan rendimiento por separado. El truco es combinarlas: <strong>más hardware en paralelo, más lento</strong>.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Más hardware en paralelo, menos potencia</summary>
+      <div class="concept">
+        <h3>Más hardware en paralelo, menos potencia</h3>
         <div class="body">
           <p><strong>Ejemplo estéreo.</strong> Un bloque procesa los dos canales. Si se pone un bloque por canal, cada uno hace la mitad del trabajo y puede ir a f/2, lo que permite bajarle la tensión a V' &lt; V:</p>
-          <div class="formula">P<sub>total</sub> = ½·f·V'²·C·N (L) + ½·f·V'²·C·N (R) = f·V'²·C·N &nbsp;&lt;&nbsp; f·V²·C·N</div>
+          <div class="formula"><span class="eq"><var>P</var><sub>total</sub> = ½ · <var>f</var> · <var>V</var>′<sup>2</sup> · <var>C</var> · <var>N</var> <span class="lbl">(L)</span> + ½ · <var>f</var> · <var>V</var>′<sup>2</sup> · <var>C</var> · <var>N</var> <span class="lbl">(R)</span></span><span class="eq">= <var>f</var> · <var>V</var>′<sup>2</sup> · <var>C</var> · <var>N</var>  &lt;  <var>f</var> · <var>V</var><sup>2</sup> · <var>C</var> · <var>N</var></span></div>
           <p>El trabajo por segundo es el mismo; el ahorro sale solo de que V' &lt; V, y entra al cuadrado.</p>
-          <div class="note">Ojo: el apunte (p. 26) escribe f·V·C·N, sin el cuadrado de la tensión. Con V² el ahorro por bajar la tensión es cuadrático, no lineal; la fórmula de la misma página (ρ = N·V<sub>dd</sub>²·C·f·A) sí tiene el cuadrado.</div>
+          <div class="note info">La potencia depende del cuadrado de la tensión (ρ = N·V<sub>dd</sub>²·C·f·A): el ahorro por bajarla es cuadrático, no lineal.</div>
           <p><strong>Ejemplo del bloque partido en dos (figura 13).</strong> Un bloque de área A consume P a tensión V y frecuencia f. Se reemplaza por dos bloques iguales a V/2 y f/2:</p>
           <div class="table-scroll">
             <table class="cmp">
@@ -856,16 +892,16 @@
             </table>
           </div>
           <p>Mismo throughput con un cuarto de la potencia y un octavo de la densidad. Ese es el argumento de fondo para los multicore.</p>
-          <div class="note">Ojo: el apunte (p. 27) concluye que la densidad queda en 1/16 de la original, porque divide la potencia de <em>un</em> bloque (0,125·P) por el área de <em>los dos</em> (2A). Con sus propios números da 1/8: la potencia total es P/4 sobre un área 2A. La figura 13 de la misma página marca "pwr Den = 0,125". Podés comprobarlo con el botón "Figura 13" de la calculadora de 1.6.3.</div>
+          <div class="note info"><strong>Densidad de potencia:</strong> cada bloque consume 0,125·P, así que la potencia total es P/4 sobre un área 2A: la densidad queda en 1/8 de la original («pwr Den = 0,125» en la figura 13). Podés comprobarlo con el botón «Figura 13» de la calculadora de 1.6.3.</div>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Tensión mínima para cada frecuencia</summary>
+      <div class="concept">
+        <h3>Tensión mínima para cada frecuencia</h3>
         <div class="body">
           <p>A muy baja tensión el procesador no llega a frecuencias altas; para ir más rápido hace falta más tensión (por ejemplo, 1,3 V a 5 GHz). Para una frecuencia dada conviene trabajar con la <strong>tensión mínima funcional</strong>: cualquier exceso se paga al cuadrado en potencia sin ganar velocidad.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 1.7.5 a 1.7.7 (p. 24–28).</p>
     </section>
 
@@ -885,8 +921,8 @@
       <h2><span class="num">1.7.9</span> Rendimiento: latencia, throughput y comparación</h2>
       <p class="sub">Qué significa que una máquina sea "más rápida" y cómo se dice cuántas veces.</p>
 
-      <details class="card" open>
-        <summary>La medida fundamental es el tiempo</summary>
+      <div class="concept">
+        <h3>La medida fundamental es el tiempo</h3>
         <div class="body">
           <p>Según qué le importe al usuario, "rendimiento" es una de dos cosas:</p>
           <ul>
@@ -894,19 +930,19 @@
             <li><strong>Throughput</strong> (productividad): cuántas tareas se completan por unidad de tiempo. Es lo que importa en una base de datos que procesa miles de transacciones.</li>
           </ul>
           <div class="two">
-            <div class="panel"><h3>Concorde</h3><p>Hace el viaje en menos tiempo: mejor <strong>tiempo de respuesta</strong>.</p></div>
-            <div class="panel"><h3>Boeing</h3><p>Lleva muchos más pasajeros por hora: mejor <strong>throughput</strong>.</p></div>
+            <div class="panel"><h4>Concorde</h4><p>Hace el viaje en menos tiempo: mejor <strong>tiempo de respuesta</strong>.</p></div>
+            <div class="panel"><h4>Boeing</h4><p>Lleva muchos más pasajeros por hora: mejor <strong>throughput</strong>.</p></div>
           </div>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Rendimiento relativo</summary>
+      <div class="concept">
+        <h3>Rendimiento relativo</h3>
         <div class="body">
-          <div class="formula">P(x) = T<sub>ej</sub>(y) / T<sub>ej</sub>(x) = n</div>
+          <div class="formula"><span class="eq"><var>P</var>(<var>x</var>) = <span class="frac"><span>T<sub>ej</sub>(<var>y</var>)</span><span>T<sub>ej</sub>(<var>x</var>)</span></span> = <var>n</var></span></div>
           <p>Si P(x) = n, la máquina x es <strong>n veces más rápida</strong> que la de referencia y. Ejemplo: si y tarda 15 s y x tarda 10 s, x es 1,5 veces más rápida. Siempre se compara con tiempos, nunca con una tasa intermedia como MIPS (ver 1.8.1).</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, sección 1.7.9 (p. 30–31).</p>
     </section>
 
@@ -915,10 +951,10 @@
       <h2><span class="num">1.7.10–1.8.2</span> Tiempo de CPU, CPI y MIPS</h2>
       <p class="sub">La ecuación que descompone el tiempo en tres factores, cómo se calcula un CPI ponderado y por qué MIPS engaña.</p>
 
-      <details class="card" open>
-        <summary>La ecuación del tiempo de CPU</summary>
+      <div class="concept">
+        <h3>La ecuación del tiempo de CPU</h3>
         <div class="body">
-          <div class="formula"><span class="big">T<sub>CPU</sub> = IC × CPI / f</span> &nbsp;= ciclos × T<sub>ciclo</sub> = ciclos / f</div>
+          <div class="formula"><span class="eq">T<sub>CPU</sub> = <span class="frac"><span>IC × CPI</span><span><var>f</var></span></span> = ciclos × T<sub>ciclo</sub> = <span class="frac"><span>ciclos</span><span><var>f</var></span></span></span></div>
           <p><strong>IC</strong> es la cantidad de instrucciones ejecutadas, <strong>CPI</strong> los ciclos de reloj promedio por instrucción (ciclos / IC) y <strong>f</strong> la frecuencia. Ninguno alcanza solo: una máquina con más GHz puede perder si su CPI o su IC son peores.</p>
           <div class="table-scroll">
             <table class="cmp">
@@ -932,15 +968,15 @@
           </div>
           <p>En una aplicación real se suman más capas: lenguaje de programación, compilador, ISA, datapath y control, y frecuencia.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>CPI ponderado y ejemplos del apunte</summary>
+      <div class="concept">
+        <h3>CPI ponderado y ejemplos del apunte</h3>
         <div class="body">
-          <div class="formula">CPI = Σ (F<sub>j</sub> × CPI<sub>j</sub>) &nbsp; (F<sub>j</sub>: fracción de instrucciones del tipo j)</div>
+          <div class="formula"><span class="eq">CPI = Σ<sub><var>j</var></sub> <var>F</var><sub><var>j</var></sub> × CPI<sub><var>j</var></sub></span><span class="where"><var>F</var><sub><var>j</var></sub>: fracción de instrucciones del tipo <var>j</var>.</span></div>
           <p><strong>Ejemplo 1 (p. 32):</strong> 50 % ALU (1 ciclo), 20 % load (2), 10 % store (2), 20 % saltos (2).</p>
-          <div class="formula">CPI = 0,5×1 + 0,2×2 + 0,1×2 + 0,2×2 = 0,5 + 0,4 + 0,2 + 0,4 = 1,5</div>
-          <div class="note">Ojo: el apunte (p. 32) escribe "(0,5×1)+(0,4×2)+(0,2×2)+(0,4×2) = 1,5": pone las contribuciones (0,4; 0,2; 0,4) donde van las fracciones, y esa expresión en realidad suma 2,5. El resultado correcto es 1,5, con la cuenta de arriba.</div>
+          <div class="formula"><span class="eq">CPI = 0,5 × 1 + 0,2 × 2 + 0,1 × 2 + 0,2 × 2 = 0,5 + 0,4 + 0,2 + 0,4 = 1,5</span></div>
+          <div class="note info">Cada término multiplica la fracción F<sub>j</sub> por su CPI<sub>j</sub>. Los valores 0,4; 0,2 y 0,4 son las contribuciones F<sub>j</sub> × CPI<sub>j</sub>, no las fracciones.</div>
           <p><strong>Ejemplo 2 (p. 32–33):</strong> 160 MHz, el programa corre 6 s; 43 % aritmético-lógicas (1 ciclo), 21 % loads (2), 12 % stores (2), 24 % saltos (2).</p>
           <ul>
             <li>CPI = 0,43 + 0,42 + 0,24 + 0,48 = <strong>1,57</strong></li>
@@ -948,21 +984,21 @@
             <li>IC = T × f / CPI = 6 × 160·10⁶ / 1,57 ≈ <strong>611,5 millones</strong></li>
             <li>Comprobación: MIPS = IC / (T × 10⁶) = 611,5·10⁶ / (6·10⁶) ≈ 101,9</li>
           </ul>
-          <div class="note">Ojo: el apunte (p. 33) da 105,76 MIPS y 634,39 millones de instrucciones; con sus datos sale 101,9 MIPS y unos 611,5 millones. Además escribe "MIPS = Recuento / (Frecuencia × Tiempo)" y obtiene 1,76 MIPS: esa fórmula está mal, la correcta es <strong>MIPS = IC / (T × 10⁶)</strong>, que da 101,9, igual que f/CPI.</div>
+          <div class="note info">Con estos datos salen 101,9 MIPS y unos 611,5 millones de instrucciones. MIPS = IC / (T × 10⁶) da el mismo valor que f / CPI.</div>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>MIPS y MFLOPS: por qué no sirven para comparar máquinas</summary>
+      <div class="concept">
+        <h3>MIPS y MFLOPS: por qué no sirven para comparar máquinas</h3>
         <div class="body">
-          <div class="formula">MIPS = IC / (T<sub>ej</sub> × 10⁶) = f(MHz) / CPI &nbsp;·&nbsp; MFLOPS = operaciones de punto flotante / (T<sub>ej</sub> × 10⁶)</div>
+          <div class="formula"><span class="eq">MIPS = <span class="frac"><span>IC</span><span>T<sub>ej</sub> × 10<sup>6</sup></span></span> = <span class="frac"><span><var>f</var> (MHz)</span><span>CPI</span></span></span><span class="eq">MFLOPS = <span class="frac"><span>operaciones de punto flotante</span><span>T<sub>ej</sub> × 10<sup>6</sup></span></span></span></div>
           <ul>
             <li><strong>MIPS</strong> depende del repertorio de instrucciones: una ISA con instrucciones más simples necesita más instrucciones para el mismo programa, muestra más MIPS y puede tardar más. Tampoco sirve entre programas distintos en la misma máquina.</li>
             <li><strong>MFLOPS</strong> depende de la máquina y del programa, no aplica fuera del punto flotante y el conjunto de operaciones de punto flotante no es el mismo en todas las máquinas.</li>
           </ul>
           <p>La única medida confiable es el <strong>tiempo de ejecución</strong> de programas reales.</p>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-cpi-sim">Calculadora: mezcla de instrucciones → CPI, MIPS e IC</h3>
       <div class="sim framed" role="group" aria-labelledby="cpi-title">
@@ -1012,8 +1048,8 @@
       <h2><span class="num">1.8.3–1.8.5</span> Benchmarks, SPEC y evolución del rendimiento</h2>
       <p class="sub">Con qué programas se mide una máquina y cuánto creció el rendimiento a lo largo de cuarenta años.</p>
 
-      <details class="card" open>
-        <summary>Qué es un benchmark y qué tipos hay</summary>
+      <div class="concept">
+        <h3>Qué es un benchmark y qué tipos hay</h3>
         <div class="body">
           <p>Un benchmark es un conjunto de programas que se ejecuta para medir el rendimiento de un sistema. Se le piden dos cosas: poder <strong>afinar</strong> la configuración de una arquitectura y poder <strong>elegir</strong>, entre las disponibles, la que va a correr la aplicación con el desempeño buscado. La única forma fiable es correr <strong>programas reales</strong>; de menos a más representativos:</p>
           <ul>
@@ -1023,10 +1059,10 @@
           </ul>
           <p>Conviene elegir el benchmark que más se parezca a la aplicación que se va a correr, y hay suites separadas para enteros y para punto flotante porque una máquina puede liderar en una y no en la otra (en el ejemplo del apunte, el POWER en punto flotante y el Xeon 5160 en enteros).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>La familia SPEC y otros</summary>
+      <div class="concept">
+        <h3>La familia SPEC y otros</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp">
@@ -1043,10 +1079,10 @@
           <p>Otros: <strong>HPC</strong> (LINPACK, SPEChpc96, NAS Parallel Benchmark), <strong>servidores</strong> (SPECweb, SPECSFS, TPC-C), <strong>gráficos</strong> (SPECviewperf, SPECapc), Winbench y EEMBC (embebidos). Como las necesidades cambian, los benchmarks también tienen que evolucionar.</p>
           <p>En el gráfico SPECint95 contra frecuencia del apunte, cada familia (Alpha, AMD, Intel) sigue una curva en la que más frecuencia da más rendimiento; el salto del Alpha a igual frecuencia se debe a un cambio de microarquitectura (mejores predictores).</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Cuarenta años de rendimiento (relativo al VAX 11/780)</summary>
+      <div class="concept">
+        <h3>Cuarenta años de rendimiento (relativo al VAX 11/780)</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp">
@@ -1060,10 +1096,10 @@
               </tbody>
             </table>
           </div>
-          <div class="formula">años para duplicar = ln 2 / ln(1 + r)</div>
-          <div class="note">Ojo: el apunte (p. 37–38) dice que el 52 % anual "implica una duplicación cada 2 años" y que con menos del 12 % anual "se duplicó cada 8 años". Con la fórmula de arriba, 52 % duplica en unos 1,7 años (1,52² ≈ 2,3) y 12 % en unos 6 años (1,12⁶ ≈ 1,97). Los valores de 22 %, 23 % y 3,5 % no tienen duplicación en el apunte salvo el último (20 años, correcto); los otros dos están calculados con la misma fórmula.</div>
+          <div class="formula"><span class="eq">Años para duplicar = <span class="frac"><span>ln 2</span><span>ln(1 + <var>r</var>)</span></span></span></div>
+          <div class="note info">Con la fórmula de arriba: 52 % anual duplica en unos 1,7 años (1,52² ≈ 2,3); 23 %, en unos 3,3; 22 %, en unos 3,5; 12 %, en unos 6 años (1,12⁶ ≈ 1,97), y 3,5 %, en unos 20.</div>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 1.8.3 a 1.8.5 (p. 35–38).</p>
     </section>
 
@@ -1072,24 +1108,24 @@
       <h2><span class="num">1.8.6</span> Ley de Amdahl</h2>
       <p class="sub">Cuánto acelera mejorar una parte del sistema, y por qué la parte serial pone un techo que ningún número de procesadores rompe.</p>
 
-      <details class="card" open>
-        <summary>La fórmula</summary>
+      <div class="concept">
+        <h3>La fórmula</h3>
         <div class="body">
           <p>Conviene mejorar lo que más tiempo ocupa. Si una fracción F<sub>m</sub> del tiempo original se acelera A<sub>m</sub> veces y el resto (1 − F<sub>m</sub>) queda igual:</p>
-          <div class="formula">T<sub>mejorado</sub> = T<sub>antiguo</sub> × [ (1 − F<sub>m</sub>) + F<sub>m</sub> / A<sub>m</sub> ]</div>
-          <div class="formula"><span class="big">A = T<sub>antiguo</sub> / T<sub>mejorado</sub> = 1 / [ (1 − F<sub>m</sub>) + F<sub>m</sub> / A<sub>m</sub> ]</span></div>
+          <div class="formula"><span class="eq">T<sub>mejorado</sub> = T<sub>antiguo</sub> × [ (1 − <var>F</var><sub>m</sub>) + <span class="frac"><span><var>F</var><sub>m</sub></span><span><var>A</var><sub>m</sub></span></span> ]</span></div>
+          <div class="formula"><span class="eq"><var>A</var> = <span class="frac"><span>T<sub>antiguo</sub></span><span>T<sub>mejorado</sub></span></span> = <span class="frac"><span>1</span><span>(1 − <var>F</var><sub>m</sub>) + <var>F</var><sub>m</sub> / <var>A</var><sub>m</sub></span></span></span></div>
           <p>Para que A sea grande, F<sub>m</sub> y A<sub>m</sub> tienen que ser grandes los dos. Con paralelismo, A<sub>m</sub> es la cantidad de procesadores S, y aunque S → ∞ el speedup no supera <strong>1 / (1 − F<sub>m</sub>)</strong>: "no se pueden agregar más núcleos de los que se pueden paralelizar".</p>
           <p><strong>Ejemplo del apunte:</strong> 10 procesadores, 80 % paralelizable.</p>
-          <div class="formula">Speedup = 1 / (0,2 + 0,8/10) = 1 / 0,28 ≈ 3,57 &nbsp; (techo: 1/0,2 = 5)</div>
+          <div class="formula"><span class="eq">Speedup = <span class="frac"><span>1</span><span>0,2 + 0,8 / 10</span></span> = <span class="frac"><span>1</span><span>0,28</span></span> ≈ 3,57</span><span class="where">Techo con una mejora infinita: 1 / 0,2 = 5.</span></div>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>La tortuga y el conejo</summary>
+      <div class="concept">
+        <h3>La tortuga y el conejo</h3>
         <div class="body">
           <p>Una tortuga corre una posta de 100 m en T minutos. Para mejorar, un conejo infinitamente rápido corre la segunda mitad en tiempo cero. El total baja solo a T/2: la tortuga sigue gastando T/2 en su mitad. Si la tortuga corre solo 1/4 del recorrido, el total es T/4. Lo que manda es la <strong>fracción que sigue siendo lenta</strong>, no lo rápido que sea lo mejorado.</p>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-amdahl-sim">Calculadora: speedup en función de N y F<sub>m</sub></h3>
       <div class="sim framed" role="group" aria-labelledby="amd-title">
@@ -1137,8 +1173,8 @@
       <h2><span class="num">1.8.7–1.8.8</span> Multicore heterogéneo y regla de Pollack</h2>
       <p class="sub">Si la parte serial no se acelera con más núcleos, cómo se reparte el silicio entre núcleos grandes y chicos.</p>
 
-      <details class="card" open>
-        <summary>Simétrico, asimétrico, heterogéneo</summary>
+      <div class="concept">
+        <h3>Simétrico, asimétrico, heterogéneo</h3>
         <div class="body">
           <p>La parte serial no mejora agregando núcleos: solo la acelera un núcleo más rápido (más IPC) o un mejor algoritmo. De ahí los sistemas <strong>heterogéneos</strong>: un núcleo complejo para la parte serial y muchos simples para la paralela.</p>
           <p>Se supone un chip con lugar para <strong>16 BCE</strong> (base core equivalent, el área de un núcleo básico) y un programa 80 % paralelizable:</p>
@@ -1148,19 +1184,19 @@
             <li><strong>(c) Asimétrico, 1 núcleo de 4 BCE + 12 de 1 BCE:</strong> el grande ejecuta la parte serial y los chicos la paralela. Mejora las dos partes.</li>
           </ul>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Regla de Pollack</summary>
+      <div class="concept">
+        <h3>Regla de Pollack</h3>
         <div class="body">
-          <div class="formula"><span class="big">Perf(R) ≈ √R</span> &nbsp; (R: complejidad, en área, transistores o potencia)</div>
+          <div class="formula"><span class="eq">Perf(<var>R</var>) ≈ √<span class="rad"><var>R</var></span></span><span class="where"><var>R</var>: complejidad, medida en área, transistores o potencia.</span></div>
           <p>El rendimiento de un núcleo crece con la <strong>raíz cuadrada</strong> de su complejidad, pero el consumo crece <strong>linealmente</strong>. Duplicar los transistores de un núcleo da ≈ 1,41 veces el rendimiento (+41 %) con el doble de potencia.</p>
           <p>Consecuencias: dos núcleos simples rinden más por vatio que uno el doble de grande (si hay paralelismo), y llevado al extremo sugiere chips con cientos de núcleos chicos y de baja potencia, como los arreglos masivamente paralelos (MPPA) de aceleradores y sistemas embebidos. En la práctica, rediseñar la microarquitectura en cada generación es difícil y las ganancias reales son menores.</p>
         </div>
-      </details>
+      </div>
 
-      <details class="card">
-        <summary>Complemento: las tres configuraciones con números (no está en los apuntes)</summary>
+      <div class="concept">
+        <h3>Complemento: las tres configuraciones con números (no está en los apuntes)</h3>
         <div class="body">
           <p>El apunte compara (a), (b) y (c) de forma cualitativa. El modelo de Hill y Marty combina Amdahl con Pollack: un núcleo de r BCE rinde √r, en la fase serial trabaja el núcleo más rápido y en la paralela todos. Con F<sub>m</sub> = 0,8 y 16 BCE:</p>
           <div class="table-scroll">
@@ -1176,7 +1212,7 @@
           <p>El asimétrico gana porque acelera la parte serial sin resignar casi nada de la paralela.</p>
           <p class="src">Fuente complementaria: M. D. Hill y M. R. Marty, "Amdahl's Law in the Multicore Era", IEEE Computer 41(7), 2008, <a href="https://research.cs.wisc.edu/multifacet/papers/ieeecomputer08_amdahl_multicore.pdf">research.cs.wisc.edu</a>.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 1.8.7 y 1.8.8 (p. 40–41).</p>
     </section>
 
@@ -1185,20 +1221,20 @@
       <h2><span class="num">1.8.9</span> Costo del circuito integrado</h2>
       <p class="sub">De qué depende lo que cuesta un chip y por qué un die más grande sale mucho más caro.</p>
 
-      <details class="card" open>
-        <summary>Wafer, die y yield</summary>
+      <div class="concept">
+        <h3>Wafer, die y yield</h3>
         <div class="body">
           <p>Los procesadores se imprimen por litografía en un <strong>wafer</strong> de silicio; cada <strong>die</strong> es la porción donde queda un procesador. Las impurezas se reparten por el wafer y arruinan los dies donde caen. Con dies más chicos entran más por wafer y una impureza descarta menos silicio.</p>
           <ul>
             <li><strong>Die yield:</strong> fracción de dies libres de defectos.</li>
             <li><strong>Final test yield:</strong> fracción de chips encapsulados que pasan la prueba final (en la figura del apunte, más del 90 %).</li>
           </ul>
-          <div class="formula">Costo del CI = (costo del die + costo de testeo + costo de encapsulado) / final test yield</div>
-          <div class="formula"><span class="big">Costo del die = costo del wafer / (dies por wafer × die yield)</span></div>
+          <div class="formula"><span class="eq">Costo del CI = <span class="frac"><span>costo del die + costo de testeo + costo de encapsulado</span><span>final test yield</span></span></span></div>
+          <div class="formula"><span class="eq">Costo del die = <span class="frac"><span>costo del wafer</span><span>dies por wafer × die yield</span></span></span></div>
           <p>El testeo depende de la complejidad y de la RAM del chip; el encapsulado, de la cantidad de pines y del material. Como un die más grande entra menos veces en el wafer <em>y</em> tiene más probabilidad de contener un defecto, el costo del die crece aproximadamente con el <strong>cuadrado de su área</strong> (según la figura del apunte).</p>
-          <div class="note">Ojo: el texto del apunte (p. 42) escribe "costo del wafer / dies por wafer <strong>×</strong> die yield", lo que daría un die más barato cuanto peor es el yield. El yield <strong>divide</strong>: solo los dies buenos reparten el costo del wafer. Así lo muestra la figura de la misma página.</div>
+          <div class="note info">El yield <strong>divide</strong>: solo los dies buenos reparten el costo del wafer, así que un yield peor encarece cada die (Hennessy y Patterson, cap. 1).</div>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-costo-sim">Calculadora de costo</h3>
       <p>Los valores iniciales son de ejemplo (no vienen del apunte); cambialos para ver qué pesa más.</p>

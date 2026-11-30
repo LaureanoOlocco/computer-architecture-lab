@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -608,8 +646,8 @@
         <figcaption class="cap">Las cuatro flechas que salen de la lógica de emisión indican destinos posibles. Como hay dos vías, a lo sumo se emiten dos instrucciones por ciclo; si la segunda depende de la primera, no salen juntas.</figcaption>
       </figure>
 
-      <details class="card" open>
-        <summary>Unidad funcional (UF)</summary>
+      <div class="concept">
+        <h3>Unidad funcional (UF)</h3>
         <div class="body">
           <p>Una <strong>unidad funcional</strong> es el bloque que ejecuta una operación. En el diagrama, la ALU hace operaciones enteras y comparaciones; la unidad de memoria calcula la dirección de un load o store y accede a la caché de datos; el sumador y el multiplicador trabajan en punto flotante (FP).</p>
           <ul>
@@ -618,45 +656,45 @@
             <li><strong>Cantidad de unidades: ¿cuántas operaciones pueden empezar juntas?</strong> Con dos vías pero una sola ALU, dos sumas enteras no pueden empezar en el mismo ciclo. Compiten por la ALU: es un <a href="pipeline.html#s-riesgos">riesgo estructural</a>.</li>
           </ul>
         </div>
-      </details>
-      <details class="card" open>
-        <summary>Emitir o lanzar (issue)</summary>
+      </div>
+      <div class="concept">
+        <h3>Emitir o lanzar (issue)</h3>
         <div class="body">
           <p><strong>Emitir</strong> una instrucción es dejarla pasar de la decodificación a la ejecución: el momento en que se decide que ya no tiene riesgos con las anteriores y se la manda a su unidad funcional. Los apuntes usan "lanzar" y "emitir" como sinónimos: son las dos traducciones de <em>issue</em>, y "lanzamiento múltiple" es <em>multiple issue</em>.</p>
           <p>Un procesador <strong>escalar</strong> emite como máximo una instrucción por ciclo, así que en el mejor caso termina una por ciclo: CPI 1. Eso vale para el pipeline de la unidad 2 y también para Tomasulo, que reordena pero sigue emitiendo de a una. <strong>Lanzamiento múltiple</strong> es emitir varias en el mismo ciclo, y es la única forma de bajar el CPI de 1.</p>
           <p>En <a href="paralelismo.html#s-tomasulo">Tomasulo</a> hay un matiz: <em>issue</em> manda la instrucción a una estación de reserva, y recién cuando tiene los operandos pasa a la UF. En esta guía, "emitir" es ese primer paso: salir de la decodificación.</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>Vía, ancho de emisión y grado</summary>
+      </div>
+      <div class="concept">
+        <h3>Vía, ancho de emisión y grado</h3>
         <div class="body">
           <p>Cada <strong>vía</strong> es un camino por el que puede salir una instrucción por ciclo: un decodificador, sus puertos al banco de registros y su conexión a las UF. Un procesador "de dos vías" puede emitir hasta dos instrucciones por ciclo. Esa cantidad máxima es el <strong>ancho de emisión</strong>; los apuntes también la llaman <strong>grado</strong> ("superescalar de grado dos").</p>
           <p>Las vías no tienen por qué ser iguales. En el superescalar simple de los apuntes, una vía es para punto flotante y la otra para todo lo demás. Por eso el ancho dice cuántas instrucciones pueden salir como máximo, no cuántas salen: si las dos siguientes son enteras, sale una sola.</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>Slot y paquete de emisión</summary>
+      </div>
+      <div class="concept">
+        <h3>Slot y paquete de emisión</h3>
         <div class="body">
           <p>Un <strong>slot</strong> es una vía en un ciclo concreto: un lugar donde podría ejecutarse una instrucción. Un procesador de 4 vías tiene 4 slots por ciclo, así que 10 ciclos son 40 slots. Si en un ciclo sale una sola instrucción, quedan 3 slots vacíos: capacidad desperdiciada. Los gráficos de ocupación de la unidad (los de multithreading, al final) son grillas de slots: una columna por vía y una fila por ciclo.</p>
           <p>En VLIW el slot es literal: es un <strong>campo</strong> de la instrucción larga, uno por UF. Si el compilador no encontró nada para ese campo, escribe un NOP y el slot viaja vacío dentro del código.</p>
           <p>El grupo de instrucciones que sale junto en un ciclo se llama <strong>paquete de emisión</strong> (<em>issue packet</em>).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>CPI, IPC y throughput</summary>
+      </div>
+      <div class="concept">
+        <h3>CPI, IPC y throughput</h3>
         <div class="body">
           <p>Con lanzamiento múltiple el CPI (ciclos por instrucción) queda por debajo de 1, y es más cómodo hablar de su inverso, el <strong>IPC</strong> (instrucciones por ciclo). Dicen lo mismo: CPI 0,5 es IPC 2.</p>
-          <div class="formula">IPC ideal = ancho de emisión &nbsp;·&nbsp; CPI ideal = 1 ÷ ancho de emisión</div>
+          <div class="formula"><span class="eq">IPC<sub>ideal</sub> = ancho de emisión</span><span class="eq">CPI<sub>ideal</sub> = <span class="frac"><span>1</span><span>ancho de emisión</span></span></span></div>
           <p>Con 2 vías, en el mejor caso salen 2 instrucciones por ciclo: IPC 2, CPI 0,5. "Ideal" significa que se llenan todos los slots; el valor real siempre es peor, porque saltos, loads y dependencias dejan slots vacíos. El <a href="pipeline.html#s-pipeline">throughput</a> (instrucciones terminadas por unidad de tiempo) es el IPC por la frecuencia del reloj.</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>Planificación estática y dinámica</summary>
+      </div>
+      <div class="concept">
+        <h3>Planificación estática y dinámica</h3>
         <div class="body">
           <p><strong>Planificar</strong> es decidir en qué ciclo y en qué UF va cada instrucción. Si lo decide el compilador al generar el código, es planificación <strong>estática</strong>; si lo decide el hardware mientras ejecuta, <strong>dinámica</strong>. Es la misma distinción de la <a href="paralelismo.html#s-planificacion">unidad 3</a>, y es el eje que separa superescalar de VLIW.</p>
           <p>Relacionado: la <strong>ventana de instrucciones</strong> es cuántas instrucciones mira el hardware a la vez para encontrar independientes. El compilador ve el programa entero; el hardware, solo su ventana.</p>
         </div>
-      </details>
+      </div>
       <div class="note info"><strong>En una frase:</strong> las unidades funcionales hacen el trabajo; las vías son cuántas instrucciones pueden llegar a ellas por ciclo; un slot es cada lugar vía-ciclo, lleno o vacío; emitir es mandar una instrucción a su unidad; y planificar es decidir, en hardware o en el compilador, qué va en cada slot.</div>
       <p class="src">Las definiciones de este bloque no están juntas en los apuntes: son el vocabulario que usan las secciones 4.1 a 4.13 (y la unidad 3), ordenado para leerlo antes.</p>
     </section>
@@ -704,7 +742,7 @@
         <li><strong>Planificación</strong> dice quién decide el <em>orden</em>. Estática: se ejecuta en el orden del código, que armó el compilador. Dinámica: el hardware reordena (Tomasulo).</li>
         <li>"Ninguno" en el dinámico sin especulación quiere decir que no hay procesadores comerciales con esa combinación: una vez que se paga el hardware para ejecutar fuera de orden, se le suma la especulación.</li>
       </ul>
-      <div class="note"><strong>Ojo:</strong> en p. 161 el apunte dice que el superescalar dinámico con especulación "suele ser más teórico que real" por su complejidad, pero su propia tabla le pone como ejemplos Pentium 4, Core 2, Power5 y SPARC VI, y la sección 4.3.8 describe el Alpha EV7. Es, de hecho, la forma de todos los procesadores de propósito general actuales.</div>
+      <div class="note info"><strong>Es la organización dominante.</strong> El superescalar dinámico con especulación no es un caso teórico: es la forma de todos los procesadores de propósito general actuales. Ejemplos son el Pentium 4, el Core 2, el Power5 y el Alpha 21264 (EV6) y EV7.</div>
       <p class="src">Fuente: apuntes, introducción de la unidad 4 y sección 4.1 (p. 160–162).</p>
     </section>
 
@@ -777,8 +815,8 @@
         </div>
       </div>
 
-      <details class="card">
-        <summary>El ejemplo de los apuntes (p. 164) y su traducción a RISC-V</summary>
+      <div class="concept">
+        <h3>El ejemplo de los apuntes (p. 164) y su traducción a RISC-V</h3>
         <div class="body">
           <p>El apunte desenrolla el bucle 5 veces y lo reordena: 5 loads, 5 sumas, 5 stores, el decremento del puntero y el salto, en 12 ciclos, o sea 2,4 ciclos por elemento. El simulador da lo mismo con "desenrollado y reordenado" y factor 5. La correspondencia entre el código DLX del apunte y el RISC-V de esta guía:</p>
           <div class="table-scroll">
@@ -794,11 +832,11 @@
             </table>
           </div>
           <p>En el apunte el último <code>SD</code> queda en el delay slot del <code>BNEZ</code>; en RISC-V el <code>addi</code> sube antes de los stores y el salto queda último. El resultado, 12 ciclos, es el mismo.</p>
-          <div class="note"><strong>Ojo:</strong> el apunte llama "CPI efectivo" a 2,4, pero 2,4 son <em>ciclos por elemento</em> (12 ciclos para 5 elementos). Cada vuelta ejecuta 17 instrucciones en 12 ciclos: CPI de unos 0,71, o IPC de unos 1,42. No llega a 0,5 porque de las 17 instrucciones, 12 van por la vía entera y solo 5 por la FP: la vía entera es el cuello de botella. También dice que cada instrucción buscada es "de 64 bits": lo que mide 64 bits es lo que se busca por ciclo, el par de instrucciones.</div>
+          <div class="note info"><strong>Ciclos por elemento no es CPI.</strong> Los 2,4 ciclos son <em>ciclos por elemento</em> (12 ciclos para 5 elementos). Cada vuelta ejecuta 17 instrucciones en 12 ciclos: CPI de unos 0,71, o IPC de unos 1,42. No llega a 0,5 porque de las 17 instrucciones, 12 van por la vía entera y solo 5 por la FP: la vía entera es el cuello de botella. Lo que mide 64 bits es lo que se busca por ciclo: el par de instrucciones de 32 bits.</div>
         </div>
-      </details>
-      <details class="card">
-        <summary>Ventajas y desventajas, con el porqué</summary>
+      </div>
+      <div class="concept">
+        <h3>Ventajas y desventajas, con el porqué</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp">
@@ -815,7 +853,7 @@
           </div>
           <p class="src">Fuente: apuntes, secciones 4.2.1 y 4.2.2 (p. 163–165).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <!-- ============ 4.3–4.3.3 VLIW ============ -->
@@ -886,8 +924,8 @@
         </div>
       </div>
 
-      <details class="card">
-        <summary>El ejemplo de los apuntes (p. 166–167), con cuentas</summary>
+      <div class="concept">
+        <h3>El ejemplo de los apuntes (p. 166–167), con cuentas</h3>
         <div class="body">
           <ul>
             <li><strong>Código original:</strong> el bucle de una suma por vuelta, con esperas de 1 ciclo entre el load y la suma y de 2 entre la suma y el store.</li>
@@ -895,11 +933,11 @@
             <li><strong>Desenrollado por 7, en el VLIW:</strong> 9 ciclos para 7 elementos, unos 1,3 por elemento.</li>
             <li><strong>Ocupación:</strong> 9 palabras de 5 campos son 45 slots, y se usan 23 (7 loads, 7 sumas, 7 stores, el decremento y el salto).</li>
           </ul>
-          <div class="note"><strong>Ojo:</strong> el apunte dice que la ocupación es "menor al 50 %", pero 23 de 45 es algo más del 51 %. Y dice que "solo en el tercer ciclo se ocupan todas las operaciones": en su propia tabla el tercer ciclo tiene 4 operaciones (dos loads y dos sumas) y el campo entero vacío; ningún ciclo llena los 5 campos. En p. 165 describe además otro formato (2 vías FP, 2 enteras y 1 de load/store) que no es el que usa el ejemplo.</div>
+          <div class="note info"><strong>Ocupación de los campos.</strong> Se usan 23 de 45 campos, algo más del 51 %. Ningún ciclo llena los 5 campos: el más cargado, el tercero, tiene 4 operaciones (dos loads y dos sumas) y el campo entero vacío.</div>
         </div>
-      </details>
-      <details class="card">
-        <summary>Ventajas y desventajas, con el porqué</summary>
+      </div>
+      <div class="concept">
+        <h3>Ventajas y desventajas, con el porqué</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp">
@@ -921,7 +959,7 @@
           <p>Los apuntes agregan que en VLIW también se puede usar ejecución con predicados, que es lo que EPIC lleva más lejos.</p>
           <p class="src">Fuente: apuntes, secciones 4.3 a 4.3.3 (p. 165–168).</p>
         </div>
-      </details>
+      </div>
     </section>
 
     <!-- ============ 4.3.4 EPIC ============ -->
@@ -965,7 +1003,7 @@
         <li><strong>Implementaciones:</strong> Itanium (2001), hasta 6 operaciones por ciclo, 10 etapas, 800 MHz; Itanium 2 (2005), 6 operaciones por ciclo, 8 etapas, hasta 1,66 GHz.</li>
       </ul>
       <div class="note info"><strong>Qué gana con los stop bits</strong> (esto es de Hennessy y Patterson, no de los apuntes): como el paralelismo se marca con stops y no con el ancho de la palabra, un grupo independiente puede ocupar varios paquetes o terminar en medio de uno. Así no hace falta rellenar con NOP cada palabra para respetar el formato, y un procesador más ancho puede ejecutar más paquetes del mismo grupo por ciclo sin recompilar.</div>
-      <div class="note"><strong>Ojo:</strong> el apunte dice que cada operación tiene "un bit de predicado". Con 64 registros de predicado, el campo necesita 6 bits para elegir cuál; lo que vale 1 bit es cada registro.</div>
+      <div class="note info">Cada operación lleva un campo que elige uno de los 64 registros de predicado, así que ocupa 6 bits; lo que vale 1 bit es cada registro de predicado.</div>
       <p class="src">Fuente: apuntes, sección 4.3.4 (p. 168–170).</p>
     </section>
 
@@ -1076,8 +1114,8 @@
       <h2><span class="num">4.5–4.6</span> Límites del ILP</h2>
       <p class="sub">Cuánto paralelismo de instrucciones hay realmente en un programa y por qué ensanchar más el procesador ya no conviene.</p>
       <p>Desde mediados de los 90 el ancho de emisión de los superescalares casi no creció, y la distancia entre el rendimiento máximo teórico y el real aumentó. La pregunta es si queda ILP por aprovechar poniendo más hardware. Para medirlo, se simula un procesador ideal y se lo va limitando de a una característica por vez.</p>
-      <details class="card" open>
-        <summary>El procesador ideal y qué elimina cada supuesto</summary>
+      <div class="concept">
+        <h3>El procesador ideal y qué elimina cada supuesto</h3>
         <div class="body">
           <p>Un superescalar fuera de orden y con especulación, sin ningún límite:</p>
           <ul>
@@ -1101,9 +1139,9 @@
               </tbody>
             </table>
           </div>
-          <div class="note"><strong>Ojo:</strong> el apunte resume que las características realizables dan un IPC cercano al ideal. En la fuente original (Hennessy y Patterson) pasa lo contrario: al limitar la ventana, el predictor y los registros, el IPC cae muy por debajo del ideal, sobre todo en programas enteros. De ahí sale la conclusión de la unidad: el ILP está llegando a su límite.</div>
+          <div class="note info"><strong>Lejos del ideal.</strong> Al limitar la ventana, el predictor y los registros a valores realizables, el IPC cae muy por debajo del ideal, sobre todo en programas enteros (Hennessy y Patterson, cap. 3). De ahí sale la conclusión de la unidad: el ILP explotable está llegando a su límite.</div>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-limites-conc">4.14 Conclusiones: por qué no se sigue ensanchando</h3>
       <ul>
@@ -1202,8 +1240,8 @@
         </div>
       </div>
 
-      <details class="card">
-        <summary>Qué necesita el hardware para hacer SMT</summary>
+      <div class="concept">
+        <h3>Qué necesita el hardware para hacer SMT</h3>
         <div class="body">
           <p>SMT aprovecha que un superescalar fuera de orden tiene más unidades funcionales de las que un solo hilo llena. Como la planificación dinámica y el renombrado ya separan a las instrucciones de los nombres de sus registros, mezclar hilos cuesta relativamente poco:</p>
           <ul>
@@ -1215,13 +1253,13 @@
           </ul>
           <p class="src">Fuente: apuntes, sección 4.13.3 (p. 181–184).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>4.12 Límites del multithreading</summary>
+      </div>
+      <div class="concept">
+        <h3>4.12 Límites del multithreading</h3>
         <div class="body">
           <p>El multithreading sube el trabajo total por unidad de tiempo, pero no es gratis: un programa individual puede tardar más que si corriera solo, porque comparte ciclos, UF y caché con los demás. Mejora el throughput del sistema, no necesariamente la latencia de cada programa.</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 4.11 a 4.13 (p. 180–184).</p>
     </section>
 

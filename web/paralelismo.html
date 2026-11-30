@@ -76,7 +76,7 @@
   }
   /* ==== /STD:TOKENS ==== */
 
-  /* ==== STD:SHELL v2 ==== (tipografías, header, nav lateral, secciones, footer) */
+  /* ==== STD:SHELL v3 ==== (tipografías, header, nav lateral, secciones, footer) */
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:italic; font-weight:400; font-display:swap; src:url('fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
@@ -85,6 +85,7 @@
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
   @font-face{ font-family:'IBM Plex Mono'; font-style:normal; font-weight:600 700; font-display:swap; src:url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
   @font-face{ font-family:'Source Serif 4'; font-style:normal; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2'); }
+  @font-face{ font-family:'Source Serif 4'; font-style:italic; font-weight:200 900; font-display:swap; src:url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'), url('fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2'); }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; background:var(--bg); }
@@ -214,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v5 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -237,6 +238,18 @@
   details.card .body li{ margin-bottom:6px; }
   details.card .body strong{ color:var(--text); font-weight:600; }
 
+  /* Concepto: teoría siempre visible, con título propio (reemplaza a la tarjeta desplegable) */
+  .concept{ margin:0 0 28px; min-width:0; }
+  .concept + .concept{ padding-top:24px; border-top:1px solid var(--line-soft); }
+  section.block .concept > h3{ margin:0 0 10px; font-family:var(--font-serif); font-size:20px; font-weight:600; line-height:1.3; }
+  section.block .concept .concept > h3{ font-size:17px; }
+  .concept > .body{ font-size:15px; }
+  .concept > .body p{ margin:0 0 12px; }
+  .concept > .body ul, .concept > .body ol{ margin:0 0 12px; padding-left:20px; }
+  .concept > .body li{ margin-bottom:6px; }
+  .concept > .body strong{ color:var(--text); font-weight:600; }
+  .concept > .body > :last-child{ margin-bottom:0; }
+
   /* Caja de contenido fija (texto + diagrama, sin desplegar) */
   .panel{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -252,11 +265,33 @@
   table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
-  /* Fórmula / regla destacada */
+  /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
+     (itálica), identificadores largos en redonda; .frac apila numerador y denominador; .where aclara
+     los símbolos. .formula.code es para expresiones de código o de hardware (monoespaciada). */
   .formula{
-    border-top:1px solid var(--text); border-bottom:1px solid var(--text);
-    padding:14px 2px; font-family:var(--font-mono); font-size:15px; margin:18px 0 20px; overflow-x:auto;
+    margin:20px 0 22px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:var(--font-serif); font-size:19px; line-height:1.5; color:var(--text);
+    overflow-x:auto; font-variant-numeric:lining-nums;
   }
+  .formula + .formula{ margin-top:-22px; border-top:0; }
+  .formula + .concept, .note + .concept{ border-top:0; padding-top:4px; }
+  .formula .eq{ display:block; white-space:nowrap; }
+  .formula .eq + .eq{ margin-top:10px; }
+  .formula var{ font-style:italic; padding-right:.04em; }
+  .formula sub, .formula sup{ font-size:.68em; line-height:0; }
+  .formula sub{ vertical-align:-.3em; }
+  .formula sup{ vertical-align:.55em; }
+  .formula .frac{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 .2em; text-align:center; font-size:.9em; line-height:1.3; }
+  .formula .frac > span{ display:block; padding:0 .3em; }
+  .formula .frac > span:first-child{ border-bottom:1px solid currentColor; padding-bottom:.12em; }
+  .formula .frac > span:last-child{ padding-top:.12em; }
+  .formula .rad{ border-top:1px solid currentColor; padding:0 .08em; margin-left:.02em; }
+  .formula .lbl{ font-family:var(--font-sans); font-size:.62em; color:var(--muted); }
+  .formula .where{ display:block; margin-top:10px; font-family:var(--font-sans); font-size:13.5px; line-height:1.55; color:var(--muted); white-space:normal; }
+  .formula .where var{ font-family:var(--font-serif); font-size:1.1em; }
+  .formula.code{ font-family:var(--font-mono); font-size:14.5px; line-height:1.6; }
+  .formula.code .eq{ white-space:pre; }
+  .formula.code .eq + .eq{ margin-top:2px; }
 
   /* Nota al margen (.info para una aclaración, sin variante para un "ojo con esto") */
   .note{
@@ -267,6 +302,9 @@
   }
   .note > strong:first-child, .note > b:first-child{ color:var(--note-c); }
   .note.info{ --note-c: var(--accent); --note-bg: var(--accent-soft); }
+  .note > p{ margin:0 0 8px; }
+  .note > p:last-child{ margin-bottom:0; }
+  .note > p > strong:first-child{ color:var(--note-c); }
 
   /* Etiquetas */
   .pill-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
@@ -637,9 +675,9 @@
   .risks .risk-index b{ color:var(--highlight); font-family:var(--font-mono); }
   .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
   .risks h3.risk-heading span{ color:var(--highlight); font:inherit; }
-  .risks details.card{ scroll-margin-top:16px; }
-  .risks details.card > .body > h3{ margin:24px 0 10px; font-size:15px; }
-  .risks details.card > .body > h3:first-child{ margin-top:8px; }
+  .risks .concept{ scroll-margin-top:16px; }
+  .risks .concept > .body > h4{ margin:24px 0 10px; font-size:15px; }
+  .risks .concept > .body > h4:first-child{ margin-top:8px; }
   .pipe .fwd-figure{ margin:8px 0; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); padding:10px 0; }
   .pipe .fwd-figure svg{ width:100%; min-width:860px; }
   .pipe .fwd-figure .cycle{ fill:var(--muted); font-size:12px; font-weight:600; }
@@ -811,7 +849,7 @@
       <h2><span class="num">Intro</span> ILP y bloque básico</h2>
       <p class="sub">Por qué hace falta buscar trabajo independiente más allá de unas pocas instrucciones seguidas.</p>
       <p>El <strong>paralelismo a nivel de instrucción (ILP)</strong> es la posibilidad de ejecutar a la vez, o solapadas, instrucciones de un mismo programa que no dependen entre sí. En un pipeline ideal sale una instrucción por ciclo, es decir, un CPI ideal de 1. En la práctica, cada riesgo de datos o de control agrega ciclos de parada, así que el CPI real es el CPI ideal más el promedio de ciclos perdidos por instrucción. Todas las técnicas de esta página buscan bajar esos ciclos perdidos o, con el lanzamiento múltiple, bajar el CPI ideal por debajo de 1.</p>
-      <div class="note"><strong>Ojo:</strong> en p. 90 el apunte dice que el CPI real "es la penalización por saltos". La penalización media incluye también las paradas por riesgos de datos (las burbujas de los LOAD, por ejemplo), como dice el propio apunte en p. 89. El costo de los saltos en el CPI está desarrollado en <a href="pipeline.html#s-riesgos-cpi">Segmentación y riesgos</a>.</div>
+      <div class="note info"><strong>No solo saltos.</strong> La penalización media por instrucción incluye también las paradas por riesgos de datos (las burbujas de los LOAD, por ejemplo), no solo las de los saltos. El costo de los saltos en el CPI está desarrollado en <a href="pipeline.html#s-riesgos-cpi">Segmentación y riesgos</a>.</div>
 
       <div class="table-scroll">
         <table class="cmp">
@@ -907,7 +945,7 @@
         <div class="legend"><span><i class="k-act"></i>bloque A (usa F0, F4)</span><span><i class="k-ok"></i>bloque B (otro bloque: usa F6, F8)</span><span><i class="k-stall"></i>ciclo perdido esperando dato</span><span><i class="k-err"></i>dependencia verdadera</span><span><i class="k-warn"></i>salto</span></div>
       </div>
       <p>Buscar trabajo en otros bloques también obliga a considerar los saltos que los separan: ¿se va a ejecutar ese bloque? Además de respetar los datos que necesita cada instrucción, hay que preservar las condiciones bajo las cuales debe ejecutarse. Eso nos lleva a las <strong>dependencias de datos, de nombre y de control</strong>.</p>
-      <div class="note"><strong>Ojo:</strong> el apunte dice que las instrucciones de bloques distintos "serán independientes". Es solo más probable, no está garantizado; por eso el compilador o el hardware tienen que verificar las dependencias antes de reordenar. Además, el apunte da dos cifras que no cierran entre sí: bloques de unas 4 instrucciones (p. 90) y un salto cada 7 u 8 instrucciones (p. 126), que daría bloques de 7 u 8. Hennessy y Patterson ubican los saltos entre el 15 % y el 25 % de las instrucciones, es decir, bloques de entre 4 y 7 instrucciones. La conclusión es la misma: son bloques chicos.</div>
+      <div class="note info"><strong>Más probable, no garantizado.</strong> Que dos instrucciones estén en bloques distintos hace más probable que sean independientes, pero no lo garantiza; por eso el compilador o el hardware tienen que verificar las dependencias antes de reordenar. Hennessy y Patterson ubican los saltos entre el 15 % y el 25 % de las instrucciones: bloques básicos de entre 4 y 7 instrucciones. Son bloques chicos.</div>
 
       <div class="note info"><strong>Cómo seguir:</strong> primero identificá las <a href="#s-dependencias">dependencias</a> que hay que respetar; después compará quién organiza la ejecución en <a href="#s-planificacion">planificación estática y dinámica</a>. Con esa base, pasá a las técnicas concretas: <a href="#s-compsched">planificación del compilador</a>, <a href="#s-loop">unrolling</a>, <a href="#s-swp">software pipelining</a>, <a href="#s-tomasulo">Tomasulo</a> y <a href="#s-rob">especulación con ROB</a>. Los números de los títulos remiten a las secciones del apunte; el recorrido de esta guía prioriza entender las dependencias antes de planificar.</div>
       <p class="src">Fuente: apuntes, introducción de la unidad 3 y secciones 3.1 a 3.3.2 (p. 89–93); frecuencia de saltos, sección 3.7 (p. 125–126).</p>
@@ -931,7 +969,7 @@
           </div>
           <p>Las dependencias de datos y de nombre nacen de recursos compartidos (un registro, una posición de memoria): el mecanismo de ejecución puede reordenar todo lo que quiera, siempre que el resultado sea el mismo que en la ejecución secuencial.</p>
           <p>Las dependencias de nombre no transportan datos: aparecen porque se reutiliza un nombre. Se eliminan <strong>renombrando</strong>, con más registros (el compilador en el unrolling) o con etiquetas (el hardware en Tomasulo). Entre registros son fáciles de ver; en memoria no: el compilador puede no saber si <code>100(R4)</code> y <code>20(R6)</code> son la misma dirección, y sin saberlo no puede reordenar loads y stores.</p>
-          <div class="note"><strong>Ojo:</strong> en p. 94 el apunte explica las dependencias de nombre como "una instrucción que depende del resultado de otra que aún no lo produjo". Esa es la definición de la dependencia verdadera. En una dependencia de nombre ningún valor pasa de i a j: solo comparten el nombre del registro, y por eso alcanza con darle a j otro nombre.</div>
+          <div class="note info"><strong>Dependencia de nombre frente a dependencia verdadera.</strong> En una dependencia de nombre ningún valor pasa de i a j: solo comparten el nombre del registro o de la posición de memoria, y por eso alcanza con darle a j otro nombre. Si j necesita el resultado que i todavía no produjo, la dependencia es verdadera.</div>
           <h3>Dependencias de control</h3>
           <p>Cada instrucción depende de los saltos que deciden si se ejecuta: en <code>if (P1) S1; if (P2) S2;</code>, S1 depende de P1 y S2 de P2. Regla general: una instrucción que depende de un salto no puede moverse antes del salto, y una que no depende no puede moverse después. Se pueden violar solo si el resultado del programa no cambia, preservando dos cosas:</p>
           <ul>
@@ -946,16 +984,16 @@
     <section class="block pipe" id="s-planificacion">
       <h2><span class="num">3.2–3.3</span> Planificación estática y dinámica</h2>
       <p class="sub">Quién reordena las instrucciones —el compilador o el hardware— y qué gana y pierde cada uno.</p>
-      <details class="card" open>
-        <summary>Estática (compilador)</summary>
+      <div class="concept">
+        <h3>Estática (compilador)</h3>
         <div class="body"><p>El compilador reordena las instrucciones antes de ejecutar, sin agregar hardware ni consumo, aunque no conoce lo que pasa en ejecución (un fallo de caché, una dependencia de memoria que depende de un dato) y el código optimizado para un procesador puede rendir mal en otro. Las instrucciones se emiten en el orden en que quedaron en el programa.</p></div>
-      </details>
-      <details class="card" open>
-        <summary>Dinámica (hardware)</summary>
+      </div>
+      <div class="concept">
+        <h3>Dinámica (hardware)</h3>
         <div class="body"><p>El hardware ejecuta fuera de orden: las instrucciones se emiten en orden, pero empiezan a ejecutarse apenas tienen sus operandos. Para eso la etapa ID se divide en <em>issue</em> (decodifica y verifica riesgos estructurales) y <em>lectura de operandos</em>. Se adapta al código y a lo que pasa en ejecución, pero cuesta área, consumo y complejidad (<a href="#s-tomasulo">Tomasulo</a>, IBM 1967), y como termina fuera de orden complica las excepciones.</p>
         <p>Rinde sobre todo con varias unidades funcionales, y conviene distinguir dos momentos: cuándo una instrucción se <em>asigna</em> a una unidad (en orden, en el issue) y cuándo <em>empieza</em> a ejecutar (apenas tiene sus operandos). Como resuelve dependencias que el compilador no ve, como direcciones de memoria que dependen de un dato, sirve para cualquier código y simplifica el compilador. En embebidos suele evitarse por consumo y costo.</p>
         <p>Ejemplo del apunte: en <code>DIVD F0,F2,F4 · ADDD F10,F0,F8 · SUBD F12,F8,F14</code>, un pipeline en orden detiene la ADDD en ID hasta que la división produzca F0, y la SUBD queda bloqueada detrás aunque no depende de nadie. Con la ID partida en issue y lectura de operandos, la SUBD puede ejecutar mientras la ADDD espera.</p></div>
-      </details>
+      </div>
       <div class="note info"><strong>En una frase:</strong> la estática pone la inteligencia en el compilador y se queda sin información de ejecución; la dinámica la pone en el hardware y paga en consumo y complejidad.</div>
       <div class="note">La terminación fuera de orden deja expuesta la planificación dinámica a <strong>excepciones imprecisas</strong>. La definición (excepción precisa e imprecisa, estado arquitectónico) y el caso de un pipeline en orden están en <a href="pipeline.html#s-excepciones">2.5 Excepciones precisas en el pipeline</a>; acá interesa la solución para ejecución fuera de orden, el <a href="#s-rob-excepciones">ROB</a>.</div>
 
@@ -1135,8 +1173,8 @@ bucle:
       </div>
       <div class="note info"><strong>Los apuntes</strong> usan el mismo bucle pero recorrido desde el final y con números de punto flotante de 8 bytes. Por eso sus desplazamientos son 0, −8, −16 y −24 y su puntero se decrementa en 32. El signo del desplazamiento indica el sentido del recorrido y su valor depende del tamaño del elemento.</div>
 
-      <details class="card">
-        <summary>Probá el factor de unrolling</summary>
+      <div class="concept">
+        <h3>Probá el factor de unrolling</h3>
         <div class="sim framed" role="group" aria-labelledby="un-title">
           <div class="sim-head">
           <div>
@@ -1171,7 +1209,7 @@ bucle:
           <div class="status" id="un-status" aria-live="polite"></div>
           </div>
         </div>
-      </details>
+      </div>
 
       <p><strong>Limitaciones:</strong> cada copia ocupa registros, y si no alcanzan hay que guardar valores en memoria; el código crece y puede provocar fallos en la caché de instrucciones; si la cantidad de iteraciones no es múltiplo de k hace falta un bucle de limpieza; y si cada iteración depende de la anterior, se ahorra control pero no aparece paralelismo.</p>
       <p class="src">Fuente: apuntes, secciones 3.3.2 y 3.5.3–3.5.4 (p. 92, 97–99); Hennessy y Patterson.</p>
@@ -1281,7 +1319,7 @@ bucle:
           </tbody>
         </table>
       </div>
-      <div class="note"><strong>Ojo:</strong> los apuntes (p. 101) le atribuyen al unrolling "llenado y vaciado del pipeline solo una vez" y "menor tamaño del código", lo que contradice sus propias desventajas. Lo correcto es lo de la tabla, que sigue a Hennessy y Patterson. Las cifras de ciclos de los apuntes (10, 6 y 3,5) corresponden a otro modelo: punto flotante y salto retardado.</div>
+      <div class="note info"><strong>Ventajas y costos.</strong> Los de la tabla siguen a Hennessy y Patterson (cap. 3): menos sobrecarga del bucle y más instrucciones independientes para planificar, a cambio de código más grande y más registros. Las cifras de 10, 6 y 3,5 ciclos por elemento corresponden al modelo de Hennessy y Patterson con punto flotante y salto retardado.</div>
       <p class="src">Fuente: apuntes, sección 3.5.5 (p. 99–101); Hennessy y Patterson.</p>
     </section>
 
@@ -1456,8 +1494,8 @@ bucle:
       </div>
       <p>La última desventaja es la que motiva el paso siguiente. Una instrucción escribe el banco de registros apenas difunde su resultado, sin esperar a las anteriores. Si una anterior provoca una excepción, o si la instrucción dependía de un salto mal predicho, el estado ya quedó modificado y no hay forma de volver atrás. La solución es separar "terminar de ejecutar" de "modificar el estado": eso hace el <a href="#s-rob">ROB</a>.</p>
 
-      <details class="card">
-        <summary>Ejemplo 3 de los apuntes: renombrado dinámico en un bucle</summary>
+      <div class="concept">
+        <h3>Ejemplo 3 de los apuntes: renombrado dinámico en un bucle</h3>
         <div class="body">
           <p>El bucle <code>LD F0,0(R1) · MULTD F4,F0,F2 · SD F4,0(R1) · SUBI R1,R1,#8 · BNEZ R1,Loop</code> usa siempre F0 y F4. Con Tomasulo, dos iteraciones pueden estar en vuelo a la vez: cada una escribe "F0" y "F4", pero cada escritura queda asociada a una estación de reserva distinta (Load1 y Mult1 en la primera vuelta, Load2 y Mult2 en la segunda). El resultado de la primera MULTD va directo a la estación del SD que lo espera, aunque la segunda iteración ya haya vuelto a apuntar F4 a otra estación. Es un ejemplo de unrolling en hardware, sin más registros de arquitectura.</p>
           <p>Supuestos: la multiplicación tarda 4 ciclos, el primer load falla en L1 (8 ciclos) y el segundo acierta. Ciclos de las dos primeras iteraciones (Comp = fin de ejecución, Result = escritura por el CDB):</p>
@@ -1477,18 +1515,17 @@ bucle:
           <p>Fijate que la segunda iteración se emite (ciclo 6) antes de que la primera haya escrito nada (ciclo 10): las dos se solapan. En el apunte, las instrucciones enteras (SUBI, BNEZ) van adelantadas y no se muestran en la tabla.</p>
           <p class="src">Fuente: apuntes, sección 3.6.5 (p. 115–122; la tabla es el cuadro 5, p. 122).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>Nomenclatura del apunte y aclaraciones</summary>
+      </div>
+      <div class="concept">
+        <h3>Notación compacta de las estructuras</h3>
         <div class="body">
           <p>En la sección 3.6.6 el apunte reescribe las mismas estructuras con esta notación, donde x es el nombre del resultado que esa estación va a generar:</p>
-          <div class="formula">ER(x)(Busy, OP, Qj, Vj, Qk, Vk) · Reg(x)(Qi, Vi) · LB(x)(Busy, Dir) · SB(x)(Busy, Dir, Qi, Vi)</div>
+          <div class="formula code"><span class="eq">ER(x)  Busy, OP, Qj, Vj, Qk, Vk</span><span class="eq">Reg(x) Qi, Vi</span><span class="eq">LB(x)  Busy, Dir</span><span class="eq">SB(x)  Busy, Dir, Qi, Vi</span></div>
           <p>Es la misma tabla de la parte 3 con otro formato. Las figuras 110 a 112 (p. 123–124) describen las tres etapas con esta notación; el contenido es el de la parte 4.</p>
-          <div class="note"><strong>Ojo:</strong> en p. 104 el apunte lista el "Buffer de Reordenamiento" entre los mecanismos de Tomasulo, y en p. 107–108 le asigna al CDB también el envío de operandos desde el banco de registros y de direcciones de memoria. El Tomasulo original (y el que usa el resto del apunte, p. 125 y 149) no tiene ROB: el ROB se le agrega después para especular (ver <a href="#s-rob">3.11</a>). Por eso Tomasulo solo da excepciones imprecisas. Y los operandos disponibles se leen del banco de registros en el issue, no viajan por el CDB.</div>
-          <div class="note"><strong>Ojo:</strong> en p. 107 el apunte dice que el Qi del buffer de almacenamiento apunta a "la estación de reserva LOAD" que provee el valor. Puede ser cualquier estación: en el ejemplo 3 el <code>SD F4</code> espera el resultado de la <code>MULTD</code>.</div>
-          <div class="note"><strong>Ojo:</strong> el código del ejemplo 2 en el apunte dice <code>MULTI</code> y <code>ADD</code>; por el resto del ejemplo son <code>MULTD</code> y <code>ADDD</code>, de punto flotante.</div>
+          <div class="note info"><strong>Tomasulo no tiene ROB.</strong> El algoritmo original (IBM 360/91) no tiene buffer de reordenamiento: se le agrega después para especular (ver <a href="#s-rob">3.11</a>). Por eso Tomasulo solo da excepciones imprecisas. Además, los operandos disponibles se leen del banco de registros en el issue; por el CDB viajan solo los resultados, con su etiqueta.</div>
+          <div class="note info">El Qi del buffer de almacenamiento apunta a la estación que va a producir el valor, que puede ser cualquiera, no solo una de carga: en el ejemplo 3 el <code>SD F4</code> espera el resultado de la <code>MULTD</code>.</div>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, secciones 3.6.1 a 3.6.7 (p. 104–125).</p>
     </section>
 
@@ -1601,8 +1638,8 @@ bucle:
         </div>
       </div>
       <div class="note"><strong>Para mirar:</strong> en el ciclo 11 los resultados de las tres instrucciones especulativas ya están en el ROB. F0 todavía guarda el valor del primer LD; F4 y la memoria conservan sus valores iniciales. Si la predicción acierta, esas instrucciones hacen commit en los ciclos 52 a 54. Si falla, en el ciclo 51 se descartan las tres sin modificar ese estado.</div>
-      <details class="card">
-        <summary>El ROB en el primer commit, según la figura del apunte</summary>
+      <div class="concept">
+        <h3>El ROB en el primer commit, según la figura del apunte</h3>
         <div class="body">
           <p>El apunte muestra el ROB cuando hace commit el primer load, con otros tiempos (el load tarda más), así que hay más instrucciones terminadas que en la simulación:</p>
           <div class="table-scroll">
@@ -1626,9 +1663,9 @@ bucle:
           </ul>
           <p class="src">Fuente: apuntes, secciones 3.11.1 y 3.11.2 (p. 149–156; el estado del ROB sale de la figura de p. 156).</p>
         </div>
-      </details>
-      <details class="card" open>
-        <summary>Salto mal predicho: cómo se recupera</summary>
+      </div>
+      <div class="concept">
+        <h3>Salto mal predicho: cómo se recupera</h3>
         <div class="body">
           <p>El salto también ocupa una entrada del ROB y se resuelve recién al llegar a la cabecera:</p>
           <ul>
@@ -1638,7 +1675,7 @@ bucle:
           <p>Para recuperarse rápido, el procesador guarda la dirección del camino que no eligió: si predijo "tomado", la siguiente en secuencia; si predijo "no tomado", calcula y guarda el destino. Puede incluso prebuscar las primeras instrucciones de ese camino, aunque eso puede provocar fallos de caché que agregan otro retardo.</p>
           <p class="src">Fuente: apuntes, secciones 3.10.2, 3.10.3 y 3.11.3 (p. 146–147, 157–158).</p>
         </div>
-      </details>
+      </div>
 
       <h3 id="s-rob-memoria">6. Riesgos a través de la memoria</h3>
       <p>El renombrado elimina las dependencias de nombre entre registros. Para saber si un load depende de un store anterior, además hay que comparar sus direcciones:</p>
@@ -1677,7 +1714,7 @@ bucle:
         <div class="status" id="rob-status" aria-live="polite"></div>
         </div>
       </div>
-      <div class="note"><strong>Con varios hilos:</strong> los apuntes dan dos respuestas. En la unidad 3 (p. 158) dicen que un ROB por hilo desperdicia lugar cuando un hilo no ejecuta, y proponen un ROB compartido más grande con salidas hacia los bancos de registros de cada hilo. En la unidad 4 (p. 183) hablan de un ROB por hilo, que puede ser lógico (punteros de cabecera y cola por hilo dentro de una estructura compartida) o físico (un bit de hilo en cada entrada). Las dos ideas son compatibles: es una sola estructura compartida, con commit independiente por hilo.</div>
+      <div class="note info"><strong>Con varios hilos:</strong> un ROB físico por hilo desperdicia lugar cuando un hilo no ejecuta. La alternativa es una sola estructura compartida, con punteros de cabecera y cola por hilo (ROB lógico) o un identificador de hilo en cada entrada, y commit independiente por hilo.</div>
       <p class="src">Fuente: apuntes, secciones 3.6 (excepciones imprecisas, p. 103–104) y 3.11 a 3.11.3 (p. 148–158).</p>
     </section>
 
@@ -1694,8 +1731,8 @@ bucle:
       <p class="sub">Qué hacer cuando el paralelismo no está entre instrucciones ni entre hilos, sino en aplicar la misma operación a muchos datos.</p>
       <p>Cuando un problema trabaja con grandes volúmenes de datos homogéneos (señales, imágenes, audio, simulaciones), la misma operación se repite sobre cada elemento. El <strong>paralelismo a nivel de datos</strong> aprovecha eso con una sola instrucción que opera sobre muchos datos a la vez. Complementa al ILP, limitado por las dependencias, y al TLP, limitado por la cantidad de hilos.</p>
 
-      <details class="card" open>
-        <summary>Taxonomía de Flynn y las tres formas de SIMD</summary>
+      <div class="concept">
+        <h3>Taxonomía de Flynn y las tres formas de SIMD</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp">
@@ -1711,9 +1748,9 @@ bucle:
           <p>SIMD aparece de tres formas: <strong>procesadores vectoriales</strong>, <strong>extensiones multimedia</strong> agregadas a un procesador escalar (MMX, SSE, AVX en Intel; NEON en ARM) y <strong>GPU</strong>.</p>
           <p class="src">Fuente: apuntes, anexo, secciones 7.1 a 7.3 (p. 243–244).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>Vectorial frente a extensiones multimedia</summary>
+      </div>
+      <div class="concept">
+        <h3>Vectorial frente a extensiones multimedia</h3>
         <div class="body">
           <p>Un <strong>procesador vectorial</strong> carga un vector entero en un registro vectorial (mucho más grande que uno escalar), aplica la operación a todos sus elementos con una sola instrucción y lo guarda de vuelta en memoria. <code>Y = a·X + Y</code>, que en RISC-V escalar es un bucle de 8 instrucciones por elemento, en RV64V queda sin bucle: <code>vld</code> de X, <code>vmul</code> por el escalar, <code>vld</code> de Y, <code>vadd</code> y <code>vst</code>.</p>
           <p>Las <strong>extensiones multimedia</strong> nacen de que audio, video e imagen trabajan con datos chicos (8 o 16 bits): en lugar de sumar dos registros de 64 bits como un todo, los parten en subcampos y operan en paralelo (por ejemplo, 8 sumas de 8 bits o 4 de 16 bits en un registro de 64).</p>
@@ -1730,9 +1767,9 @@ bucle:
           <p>Frente a un vectorial, son más simples y baratas pero más limitadas: registros más chicos y subdivididos, sin registro de longitud de vector (el ancho es fijo), sin accesos con <em>stride</em> ni <em>gather/scatter</em> (datos dispersos en memoria) y sin registros de máscara para operar condicionalmente elemento por elemento.</p>
           <p class="src">Fuente: apuntes, anexo, secciones 7.4 a 7.6.1 (p. 244–248).</p>
         </div>
-      </details>
-      <details class="card">
-        <summary>GPU frente a CPU, y el modelo de CUDA</summary>
+      </div>
+      <div class="concept">
+        <h3>GPU frente a CPU, y el modelo de CUDA</h3>
         <div class="body">
           <div class="table-scroll">
             <table class="cmp">
@@ -1746,7 +1783,7 @@ bucle:
               </tbody>
             </table>
           </div>
-          <h3>CUDA</h3>
+          <h4>CUDA</h4>
           <p>Es la plataforma y el modelo de programación de NVIDIA. Un programa CUDA es heterogéneo: código de <strong>host</strong> (CPU) y de <strong>device</strong> (GPU). <code>nvcc</code> separa las dos partes: el host se compila con un compilador de C común y el device pasa a PTX, que se traduce en tiempo de ejecución para la GPU instalada.</p>
           <ul>
             <li>Funciones: <code>__global__</code> (los kernels: corren en la GPU y se llaman desde la CPU), <code>__device__</code> (GPU, llamadas desde la GPU) y <code>__host__</code> (CPU).</li>
@@ -1757,7 +1794,7 @@ bucle:
           </ul>
           <p class="src">Fuente: apuntes, anexo, secciones 7.7 a 7.13 (p. 248–258).</p>
         </div>
-      </details>
+      </div>
       <p class="src">Fuente: apuntes, anexo 7, "Paralelismo a Nivel de Datos" (p. 243–258); también se menciona en la unidad 4 (p. 176 y 179).</p>
     </section>
 

@@ -112,10 +112,12 @@ revisarla en claro y oscuro.
 
 | Clase | Para qué |
 | --- | --- |
-| `details.card > summary + div.body` | teoría desplegable; `open` en la primera de cada sección |
+| `div.concept > h3 + div.body` | teoría siempre visible, con título propio. No usar desplegables para contenido importante: `details` queda solo para historiales, datos crudos de un gráfico, soluciones que no hay que ver antes de intentar y trazas largas (`details.card` sigue disponible para esos casos) |
 | `div.panel` | caja fija para texto + diagrama que no conviene esconder |
 | `div.table-scroll > table.cmp` | tablas comparativas (`td.hi` resalta una celda) |
-| `div.formula` | regla/fórmula clave, monoespaciada |
+| `div.formula` | fórmula en composición matemática (serif): una ecuación por `span.eq`; variables de una letra en `<var>` (itálica) y nombres largos en redonda; fracciones con `span.frac > span + span`; raíz con `√<span class="rad">…</span>`; símbolos explicados en `span.where`. Nunca encadenar ecuaciones con «·» en una línea |
+| `div.formula.code` | expresión de código o de hardware (monoespaciada, respeta espacios) |
+| `div.note.info` | aclaración. Se enuncia el contenido correcto, con la fuente si hace falta (Hennessy y Patterson); no se describen los errores del apunte |
 | `div.note` / `div.note.info` | advertencia / aclaración al margen |
 | `div.pill-row > span.pill` | etiquetas cortas (`<b>` para el valor) |
 | `div.sim` | contenedor de todo widget: `.cfg` (grilla de `label`+`select`), `.actions` (botones), `.msg[.ok/.err]` (estado, con `aria-live`) |

@@ -59,46 +59,24 @@
     </header>
 
     <main id="main">
-      <section class="controls" id="programa" aria-label="Selección de programa">
-        <div class="control-group">
-          <label for="example-select">Ejemplo</label>
-          <select id="example-select"></select>
+      <section class="panel" id="programa" aria-labelledby="h-programa">
+        <div class="panel-head">
+          <h2 id="h-programa">Programa y latencias</h2>
         </div>
-
-        <div class="control-group">
-          <label for="file-input">Cargar archivo .s</label>
-          <input id="file-input" type="file" accept=".s,.asm,text/plain" />
+        <div class="controls">
+          <div class="control-group">
+            <label for="example-select">Ejemplo</label>
+            <select id="example-select"></select>
+          </div>
+          <div class="control-group">
+            <label for="file-input">Cargar archivo .s</label>
+            <input id="file-input" type="file" accept=".s,.asm,text/plain" />
+          </div>
+          <button id="btn-load" class="btn-primary" type="button">Cargar / Simular</button>
+          <span id="editor-status" class="editor-status" aria-live="polite"></span>
         </div>
-
-        <button id="btn-load" type="button">Cargar / Simular</button>
-        <span id="editor-status" class="editor-status" aria-live="polite"></span>
-      </section>
-
-      <section aria-label="Código fuente del programa">
-        <details id="editor-details">
-          <summary>Ver / editar código</summary>
-          <p class="hint">
-            Editá el código y pulsá <strong>Cargar / Simular</strong> (arriba)
-            para correr tu versión.
-          </p>
-          <textarea
-            id="source-editor"
-            class="source-editor"
-            spellcheck="false"
-            aria-label="Editor de código del programa a simular"
-            rows="14"
-          ></textarea>
-        </details>
-      </section>
-
-      <section aria-label="Configuración de latencias de las unidades funcionales">
-        <details id="latency-details">
-          <summary>Latencias de las unidades funcionales (ciclos)</summary>
-          <p class="hint">
-            Ciclos de ejecución de cada unidad funcional. Valores por defecto
-            del PDF de Arquitectura 2020: LD=2, SD=2, Entera=1, ADD/SUB=2,
-            MUL=10, DIV=40. Cambiá un valor y pulsá <strong>Cargar / Simular</strong>.
-          </p>
+        <div id="latency-details" class="latency">
+          <h3>Latencias de las unidades funcionales (ciclos)</h3>
           <div class="latency-grid">
             <div class="control-group">
               <label for="lat-ld">LD (load)</label>
@@ -125,18 +103,35 @@
               <input id="lat-div" type="number" min="1" max="100" value="40" />
             </div>
           </div>
+          <p class="hint">
+            Valores por defecto del PDF de Arquitectura 2020. Al cambiar un valor,
+            pulsá <strong>Cargar / Simular</strong> para volver a correr el programa.
+          </p>
+        </div>
+        <details id="editor-details">
+          <summary>Código fuente del programa</summary>
+          <p class="hint">
+            Editá el código y pulsá <strong>Cargar / Simular</strong> para correr tu versión.
+          </p>
+          <textarea
+            id="source-editor"
+            class="source-editor"
+            spellcheck="false"
+            aria-label="Editor de código del programa a simular"
+            rows="14"
+          ></textarea>
         </details>
       </section>
 
       <section class="sim-controls" id="simulacion" aria-label="Controles de la simulación">
-        <button id="btn-prev" type="button" aria-label="Ciclo anterior" title="Ciclo anterior">←<span> Anterior</span></button>
+        <button id="btn-prev" type="button" title="Ciclo anterior">Anterior</button>
         <div class="cycle-range">
           <label for="cycle-range">Ciclo <b id="cycle-range-val">inicio</b></label>
           <input id="cycle-range" type="range" min="0" max="0" value="0" />
         </div>
-        <button id="btn-step" type="button" aria-label="Siguiente ciclo" title="Siguiente ciclo"><span>Siguiente </span>→</button>
-        <button id="btn-event" type="button" aria-label="Próximo evento" title="Saltar al próximo evento"><span>Próximo </span>evento</button>
-        <button id="fig-fullscreen" type="button" aria-label="Pantalla completa" title="Pantalla completa" disabled>⛶<span> Pantalla completa</span></button>
+        <button id="btn-step" class="btn-primary" type="button" title="Siguiente ciclo">Siguiente</button>
+        <button id="btn-event" type="button" title="Saltar al próximo evento">Próximo evento</button>
+        <button id="fig-fullscreen" type="button" title="Pantalla completa" disabled><span>Pantalla completa</span></button>
         <label class="fig-focus-control" for="fig-focus">Ampliar
           <select id="fig-focus" aria-controls="fig74"><option value="">Diagrama completo</option></select>
         </label>
@@ -144,22 +139,19 @@
 
       <div class="run-meta">
         <p id="status" class="status" role="status">Ciclo 0</p>
-        <details>
-          <summary>Más controles</summary>
-          <div class="extra-actions">
-            <label for="multi-num">Ciclos por multi-paso</label>
-            <input id="multi-num" type="number" min="1" max="100" value="3" />
-            <button id="btn-multi" type="button">Multi-paso</button>
-            <button id="btn-run" type="button">Ejecutar todo</button>
-            <button id="btn-reset" type="button">Reiniciar</button>
-          </div>
-        </details>
+        <div class="extra-actions">
+          <label for="multi-num">Ciclos por paso múltiple</label>
+          <input id="multi-num" type="number" min="1" max="100" value="3" />
+          <button id="btn-multi" type="button">Avanzar</button>
+          <button id="btn-run" type="button">Ejecutar todo</button>
+          <button id="btn-reset" type="button">Reiniciar</button>
+        </div>
       </div>
-
-      <section id="procesador" aria-label="Estado del procesador">
+      <section id="procesador" class="panel" aria-labelledby="h-procesador">
+        <div class="panel-head"><h2 id="h-procesador">Estado del procesador</h2></div>
         <div class="grid2">
           <div class="cell">
-            <h2>Registros (Qi)</h2>
+            <h3>Registros (Qi)</h3>
             <p class="hint">Qi = 0: valor disponible. Una etiqueta indica qué estación lo va a escribir.</p>
             <dl class="qi-strip" id="qi-summary" aria-label="Etiqueta Qi por registro"></dl>
             <details class="cycle-explanation">
@@ -180,7 +172,7 @@
             </details>
           </div>
           <div class="cell fig-panel">
-            <h2>Procesador con Tomasulo · figura 74</h2>
+            <h3>Procesador con Tomasulo · figura 74</h3>
             <label for="fig-zoom">Zoom del diagrama</label>
             <select id="fig-zoom" aria-controls="fig74">
               <option value="fit" selected>Ver completo</option>
@@ -192,20 +184,17 @@
             <div class="fig-scroll" tabindex="0" role="region" aria-label="Diagrama del procesador. Al ampliar, desplazate dentro del recuadro.">
               <div id="fig74" class="fig-host"><p class="hint">Cargá un programa para ver el diagrama.</p></div>
             </div>
-            <details class="cycle-explanation">
-              <summary>Cómo leer la figura</summary>
-              <p class="hint legend">
+            <p class="hint legend" aria-label="Cómo leer la figura">
                 <span><i class="k-chg"></i>cambió en este ciclo</span>
                 <span><i class="k-tag"></i>etiqueta (Q, TAG): espera a esa estación</span>
                 <span><i class="k-busy"></i>estación ocupada</span>
                 <span><i class="k-cdb"></i>CDB transmitiendo</span>
                 <span><code>[F4]</code> es el valor inicial de F4; <code>v#3</code>, el resultado de la instrucción 3.</span>
               </p>
-            </details>
           </div>
           <div class="cell timings">
             <div id="cdb" class="cdb"><span class="cdb-l">CDB</span><span class="cdb-muted">libre</span></div>
-            <h2>Estado de las instrucciones</h2>
+            <h3>Estado de las instrucciones</h3>
             <div class="table-wrap">
               <table id="timing-table">
                 <caption class="sr-only">Estación, ciclos de emisión, ejecución y escritura por instrucción</caption>
@@ -228,9 +217,9 @@
         </div>
       </section>
 
-      <section id="explicacion" aria-label="Explicación del ciclo">
-        <details class="cycle-explanation">
-          <summary>Qué pasó en este ciclo</summary>
+      <section id="explicacion" class="panel" aria-labelledby="h-explicacion">
+        <div class="panel-head"><h2 id="h-explicacion">Explicación del ciclo</h2></div>
+        <div class="panel-body">
           <div id="narration" class="narration" aria-live="polite">
             <p>Cargá un programa para ver la explicación de cada ciclo.</p>
           </div>
@@ -244,7 +233,7 @@
             <span class="tag edl">EDL</span> y <span class="tag ede">EDE</span> dependencias de nombre que elimina el renombrado.
             <span class="tag est">Estructural</span> falta un recurso.
           </p>
-        </details>
+        </div>
       </section>
       <section id="estaciones" aria-label="Estaciones de reserva y buffers">
         <details class="diagram-details">

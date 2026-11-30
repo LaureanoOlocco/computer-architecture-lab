@@ -948,8 +948,8 @@
         <p class="src">Duraciones supuestas para el diagrama: IF 10, ID 5, EX 10, MEM 10, WB 10 ns (suman los 45 ns de los apuntes). <code>lw</code> usa 5 etapas, <code>add</code> y <code>sw</code> 4, <code>beq</code> 3.</p>
       </div>
 
-      <div class="concept" id="s-ciclos-calc">
-        <h3>Calculadora de tiempo total</h3>
+      <details class="card" id="s-ciclos-calc" open>
+        <summary>Calculadora de tiempo total</summary>
         <div class="body">
           <div class="formula"><span class="eq">T<sub>monociclo</sub> = T<sub>mono</sub> × <var>N</var></span><span class="eq">T<sub>multiciclo</sub> = T<sub>ciclo</sub> × CPI × <var>N</var></span><span class="eq">T<sub>segmentado</sub> = T<sub>ciclo</sub> × (<var>N</var> + <var>k</var> − 1)</span><span class="where"><var>N</var>: cantidad de instrucciones; <var>k</var>: cantidad de etapas.</span></div>
           <div class="sim">
@@ -964,7 +964,7 @@
             <p class="src">Con los valores de los apuntes: monociclo 45 × 100 = 4500 ns; multiciclo 10 × 4,6 × 100 = 4600 ns; segmentado 10 × (100 + 4) = 1040 ns.</p>
           </div>
         </div>
-      </div>
+      </details>
       <p class="src">Fuente: apuntes, secciones 2.1.1 a 2.1.3. La reutilización de unidades y los registros intermedios complementan los apuntes con Patterson y Hennessy.</p>
     </section>
 
@@ -996,8 +996,8 @@
       <p>En el ejemplo de la calculadora, las cinco etapas suman 800 ps, la más lenta tarda 200 ps y se supone nulo el retardo del registro. Para cuatro instrucciones, el tiempo pasa de 3200 ps a 1600 ps: la aceleración es <strong>2×</strong>. Para secuencias largas se aproxima a <strong>4×</strong> (800/200), por el desbalance de las etapas.</p>
       <p>Aumentar la profundidad puede elevar la frecuencia de reloj, pero el retardo de los registros limita esa mejora. Además, si un salto mal predicho se resuelve más tarde, hay que descartar más trabajo. El rendimiento efectivo depende tanto de la frecuencia como de las instrucciones completadas por ciclo (<strong>IPC</strong>).</p>
 
-      <div class="concept">
-        <h3>Calculadora de speedup</h3>
+      <details class="card" open>
+        <summary>Calculadora de speedup</summary>
         <div class="sim">
           <div class="cfg" id="ps-cfg">
             <div><label for="ps-if">IF (ps)</label><input type="number" class="ps-st" id="ps-if" value="200" min="1"></div>
@@ -1013,7 +1013,7 @@
           </div>
           <p class="src">Probá igualar las cinco etapas a 160 ps y dejar el retardo del registro en cero: el ciclo se acorta y la aceleración se aproxima a 5× para secuencias largas.</p>
         </div>
-      </div>
+      </details>
       <p class="src">Fuente: apuntes, secciones 2.2, 2.3 y 2.3.1 (p. 53–55); el retardo de los latches y la profundidad del pipeline, sección "Rendimiento del Pipeline" de la unidad 1 (p. 24).</p>
     </section>
 

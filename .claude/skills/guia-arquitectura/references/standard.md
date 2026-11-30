@@ -112,7 +112,7 @@ revisarla en claro y oscuro.
 
 | Clase | Para qué |
 | --- | --- |
-| `div.concept > h3 + div.body` | teoría siempre visible, con título propio. No usar desplegables para contenido importante: `details` queda solo para historiales, datos crudos de un gráfico, soluciones que no hay que ver antes de intentar y trazas largas (`details.card` sigue disponible para esos casos) |
+| `div.concept > h3 + div.body` | teoría siempre visible, con título propio. No usar desplegables para contenido importante: `details` queda solo para calculadoras independientes (`details.card open`, para que se puedan ocultar), historiales, datos crudos de un gráfico, soluciones que no hay que ver antes de intentar y trazas largas (`details.card` sigue disponible para esos casos) |
 | `div.panel` | caja fija para texto + diagrama que no conviene esconder |
 | `div.table-scroll > table.cmp` | tablas comparativas (`td.hi` resalta una celda) |
 | `div.formula` | fórmula en composición matemática (serif): una ecuación por `span.eq`; variables de una letra en `<var>` (itálica) y nombres largos en redonda; fracciones con `span.frac > span + span`; raíz con `√<span class="rad">…</span>`; símbolos explicados en `span.where`. Nunca encadenar ecuaciones con «·» en una línea |

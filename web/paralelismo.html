@@ -1173,13 +1173,13 @@ bucle:
       </div>
       <div class="note info"><strong>Los apuntes</strong> usan el mismo bucle pero recorrido desde el final y con números de punto flotante de 8 bytes. Por eso sus desplazamientos son 0, −8, −16 y −24 y su puntero se decrementa en 32. El signo del desplazamiento indica el sentido del recorrido y su valor depende del tamaño del elemento.</div>
 
-      <div class="concept">
-        <h3>Probá el factor de unrolling</h3>
+      <details class="card" open>
+        <summary>Probá el factor de unrolling</summary>
         <div class="sim framed" role="group" aria-labelledby="un-title">
           <div class="sim-head">
           <div>
             <p class="sim-kicker">Simulador · 3.5.3</p>
-            <h4 id="un-title">Factor de unrolling, renombrado y planificación</h4>
+            <h3 id="un-title">Factor de unrolling, renombrado y planificación</h3>
           </div>
         </div>
           <div class="sim-bar">
@@ -1192,12 +1192,12 @@ bucle:
           <div class="sim-stage">
           <div class="simgrid">
             <div>
-              <h4 class="tbl-h">Código generado (una vuelta)</h4>
+              <h3 class="tbl-h">Código generado (una vuelta)</h3>
               <div class="table-scroll"><table class="asm" id="un-code"></table></div>
             </div>
             <div>
               <div class="cards2" id="un-stats"></div>
-              <h4 class="tbl-h">Ciclos por elemento según el factor</h4>
+              <h3 class="tbl-h">Ciclos por elemento según el factor</h3>
               <svg id="un-chart" class="chart" role="img" aria-label="Ciclos por elemento según el factor de unrolling"></svg>
               <div class="legend"><span><i class="k-act"></i>renombrado y planificado</span><span><i class="k-gray"></i>sin planificar</span></div>
             </div>
@@ -1209,7 +1209,7 @@ bucle:
           <div class="status" id="un-status" aria-live="polite"></div>
           </div>
         </div>
-      </div>
+      </details>
 
       <p><strong>Limitaciones:</strong> cada copia ocupa registros, y si no alcanzan hay que guardar valores en memoria; el código crece y puede provocar fallos en la caché de instrucciones; si la cantidad de iteraciones no es múltiplo de k hace falta un bucle de limpieza; y si cada iteración depende de la anterior, se ahorra control pero no aparece paralelismo.</p>
       <p class="src">Fuente: apuntes, secciones 3.3.2 y 3.5.3–3.5.4 (p. 92, 97–99); Hennessy y Patterson.</p>

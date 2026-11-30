@@ -215,7 +215,7 @@
   }
   /* ==== /STD:SHELL ==== */
 
-  /* ==== STD:COMPONENTS v6 ==== (piezas reutilizables dentro de las secciones) */
+  /* ==== STD:COMPONENTS v7 ==== (piezas reutilizables dentro de las secciones) */
   /* Tarjeta desplegable de teoría */
   details.card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -260,9 +260,10 @@
   /* Tabla comparativa: filetes horizontales, sin grilla */
   .table-scroll{ overflow-x:auto; }
   table.cmp{ width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px; font-variant-numeric:tabular-nums; }
-  table.cmp th, table.cmp td{ border-bottom:1px solid var(--line); padding:10px 14px 10px 0; text-align:left; vertical-align:top; }
+  table.cmp th, table.cmp td{ border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
   table.cmp th{ border-bottom-color:var(--text); color:var(--muted); font-weight:500; font-size:12.5px; }
-  table.cmp td:last-child, table.cmp th:last-child{ padding-right:0; }
+  /* Encabezado de fila: misma regla y tamaño que el resto de la fila, solo en negrita */
+  table.cmp tbody th{ border-bottom-color:var(--line); color:var(--text); font-weight:600; font-size:inherit; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
   /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>

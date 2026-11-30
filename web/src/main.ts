@@ -547,7 +547,7 @@ function setDiagramFullscreen(active: boolean): void {
   const label = active ? 'Salir de pantalla completa' : 'Pantalla completa';
   fullscreenButton.setAttribute('aria-label', label);
   fullscreenButton.title = label;
-  fullscreenButton.querySelector('span')!.textContent = active ? ' Salir' : ' Pantalla completa';
+  fullscreenButton.querySelector('span')!.textContent = active ? 'Salir' : 'Pantalla completa';
   renderFigure();
   applyFigureZoom();
   fullscreenButton.focus({ preventScroll: true });

@@ -1088,8 +1088,8 @@
         </table>
       </div>
 
-      <div class="concept">
-        <h3>Calculadora de saturación del bus</h3>
+      <details class="card" open>
+        <summary>Calculadora de saturación del bus</summary>
         <div class="body" id="s-familias-bus">
           <p>La calculadora estima la demanda de ancho de banda de las escrituras directas a partir de la frecuencia, el CPI, la proporción de stores y su tamaño.</p>
           <div class="sim">
@@ -1107,7 +1107,7 @@
             <p class="src">Con los valores iniciales, cada procesador genera 300 millones de stores por segundo × 8 B = 2400 MB/s. Cuatro procesadores demandan 9,6 GB/s; cinco demandan 12 GB/s y superan la capacidad de un bus de 10 GB/s. Write Back reduce esta demanda al retener modificaciones en caché.</p>
           </div>
         </div>
-      </div>
+      </details>
       <p class="src">Fuente: apuntes, secciones 6.4, 6.7.3 a 6.7.5 y 6.9.1.</p>
     </section>
 
@@ -1264,8 +1264,8 @@
     <div class="actions"><button type="button" class="btn ghost" id="compare-prev">Anterior</button><button type="button" class="btn" id="compare-next">Siguiente</button></div>
   </div>
 </div>
-<div class="concept">
-        <h3>Tráfico de datos para N escrituras consecutivas</h3>
+<details class="card" open>
+        <summary>Tráfico de datos para N escrituras consecutivas</summary>
         <div class="body wb">
           <div class="sim-top">
             <b>Tamaño de bloque</b>
@@ -1286,7 +1286,7 @@
           <p class="wb-verdict" id="wb-verdict"></p>
           <p class="src">Modelo con stores de 8 B y cachés inicialmente vacías. Se cuentan bytes de datos, sin direcciones, mensajes de control ni tiempos de arbitraje.  Dos estados: cada escritura es un <code>BusWr</code> de 8 B, y la lectura de P1 es un <code>BusRd</code> que trae el bloque de memoria. MSI: la primera escritura es un <code>BusRdX</code> que trae el bloque (write-allocate), las demás son locales, y la lectura de P1 es un <code>BusRd</code> que P0 responde con <code>Flush</code> (Flush es una respuesta con datos; se muestra por separado de las solicitudes, como en la sección 5). El tráfico por procesador reparte los bytes totales (incluida la lectura de P1) entre los N stores y los multiplica por los 300 millones de stores/s del ejemplo; con N grande, dos estados tiende a los 8 B por store de la diapositiva.</p>
         </div>
-      </div>
+      </details>
       <div class="note info"><strong>Localidad de escritura.</strong> El ahorro aumenta con el número de escrituras realizadas durante cada período de exclusividad. Compartir, transferir o reemplazar el bloque puede requerir nuevas solicitudes y transferencias de datos.</div>
       <p class="src">Fuente: apuntes, sección 6.9.1 (p. 221–223).</p>
     </section>

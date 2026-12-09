@@ -111,9 +111,9 @@ Pages deja de servirse, GitHub no la redirige).
 
 ## Estilo del código y del contenido
 
-- El proyecto (código y prosa de las guías) está en voseo — mantenerlo al
-  editar contenido existente o agregar secciones nuevas a las guías, para
-  no mezclar registros dentro de la misma página.
+- La prosa nueva o revisada de las guías usa tercera persona o construcciones
+  impersonales, sin imperativos dirigidos al lector. El estándar de redacción,
+  ecuaciones y referencias interactivas está en la skill `guia-arquitectura`.
 - Sin build step ni TypeScript en `index.html` y las guías (`coloquio.html`, `pipeline.html`, `paralelismo.html`, `lanzamiento.html`, `cache.html`, `coherencia.html`, `rendimiento.html`) — es
   intencional (son documentos autocontenidos, fáciles de abrir sin
   compilar). No migrarlas a `src/` sin que se pida explícitamente.

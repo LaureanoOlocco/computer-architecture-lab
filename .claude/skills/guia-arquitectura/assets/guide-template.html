@@ -261,9 +261,10 @@
   .table-scroll{ overflow-x:auto; }
   table.cmp{ width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px; font-variant-numeric:tabular-nums; }
   table.cmp th, table.cmp td{ border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
-  table.cmp th{ border-bottom-color:var(--text); color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp th{ color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp > :is(thead, tfoot) > tr > *{ border-bottom-color:var(--text); }
   /* Encabezado de fila: misma regla y tamaño que el resto de la fila, solo en negrita */
-  table.cmp tbody th{ border-bottom-color:var(--line); color:var(--text); font-weight:600; font-size:inherit; }
+  table.cmp tbody th{ color:var(--text); font-weight:600; font-size:inherit; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
   /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
@@ -449,6 +450,25 @@
   }
 
   /* ==== PAGE ==== CSS propio de los widgets de esta página. Scopear bajo la clase de cada sección. */
+  /* Ecuaciones y referencias: numeración independiente por sección */
+  .block{ counter-reset:ecuacion; }
+  .block sub{ font-size:.75em; line-height:0; vertical-align:-.14em; }
+  .block .formula:not(.code) .eq{
+    counter-increment:ecuacion;
+    position:relative; min-width:max-content; padding-inline:2.4em; text-align:center;
+  }
+  .block .formula:not(.code) .eq::after{
+    content:"(" counter(ecuacion) ")";
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    font-size:.85em; color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .block .eq-ref{ color:var(--accent); text-decoration:underline dotted; text-underline-offset:.15em; }
+  .block .eq-preview{
+    position:fixed; z-index:25; width:max-content; max-width:calc(100% - 16px);
+    margin:0; padding:10px 16px; border:1px solid var(--line-strong); border-radius:var(--radius);
+    background:var(--bg-panel); white-space:nowrap;
+  }
+  @media print{ .block .eq-preview{ display:none; } }
 </style>
 </head>
 <body>
@@ -472,7 +492,7 @@
   </div>
   <p class="kicker">Arquitectura de Computadoras — {{UNIDAD_O_TEMA}}</p>
   <h1>{{TITULO_LARGO}}</h1>
-  <p class="lede">{{LEDE: 2-3 oraciones, qué problema resuelve el tema y qué vas a poder tocar}}</p>
+  <p class="lede">{{LEDE: qué problema resuelve el tema y qué relación permite explorar el simulador}}</p>
   <!-- Opcional: <div class="hero" aria-hidden="true">…ilustración chica…</div> -->
 </header>
 
@@ -499,12 +519,13 @@
       <div class="concept">
         <h3>{{Concepto}}</h3>
         <div class="body">
-          <p>{{Explicación. Usá <strong>término</strong> para resaltar.}}</p>
+          <p>{{Explicación en tercera persona. El énfasis destaca el <strong>concepto central</strong>.}}</p>
         </div>
       </div>
 
-      <div class="formula"><span class="eq">{{fórmula: <var>x</var> = <span class="frac"><span>a</span><span>b</span></span>}}</span><span class="where">{{qué es cada símbolo}}</span></div>
-      <div class="note info">{{aclaración o "fijate que…"}}</div>
+      <div class="formula"><span class="eq" id="{{slug-1}}-relacion"><var>x</var> = <span class="frac"><span><var>a</var></span><span><var>b</var></span></span></span><span class="where">{{significado y unidades de los símbolos}}</span></div>
+      <p>De <a class="eq-ref" href="#{{slug-1}}-relacion">(1)</a> se deduce que {{interpretación bajo los supuestos del modelo}}.</p>
+      <p><strong>Ejemplo.</strong> {{sustitución numérica, unidades e interpretación del resultado}}</p>
     </section>
 
     <!-- ============ {{NUM}} {{TITULO}} (con simulador) ============ -->
@@ -542,7 +563,7 @@
         </div>
         <div class="sim-status" role="status" aria-live="polite">
           <span class="sim-badge" id="ej-badge">Inicio</span>
-          <p id="ej-msg">{{estado inicial: qué hay y qué podés hacer}}</p>
+          <p id="ej-msg">{{estado inicial y efecto de los controles disponibles}}</p>
         </div>
         <dl class="sim-readout">
           <div class="ok"><dt>{{Aciertos}}</dt><dd id="ej-hits">0</dd></div>
@@ -558,7 +579,7 @@
       </div>
     </section>
 
-    <footer class="pagefoot">{{Fuente del material}}. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
+    <footer class="pagefoot">{{Fuente del material}}. Material de repaso. La bibliografía de la cátedra es la referencia para verificar el contenido. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
   </main>
 </div>
 
@@ -655,6 +676,77 @@ var TW_ICONS = {
 </script>
 <script>
 /* ==== PAGE:SCRIPT ==== un IIFE por widget, ids con el prefijo de su sección */
+/* ---- Vista previa de las ecuaciones citadas en la guía ---- */
+(function () {
+  const main = document.getElementById('main');
+  const preview = document.createElement('div');
+  preview.className = 'formula eq-preview';
+  preview.id = 'guide-eq-preview';
+  preview.setAttribute('role', 'tooltip');
+  preview.hidden = true;
+  let active = null;
+
+  function close() {
+    if (active) active.removeAttribute('aria-describedby');
+    active = null;
+    preview.hidden = true;
+  }
+
+  function closeOnLeave(event) {
+    if (active && !active.contains(event.relatedTarget) && !preview.contains(event.relatedTarget)) close();
+  }
+
+  function position() {
+    if (!active) return;
+    const rect = active.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return close();
+    const maxLeft = document.documentElement.clientWidth - preview.offsetWidth - 8;
+    preview.style.left = Math.max(8, Math.min(rect.left, maxLeft)) + 'px';
+    const fitsBelow = rect.bottom + preview.offsetHeight <= window.innerHeight;
+    preview.style.top = (fitsBelow ? rect.bottom : Math.max(0, rect.top - preview.offsetHeight)) + 'px';
+  }
+
+  main.querySelectorAll('.block .eq-ref').forEach(function (link) {
+    const equation = document.getElementById(link.hash.slice(1));
+    if (!equation) return;
+    const equations = Array.from(equation.closest('.block').querySelectorAll('.formula:not(.code) .eq'));
+    const number = equations.indexOf(equation) + 1;
+    if (!number) return;
+    link.textContent = '(' + number + ')';
+    link.setAttribute('aria-label', 'Ecuación ' + number);
+
+    function show() {
+      close();
+      active = link;
+      link.closest('.block').appendChild(preview);
+      preview.replaceChildren(...Array.from(equation.childNodes, node => node.cloneNode(true)));
+      preview.hidden = false;
+      preview.scrollLeft = 0;
+      link.setAttribute('aria-describedby', preview.id);
+      position();
+    }
+
+    link.addEventListener('pointerenter', show);
+    link.addEventListener('focus', show);
+    link.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show();
+    });
+    link.addEventListener('pointerleave', closeOnLeave);
+    link.addEventListener('blur', closeOnLeave);
+  });
+  preview.addEventListener('pointerleave', closeOnLeave);
+  document.addEventListener('pointerdown', function (event) {
+    if (active && !active.contains(event.target) && !preview.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('scroll', position, { passive:true });
+  window.addEventListener('resize', position);
+})();
+
 (function () {
   var $ = function (id) { return document.getElementById('ej-' + id); };
   if (!$('step')) return;

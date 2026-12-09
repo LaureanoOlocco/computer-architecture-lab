@@ -261,9 +261,10 @@
   .table-scroll{ overflow-x:auto; }
   table.cmp{ width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px; font-variant-numeric:tabular-nums; }
   table.cmp th, table.cmp td{ border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
-  table.cmp th{ border-bottom-color:var(--text); color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp th{ color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp > :is(thead, tfoot) > tr > *{ border-bottom-color:var(--text); }
   /* Encabezado de fila: misma regla y tamaño que el resto de la fila, solo en negrita */
-  table.cmp tbody th{ border-bottom-color:var(--line); color:var(--text); font-weight:600; font-size:inherit; }
+  table.cmp tbody th{ color:var(--text); font-weight:600; font-size:inherit; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
   /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
@@ -923,30 +924,32 @@
       <p class="sub">Cuánto dura el ciclo de reloj y cuántos ciclos usa cada instrucción en cada implementación.</p>
 
       <h3>Monociclo: un ciclo largo por instrucción</h3>
-      <p>Cada instrucción ocupa un ciclo completo (<strong>CPI = 1</strong>). La duración del ciclo la fija la instrucción más lenta: en este ejemplo, <code>lw</code> necesita 45 ns. Aunque <code>beq</code> termine antes su trabajo, la instrucción siguiente debe esperar al próximo flanco de reloj.</p>
-      <figure class="sim">
-        <figcaption><b>Diagrama temporal: <code>lw</code>, <code>add</code>, <code>sw</code>, <code>beq</code></b></figcaption>
-        <div class="scroll"><svg id="td-mono" class="wide" role="img" aria-label="Monociclo: cuatro instrucciones de 45 ns, 180 ns en total."></svg></div>
-        <div class="legend"><span><i class="k-act"></i>trabajo útil</span><span><i class="k-waste"></i>tiempo restante hasta el fin del ciclo</span></div>
-      </figure>
+      <p>Supongamos que una carga (<code>lw</code>) necesita 10 ns para buscar la instrucción (IF), 8 para decodificarla (ID), 10 para calcular la dirección (EX), 10 para leer la memoria (MEM) y 7 para escribir el registro (WB). En monociclo estos pasos se encadenan sin esperar un flanco entre ellos: <strong>10 + 8 + 10 + 10 + 7 = 45 ns</strong>.</p>
+      <p>La carga es la instrucción más lenta y fija el ciclo en 45 ns. Todas usan un ciclo (<strong>CPI = 1</strong>): <code>beq</code> solo necesita IF, ID y EX (28 ns), pero quedan 17 ns hasta que puede empezar la instrucción siguiente.</p>
 
       <h3>Multiciclo: varios ciclos cortos</h3>
-      <p>Cada etapa ocupa un ciclo de 10 ns, la duración de la etapa más lenta. Una <strong>máquina de estados</strong> selecciona las etapas de cada instrucción: <code>lw</code> necesita cinco ciclos (50 ns), pero <code>beq</code> solo tres (30 ns).</p>
+      <p>Cada etapa ocupa un ciclo de 10 ns, lo que dura la etapa más lenta. ID termina en 8 ns y quedan 2 ns hasta el próximo flanco; WB termina en 7 ns y quedan 3 ns. Esos 5 ns explican por qué la misma carga tarda <strong>5 × 10 = 50 ns</strong>.</p>
+      <p>Una <strong>máquina de estados</strong> selecciona las etapas que necesita cada instrucción. Después de EX, <code>beq</code> ya puede dar paso a la instrucción siguiente: usa tres ciclos y termina en 30 ns.</p>
       <p>Como las etapas se ejecutan en ciclos distintos, pueden <strong>reutilizar unidades</strong>: una sola memoria atiende instrucciones y datos, y la ALU también realiza las sumas que en monociclo requieren sumadores dedicados.</p>
       <p>Los registros intermedios conservan los resultados de una etapa hasta que los usa la siguiente: <strong>IR</strong> guarda la instrucción; <strong>MDR</strong>, el dato leído de memoria; <strong>A y B</strong>, los operandos; y <strong>ALUOut</strong>, el resultado de la ALU. En esta implementación, reutilizar unidades compensa el costo de esos registros y de los multiplexores adicionales.</p>
-      <figure class="sim">
-        <figcaption><b>Diagrama temporal: <code>lw</code>, <code>add</code>, <code>sw</code>, <code>beq</code></b></figcaption>
-        <div class="scroll"><svg id="td-multi" class="wide" role="img" aria-label="Multiciclo: 5, 4, 4 y 3 ciclos de 10 ns, 160 ns en total."></svg></div>
-        <div class="legend"><span><i class="k-act"></i>trabajo útil</span><span><i class="k-waste"></i>tiempo restante dentro del ciclo de una etapa</span></div>
-      </figure>
 
       <h3>Comparación del tiempo de ejecución</h3>
-      <p>En monociclo, la secuencia tarda <strong>180 ns</strong> (4 × 45 ns). En multiciclo tarda <strong>160 ns</strong> (16 × 10 ns): <code>lw</code> demora 5 ns más, pero <code>add</code> y <code>sw</code> ahorran 5 ns cada una, y <code>beq</code> ahorra 15 ns. La diferencia depende de la frecuencia de cada tipo de instrucción en el programa.</p>
-      <p>En ambos diseños, una instrucción empieza cuando termina la anterior. El pipeline ideal solapa sus etapas: con cinco etapas y sin detenciones, las cuatro instrucciones atraviesan el pipeline en <strong>80 ns</strong> (8 × 10 ns).</p>
+      <div class="table-scroll"><table class="cmp">
+        <thead><tr><th>Instrucción</th><th>Etapas</th><th>Monociclo</th><th>Multiciclo</th></tr></thead>
+        <tbody>
+          <tr><td><code>lw</code></td><td>5 (IF, ID, EX, MEM, WB)</td><td>45 ns</td><td>50 ns</td></tr>
+          <tr><td><code>add</code></td><td>4 (IF, ID, EX, WB)</td><td>45 ns</td><td>40 ns</td></tr>
+          <tr><td><code>sw</code></td><td>4 (IF, ID, EX, MEM)</td><td>45 ns</td><td>40 ns</td></tr>
+          <tr><td><code>beq</code></td><td>3 (IF, ID, EX)</td><td>45 ns</td><td>30 ns</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">∑ Total</th><td><strong>16</strong></td><td><strong>180 ns</strong></td><td><strong>160 ns</strong></td></tr></tfoot>
+      </table></div>
+      <p>Con una de cada tipo, el multiciclo ahorra 20 ns. Si el programa solo ejecutara cargas, ganaría el monociclo: cada <code>lw</code> tarda 5 ns menos.</p>
+      <p>En ambos diseños, una instrucción empieza cuando termina la anterior. El pipeline, en cambio, permite solapar la ejecución de varias instrucciones en etapas distintas. Con cinco etapas y sin detenciones, las cuatro instrucciones se completan en ocho ciclos de 10 ns (<strong>80 ns en total</strong>).</p>
       <div class="sim">
         <div class="scroll"><svg id="td-svg" class="wide" viewBox="0 0 900 520" role="img" aria-label="Diagrama temporal de las tres implementaciones"></svg></div>
         <div class="legend"><span><i class="k-act"></i>etapa útil</span><span><i class="k-waste"></i>tiempo desperdiciado</span></div>
-        <p class="src">Duraciones supuestas para el diagrama: IF 10, ID 5, EX 10, MEM 10, WB 10 ns (suman los 45 ns de los apuntes). <code>lw</code> usa 5 etapas, <code>add</code> y <code>sw</code> 4, <code>beq</code> 3.</p>
+        <p class="src">Referencia: apuntes, unidad 2, pp. 52–53. Los tiempos individuales de las etapas son supuestos del ejemplo.</p>
       </div>
 
       <details class="card" id="s-ciclos-calc" open>
@@ -995,7 +998,7 @@
       </ul>
       <p>El término <var>N</var> + <var>k</var> − 1 cuenta los ciclos: la primera instrucción termina tras <var>k</var> ciclos y las <var>N</var> − 1 restantes terminan a razón de una por ciclo.</p>
       <p>En el ejemplo de la calculadora, las cinco etapas suman 800 ps, la más lenta tarda 200 ps y se supone nulo el retardo del registro. Para cuatro instrucciones, el tiempo pasa de 3200 ps a 1600 ps: la aceleración es <strong>2×</strong>. Para secuencias largas se aproxima a <strong>4×</strong> (800/200), por el desbalance de las etapas.</p>
-      <p>Aumentar la profundidad puede elevar la frecuencia de reloj, pero el retardo de los registros limita esa mejora. Además, si un salto mal predicho se resuelve más tarde, hay que descartar más trabajo. El rendimiento efectivo depende tanto de la frecuencia como de las instrucciones completadas por ciclo (<strong>IPC</strong>).</p>
+      <p>La elección de la profundidad de un pipeline implica un equilibrio entre rendimiento y consumo energético. Dividir el trabajo en más etapas puede acortar el período de reloj y permitir una frecuencia más alta, aunque los registros intermedios necesarios consumen energía y su retardo limita esa mejora. Si un salto se resuelve en una etapa más tardía, una predicción incorrecta obliga a descartar más instrucciones, lo que reduce la cantidad de instrucciones completadas por ciclo (<strong>IPC</strong>).</p>
 
       <details class="card" open>
         <summary>Calculadora de speedup</summary>
@@ -1277,12 +1280,12 @@
           </ul>
           <p>En la ruta de datos básica, ambos se calculan en <strong>EX</strong> y el PC se carga en <strong>MEM</strong>. Si IF sigue buscando mientras espera, entran tres instrucciones sin saber si pertenecen al camino correcto.</p>
           <div class="table-scroll"><table class="cmp">
-            <thead><tr><th>Solución</th><th>Ciclos perdidos por salto</th></tr></thead>
+            <thead><tr><th>Estrategia</th><th>Ciclos perdidos por salto</th></tr></thead>
             <tbody>
-              <tr><td>Detener hasta MEM (opción I)</td><td>3</td></tr>
-              <tr><td>Comparador y sumador en ID (opción II)</td><td>1</td></tr>
+              <tr><td>1. Bloqueo de la búsqueda hasta resolver el salto</td><td>3</td></tr>
+              <tr><td>2. Resolución anticipada del salto en ID</td><td>1</td></tr>
+              <tr><td>3. Predicción de saltos</td><td>Puede ser 0 si se acierta y la próxima dirección está disponible a tiempo</td></tr>
               <tr><td>Salto retardado</td><td>0 si se encuentra una instrucción útil; 1 si se coloca un NOP</td></tr>
-              <tr><td>Predicción</td><td>Puede ser 0 si se acierta y la próxima dirección está disponible a tiempo</td></tr>
             </tbody>
           </table></div>
           <p class="src">Los costos suponen el pipeline del ejemplo, con operandos disponibles. Acertar la decisión del salto no elimina por sí solo la espera por su dirección destino.</p>
@@ -1290,21 +1293,18 @@
       </div>
 
       <div class="concept">
-        <h3>Opciones I y II: detener o resolver antes</h3>
+        <h3>Estrategias para manejar los riesgos de control</h3>
         <div class="body">
-          <h4>Opción I: detener el pipeline</h4>
-          <p>Se deja de buscar instrucciones hasta que el salto se resuelve en MEM. Esta política cuesta <strong>3 ciclos en cada salto</strong>, se tome o no.</p>
-          <h4>Opción II: resolver el salto en ID</h4>
+          <h4>1. Bloqueo de la búsqueda hasta resolver el salto</h4>
+          <p>Tras leer un salto condicional, se bloquea la búsqueda de instrucciones en <strong>IF</strong> (<em>stall</em>). El salto sigue avanzando: en EX se evalúa la condición y se calcula la dirección destino. En el pipeline básico, recién al final de <strong>MEM</strong> queda disponible para IF la dirección que corresponde: el destino si se toma el salto, o la dirección secuencial (PC del salto + 4) si no se toma.</p>
+          <p>Si IF lee el salto en el ciclo 1, no busca otra instrucción en los ciclos 2, 3 y 4, mientras el salto pasa por ID, EX y MEM. La búsqueda se reanuda en el ciclo 5. Por eso se pierden <strong>tres ciclos por salto</strong>, tanto si se toma como si no.</p>
+          <p class="src">Fuente: apuntes, sección 2.4.3, figura 52 (p. 67).</p>
+          <h4>2. Resolución anticipada del salto en ID</h4>
           <p>Se agregan en ID un <strong>comparador</strong>, para evaluar la condición, y un <strong>sumador</strong>, para calcular el destino. Los registros se leen del banco en ID, y el PC y el desplazamiento están disponibles a través de IF/ID. La penalización baja a <strong>1 ciclo</strong>.</p>
           <div class="note info"><strong>¿Y si el salto necesita un resultado anterior?</strong> El comparador necesita los operandos en ID, antes que una operación de ALU que los consume en EX. Si una instrucción anterior todavía está produciendo uno de esos registros, puede hacer falta un camino de cortocircuito hacia ID o una espera adicional. Por eso la penalización de un ciclo supone que los operandos ya están disponibles.</div>
           <p class="src">Fuente: apuntes, sección 2.4.3, Figura 54 (p. 68), que señala la necesidad de forwarding al adelantar la comparación.</p>
           <div class="note info"><strong>Dos técnicas distintas:</strong> mover la resolución del salto a ID baja la penalización a 1 ciclo; el <a href="#s-riesgos-delay">salto retardado</a> aprovecha ese ciclo con una instrucción útil.</div>
-        </div>
-      </div>
-
-      <div class="concept">
-        <h3>Opción III: predicción de saltos</h3>
-        <div class="body">
+          <h4>3. Predicción de saltos</h4>
           <p>El hardware apuesta por un resultado del salto y sigue buscando instrucciones según esa apuesta, sin esperar a resolverlo. Si acierta y la próxima dirección está disponible a tiempo, puede evitar la penalización; si falla, descarta las instrucciones del camino incorrecto (<strong>flush</strong>) y retoma por el correcto. El apunte describe el vaciado anulando las señales de control de IF, ID y EX; qué etapas se anulan depende de dónde se detecte el fallo.</p>
           <p>La apuesta puede ser <strong>estática</strong> (una regla fija) o <strong>dinámica</strong> (aprendida durante la ejecución). Ambas se desarrollan en el <a href="#s-pred-problema">recorrido de predicción de saltos</a>.</p>
         </div>
@@ -2243,7 +2243,7 @@ var TW_ICONS = {
 /* ---------- 2.1 diagrama temporal ---------- */
 (function () {
   var S = function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  var STG = { IF: 10, ID: 5, EX: 10, MEM: 10, WB: 10 }, ORDER = ["IF", "ID", "EX", "MEM", "WB"];
+  var STG = { IF: 10, ID: 8, EX: 10, MEM: 10, WB: 7 }, ORDER = ["IF", "ID", "EX", "MEM", "WB"];
   var INS = [{ n: "lw", st: ["IF", "ID", "EX", "MEM", "WB"] }, { n: "add", st: ["IF", "ID", "EX", "WB"] }, { n: "sw", st: ["IF", "ID", "EX", "MEM"] }, { n: "beq", st: ["IF", "ID", "EX"] }];
   var NAMES = { mono: "Monociclo · ciclo de 45 ns", multi: "Multiciclo · ciclo de 10 ns", pipe: "Segmentado · ciclo de 10 ns" };
   function draw(svg, modes) {
@@ -2278,8 +2278,6 @@ var TW_ICONS = {
       title.textContent = NAMES[m] + "  ·  total " + total + " ns";
     });
   }
-  draw(document.getElementById("td-mono"), ["mono"]);
-  draw(document.getElementById("td-multi"), ["multi"]);
   draw(document.getElementById("td-svg"), ["mono", "multi", "pipe"]);
 })();
 

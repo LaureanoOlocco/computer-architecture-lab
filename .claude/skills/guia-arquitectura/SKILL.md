@@ -105,8 +105,14 @@ disponible, decirlo en el resumen en lugar de afirmar que se ve bien.
 
 ## Estilo del contenido
 
-- La prosa de las guías va en voseo ("probá", "fijate", "podés"), igual que el resto
-  del sitio. El checker avisa formas de tuteo frecuentes.
+- La prosa didáctica usa tercera persona o construcciones impersonales, también en
+  epígrafes, ayudas y resultados de los simuladores. En vez de «multiplicá por la
+  frecuencia», por ejemplo, «el producto del tiempo por la frecuencia da el número
+  de ciclos». Los botones nombran la acción en infinitivo («Reiniciar»).
+- Para las ecuaciones, usar el ejemplo funcional del template y §5 de `references/standard.md`:
+  fórmula general centrada, número al margen, símbolos definidos y ejemplo numérico
+  debajo. En una deducción se cita el paso por su número; la referencia permite
+  consultar la ecuación en el lugar, con mouse, teclado o pantalla táctil.
 - Explicar el mecanismo antes que la definición: qué problema resuelve, cómo funciona,
   qué cuesta. El widget es para *ver* eso, no un adorno.
 - Nada de dependencias externas (ni CDNs ni Google Fonts): las guías se abren sin

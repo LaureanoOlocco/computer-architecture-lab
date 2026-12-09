@@ -261,9 +261,10 @@
   .table-scroll{ overflow-x:auto; }
   table.cmp{ width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px; font-variant-numeric:tabular-nums; }
   table.cmp th, table.cmp td{ border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
-  table.cmp th{ border-bottom-color:var(--text); color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp th{ color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp > :is(thead, tfoot) > tr > *{ border-bottom-color:var(--text); }
   /* Encabezado de fila: misma regla y tamaño que el resto de la fila, solo en negrita */
-  table.cmp tbody th{ border-bottom-color:var(--line); color:var(--text); font-weight:600; font-size:inherit; }
+  table.cmp tbody th{ color:var(--text); font-weight:600; font-size:inherit; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
   /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
@@ -485,21 +486,14 @@
   .addr-hero .idx{ --seg-c:var(--amber); }
   .addr-hero .off{ --seg-c:var(--teal); }
 
-  header .hero-caption{ color:var(--muted); font-size:13px; margin:28px 0 8px; }
-  header .addr-hero{ align-items:flex-start; }
-  header .addr-hero .seg{ padding:0; }
-  header .addr-hero summary{ cursor:pointer; padding:10px 4px; border-radius:inherit; list-style:none; }
-  header .addr-hero summary::-webkit-details-marker{ display:none; }
-  header .addr-hero summary:hover{ background:var(--bg-panel-2); }
-  header .addr-hero summary .lbl{ display:inline; }
-  header .addr-hero summary .val{ display:block; }
-  header .addr-hero details p{ font:13px/1.45 var(--font-sans); margin:0; padding:0 10px 12px; }
-
   .block details.note{ padding:0; }
   .block details.note > summary{ cursor:pointer; padding:12px 16px; border-radius:inherit; font-weight:650; color:var(--note-c); }
   .block details.note > p{ margin:0; padding:0 16px 12px; }
 
   /* Prácticas de lectura (5.2) y emplazamiento (5.2.1) */
+  .practica-cache details.sim > summary{ display:list-item; cursor:pointer; }
+  .practica-cache details.sim:not([open]) > summary{ border-bottom:0; }
+  .practica-cache details.sim > summary:focus-visible{ outline:2px solid var(--focus); outline-offset:-3px; }
   .practica-cache .lab-label{ margin:16px 0 6px; font-size:13px; font-weight:600; color:var(--muted); }
   .practica-cache .sim > .lab-label:first-child{ margin-top:0; }
   .practica-cache .lab-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
@@ -673,6 +667,7 @@
   .mapas .mf-head{ fill:var(--amber); }
   .mapas .mf-brace{ fill:none; stroke:var(--muted); stroke-width:1.4; }
   .mapas .mf-acc, .mapas .hw-wsel{ stroke:var(--amber); stroke-width:2.6; }
+  .mapas rect.mf-outline{ fill:none; pointer-events:none; }
   .mapas .hw-grid, .mapas .hw-w2{ stroke:var(--line); }
   .mapas .hw-box{ stroke:var(--text); }
   .mapas .hw-head{ fill:var(--text); }
@@ -682,7 +677,7 @@
   .mapas .hw-c{ text-anchor:middle; }
   .mapas .mf-row{ cursor:pointer; }
   .mapas .mf-row:hover rect{ stroke:var(--text); }
-  .mapas .mf-row:focus-visible rect{ stroke:var(--focus); stroke-width:2.6; }
+  .mapas .mf-row:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
   .mapas .mi-hint{ margin:0 0 12px; font-size:14px; }
   .mapas .mi-addr{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
   .mapas .mi-addr-lbl{ color:var(--muted); font-size:13px; }
@@ -784,13 +779,7 @@
   </div>
   <p class="kicker">Arquitectura de Computadoras — Unidad 5: Jerarquía de Memoria</p>
   <h1>Jerarquía de memoria y caché</h1>
-  <p class="lede">Seguí una lectura desde la CPU: ¿dónde busca la caché, cómo reconoce el bloque y qué pasa si no está? Después probá la misma secuencia en tres cachés y compará los fallos. Los números de sección corresponden a la Unidad 5 del apunte (p. 187–213).</p>
-  <p class="hero-caption">Dirección 10 (1010 en binario), caché directa con cuatro líneas de 2 bytes. Abrí cada campo para seguir la lectura:</p>
-  <div class="addr-hero" id="heroBits">
-    <details class="seg tag"><summary><span class="lbl">ETIQUETA</span> <b class="val">1</b></summary><p>Los bloques 1 y 5 comparten línea. La etiqueta (<em>tag</em>) 1 identifica al bloque 5; la 0, al bloque 1.</p></details>
-    <details class="seg idx"><summary><span class="lbl">ÍNDICE</span> <b class="val">01</b></summary><p>01 en binario vale 1: la caché consulta la línea 1. El índice dice dónde buscar, no si habrá acierto.</p></details>
-    <details class="seg off"><summary><span class="lbl">DESPLAZ.</span> <b class="val">0</b></summary><p>El bloque contiene los bytes 10 y 11. El bit 0 elige el primero; con 1 leerías el segundo.</p></details>
-  </div>
+  <p class="lede">La caché está vacía. La CPU pide el byte 0 y la caché trae dos bytes de memoria: el 0 y el 1. Si la CPU pide el 1 a continuación, ya lo tiene. <a href="#s-terminologia-lectura">Probá las dos lecturas en el simulador.</a></p>
 </header>
 
 <div class="shell">
@@ -858,12 +847,16 @@
       <h3>5.1–5.1.1 · Por qué funciona: el principio de localidad</h3>
       <p>Los programas no acceden a la memoria de manera uniforme, sino con patrones predecibles:</p>
       <ul>
-        <li><strong>Localidad temporal</strong>: si volvés a leer un dato poco después de usarlo, conviene que siga en la caché.</li>
-        <li><strong>Localidad espacial</strong>: si después de leer un dato leés otro cercano, traer un bloque completo puede resolver ambas lecturas con una sola transferencia.</li>
-        <li><strong>Localidad secuencial</strong>: un caso de localidad espacial. Por ejemplo, mientras no haya un salto, se buscan instrucciones en direcciones consecutivas.</li>
+        <li><strong>Localidad espacial:</strong> cuando se accede a una posición de memoria, es probable que poco después se acceda a posiciones cercanas. La caché aprovecha este patrón al traer un bloque completo.</li>
+        <li><strong>Localidad temporal:</strong> si se accede a una posición de memoria, es probable que se vuelva a acceder a esa misma posición en el futuro cercano. Si el bloque sigue en la caché, el nuevo acceso se resuelve allí.</li>
+        <li><strong>Localidad secuencial:</strong> se accede a posiciones contiguas en orden. Es un caso particular de localidad espacial: por ejemplo, cuando el procesador lee una instrucción tras otra sin que haya un salto.</li>
       </ul>
-      <div class="note info"><p><strong>Localidad temporal y espacial.</strong> La temporal es volver a usar el mismo dato; la espacial, usar datos cercanos a uno ya accedido.</p><p>Probalo en el <a href="#s-terminologia-lectura">laboratorio de lectura</a>: leé <code>0 → 1 → 0</code>. El byte 1 ya llegó junto con el 0 (localidad <strong>espacial</strong>); el segundo acceso al 0 reutiliza el mismo dato (localidad <strong>temporal</strong>).</p></div>
-      <p>En una jerarquía <strong>inclusiva</strong>, todo bloque presente en un nivel rápido también está presente en el siguiente. La inclusión se refiere a qué bloques están presentes, no a que ambas copias tengan el mismo valor: con <em>write-back</em> (5.14), la copia de la caché puede ser la única actualizada.</p>
+      <div class="note info"><p>Probalo en el <a href="#s-terminologia-lectura">laboratorio de lectura</a>: leé <code>0 → 1 → 0</code>. El byte 1 ya llegó junto con el 0 (localidad <strong>espacial</strong>); el segundo acceso al 0 reutiliza el mismo dato (localidad <strong>temporal</strong>).</p></div>
+      <h4>Inclusión y coherencia</h4>
+      <ul>
+        <li><strong>Inclusión:</strong> en una jerarquía inclusiva, si un bloque está en el nivel <i>M</i><sub>i</sub>, también está en los niveles siguientes (<i>M</i><sub>i+1</sub>, <i>M</i><sub>i+2</sub>, etc.). Por ejemplo, si L2 es inclusiva respecto de L1, todo bloque de L1 también está en L2.</li>
+        <li><strong>Coherencia:</strong> si hay varias copias de un dato, una lectura posterior a una escritura debe obtener el valor actualizado. Las <a href="#s-actualizacion">políticas de escritura</a> determinan cuándo se actualiza el nivel siguiente: con <em>write-through</em> se le envía cada escritura; con <em>write-back</em>, la caché conserva el bloque modificado y lo escribe en el nivel siguiente al desalojarlo. Mientras tanto, las copias pueden diferir.</li>
+      </ul>
 
       <h3>5.1.2–5.1.4 · Niveles y gestión</h3>
       <p>El problema de fondo es una brecha de rendimiento: según el apunte, hasta 1999 el ancho de banda de las memorias creció alrededor de un 9 % anual, mientras que la demanda del procesador creció cerca de un 50 % anual.</p>
@@ -963,6 +956,7 @@
             <line x1="190" y1="276" x2="300" y2="276" class="mf-blk"/>
             <line x1="190" y1="312" x2="300" y2="312" class="mf-blk"/>
             <rect x="190" y="60" width="110" height="288" class="mf-frame"/>
+            <rect x="190" y="240" width="110" height="36" class="mf-hi mf-outline"/>
             <text x="308" y="82" class="mf-lbl">B0</text>
             <text x="308" y="118" class="mf-lbl">B1</text>
             <text x="308" y="154" class="mf-lbl">B2</text>
@@ -1016,6 +1010,7 @@
             <text x="640.0" y="205" class="mf-d" text-anchor="middle"></text>
             <text x="678" y="205" class="mf-lbl">línea 3</text>
             <rect x="470" y="96" width="200" height="120" class="mf-frame"/>
+            <rect x="470" y="126" width="200" height="30" class="mf-hi mf-outline"/>
             <text x="470" y="244" class="mf-strong">línea 1 (marco)</text>
             <text x="470" y="259" class="mf-lbl">contenedor: hardware</text>
             <text x="470" y="274" class="mf-lbl">aloja un bloque, su etiqueta y el bit V</text>
@@ -1041,12 +1036,9 @@
       </ul>
       <h3 id="s-terminologia-lectura">Laboratorio de lectura: pedí un byte, seguí el bloque</h3>
       <p>Cada número es una dirección, no el valor guardado. Con la caché vacía, leé <code>0 → 1 → 8 → 0</code>. Antes de cada lectura, mirá si la línea todavía contiene el bloque que necesitás.</p>
-      <div class="sim framed" role="group" aria-labelledby="s-terminologia-lectura">
-        <div class="sim-head">
-          <div>
-            <p class="sim-kicker">Simulador · 5.2</p>
-            <h4>Lecturas en una caché directa</h4>
-          </div>
+      <details class="sim framed">
+        <summary class="sim-head"><span class="sim-kicker">Simulador · 5.2</span> — <strong>Lecturas en una caché directa</strong></summary>
+        <div class="sim-bar">
           <div class="actions"><button type="button" class="btn ghost" id="lec-reiniciar">Reiniciar lecturas</button></div>
         </div>
         <div class="sim-stage">
@@ -1063,7 +1055,7 @@
           <div class="err"><dt>Fallos</dt><dd id="lec-fallos">0</dd></div>
           <div><dt>Desde la RAM</dt><dd id="lec-trafico">0 B</dd></div>
         </dl>
-      </div>
+      </details>
       <p class="src">Fuente: apuntes, secciones 5.2–5.2.2 (p. 189–190). La secuencia es un ejemplo de aplicación.</p>
     </section>
 
@@ -1159,13 +1151,8 @@
 
       <h3 id="s-emplazamiento-lineas">Líneas candidatas de una dirección</h3>
       <p>Usá los mismos 16 bytes de RAM y las cuatro líneas de 2 bytes del laboratorio. Dejá la dirección en 10 y cambiá la cantidad de vías. Después pasá a la 11: ¿cambian las líneas candidatas o solo el byte dentro del bloque?</p>
-      <div class="sim framed" role="group" aria-labelledby="s-emplazamiento-lineas">
-        <div class="sim-head">
-          <div>
-            <p class="sim-kicker">Simulador · 5.2.1</p>
-            <h4>Líneas candidatas según la política</h4>
-          </div>
-        </div>
+      <details class="sim framed">
+        <summary class="sim-head"><span class="sim-kicker">Simulador · 5.2.1</span> — <strong>Líneas candidatas según la política</strong></summary>
         <div class="sim-bar">
         <div class="cfg">
           <div>
@@ -1195,7 +1182,7 @@
         <div class="sim-status" role="status" aria-live="polite">
           <p class="msg" id="emp-regla"></p>
         </div>
-      </div>
+      </details>
       <p>Una línea <strong>candidata</strong> es una ubicación permitida, no un acierto. Hay acierto solo si alguna candidata es válida y tiene la etiqueta buscada. Si el bloque no está y todas sus candidatas están ocupadas, la <a href="#s-reemplazo">política de reemplazo</a> elige cuál desalojar.</p>
       <p class="src">Fuente: apuntes, secciones 5.2.1–5.4 (p. 189–193).</p>
     </section>
@@ -1345,14 +1332,15 @@
             <text x="170" y="128" class="hw-lbl">V</text><text x="200" y="128" class="hw-lbl">Etiqueta</text>
             <rect x="170" y="135" width="26" height="120" class="hw-box"/><rect x="196" y="135" width="104" height="120" class="hw-box"/>
             <line x1="170" y1="165" x2="300" y2="165" class="hw-grid"/><line x1="170" y1="195" x2="300" y2="195" class="hw-grid"/><line x1="170" y1="225" x2="300" y2="225" class="hw-grid"/>
-            <rect x="170" y="165" width="130" height="30" class="hw-row"/>
+            <rect x="170" y="165" width="26" height="30" class="hw-row"/><rect x="196" y="165" width="104" height="30" class="hw-row"/>
             <text x="183" y="185" class="hw-m hw-c">1</text><text x="248" y="185" class="hw-m hw-c">tag</text>
             <!-- Arreglo de datos -->
             <text x="330" y="128" class="hw-lbl">Datos (un bloque por fila)</text>
             <rect x="330" y="135" width="250" height="120" class="hw-box"/>
             <line x1="330" y1="165" x2="580" y2="165" class="hw-grid"/><line x1="330" y1="195" x2="580" y2="195" class="hw-grid"/><line x1="330" y1="225" x2="580" y2="225" class="hw-grid"/>
             <line x1="392" y1="135" x2="392" y2="255" class="hw-grid"/><line x1="455" y1="135" x2="455" y2="255" class="hw-grid"/><line x1="517" y1="135" x2="517" y2="255" class="hw-grid"/>
-            <rect x="330" y="165" width="250" height="30" class="hw-row"/>
+            <rect x="330" y="165" width="62" height="30" class="hw-row"/><rect x="392" y="165" width="63" height="30" class="hw-row"/>
+            <rect x="455" y="165" width="62" height="30" class="hw-row"/><rect x="517" y="165" width="63" height="30" class="hw-row"/>
             <line x1="300" y1="180" x2="330" y2="180" class="hw-wsel"/>
             <text x="455" y="275" class="hw-cap hw-c">Ambos arreglos se leen a la vez, con la misma fila</text>
             <!-- Comparador -->
@@ -3021,6 +3009,21 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
 })();
 
 /* ==== PAGE:FIGURAS ==== memoria a la izquierda, caché a la derecha, flechas desde los bloques resaltados hacia sus líneas candidatas */
+// Los marcos y separadores comparten aristas con las celdas. Pintar sus
+// resaltados al final: primero los bloques residentes y por último el acceso.
+function drawMapOutlines(svg) {
+  var layer = document.createElementNS(svg.namespaceURI, 'g');
+  layer.setAttribute('aria-hidden', 'true');
+  ['rect.mf-in', 'rect.mf-hi:not(.mf-acc)', 'rect.mf-acc'].forEach(function (selector) {
+    svg.querySelectorAll(selector).forEach(function (cell) {
+      var outline = cell.cloneNode(false);
+      outline.classList.add('mf-outline');
+      layer.appendChild(outline);
+    });
+  });
+  svg.appendChild(layer);
+}
+
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
   function mk(tag, attrs, text) {
@@ -3112,6 +3115,7 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
       }
     });
 
+    drawMapOutlines(svg);
     var cap = fig.querySelector('figcaption');
     svg.setAttribute('aria-label', cap ? cap.textContent : 'Mapa de emplazamiento');
     var wrap = document.createElement('div');
@@ -3224,6 +3228,7 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
       // La flecha parte después del rótulo B0…B7 para no atravesarlo.
       mk('path', { d: 'M' + (memX + memW + 32) + ',' + y0 + ' L' + px + ',' + y1 + ' L' + (cacheX - 2) + ',' + y1, 'class': 'mf-arrow', 'marker-end': 'url(#miArrow)' });
     }
+    drawMapOutlines(svg);
     renderPanel();
   }
 
@@ -3436,6 +3441,7 @@ document.getElementById('btnCalc').addEventListener('click', ()=>{
       mk('line', { x1: memX + memW - 6, y1: y0, x2: px, y2: py, 'class': 'mf-arrow' });
       for (var w2 = 0; w2 < WAYS; w2++) mk('line', { x1: px, y1: py, x2: cacheX - 2, y2: lineY(last.s, w2) + cRow / 2, 'class': 'mf-arrow', 'marker-end': 'url(#nwArrow)' });
     }
+    drawMapOutlines(svg);
     panel();
   }
 

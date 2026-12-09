@@ -242,7 +242,7 @@ def check_guide(root, path, tpl):
         r.warn(f"{s.inline_colors} atributos style= con colores literales (usar var(--token))")
     hits = sorted(set(TUTEO.findall(strip_code(text))))
     if hits:
-        r.warn(f"posible tuteo (el sitio usa voseo): {', '.join(hits)}")
+        r.warn(f"posible apelación directa al lector (se prefiere la tercera persona): {', '.join(hits)}")
 
     check_registration(root, r, path.name, set(s.ids), [h for h in s.nav_links if h in {x['id'] for x in s.sections}])
     return r

@@ -104,7 +104,7 @@ revisarla en claro y oscuro.
   - `↳` para un simulador que cuelga de la sección anterior.
 - `p.sub` inmediatamente debajo: una oración con la pregunta que responde la sección.
 - Orden interno sugerido: teoría (tarjetas / panel) → regla o fórmula → widget →
-  nota "fijate que…". Una sección sin widget está bien; un widget sin explicación no.
+  interpretación del resultado. Una sección sin widget está bien; un widget sin explicación no.
 - Cada sección de nivel superior va en el nav, y el nav se agrupa en `li.grp`
   con `p.grp-title` (3–6 grupos). Las sub-anclas pueden ir en el nav con `↳ `.
 
@@ -114,7 +114,7 @@ revisarla en claro y oscuro.
 | --- | --- |
 | `div.concept > h3 + div.body` | teoría siempre visible, con título propio. No usar desplegables para contenido importante: `details` queda solo para calculadoras independientes (`details.card open`, para que se puedan ocultar), historiales, datos crudos de un gráfico, soluciones que no hay que ver antes de intentar y trazas largas (`details.card` sigue disponible para esos casos) |
 | `div.panel` | caja fija para texto + diagrama que no conviene esconder |
-| `div.table-scroll > table.cmp` | tablas comparativas (`td.hi` resalta una celda) |
+| `div.table-scroll > table.cmp` | tablas comparativas (`td.hi` resalta una celda). El encabezado (`thead`) y el pie (`tfoot`) llevan un borde destacado en todo su ancho; en el cuerpo, los rótulos de fila (`th`) comparten el separador de las celdas de datos (`td`). |
 | `div.formula` | fórmula en composición matemática (serif): una ecuación por `span.eq`; variables de una letra en `<var>` (itálica) y nombres largos en redonda; fracciones con `span.frac > span + span`; raíz con `√<span class="rad">…</span>`; símbolos explicados en `span.where`. Nunca encadenar ecuaciones con «·» en una línea |
 | `div.formula.code` | expresión de código o de hardware (monoespaciada, respeta espacios) |
 | `div.note.info` | aclaración. Se enuncia el contenido correcto, con la fuente si hace falta (Hennessy y Patterson); no se describen los errores del apunte |
@@ -127,6 +127,24 @@ revisarla en claro y oscuro.
 
 Antes de inventar una clase nueva, revisar si una de estas alcanza. Si un patrón
 nuevo aparece en dos páginas, es candidato a componente (§10).
+
+**Presentación de ecuaciones.** En una guía nueva o al revisar una guía completa, el
+patrón de `PAGE` y `PAGE:SCRIPT` del template centra cada ecuación matemática y la
+numera al margen derecho desde (1) en cada sección. Las expresiones de código,
+las leyendas y las celdas de una tabla no son ecuaciones numeradas. Un subíndice
+se distingue por su tamaño sin alterar la altura del renglón. Las figuras de ejemplo
+aprovechan el ancho de lectura y conservan sus rótulos en pantallas pequeñas.
+
+La definición general va en `.formula`; las condiciones del modelo, los símbolos y
+las unidades se explican al introducirlos. La sustitución numérica se presenta
+debajo, como ejemplo. Cada paso de una deducción aporta una operación o una
+conclusión; cambiar el orden de los factores no requiere otra línea.
+Cuando un paso depende de otro, se usa un `id` descriptivo en `span.eq` y una
+referencia como `De <a class="eq-ref" href="#cpi-ponderado">(2)</a> se deduce…`.
+Para una cita entre secciones se nombra también la sección de origen.
+El número del enlace coincide con el de la ecuación incluso sin JavaScript;
+la vista previa reutiliza su marcado (fracciones y subíndices incluidos) y no
+desplaza la página. Se verifica con puntero, foco, toque y Escape.
 
 ### 5.1 Anatomía de simulador (`.sim.framed`)
 

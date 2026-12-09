@@ -261,9 +261,10 @@
   .table-scroll{ overflow-x:auto; }
   table.cmp{ width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px; font-variant-numeric:tabular-nums; }
   table.cmp th, table.cmp td{ border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
-  table.cmp th{ border-bottom-color:var(--text); color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp th{ color:var(--muted); font-weight:500; font-size:12.5px; }
+  table.cmp > :is(thead, tfoot) > tr > *{ border-bottom-color:var(--text); }
   /* Encabezado de fila: misma regla y tamaño que el resto de la fila, solo en negrita */
-  table.cmp tbody th{ border-bottom-color:var(--line); color:var(--text); font-weight:600; font-size:inherit; }
+  table.cmp tbody th{ color:var(--text); font-weight:600; font-size:inherit; }
   table.cmp td.hi{ color:var(--ok); font-weight:600; }
 
   /* Fórmula: composición matemática en serif. Una ecuación por .eq; variables de una letra en <var>
@@ -477,6 +478,25 @@
   .cpi .cpi-bar .t2{ background:var(--ok); }
   .cpi .cpi-bar .t3{ background:var(--highlight); }
 
+  /* Ecuaciones y referencias: numeración independiente por sección */
+  .block{ counter-reset:ecuacion; }
+  .block sub{ font-size:.75em; line-height:0; vertical-align:-.14em; }
+  .block .formula:not(.code) .eq{
+    counter-increment:ecuacion;
+    position:relative; min-width:max-content; padding-inline:2.4em; text-align:center;
+  }
+  .block .formula:not(.code) .eq::after{
+    content:"(" counter(ecuacion) ")";
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    font-size:.85em; color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .block .eq-ref{ color:var(--accent); text-decoration:underline dotted; text-underline-offset:.15em; }
+  .block .eq-preview{
+    position:fixed; z-index:25; width:max-content; max-width:calc(100% - 16px);
+    margin:0; padding:10px 16px; border:1px solid var(--line-strong); border-radius:var(--radius);
+    background:var(--bg-panel); white-space:nowrap;
+  }
+  @media print{ .block .eq-preview{ display:none; } }
   /* Amdahl */
   .amd .amd-range{ display:flex; align-items:center; gap:10px; }
   .amd .amd-range input[type=range]{ flex:1; min-width:0; accent-color:var(--accent); }
@@ -486,6 +506,8 @@
   .amd .amd-time .s{ background:var(--serial); }
   .amd .amd-time .p{ background:var(--parallel); }
   .amd .amd-lbl{ font-size:12px; color:var(--muted); margin:10px 0 2px; }
+  .amd .amd-example .amd-time{ height:40px; margin-block:10px; }
+  .amd .amd-example .amd-time span, .amd .amd-example .amd-lbl{ font-size:14px; }
   .amd svg{ width:100%; height:auto; display:block; margin:8px 0 4px; }
   .amd svg .grid{ stroke:var(--grid); stroke-width:1; }
   .amd svg .axis{ stroke:var(--muted); stroke-width:1; }
@@ -536,7 +558,7 @@
   </div>
   <p class="kicker">Arquitectura de Computadoras — Unidad 1: tendencias tecnológicas, costo, rendimiento y consumo</p>
   <h1>Rendimiento, consumo y costo del procesador</h1>
-  <p class="lede">Cómo se mide si una máquina es más rápida que otra, por qué la frecuencia dejó de subir y qué límite pone la parte serial de un programa. Vas a poder calcular <b>CPI y tiempo de CPU</b> a partir de una mezcla de instrucciones, ver la <b>ley de Amdahl</b> en un gráfico y jugar con la <b>potencia</b> al escalar tensión y frecuencia.</p>
+  <p class="lede">Una frecuencia de reloj más alta no siempre reduce el tiempo de ejecución. El <b>CPI y el tiempo de CPU</b> permiten comparar procesadores para un mismo programa. La <b>ley de Amdahl</b> explica cuánto puede aportar el paralelismo, y el modelo de <b>potencia</b> muestra el costo de aumentar la tensión y la frecuencia.</p>
 </header>
 
 <div class="shell">
@@ -599,7 +621,7 @@
       </div>
 
       <div class="concept">
-        <h3>Una arquitectura tiene que soportar el paso del tiempo</h3>
+        <h3>Compatibilidad entre generaciones</h3>
         <div class="body">
           <p>Tecnología, software y aplicaciones cambian siempre. Arquitecturas como IBM 360 (1964), x86 (1978) o SPARC (1992) sobrevivieron décadas cambiando la <strong>microarquitectura</strong> y conservando la <strong>arquitectura</strong>: del 286 al Pentium 4 se ejecuta el mismo código.</p>
         </div>
@@ -610,7 +632,7 @@
     <!-- ============ 1.4–1.6 MOORE ============ -->
     <section class="block rend" id="s-moore">
       <h2><span class="num">1.4–1.6</span> Escalado tecnológico y ley de Moore</h2>
-      <p class="sub">Por qué durante décadas alcanzó con esperar al próximo nodo, y qué se rompió alrededor de 2004.</p>
+      <p class="sub">Cómo contribuyó la reducción del tamaño de los transistores al rendimiento y por qué esa relación cambió hacia 2004.</p>
 
       <div class="concept">
         <h3>De válvulas a CMOS</h3>
@@ -624,14 +646,14 @@
         <div class="body">
           <p>En 1965 Gordon Moore anticipó que la complejidad de los circuitos integrados se duplicaría cada año con una baja de costo proporcional; en 1975 corrigió la predicción a <strong>el doble de transistores por chip cada dos años</strong>. Más transistores por el mismo costo es lo que llevó procesadores a todas partes.</p>
           <p>La mejora no vino solo de la tecnología. El apunte da un ejemplo: la tecnología multiplicó la frecuencia por 13 y la microarquitectura (más etapas, menos retardo por etapa) por otros 4, en total ×52. En rendimiento, la tecnología aportó ×13 y la microarquitectura (mejores predictores, ejecución fuera de orden) ×6, en total ×78. Solo mejora la frecuencia lo que reduce el retardo del camino crítico.</p>
-          <p>El escalado está cerca de su fin: las predicciones lo ubican en el nodo de 3 nm, alrededor de 2022–2025. Las salidas que se exploran van desde transistores gate-all-around y chips 3D hasta computación cuántica o neuromórfica.</p>
+          <p>El apunte recoge previsiones que situaban un límite al escalado en torno al nodo de 3 nm, entre 2022 y 2025. Entre las alternativas que analiza se encuentran los transistores <em>gate-all-around</em>, la integración 3D y la computación cuántica o neuromórfica.</p>
         </div>
       </div>
 
       <div class="concept">
         <h3>El Pentium 4 y el fin de la carrera por la frecuencia</h3>
         <div class="body">
-          <p>El Pentium 4 (2000, NetBurst) apostó todo a la frecuencia: pipeline de hasta 31 etapas (Prescott), de 1,3 a ~3,8 GHz, pero con un IPC bajo (0,5 a 1) y de 75 a más de 100 W. Más transistores, frecuencia que se estanca, potencia que se dispara y rendimiento monohilo que crece poco.</p>
+          <p>El diseño del Pentium 4 (2000, NetBurst) priorizó la frecuencia de reloj. La familia alcanzó frecuencias de 1,3 a unos 3,8 GHz, con un pipeline de hasta 31 etapas en Prescott. Sin embargo, ejecutaba entre 0,5 y 1 instrucción por ciclo y disipaba entre 75 y más de 100 W: el aumento de potencia no produjo una mejora proporcional del rendimiento monohilo.</p>
           <p>La respuesta fue el <strong>Intel Core 2</strong> (2006): pipelines más cortos, frecuencia más baja, mayor IPC y <strong>varios núcleos por chip</strong>. Desde ahí el rendimiento depende de paralelizar, no solo del reloj.</p>
         </div>
       </div>
@@ -640,8 +662,8 @@
         <h3>Retos: potencia, soft errors, paralelismo y cables</h3>
         <div class="body">
           <ul>
-            <li><strong>Potencia:</strong> la disipación crece con el cubo de la frecuencia (ver 1.7.1); no se puede subir f sin pagar en vatios.</li>
-            <li><strong>Soft errors:</strong> una partícula ionizante (rayos cósmicos, radiación, neutrones térmicos) cambia un bit sin que el hardware esté roto. Con junturas más chicas, la carga de la partícula pesa más y la tasa de errores crece de forma exponencial con la densidad; hace falta hardware que los detecte o corrija.</li>
+            <li><strong>Potencia:</strong> si la tensión aumenta en proporción a la frecuencia, la potencia dinámica crece con el cubo de la frecuencia (sección 1.7.1).</li>
+            <li><strong>Soft errors:</strong> la carga depositada por una partícula puede alterar un bit sin producir un daño permanente. Cuanto menor es la carga que representa el estado lógico, menor es la perturbación necesaria para cambiarlo. Los códigos de detección y corrección permiten tratar estos errores.</li>
             <li><strong>Paralelismo:</strong> desde 2004–2005 el rendimiento por más densidad se frenó y llegaron los multicore; el software tiene que tener varios hilos o procesos para correr más rápido.</li>
             <li><strong>Wire delay:</strong> la fracción del chip que una señal alcanza en un ciclo es cada vez menor (ver 1.7.8).</li>
           </ul>
@@ -656,7 +678,7 @@
             <li><strong>Clock skew:</strong> el reloj no llega a la vez a todo el chip; unos pocos picosegundos de diferencia ya violan setup y hold.</li>
             <li><strong>Interconexiones:</strong> el retardo de los cables domina sobre el de las compuertas y no baja al acortar el período.</li>
             <li><strong>Power wall:</strong> P ∝ C·V²·f; más frecuencia es más potencia y más calor, como mostró el Pentium 4.</li>
-            <li><strong>Variabilidad y ruido:</strong> las variaciones de proceso, tensión y temperatura (PVT) se comen el margen de tiempo.</li>
+            <li><strong>Variabilidad y ruido:</strong> las variaciones de proceso, tensión y temperatura (PVT) reducen el margen de tiempo disponible.</li>
           </ul>
         </div>
       </div>
@@ -690,7 +712,7 @@
         <h3>Energía no es lo mismo que potencia</h3>
         <div class="body">
           <p>Toda la energía que entra al procesador termina como <strong>calor</strong>: transforma información, no hace trabajo mecánico. La <strong>potencia</strong> es energía por unidad de tiempo (la derivada); la <strong>energía</strong> es la potencia integrada en el tiempo (el área bajo la curva).</p>
-          <p>La misma energía entregada en menos tiempo es más potencia. Y la potencia es la que define la temperatura: el chip se comporta como un capacitor térmico (capacidad + resistencia térmica, con una constante de tiempo), así que a más potencia, mayor salto térmico. Si además esa potencia se concentra en un área chica, la <strong>densidad de potencia</strong> sube y el material puede fundirse.</p>
+          <p>Disipar la misma energía en menos tiempo requiere mayor potencia media. En régimen estacionario, la resistencia térmica determina cuánto aumenta la temperatura por cada vatio disipado; la capacidad térmica influye en el tiempo que tarda el chip en alcanzar esa temperatura. Si la potencia se concentra en un área menor, aumenta la <strong>densidad de potencia</strong> y se dificulta la refrigeración.</p>
         </div>
       </div>
 
@@ -698,28 +720,28 @@
         <h3>Componentes: dinámica y estática</h3>
         <div class="body">
           <ul>
-            <li><strong>Conmutación (dinámica):</strong> P = C·V²·f. Es capacitiva: se gasta al cargar y descargar las capacidades cada vez que un nodo cambia de estado.</li>
+            <li><strong>Conmutación (dinámica):</strong> cada cambio de estado implica cargar o descargar una capacidad. En <a class="eq-ref" href="#pot-dinamica">(1)</a>, <var>C</var> representa la capacidad efectiva conmutada, <var>V</var> la tensión y <var>f</var> la frecuencia.</li>
             <li><strong>Fuga (estática):</strong> P = I<sub>corte</sub>·V<sub>corte</sub> + I<sub>sat</sub>·V<sub>sat</sub>. Las corrientes de los transistores "apagados" no son cero; se consume aunque no se conmute.</li>
-            <li><strong>Cortocircuito:</strong> aparece con dos transistores en oposición, uno en corte y otro en saturación, entre los que se forma un camino de cortocircuito. El apunte la agrupa con la estática.</li>
+            <li><strong>Cortocircuito:</strong> durante una transición, los dos transistores de un inversor CMOS pueden conducir simultáneamente. En ese intervalo circula corriente entre la alimentación y tierra.</li>
           </ul>
           <p>Lo deseable es que la mayor parte de la potencia sea dinámica, o sea, gastada en trabajo útil.</p>
         </div>
       </div>
 
-      <div class="formula"><span class="eq"><var>P</var><sub>dinámica</sub> = <var>C</var> · <var>V</var><sup>2</sup> · <var>f</var></span><span class="eq"><var>V</var> ∝ <var>f</var>  ⇒  <var>P</var> ∝ <var>f</var><sup>3</sup></span></div>
+      <div class="formula"><span class="eq" id="pot-dinamica"><var>P</var><sub>dinámica</sub> = <var>C</var> · <var>V</var><sup>2</sup> · <var>f</var></span><span class="eq" id="pot-cubica"><var>V</var> ∝ <var>f</var>  ⇒  <var>P</var><sub>dinámica</sub> ∝ <var>f</var><sup>3</sup></span></div>
 
       <div class="concept">
         <h3>Por qué P crece con f³</h3>
         <div class="body">
-          <p>Para que un transistor conmute a cierta frecuencia hace falta una tensión mínima, y a más frecuencia, más tensión. Si se toma V proporcional a f, la potencia dinámica queda C·(kf)²·f ∝ <strong>f³</strong>: subir la frecuencia un 26 % casi duplica la potencia (1,26³ ≈ 2), y bajarla a la mitad la divide por 8.</p>
-          <div class="note info">Lo que crece con f³ es la <strong>potencia</strong>; la tensión crece aproximadamente en proporción a f.</div>
+          <p>En <a class="eq-ref" href="#pot-dinamica">(1)</a>, la tensión aparece al cuadrado. Si la tensión es proporcional a la frecuencia, su cuadrado aporta dos potencias de la frecuencia. El factor de frecuencia de conmutación aporta la tercera. Con capacidad constante, se obtiene así la relación cúbica de <a class="eq-ref" href="#pot-cubica">(2)</a>.</p>
+          <p>Por ejemplo, un aumento del 26 % en la frecuencia casi duplica la potencia dinámica (1,26³ ≈ 2). Si la tensión permanece fija, el mismo aumento de frecuencia solo incrementa la potencia dinámica un 26 %.</p>
         </div>
       </div>
 
       <div class="concept">
         <h3>Power wall y fin del escalado de Dennard</h3>
         <div class="body">
-          <p>La densidad de potencia creció con cada generación hasta chocar con un límite físico (en la figura del apunte, a la altura del Pentium III). En 2004–2005 los procesadores directamente se rompían por calor, y se fijó un techo de unos <strong>100 W/cm²</strong>. La refrigeración por aire permite estirar un poco ese límite, pero no eliminarlo.</p>
+          <p>Al aumentar la potencia disipada por unidad de área, la refrigeración pasó a limitar la frecuencia de reloj. La figura del apunte sitúa la densidad de potencia en el orden de los <strong>100 W/cm²</strong>. Es una referencia tecnológica: la temperatura que alcanza el chip también depende del sistema de refrigeración.</p>
           <p>El <strong>escalado de Dennard</strong> decía que, al achicar el transistor, tensión y corriente bajan con la longitud y la <strong>densidad de potencia se mantiene constante</strong>. Mientras se cumplió, achicar los transistores no subía la densidad de potencia. Hacia 2003, los límites de potencia por el fin del escalado de Dennard, junto con el límite del ILP disponible, frenaron el crecimiento del rendimiento monohilo (ver 1.8.5).</p>
         </div>
       </div>
@@ -760,7 +782,7 @@
         </div>
         <div class="sim-stage">
         <div class="pot-blocks" id="pot-blocks" aria-hidden="true"></div>
-        <p class="hint">Energía por operación = potencia / throughput ∝ V². Por eso bajar la tensión es lo que de verdad ahorra energía; bajar solo f reduce la potencia pero no la energía de cada operación.</p>
+        <p class="hint">La energía por operación se obtiene al dividir la potencia por las operaciones por segundo. En este modelo, reducir solo la frecuencia disminuye ambas magnitudes en la misma proporción; reducir la tensión también disminuye la energía de cada operación.</p>
         </div>
         <div class="sim-status">
         <p class="msg" id="pot-msg" aria-live="polite">Referencia: un bloque a tensión V y frecuencia f.</p>
@@ -779,17 +801,17 @@
     <!-- ============ 1.7.2–1.7.4 PROFUNDIDAD ============ -->
     <section class="block rend" id="s-profundidad">
       <h2><span class="num">1.7.2–1.7.4</span> Cómo seguir mejorando: núcleos y profundidad del pipeline</h2>
-      <p class="sub">Si la frecuencia ya no puede subir libremente, dónde se gana rendimiento y cuántas etapas conviene poner.</p>
+      <p class="sub">Qué ganancia ofrece una segmentación más profunda y en qué punto el costo de añadir etapas supera esa ganancia.</p>
 
       <div class="concept">
         <h3>La estrategia después del power wall</h3>
         <div class="body">
           <ul>
-            <li>Trabajar a nivel de <strong>core</strong> balanceando potencia y rendimiento: se fija una potencia máxima (por ejemplo 100 W) y, dentro de ese presupuesto, se evalúa si agregar núcleos mejora y de qué tipo.</li>
-            <li>Integrar <strong>varios cores por chip</strong> y balancear complejidad de cada core contra cantidad de cores.</li>
-            <li>Usar chips <strong>heterogéneos</strong> (cores simples y complejos) y aceleradores on-chip.</li>
+            <li>El diseño parte de un límite de potencia, por ejemplo 100 W, y compara el rendimiento de las configuraciones que lo respetan.</li>
+            <li>Dentro de una misma área de silicio, aumentar la complejidad de cada núcleo reduce el número de núcleos que caben en el chip.</li>
+            <li>Un diseño <strong>heterogéneo</strong> puede combinar núcleos simples, núcleos complejos y aceleradores especializados.</li>
           </ul>
-          <p>El precio: cores distintos necesitan compiladores y código distintos, mezclados en el mismo espacio de memoria.</p>
+          <p>La heterogeneidad también afecta al software. Si los núcleos implementan repertorios de instrucciones distintos, cada parte del programa necesita código compatible con el núcleo que la ejecuta.</p>
         </div>
       </div>
 
@@ -797,7 +819,7 @@
         <h3>¿Cuántas etapas poner? El retardo FO4</h3>
         <div class="body">
           <p>Segmentar solapa instrucciones y, en el caso ideal, multiplica el throughput por la cantidad de etapas. Para comparar profundidades sin depender de la tecnología, el retardo de cada etapa se mide en <strong>FO4</strong> (fan-out of four): el retardo de un inversor que maneja cuatro copias de sí mismo. Menos FO4 por etapa = etapas más cortas = pipeline más profundo.</p>
-          <p>Más etapas suben los bips (miles de millones de instrucciones por segundo) hasta un óptimo, y después bajan por dos motivos: el tiempo de los latches entre etapas pesa cada vez más frente a la lógica útil, y cada vaciado del pipeline (salto mal predicho, excepción) tira más instrucciones.</p>
+          <p>Al principio, acortar las etapas permite elevar la frecuencia y completar más instrucciones por segundo. La ganancia tiene un límite: el retardo de los registros entre etapas representa una fracción cada vez mayor del ciclo y, ante una predicción incorrecta, se descartan más instrucciones en curso. Los bips expresan el resultado en miles de millones de instrucciones por segundo.</p>
         </div>
       </div>
 
@@ -829,7 +851,7 @@
     <!-- ============ 1.7.5–1.7.7 POWER AWARE ============ -->
     <section class="block rend" id="s-power-aware">
       <h2><span class="num">1.7.5–1.7.7</span> Técnicas power aware y paralelismo frente a frecuencia</h2>
-      <p class="sub">Cómo se recorta la potencia sin perder rendimiento, y por qué dos bloques lentos le ganan a uno rápido.</p>
+      <p class="sub">En qué condiciones dos bloques en paralelo pueden mantener la tasa de operaciones de un solo bloque con menor potencia dinámica.</p>
 
       <div class="concept">
         <h3>Técnicas power aware</h3>
@@ -842,7 +864,7 @@
             <li><strong>Distintas tensiones de umbral</strong> (el apunte lo llama voltage gating): transistores con umbrales distintos en el mismo diseño, para optimizar retardo o fuga según el bloque (cachés, por ejemplo).</li>
             <li><strong>Cores simples:</strong> consumen menos que los complejos.</li>
           </ul>
-          <div class="note info">El ahorro cúbico de los dominios de reloj vale si la tensión baja junto con f (DVFS). Si un dominio solo baja la frecuencia y mantiene V, el ahorro de potencia es lineal en f. Probalo en la calculadora de 1.6.3 con «V fija».</div>
+          <div class="note info">En el modelo de la sección 1.6.3, la potencia dinámica disminuye con el cubo de la frecuencia solo si la tensión disminuye en la misma proporción. La opción «V fija» de la calculadora muestra el otro caso: la reducción es lineal.</div>
         </div>
       </div>
 
@@ -858,9 +880,9 @@
       </div>
 
       <div class="concept">
-        <h3>Diseño para bajo consumo: qué perilla tocar</h3>
+        <h3>Factores que determinan la potencia de conmutación</h3>
         <div class="body">
-          <div class="formula"><span class="eq"><var>P</var><sub>chip</sub> = <var>N</var> · <var>V</var><sub>dd</sub><sup>2</sup> · <var>C</var> · <var>f</var> · <var>A</var></span><span class="where"><var>N</var>: cantidad de transistores; <var>A</var>: factor de actividad.</span></div>
+          <div class="formula"><span class="eq" id="power-conmutacion"><var>P</var><sub>dinámica</sub> = <var>N</var> · <var>V</var><sub>dd</sub><sup>2</sup> · <var>C</var> · <var>f</var> · <var>A</var></span><span class="where"><var>N</var>: cantidad de transistores; <var>V</var><sub>dd</sub>: tensión de alimentación; <var>C</var>: capacidad media por transistor; <var>f</var>: frecuencia; <var>A</var>: factor de actividad.</span></div>
           <ul>
             <li>Bajar <strong>f</strong>: menos instrucciones por segundo.</li>
             <li>Bajar <strong>V<sub>dd</sub></strong>: obliga a bajar la frecuencia y achica el margen de ruido entre 0 y 1.</li>
@@ -868,17 +890,16 @@
             <li>Bajar <strong>C</strong>: en DRAM, los datos duran menos y hay que refrescar más seguido.</li>
             <li>Bajar <strong>A</strong>: se hacen menos operaciones.</li>
           </ul>
-          <p>Todas cuestan rendimiento por separado. El truco es combinarlas: <strong>más hardware en paralelo, más lento</strong>.</p>
+          <p>Si la carga admite paralelismo, el trabajo puede distribuirse entre varios bloques. Cada bloque opera entonces a menor frecuencia sin reducir necesariamente el número total de operaciones por segundo.</p>
         </div>
       </div>
 
       <div class="concept">
         <h3>Más hardware en paralelo, menos potencia</h3>
         <div class="body">
-          <p><strong>Ejemplo estéreo.</strong> Un bloque procesa los dos canales. Si se pone un bloque por canal, cada uno hace la mitad del trabajo y puede ir a f/2, lo que permite bajarle la tensión a V' &lt; V:</p>
-          <div class="formula"><span class="eq"><var>P</var><sub>total</sub> = ½ · <var>f</var> · <var>V</var>′<sup>2</sup> · <var>C</var> · <var>N</var> <span class="lbl">(L)</span> + ½ · <var>f</var> · <var>V</var>′<sup>2</sup> · <var>C</var> · <var>N</var> <span class="lbl">(R)</span></span><span class="eq">= <var>f</var> · <var>V</var>′<sup>2</sup> · <var>C</var> · <var>N</var>  &lt;  <var>f</var> · <var>V</var><sup>2</sup> · <var>C</var> · <var>N</var></span></div>
-          <p>El trabajo por segundo es el mismo; el ahorro sale solo de que V' &lt; V, y entra al cuadrado.</p>
-          <div class="note info">La potencia depende del cuadrado de la tensión (ρ = N·V<sub>dd</sub>²·C·f·A): el ahorro por bajarla es cuadrático, no lineal.</div>
+          <p><strong>Ejemplo estéreo.</strong> Un bloque procesa dos canales a frecuencia <var>f</var> y tensión <var>V</var>. Con un bloque idéntico por canal, cada uno puede operar a la mitad de la frecuencia y a una tensión menor, <var>V</var>′. Si el factor de actividad se mantiene, de <a class="eq-ref" href="#power-conmutacion">(1)</a> se obtiene la potencia conjunta:</p>
+          <div class="formula"><span class="eq" id="power-paralelo"><var>P</var><sub>dos bloques</sub> = 2 · <span class="frac"><span><var>f</var></span><span>2</span></span> · <var>V</var>′<sup>2</sup> · <var>N</var> · <var>C</var> · <var>A</var></span></div>
+          <p>En <a class="eq-ref" href="#power-paralelo">(2)</a>, el doble de bloques compensa la mitad de frecuencia. El ahorro de potencia dinámica proviene de la tensión: respecto del bloque original, la potencia se multiplica por (V′/V)².</p>
           <p><strong>Ejemplo del bloque partido en dos (figura 13).</strong> Un bloque de área A consume P a tensión V y frecuencia f. Se reemplaza por dos bloques iguales a V/2 y f/2:</p>
           <div class="table-scroll">
             <table class="cmp">
@@ -893,7 +914,7 @@
             </table>
           </div>
           <p>Mismo throughput con un cuarto de la potencia y un octavo de la densidad. Ese es el argumento de fondo para los multicore.</p>
-          <div class="note info"><strong>Densidad de potencia:</strong> cada bloque consume 0,125·P, así que la potencia total es P/4 sobre un área 2A: la densidad queda en 1/8 de la original («pwr Den = 0,125» en la figura 13). Podés comprobarlo con el botón «Figura 13» de la calculadora de 1.6.3.</div>
+          <div class="note info">El caso «Figura 13» de la calculadora reproduce este ejemplo: la potencia total se distribuye sobre el doble de área. Por eso la densidad disminuye más que la potencia.</div>
         </div>
       </div>
 
@@ -909,9 +930,9 @@
     <!-- ============ 1.7.8 CABLES ============ -->
     <section class="block rend" id="s-cables">
       <h2><span class="num">1.7.8</span> Retardo de las interconexiones</h2>
-      <p class="sub">Por qué los transistores más rápidos no alcanzan si los cables no acompañan.</p>
+      <p class="sub">Por qué el retardo de una conexión larga puede limitar el reloj incluso cuando los transistores conmutan más rápido.</p>
       <div class="panel">
-        <p>El retardo del transistor escala con la tecnología; el de las <strong>interconexiones globales no</strong>, y hasta crece a medida que hay más transistores. Con cada nodo, la fracción del chip que una señal recorre en un ciclo de reloj es más chica: para la misma distancia hay que atravesar más dispositivos, que se comportan como líneas de transmisión.</p>
+        <p>Al reducirse el tamaño de los transistores, disminuye su tiempo de conmutación. El retardo de las <strong>interconexiones globales</strong> no disminuye en la misma proporción: una señal que atraviesa el chip sigue recorriendo una distancia considerable. Por eso puede alcanzar una fracción menor del chip en un ciclo de reloj.</p>
         <p>Los <strong>repetidores</strong> mantienen la señal en cables largos, pero cuestan energía. La consecuencia de diseño es partir el chip en núcleos que se comunican poco entre sí (multi y many cores) en lugar de un único núcleo enorme.</p>
       </div>
       <p class="src">Fuente: apuntes, sección 1.7.8 (p. 28–30).</p>
@@ -920,7 +941,7 @@
     <!-- ============ 1.7.9 RENDIMIENTO ============ -->
     <section class="block rend" id="s-rendimiento">
       <h2><span class="num">1.7.9</span> Rendimiento: latencia, throughput y comparación</h2>
-      <p class="sub">Qué significa que una máquina sea "más rápida" y cómo se dice cuántas veces.</p>
+      <p class="sub">Cómo cambia la comparación entre dos máquinas según se mida el tiempo de una tarea o la cantidad de tareas completadas por segundo.</p>
 
       <div class="concept">
         <h3>La medida fundamental es el tiempo</h3>
@@ -940,8 +961,8 @@
       <div class="concept">
         <h3>Rendimiento relativo</h3>
         <div class="body">
-          <div class="formula"><span class="eq"><var>P</var>(<var>x</var>) = <span class="frac"><span>T<sub>ej</sub>(<var>y</var>)</span><span>T<sub>ej</sub>(<var>x</var>)</span></span> = <var>n</var></span></div>
-          <p>Si P(x) = n, la máquina x es <strong>n veces más rápida</strong> que la de referencia y. Ejemplo: si y tarda 15 s y x tarda 10 s, x es 1,5 veces más rápida. Siempre se compara con tiempos, nunca con una tasa intermedia como MIPS (ver 1.8.1).</p>
+          <div class="formula"><span class="eq" id="rend-relativo"><var>P</var>(<var>x</var>) = <span class="frac"><span>T<sub>ej</sub>(<var>y</var>)</span><span>T<sub>ej</sub>(<var>x</var>)</span></span></span></div>
+          <p>En <a class="eq-ref" href="#rend-relativo">(1)</a> se compara el tiempo que tarda el mismo programa en dos máquinas. Si la máquina de referencia <var>y</var> tarda 15 s y la máquina <var>x</var> tarda 10 s, el rendimiento relativo de <var>x</var> es 15 / 10 = 1,5.</p>
         </div>
       </div>
       <p class="src">Fuente: apuntes, sección 1.7.9 (p. 30–31).</p>
@@ -950,13 +971,14 @@
     <!-- ============ 1.7.10–1.8.2 CPI ============ -->
     <section class="block rend cpi" id="s-cpi">
       <h2><span class="num">1.7.10–1.8.2</span> Tiempo de CPU, CPI y MIPS</h2>
-      <p class="sub">La ecuación que descompone el tiempo en tres factores, cómo se calcula un CPI ponderado y por qué MIPS engaña.</p>
+      <p class="sub">Cómo se relacionan la frecuencia, el CPI y la cantidad de instrucciones con el tiempo de ejecución, y por qué una tasa mayor de MIPS no garantiza un tiempo menor.</p>
 
       <div class="concept">
         <h3>La ecuación del tiempo de CPU</h3>
         <div class="body">
-          <div class="formula"><span class="eq">T<sub>CPU</sub> = <span class="frac"><span>IC × CPI</span><span><var>f</var></span></span> = ciclos × T<sub>ciclo</sub> = <span class="frac"><span>ciclos</span><span><var>f</var></span></span></span></div>
-          <p><strong>IC</strong> es la cantidad de instrucciones ejecutadas, <strong>CPI</strong> los ciclos de reloj promedio por instrucción (ciclos / IC) y <strong>f</strong> la frecuencia. Ninguno alcanza solo: una máquina con más GHz puede perder si su CPI o su IC son peores.</p>
+          <p>El producto de la cantidad de instrucciones ejecutadas (IC) por los ciclos promedio por instrucción (CPI) da el total de ciclos. Cada ciclo dura un período de reloj, es decir, el inverso de la frecuencia <var>f</var>.</p>
+          <div class="formula"><span class="eq" id="cpi-tiempo">T<sub>CPU</sub> = <span class="frac"><span>IC × CPI</span><span><var>f</var></span></span></span></div>
+          <p>De <a class="eq-ref" href="#cpi-tiempo">(1)</a> se deduce que un reloj más rápido no garantiza un tiempo menor. En la <a href="pipeline.html#s-ciclos">comparación entre monociclo y multiciclo</a>, una carga tarda 45 ns en un ciclo largo, pero 50 ns si requiere cinco ciclos de 10 ns.</p>
           <div class="table-scroll">
             <table class="cmp">
               <thead><tr><th>Factor</th><th>Lo determinan</th></tr></thead>
@@ -974,10 +996,9 @@
       <div class="concept">
         <h3>CPI ponderado y ejemplos del apunte</h3>
         <div class="body">
-          <div class="formula"><span class="eq">CPI = Σ<sub><var>j</var></sub> <var>F</var><sub><var>j</var></sub> × CPI<sub><var>j</var></sub></span><span class="where"><var>F</var><sub><var>j</var></sub>: fracción de instrucciones del tipo <var>j</var>.</span></div>
+          <div class="formula"><span class="eq" id="cpi-ponderado">CPI = Σ<sub><var>j</var></sub> <var>F</var><sub><var>j</var></sub> × CPI<sub><var>j</var></sub></span><span class="where"><var>F</var><sub><var>j</var></sub>: fracción de instrucciones ejecutadas del tipo <var>j</var>; CPI<sub><var>j</var></sub>: ciclos promedio por instrucción de ese tipo.</span></div>
           <p><strong>Ejemplo 1 (p. 32):</strong> 50 % ALU (1 ciclo), 20 % load (2), 10 % store (2), 20 % saltos (2).</p>
-          <div class="formula"><span class="eq">CPI = 0,5 × 1 + 0,2 × 2 + 0,1 × 2 + 0,2 × 2 = 0,5 + 0,4 + 0,2 + 0,4 = 1,5</span></div>
-          <div class="note info">Cada término multiplica la fracción F<sub>j</sub> por su CPI<sub>j</sub>. Los valores 0,4; 0,2 y 0,4 son las contribuciones F<sub>j</sub> × CPI<sub>j</sub>, no las fracciones.</div>
+          <p>Al aplicar <a class="eq-ref" href="#cpi-ponderado">(2)</a>, el CPI resulta 0,5 × 1 + 0,2 × 2 + 0,1 × 2 + 0,2 × 2 = <strong>1,5 ciclos por instrucción</strong>. Por ejemplo, las cargas representan el 20 % de las instrucciones y aportan 0,4 ciclos al promedio, porque cada carga requiere dos ciclos.</p>
           <p><strong>Ejemplo 2 (p. 32–33):</strong> 160 MHz, el programa corre 6 s; 43 % aritmético-lógicas (1 ciclo), 21 % loads (2), 12 % stores (2), 24 % saltos (2).</p>
           <ul>
             <li>CPI = 0,43 + 0,42 + 0,24 + 0,48 = <strong>1,57</strong></li>
@@ -985,14 +1006,14 @@
             <li>IC = T × f / CPI = 6 × 160·10⁶ / 1,57 ≈ <strong>611,5 millones</strong></li>
             <li>Comprobación: MIPS = IC / (T × 10⁶) = 611,5·10⁶ / (6·10⁶) ≈ 101,9</li>
           </ul>
-          <div class="note info">Con estos datos salen 101,9 MIPS y unos 611,5 millones de instrucciones. MIPS = IC / (T × 10⁶) da el mismo valor que f / CPI.</div>
         </div>
       </div>
 
       <div class="concept">
         <h3>MIPS y MFLOPS: por qué no sirven para comparar máquinas</h3>
         <div class="body">
-          <div class="formula"><span class="eq">MIPS = <span class="frac"><span>IC</span><span>T<sub>ej</sub> × 10<sup>6</sup></span></span> = <span class="frac"><span><var>f</var> (MHz)</span><span>CPI</span></span></span><span class="eq">MFLOPS = <span class="frac"><span>operaciones de punto flotante</span><span>T<sub>ej</sub> × 10<sup>6</sup></span></span></span></div>
+           <p>Los MIPS expresan millones de instrucciones por segundo. Al despejar la tasa de instrucciones de <a class="eq-ref" href="#cpi-tiempo">(1)</a>, se obtiene la forma equivalente en función de la frecuencia en MHz. Los MFLOPS cuentan operaciones de punto flotante en lugar de instrucciones.</p>
+           <div class="formula"><span class="eq">MIPS = <span class="frac"><span>IC</span><span>T<sub>ej</sub> × 10<sup>6</sup></span></span> = <span class="frac"><span><var>f</var> (MHz)</span><span>CPI</span></span></span><span class="eq">MFLOPS = <span class="frac"><span>operaciones de punto flotante</span><span>T<sub>ej</sub> × 10<sup>6</sup></span></span></span></div>
           <ul>
             <li><strong>MIPS</strong> depende del repertorio de instrucciones: una ISA con instrucciones más simples necesita más instrucciones para el mismo programa, muestra más MIPS y puede tardar más. Tampoco sirve entre programas distintos en la misma máquina.</li>
             <li><strong>MFLOPS</strong> depende de la máquina y del programa, no aplica fuera del punto flotante y el conjunto de operaciones de punto flotante no es el mismo en todas las máquinas.</li>
@@ -1052,7 +1073,7 @@
       <div class="concept">
         <h3>Qué es un benchmark y qué tipos hay</h3>
         <div class="body">
-          <p>Un benchmark es un conjunto de programas que se ejecuta para medir el rendimiento de un sistema. Se le piden dos cosas: poder <strong>afinar</strong> la configuración de una arquitectura y poder <strong>elegir</strong>, entre las disponibles, la que va a correr la aplicación con el desempeño buscado. La única forma fiable es correr <strong>programas reales</strong>; de menos a más representativos:</p>
+          <p>Un benchmark es una carga de trabajo que se ejecuta para medir el rendimiento de un sistema. Sirve para evaluar cambios en una configuración o comparar arquitecturas para una aplicación concreta. Las siguientes categorías se ordenan según su representatividad:</p>
           <ul>
             <li><strong>Programas de juguete:</strong> 10 a 100 líneas con resultado conocido (criba de Eratóstenes, puzzle, quicksort).</li>
             <li><strong>Sintéticos:</strong> imitan la frecuencia de operaciones y operandos de programas reales (Whetstone, Dhrystone).</li>
@@ -1097,8 +1118,8 @@
               </tbody>
             </table>
           </div>
-          <div class="formula"><span class="eq">Años para duplicar = <span class="frac"><span>ln 2</span><span>ln(1 + <var>r</var>)</span></span></span></div>
-          <div class="note info">Con la fórmula de arriba: 52 % anual duplica en unos 1,7 años (1,52² ≈ 2,3); 23 %, en unos 3,3; 22 %, en unos 3,5; 12 %, en unos 6 años (1,12⁶ ≈ 1,97), y 3,5 %, en unos 20.</div>
+          <div class="formula"><span class="eq" id="bench-duplicacion">Años para duplicar = <span class="frac"><span>ln 2</span><span>ln(1 + <var>r</var>)</span></span></span><span class="where"><var>r</var>: tasa anual de mejora, expresada como fracción y supuesta constante.</span></div>
+          <p>Por ejemplo, para un crecimiento anual del 52 %, se sustituye <var>r</var> por 0,52 en <a class="eq-ref" href="#bench-duplicacion">(1)</a>: el rendimiento se duplica en unos 1,7 años. Con un crecimiento del 3,5 % anual, la duplicación requiere unos 20 años.</p>
         </div>
       </div>
       <p class="src">Fuente: apuntes, secciones 1.8.3 a 1.8.5 (p. 35–38).</p>
@@ -1107,24 +1128,93 @@
     <!-- ============ 1.8.6 AMDAHL ============ -->
     <section class="block rend amd" id="s-amdahl">
       <h2><span class="num">1.8.6</span> Ley de Amdahl</h2>
-      <p class="sub">Cuánto acelera mejorar una parte del sistema, y por qué la parte serial pone un techo que ningún número de procesadores rompe.</p>
+      <p class="sub">Cuánto se acelera un programa al distribuir parte del trabajo entre procesadores y qué límite impone el tiempo secuencial.</p>
 
       <div class="concept">
-        <h3>La fórmula</h3>
+        <h3>1. Descomposición del tiempo de ejecución</h3>
         <div class="body">
-          <p>Conviene mejorar lo que más tiempo ocupa. Si una fracción F<sub>m</sub> del tiempo original se acelera A<sub>m</sub> veces y el resto (1 − F<sub>m</sub>) queda igual:</p>
-          <div class="formula"><span class="eq">T<sub>mejorado</sub> = T<sub>antiguo</sub> × [ (1 − <var>F</var><sub>m</sub>) + <span class="frac"><span><var>F</var><sub>m</sub></span><span><var>A</var><sub>m</sub></span></span> ]</span></div>
-          <div class="formula"><span class="eq"><var>A</var> = <span class="frac"><span>T<sub>antiguo</sub></span><span>T<sub>mejorado</sub></span></span> = <span class="frac"><span>1</span><span>(1 − <var>F</var><sub>m</sub>) + <var>F</var><sub>m</sub> / <var>A</var><sub>m</sub></span></span></span></div>
-          <p>Para que A sea grande, F<sub>m</sub> y A<sub>m</sub> tienen que ser grandes los dos. Con paralelismo, A<sub>m</sub> es la cantidad de procesadores S, y aunque S → ∞ el speedup no supera <strong>1 / (1 − F<sub>m</sub>)</strong>: "no se pueden agregar más núcleos de los que se pueden paralelizar".</p>
-          <p><strong>Ejemplo del apunte:</strong> 10 procesadores, 80 % paralelizable.</p>
-          <div class="formula"><span class="eq">Speedup = <span class="frac"><span>1</span><span>0,2 + 0,8 / 10</span></span> = <span class="frac"><span>1</span><span>0,28</span></span> ≈ 3,57</span><span class="where">Techo con una mejora infinita: 1 / 0,2 = 5.</span></div>
+<p>La ley de Amdahl relaciona la aceleración de un sistema con la fracción del tiempo de ejecución afectada por la mejora. En el caso del paralelismo, el trabajo se divide en dos partes:</p>
+<ul><li><strong>Parte secuencial:</strong> trabajo que no puede ejecutarse en paralelo.</li><li><strong>Parte paralelizable:</strong> trabajo que puede distribuirse entre procesadores para ejecutarse simultáneamente.</li></ul>
+<div class="formula"><span class="eq" id="amd-original">T<sub>antiguo</sub> = T<sub>secuencial</sub> + T<sub>paralelizable</sub></span></div>
+<figure class="panel amd-example">
+  <figcaption><strong>Ejemplo.</strong> Un programa tarda 100 s. Según la descomposición de <a class="eq-ref" href="#amd-original">(1)</a>, ese tiempo se reparte en dos partes:</figcaption>
+  <div class="amd-time" aria-hidden="true"><span class="s" style="width:20%">20 s</span><span class="p" style="width:80%">80 s</span></div>
+  <p class="amd-lbl"><span style="color:var(--serial)">■ Secuencial (20 %)</span> &nbsp; <span style="color:var(--parallel)">■ Paralelizable (80 %)</span></p>
+</figure>
         </div>
       </div>
 
       <div class="concept">
-        <h3>La tortuga y el conejo</h3>
+        <h3>2. Fracción de tiempo mejorable (F<sub>m</sub>)</h3>
         <div class="body">
-          <p>Una tortuga corre una posta de 100 m en T minutos. Para mejorar, un conejo infinitamente rápido corre la segunda mitad en tiempo cero. El total baja solo a T/2: la tortuga sigue gastando T/2 en su mitad. Si la tortuga corre solo 1/4 del recorrido, el total es T/4. Lo que manda es la <strong>fracción que sigue siendo lenta</strong>, no lo rápido que sea lo mejorado.</p>
+<p>La fracción mejorable indica qué proporción del tiempo original corresponde a la parte paralelizable.</p>
+<div class="formula"><span class="eq" id="amd-fraccion"><var>F</var><sub>m</sub> = <span class="frac"><span>T<sub>paralelizable</sub></span><span>T<sub>antiguo</sub></span></span></span></div>
+<p>En nuestro ejemplo, 80 de los 100 segundos son paralelizables. Por lo tanto, <var>F</var><sub>m</sub> = 80 / 100 = 0,8.</p>
+<p><strong>F<sub>m</sub> no es un tiempo:</strong> es una proporción entre 0 y 1.</p>
+<h4>Tiempo paralelizable</h4><p>De <a class="eq-ref" href="#amd-fraccion">(2)</a> se deduce que el tiempo paralelizable es el producto del tiempo original por la fracción mejorable.</p>
+<div class="formula"><span class="eq" id="amd-paralelizable">T<sub>paralelizable</sub> = T<sub>antiguo</sub> · <var>F</var><sub>m</sub></span></div>
+<h4>Tiempo secuencial</h4><p>De <a class="eq-ref" href="#amd-original">(1)</a> se deduce que el tiempo secuencial es la diferencia entre el tiempo original y el paralelizable. Al sustituir este último por <a class="eq-ref" href="#amd-paralelizable">(3)</a>, el tiempo original queda como factor común:</p>
+<div class="formula"><span class="eq">T<sub>secuencial</sub> = T<sub>antiguo</sub> − T<sub>paralelizable</sub></span><span class="eq">T<sub>secuencial</sub> = T<sub>antiguo</sub> − T<sub>antiguo</sub> · <var>F</var><sub>m</sub></span><span class="eq" id="amd-secuencial">T<sub>secuencial</sub> = T<sub>antiguo</sub>(1 − <var>F</var><sub>m</sub>)</span></div>
+<p>En el ejemplo, 100 × 0,8 = 80 s y 100 × (1 − 0,8) = 20 s. Ambos tiempos corresponden a la ejecución original, antes de distribuir el trabajo.</p>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. Factor de mejora (A<sub>m</sub>)</h3>
+        <div class="body">
+<p>A<sub>m</sub> indica cuántas veces se acelera la parte paralelizable del programa. Se calcula dividiendo el tiempo que tarda esa parte antes de la mejora por el tiempo que tarda después.</p>
+<div class="formula"><span class="eq" id="amd-factor"><var>A</var><sub>m</sub> = <span class="frac"><span>T<sub>paralelizable</sub></span><span>T<sub>paralelizable mejorado</sub></span></span></span></div>
+<p>De <a class="eq-ref" href="#amd-factor">(7)</a> se obtiene el tiempo que tarda la parte paralelizable después de la mejora. Al sustituir su tiempo original por <a class="eq-ref" href="#amd-paralelizable">(3)</a>, el resultado queda expresado en función del tiempo total original:</p>
+<div class="formula"><span class="eq">T<sub>paralelizable mejorado</sub> = <span class="frac"><span>T<sub>paralelizable</sub></span><span><var>A</var><sub>m</sub></span></span></span><span class="eq" id="amd-paralelizable-mejorado">T<sub>paralelizable mejorado</sub> = <span class="frac"><span>T<sub>antiguo</sub> · <var>F</var><sub>m</sub></span><span><var>A</var><sub>m</sub></span></span></span></div>
+<h4>Relación con el paralelismo</h4><p>Con cuatro procesadores y una distribución ideal del trabajo, A<sub>m</sub> = 4: los 80 s de trabajo paralelizable pasan a 80 / 4 = 20 s. Los 20 s secuenciales no cambian. En general, A<sub>m</sub> = N solo bajo condiciones ideales, sin sobrecostos de comunicación o sincronización.</p>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. Deducción del tiempo mejorado</h3>
+        <div class="body">
+<p>El nuevo tiempo de ejecución es la suma del tiempo secuencial, que permanece constante, y el tiempo de la parte paralelizable después de aplicar la mejora:</p>
+<div class="formula"><span class="eq" id="amd-suma-mejorada">T<sub>mejorado</sub> = T<sub>secuencial</sub> + T<sub>paralelizable mejorado</sub></span></div>
+<p>En <a class="eq-ref" href="#amd-suma-mejorada">(10)</a>, el tiempo secuencial se sustituye por <a class="eq-ref" href="#amd-secuencial">(6)</a> y el tiempo de la parte paralelizable mejorada por <a class="eq-ref" href="#amd-paralelizable-mejorado">(9)</a>:</p>
+<div class="formula"><span class="eq" id="amd-suma-sustituida">T<sub>mejorado</sub> = T<sub>antiguo</sub>(1 − <var>F</var><sub>m</sub>) + <span class="frac"><span>T<sub>antiguo</sub> · <var>F</var><sub>m</sub></span><span><var>A</var><sub>m</sub></span></span></span></div>
+<p>En <a class="eq-ref" href="#amd-suma-sustituida">(11)</a>, el tiempo original multiplica a ambos términos, por lo que se puede extraer como factor común:</p>
+<div class="formula"><span class="eq" id="amd-tiempo-mejorado"><strong>T<sub>mejorado</sub> = T<sub>antiguo</sub> [ (1 − <var>F</var><sub>m</sub>) + <span class="frac"><span><var>F</var><sub>m</sub></span><span><var>A</var><sub>m</sub></span></span> ]</strong></span></div>
+<p>El término entre corchetes indica qué fracción del tiempo original requiere la ejecución después de la mejora.</p>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>5. Deducción del Speedup (A)</h3>
+        <div class="body">
+<p>El Speedup indica cuántas veces se acelera el sistema completo. Por definición:</p>
+<div class="formula"><span class="eq" id="amd-aceleracion"><var>A</var> = <span class="frac"><span>T<sub>antiguo</sub></span><span>T<sub>mejorado</sub></span></span></span></div>
+<p>El denominador de <a class="eq-ref" href="#amd-aceleracion">(13)</a> es el tiempo mejorado. Al sustituirlo por la expresión de <a class="eq-ref" href="#amd-tiempo-mejorado">(12)</a>, se obtiene:</p>
+<div class="formula"><span class="eq" id="amd-aceleracion-sustituida"><var>A</var> = <span class="frac"><span>T<sub>antiguo</sub></span><span>T<sub>antiguo</sub> [ (1 − <var>F</var><sub>m</sub>) + <var>F</var><sub>m</sub> / <var>A</var><sub>m</sub> ]</span></span></span></div>
+<p>En <a class="eq-ref" href="#amd-aceleracion-sustituida">(14)</a>, el tiempo original es un factor común al numerador y al denominador. Al cancelarlo, se obtiene la fórmula del speedup:</p>
+<div class="formula"><span class="eq" id="amd-ley"><strong><var>A</var> = <span class="frac"><span>1</span><span>(1 − <var>F</var><sub>m</sub>) + <var>F</var><sub>m</sub> / <var>A</var><sub>m</sub></span></span></strong></span></div>
+<p>Las dos aceleraciones tienen distinto alcance: A<sub>m</sub> corresponde a la parte mejorada y A al programa completo.</p>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>6. Ejemplo práctico</h3>
+        <div class="body">
+<p>Para el programa de 100 s, con una fracción paralelizable de 0,8 y cuatro procesadores ideales, <a class="eq-ref" href="#amd-tiempo-mejorado">(12)</a> da el nuevo tiempo de ejecución y <a class="eq-ref" href="#amd-ley">(15)</a> da la aceleración:</p>
+<div class="formula"><span class="eq">T<sub>mejorado</sub> = 100 [ (1 − 0,8) + <span class="frac"><span>0,8</span><span>4</span></span> ] = 40 s</span><span class="eq"><var>A</var> = <span class="frac"><span>1</span><span>0,2 + 0,8 / 4</span></span> = <span class="frac"><span>100</span><span>40</span></span> = 2,5</span></div>
+<div class="panel amd-example"><p class="amd-lbl">Antes: 100 s</p><div class="amd-time" aria-hidden="true"><span class="s" style="width:20%">20 s</span><span class="p" style="width:80%">80 s</span></div><p class="amd-lbl">Después: 40 s</p><div class="amd-time" aria-hidden="true"><span class="s" style="width:20%">20 s</span><span class="p" style="width:20%">20 s</span></div><p class="amd-lbl"><span style="color:var(--serial)">■ Secuencial</span> &nbsp; <span style="color:var(--parallel)">■ Paralelizable</span> &nbsp; Espacio libre: 60 s ahorrados</p></div>
+<p>La parte paralelizable se acelera 4 veces, pero el programa completo solo 2,5 veces.</p>
+<p><strong>Ejemplo del apunte:</strong> con 10 procesadores, la parte paralelizable tarda 80 / 10 = 8 s. El tiempo total es 20 + 8 = 28 s, por lo que la aceleración es 100 / 28 ≈ 3,57. Los 20 s secuenciales representan ahora cerca del 71 % de esos 28 s.</p>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>7. Comportamiento del Speedup</h3>
+        <div class="body">
+<p><var>N</var> es la cantidad de procesadores entre los que se reparte el mismo trabajo. Si el reparto es uniforme y no hay sobrecostos, la parte paralelizable se acelera tantas veces como procesadores se utilizan (<var>A</var><sub>m</sub> = <var>N</var>). En el ejemplo, el tiempo total es 20 + 80 / <var>N</var> segundos: agregar procesadores reduce el segundo término, pero los 20 s secuenciales no cambian.</p>
+<p>De <a class="eq-ref" href="#amd-ley">(15)</a> se deduce el límite: a medida que crece <var>N</var>, el cociente <var>F</var><sub>m</sub> / <var>N</var> tiende a cero. Si hay una parte secuencial, en el denominador queda su fracción del tiempo original:</p>
+<div class="formula"><span class="eq">A<sub>máximo</sub> = <span class="frac"><span>1</span><span>1 − <var>F</var><sub>m</sub></span></span></span></div>
+<p>En el ejemplo, aun si la parte paralelizable tardara cero segundos, el programa seguiría necesitando los 20 s secuenciales. Por eso el techo es <strong>100 s / 20 s = 5</strong>. Si todo el trabajo fuera paralelizable, no habría un tiempo secuencial que impusiera ese límite.</p>
+<p>El simulador permite comparar la aceleración para distintas cantidades de procesadores y fracciones paralelizables.</p>
         </div>
       </div>
 
@@ -1147,7 +1237,7 @@
             <div class="amd-range"><input type="range" id="amd-n" min="1" max="128" step="1" value="10"><output id="amd-n-out" for="amd-n">10</output></div>
           </div>
         </div>
-        <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="amd-ex">Ejemplo del apunte (80 %, 10)</button><button type="button" class="btn ghost" id="amd-tortuga">Tortuga y conejo (50 %)</button><button type="button" class="btn ghost" id="amd-95">95 % paralelizable</button></div>
+        <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="amd-ex">Ejemplo del apunte (80 %, 10)</button><button type="button" class="btn ghost" id="amd-cuatro">Ejemplo de la deducción (80 %, 4)</button><button type="button" class="btn ghost" id="amd-95">95 % paralelizable</button></div>
         </div>
         <div class="sim-stage">
         <p class="amd-lbl" id="amd-t0-lbl">Tiempo original:</p>
@@ -1155,7 +1245,7 @@
         <p class="amd-lbl" id="amd-t1-lbl">Tiempo con N procesadores:</p>
         <div class="amd-time" id="amd-t1" aria-hidden="true"></div>
         <svg id="amd-chart" viewBox="0 0 560 260" role="img" aria-label="Speedup en función de la cantidad de procesadores"></svg>
-        <p class="hint">Eje horizontal en escala logarítmica (1 a 128 procesadores). Línea punteada gris: speedup ideal S = N. Línea discontinua: techo de Amdahl.</p>
+        <p class="hint">Eje horizontal en escala logarítmica (1 a 128 procesadores). Línea punteada gris: speedup ideal A = N. Línea discontinua: techo de Amdahl.</p>
         </div>
         <div class="sim-status">
         <p class="msg" id="amd-msg" aria-live="polite"></p>
@@ -1163,7 +1253,7 @@
         <dl class="sim-readout">
           <div class="ok"><dt>Speedup</dt><dd id="amd-s">–</dd></div>
           <div class="err"><dt>Techo 1/(1−F<sub>m</sub>)</dt><dd id="amd-lim">–</dd></div>
-          <div><dt>Eficiencia S/N</dt><dd id="amd-eff">–</dd></div>
+          <div><dt>Eficiencia A/N</dt><dd id="amd-eff">–</dd></div>
         </dl>
       </div>
       <p class="src">Fuente: apuntes, sección 1.8.6 (p. 38–39).</p>
@@ -1172,7 +1262,7 @@
     <!-- ============ 1.8.7–1.8.8 HETEROGENEOS ============ -->
     <section class="block rend" id="s-heterogeneos">
       <h2><span class="num">1.8.7–1.8.8</span> Multicore heterogéneo y regla de Pollack</h2>
-      <p class="sub">Si la parte serial no se acelera con más núcleos, cómo se reparte el silicio entre núcleos grandes y chicos.</p>
+      <p class="sub">Cómo influye la distribución del área de silicio entre núcleos simples y complejos en la duración de las fases secuencial y paralela.</p>
 
       <div class="concept">
         <h3>Simétrico, asimétrico, heterogéneo</h3>
@@ -1182,7 +1272,7 @@
           <ul>
             <li><strong>(a) Simétrico, 16 núcleos de 1 BCE:</strong> mucho paralelismo, pero la parte serial corre en un núcleo lento y en esa fase los otros 15 quedan ociosos.</li>
             <li><strong>(b) Simétrico, 4 núcleos de 4 BCE:</strong> cada núcleo es más rápido, pero hay pocos para la parte paralela.</li>
-            <li><strong>(c) Asimétrico, 1 núcleo de 4 BCE + 12 de 1 BCE:</strong> el grande ejecuta la parte serial y los chicos la paralela. Mejora las dos partes.</li>
+            <li><strong>(c) Asimétrico, 1 núcleo de 4 BCE + 12 de 1 BCE:</strong> el núcleo más rápido ejecuta la fase secuencial y los trece núcleos colaboran en la fase paralela.</li>
           </ul>
         </div>
       </div>
@@ -1190,8 +1280,8 @@
       <div class="concept">
         <h3>Regla de Pollack</h3>
         <div class="body">
-          <div class="formula"><span class="eq">Perf(<var>R</var>) ≈ √<span class="rad"><var>R</var></span></span><span class="where"><var>R</var>: complejidad, medida en área, transistores o potencia.</span></div>
-          <p>El rendimiento de un núcleo crece con la <strong>raíz cuadrada</strong> de su complejidad, pero el consumo crece <strong>linealmente</strong>. Duplicar los transistores de un núcleo da ≈ 1,41 veces el rendimiento (+41 %) con el doble de potencia.</p>
+          <div class="formula"><span class="eq" id="pollack-regla">Perf(<var>R</var>) ≈ √<span class="rad"><var>R</var></span></span><span class="where"><var>R</var>: complejidad relativa al núcleo de referencia, medida, por ejemplo, por la cantidad de transistores. Perf es el rendimiento relativo a ese mismo núcleo.</span></div>
+          <p>Según la regla empírica de Pollack, duplicar la complejidad de un núcleo no duplica su rendimiento. En <a class="eq-ref" href="#pollack-regla">(1)</a>, una complejidad relativa de 2 da un rendimiento relativo de √2 ≈ 1,41: una mejora de aproximadamente el 41 %.</p>
           <p>Consecuencias: dos núcleos simples rinden más por vatio que uno el doble de grande (si hay paralelismo), y llevado al extremo sugiere chips con cientos de núcleos chicos y de baja potencia, como los arreglos masivamente paralelos (MPPA) de aceleradores y sistemas embebidos. En la práctica, rediseñar la microarquitectura en cada generación es difícil y las ganancias reales son menores.</p>
         </div>
       </div>
@@ -1210,7 +1300,7 @@
               </tbody>
             </table>
           </div>
-          <p>El asimétrico gana porque acelera la parte serial sin resignar casi nada de la paralela.</p>
+          <p>En este ejemplo, la configuración asimétrica alcanza la mayor aceleración: el núcleo de 4 BCE reduce a la mitad el tiempo secuencial, mientras que los trece núcleos participan en la fase paralela.</p>
           <p class="src">Fuente complementaria: M. D. Hill y M. R. Marty, "Amdahl's Law in the Multicore Era", IEEE Computer 41(7), 2008, <a href="https://research.cs.wisc.edu/multifacet/papers/ieeecomputer08_amdahl_multicore.pdf">research.cs.wisc.edu</a>.</p>
         </div>
       </div>
@@ -1220,25 +1310,27 @@
     <!-- ============ 1.8.9 COSTO ============ -->
     <section class="block rend cost" id="s-costo">
       <h2><span class="num">1.8.9</span> Costo del circuito integrado</h2>
-      <p class="sub">De qué depende lo que cuesta un chip y por qué un die más grande sale mucho más caro.</p>
+      <p class="sub">Cómo influyen el área de cada die y la proporción de unidades sin defectos en el costo de un chip utilizable.</p>
 
       <div class="concept">
         <h3>Wafer, die y yield</h3>
         <div class="body">
-          <p>Los procesadores se imprimen por litografía en un <strong>wafer</strong> de silicio; cada <strong>die</strong> es la porción donde queda un procesador. Las impurezas se reparten por el wafer y arruinan los dies donde caen. Con dies más chicos entran más por wafer y una impureza descarta menos silicio.</p>
+          <p>En una oblea de silicio (<strong>wafer</strong>) se fabrican numerosos circuitos. Cada pieza individual se denomina <strong>die</strong>. Para una misma oblea y densidad de defectos, reducir el área de cada die permite fabricar más unidades y disminuye la probabilidad de que una unidad contenga un defecto.</p>
           <ul>
             <li><strong>Die yield:</strong> fracción de dies libres de defectos.</li>
             <li><strong>Final test yield:</strong> fracción de chips encapsulados que pasan la prueba final (en la figura del apunte, más del 90 %).</li>
           </ul>
-          <div class="formula"><span class="eq">Costo del CI = <span class="frac"><span>costo del die + costo de testeo + costo de encapsulado</span><span>final test yield</span></span></span></div>
-          <div class="formula"><span class="eq">Costo del die = <span class="frac"><span>costo del wafer</span><span>dies por wafer × die yield</span></span></span></div>
+          <div class="formula"><span class="eq" id="cost-chip">Costo del CI = <span class="frac"><span>costo del die + costo de prueba + costo de encapsulado</span><span>final test yield</span></span></span></div>
+          <div class="formula"><span class="eq" id="cost-die-unitario">Costo del die = <span class="frac"><span>costo del wafer</span><span>dies por wafer × die yield</span></span></span></div>
           <p>El testeo depende de la complejidad y de la RAM del chip; el encapsulado, de la cantidad de pines y del material. Como un die más grande entra menos veces en el wafer <em>y</em> tiene más probabilidad de contener un defecto, el costo del die crece aproximadamente con el <strong>cuadrado de su área</strong> (según la figura del apunte).</p>
-          <div class="note info">El yield <strong>divide</strong>: solo los dies buenos reparten el costo del wafer, así que un yield peor encarece cada die (Hennessy y Patterson, cap. 1).</div>
+          <p>El denominador de <a class="eq-ref" href="#cost-die-unitario">(2)</a> es la cantidad esperada de dies sin defectos por wafer. Si se obtienen menos dies utilizables, el mismo costo de fabricación se reparte entre menos unidades. Ese mayor costo por die se traslada al costo final del chip en <a class="eq-ref" href="#cost-chip">(1)</a> (Hennessy y Patterson, cap. 1).</p>
         </div>
       </div>
 
-      <h3 id="s-costo-sim">Calculadora de costo</h3>
-      <p>Los valores iniciales son de ejemplo (no vienen del apunte); cambialos para ver qué pesa más.</p>
+      <details class="card" id="s-costo-sim">
+        <summary>Calculadora de costo</summary>
+        <div class="body">
+      <p>Los valores iniciales son ilustrativos. La calculadora permite distinguir el efecto del costo de fabricación del efecto de la fracción de unidades que supera cada prueba.</p>
       <div class="sim framed" role="group" aria-labelledby="cost-title">
         <div class="sim-head">
           <div>
@@ -1259,7 +1351,7 @@
         <div class="actions"><span class="lbl">Ejemplos</span><button type="button" class="btn ghost" id="cost-big">Die el doble de grande</button></div>
         </div>
         <div class="sim-stage">
-        <p class="hint">"Die el doble de grande" supone que entran la mitad de dies por wafer y que el yield se eleva al cuadrado (las dos mitades del die tienen que salir sanas). Es un modelo simplificado propio, no está en los apuntes, pero muestra por qué el costo crece más rápido que el área.</p>
+        <p class="hint">El ejemplo «Die el doble de grande» supone que caben la mitad de dies por wafer. Si los defectos de ambas mitades son independientes, la probabilidad de que ambas funcionen es el cuadrado del yield original. Este modelo simplificado ilustra por qué el costo puede crecer más rápido que el área.</p>
         </div>
         <div class="sim-status">
         <p class="msg" id="cost-msg" aria-live="polite"></p>
@@ -1269,10 +1361,12 @@
           <div class="ok"><dt>Costo del CI</dt><dd id="cost-ci">–</dd></div>
         </dl>
       </div>
+        </div>
+      </details>
       <p class="src">Fuente: apuntes, sección 1.8.9 (p. 42–43).</p>
     </section>
 
-    <footer class="pagefoot">Basado en los apuntes no oficiales de Arquitectura de Computadoras (UNC, FCEFyN), unidad 1. Hecho como material de repaso: el contenido no está validado de punta a punta y puede tener errores, así que contrastalo con la bibliografía de cátedra. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
+    <footer class="pagefoot">Material de repaso basado en los apuntes no oficiales de Arquitectura de Computadoras (UNC, FCEFyN), unidad 1. La bibliografía de la cátedra es la referencia para verificar el contenido. Parte del <a href="index.html">Computer Architecture Lab</a>.</footer>
   </main>
 </div>
 
@@ -1405,7 +1499,7 @@ function rendFmt(x, d) {
         (n > 1 ? n + ' bloques dan throughput ' + rendFmt(thr, 3) + ' con potencia total ' + rendFmt(pTot, 3) + ' y densidad ' + rendFmt(dens, 3) + '.' :
           'El throughput es ' + rendFmt(thr, 3) + ' y la potencia ' + rendFmt(pTot, 3) + ': cada 1 % de frecuencia cuesta cerca de 3 % de potencia.');
     } else {
-      msg = 'Con V independiente, P ∝ V²·f: la frecuencia pesa lineal y la tensión al cuadrado. Energía por operación = V² = ' + rendFmt(e, 3) + '.';
+      msg = 'Con tensión independiente, la potencia dinámica es proporcional a la frecuencia y al cuadrado de la tensión. La energía relativa por operación es ' + rendFmt(e, 3) + '.';
     }
     $('msg').textContent = msg;
   }
@@ -1462,7 +1556,7 @@ function rendFmt(x, d) {
     msg.className = 'msg ok';
     msg.textContent = 'CPI = ' + rendFmt(cpi, 3) + '. MIPS = ' + rendFmt(f) + ' / ' + rendFmt(cpi, 3) + ' = ' + rendFmt(mips, 1) +
       '; en ' + rendFmt(t) + ' s se ejecutan ' + rendFmt(ic, 1) + ' millones de instrucciones (y IC / (T·10⁶) da otra vez ' + rendFmt(ic / t, 1) +
-      ' MIPS). El tipo que más ciclos aporta es ' + names[top] + ' (' + rendFmt(parts[top] / cpi * 100, 0) + ' % del CPI): ahí conviene optimizar.';
+      ' MIPS). La categoría ' + names[top] + ' aporta la mayor proporción de los ciclos (' + rendFmt(parts[top] / cpi * 100, 0) + ' %).';
   }
   function set(p, c, f, t) {
     for (var i = 0; i < 4; i++) { $('p' + i).value = p[i]; $('c' + i).value = c[i]; }
@@ -1475,6 +1569,77 @@ function rendFmt(x, d) {
   $('ex2').addEventListener('click', function () { set([43, 21, 12, 24], [1, 2, 2, 2], 160, 6); });
   $('fast').addEventListener('click', function () { $('c3').value = 1; render(); });
   render();
+})();
+
+/* ---- Vista previa de las ecuaciones citadas en la guía ---- */
+(function () {
+  const main = document.getElementById('main');
+  const preview = document.createElement('div');
+  preview.className = 'formula eq-preview';
+  preview.id = 'guide-eq-preview';
+  preview.setAttribute('role', 'tooltip');
+  preview.hidden = true;
+  let active = null;
+
+  function close() {
+    if (active) active.removeAttribute('aria-describedby');
+    active = null;
+    preview.hidden = true;
+  }
+
+  function closeOnLeave(event) {
+    if (active && !active.contains(event.relatedTarget) && !preview.contains(event.relatedTarget)) close();
+  }
+
+  function position() {
+    if (!active) return;
+    const rect = active.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return close();
+    const maxLeft = document.documentElement.clientWidth - preview.offsetWidth - 8;
+    preview.style.left = Math.max(8, Math.min(rect.left, maxLeft)) + 'px';
+    const fitsBelow = rect.bottom + preview.offsetHeight <= window.innerHeight;
+    preview.style.top = (fitsBelow ? rect.bottom : Math.max(0, rect.top - preview.offsetHeight)) + 'px';
+  }
+
+  main.querySelectorAll('.block .eq-ref').forEach(function (link) {
+    const equation = document.getElementById(link.hash.slice(1));
+    if (!equation) return;
+    const equations = Array.from(equation.closest('.block').querySelectorAll('.formula:not(.code) .eq'));
+    const number = equations.indexOf(equation) + 1;
+    if (!number) return;
+    link.textContent = '(' + number + ')';
+    link.setAttribute('aria-label', 'Ecuación ' + number);
+
+    function show() {
+      close();
+      active = link;
+      link.closest('.block').appendChild(preview);
+      preview.replaceChildren(...Array.from(equation.childNodes, node => node.cloneNode(true)));
+      preview.hidden = false;
+      preview.scrollLeft = 0;
+      link.setAttribute('aria-describedby', preview.id);
+      position();
+    }
+
+    link.addEventListener('pointerenter', show);
+    link.addEventListener('focus', show);
+    link.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show();
+    });
+    link.addEventListener('pointerleave', closeOnLeave);
+    link.addEventListener('blur', closeOnLeave);
+  });
+  preview.addEventListener('pointerleave', closeOnLeave);
+  document.addEventListener('pointerdown', function (event) {
+    if (active && !active.contains(event.target) && !preview.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('scroll', position, { passive:true });
+  window.addEventListener('resize', position);
 })();
 
 /* ---- Ley de Amdahl ---- */
@@ -1540,8 +1705,8 @@ function rendFmt(x, d) {
       s.textContent = txt;
       b.appendChild(s);
     };
-    add('s', serial, serial / total >= 0.12 ? rendFmt(serial, 3) : '');
-    add('p', par, par / total >= 0.12 ? rendFmt(par, 3) : '');
+    add('s', serial, serial / total >= 0.12 ? rendFmt(serial, 2) + ' s' : '');
+    add('p', par, par / total >= 0.12 ? rendFmt(par, 2) + ' s' : '');
   }
   window.addEventListener('resize', function () { render(); });
   function render() {
@@ -1552,21 +1717,26 @@ function rendFmt(x, d) {
     $('s').textContent = rendFmt(s);
     $('lim').textContent = rendFmt(lim);
     $('eff').textContent = rendFmt(s / n * 100, 0) + ' %';
-    bar('t0', 1 - fm, fm, 1);
-    bar('t1', 1 - fm, fm / n, 1);
-    $('t0-lbl').textContent = 'Tiempo original: serial ' + rendFmt(1 - fm, 3) + ' + paralela ' + rendFmt(fm, 3) + ' = 1';
-    $('t1-lbl').textContent = 'Con ' + n + ' procesador' + (n === 1 ? '' : 'es') + ': serial ' + rendFmt(1 - fm, 3) + ' + paralela ' + rendFmt(fm / n, 3) + ' = ' + rendFmt(1 / s, 3);
+    bar('t0', 100 * (1 - fm), 100 * fm, 100);
+    bar('t1', 100 * (1 - fm), 100 * fm / n, 100);
+    $('t0-lbl').textContent = 'Tiempo original: ' + rendFmt(100 * (1 - fm), 2) + ' s secuenciales + ' + rendFmt(100 * fm, 2) + ' s paralelizables = 100 s';
+    $('t1-lbl').textContent = 'Con ' + n + ' procesador' + (n === 1 ? '' : 'es') + ': ' + rendFmt(100 * (1 - fm), 2) + ' s secuenciales + ' + rendFmt(100 * fm / n, 2) + ' s paralelizables = ' + rendFmt(100 / s, 2) + ' s';
     draw(fm, n);
-    var msg = 'Speedup = 1 / (' + rendFmt(1 - fm) + ' + ' + rendFmt(fm) + '/' + n + ') = ' + rendFmt(s) + '.';
-    if (fm < 1) msg += ' Aunque N fuera infinito, no pasaría de ' + rendFmt(lim) + ': la parte serial (' + rendFmt((1 - fm) * 100, 0) + ' %) ya ocupa ' + rendFmt((1 - fm) * s * 100, 0) + ' % del tiempo nuevo.';
-    else msg += ' Sin parte serial, el speedup es lineal: S = N.';
+    var msg = 'Con N = ' + n + ', la aceleración es 1 / (' + rendFmt(1 - fm) + ' + ' + rendFmt(fm) + ' / ' + n + ') ≈ ' + rendFmt(s) + '.';
+    if (fm < 1) {
+      var serialSeconds = rendFmt(100 * (1 - fm), 0);
+      msg += ' Los ' + serialSeconds + ' s secuenciales representan el ' + rendFmt((1 - fm) * s * 100, 0) + ' % del tiempo con esa cantidad de procesadores.';
+      msg += ' Agregar procesadores no reduce esos ' + serialSeconds + ' s. Por eso el techo de aceleración es el cociente entre los 100 s originales y esos ' + serialSeconds + ' s: ' + rendFmt(lim) + '.';
+    } else {
+      msg += ' Sin parte secuencial, el modelo ideal no tiene un techo fijo: A = N.';
+    }
     $('msg').textContent = msg;
   }
   function set(fm, n) { $('fm').value = fm; $('n').value = n; render(); }
   $('fm').addEventListener('input', render);
   $('n').addEventListener('input', render);
   $('ex').addEventListener('click', function () { set(80, 10); });
-  $('tortuga').addEventListener('click', function () { set(50, 128); });
+  $('cuatro').addEventListener('click', function () { set(80, 4); });
   $('95').addEventListener('click', function () { set(95, 128); });
   render();
 })();

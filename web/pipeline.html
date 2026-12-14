@@ -557,16 +557,143 @@
   .pipe table.cmp.tm td.qi{ color:var(--act); font-weight:700; }
   .pipe .tm-cyc{ margin:0 0 12px; max-width:420px; }
   .pipe svg.mtw{ min-width:700px; }
-  .pipe .fwd-sim{ padding:20px; }
+  .pipe .sim.fwd-sim{ padding:20px; }
+  nav.side a.risk-link{ padding-left:22px; }
   .risks .risk-index{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:22px 0 32px; }
   .risks .risk-index a{ display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg-panel); color:var(--text); text-decoration:none; font-size:13px; }
   .risks .risk-index a:hover{ border-color:var(--accent); background:var(--bg-panel-2); }
-  .risks .risk-index b{ color:var(--highlight); font-family:var(--font-mono); }
-  .risks h3.risk-heading{ display:flex; align-items:center; gap:12px; margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:20px; }
-  .risks h3.risk-heading span{ color:var(--highlight); font:inherit; }
+  .risks .risk-index b, .risks :is(h3,h4,summary) .num{ color:var(--highlight); font-family:'IBM Plex Mono',monospace; font-weight:500; flex:none; }
+  .risks :is(h3.risk-heading,h4.topic){ display:flex; align-items:baseline; gap:12px; scroll-margin-top:48px; font-family:var(--font-serif); font-weight:600; line-height:1.3; }
+  section.risks h3.risk-heading{ margin:40px 0 8px; padding-top:24px; border-top:1px solid var(--line); font-size:24px; }
+  .risks h4.topic{ margin:24px 0 10px; font-size:18px; }
+  .risks .concept > h4.topic{ margin-top:0; }
+  .risks h4.topic .num{ font-size:15px; }
+  .risks .concept > .body > h5{ margin:24px 0 10px; font-size:15px; }
+  .risks .concept > .body > h5:first-child{ margin-top:8px; }
+  .risks .fwd-diagram{ margin:20px 0; }
+  .risks .fwd-diagram h5{ margin:2px 0 12px; font:600 21px/1.25 var(--font-serif); }
+  .risks .fwd-diagram .diagram-kicker{ margin:0; color:var(--muted); font:12.5px var(--font-mono); }
+  .risks .fwd-diagram .sim-bar{ padding:0; border:0; background:none; }
+  .risks .fwd-diagram .fwd-msg{ margin:10px 0 0; }
+  .risks .data-schematic{ margin:20px 0; }
+  .risks .data-schematic svg{ display:block; width:100%; min-width:1080px; }
+  .risks .data-schematic svg text{ fill:currentColor; font-family:var(--font-sans); }
+  .risks .data-schematic .mono-label{ font-family:var(--font-mono); }
+  .risks .data-schematic .k-data{ background:var(--text); }
+  .risks .data-schematic .k-control{ background:var(--err); }
+  .risks .data-schematic .k-stall-control{ background:var(--t-multi); }
+  .risks .data-schematic .k-forward-control{ background:var(--ok); }
+  .risks .data-schematic .key{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px 28px; margin:12px 0; }
+  .risks .data-schematic figcaption{ color:var(--muted); font-size:13px; }
+  .risks .sim-stage h5{ margin:0 0 12px; font-size:14px; font-weight:600; }
   .risks .concept{ scroll-margin-top:16px; }
-  .risks .concept > .body > h4{ margin:24px 0 10px; font-size:15px; }
-  .risks .concept > .body > h4:first-child{ margin-top:8px; }
+  .risks .memory-timing{ margin:16px 0; }
+  .risks .memory-timing table{ table-layout:fixed; min-width:19rem; width:100%; max-width:42rem; }
+  .risks .memory-timing tr > th:first-child{ width:4rem; text-align:left; }
+  .risks .memory-timing figcaption{ margin-top:8px; }
+  .risks .memory-timing .access{ background:var(--warn-soft); color:var(--warn); outline:1px solid currentColor; }
+  .risks .hdu{ container-type:inline-size; }
+  .risks .hdu figure{ margin:20px 0; }
+  .risks .hdu figcaption, .risks .branch-id figcaption{ margin-top:8px; color:var(--muted); font-size:13px; }
+  .risks .hdu table.ptab{ width:100%; min-width:0; table-layout:fixed; }
+  .risks .hdu .ptab tr > th:first-child{ width:9rem; text-align:left; color:var(--text); }
+  .risks .hdu .future{ border:1px dashed var(--line-strong); color:var(--muted); }
+  .risks .hdu .producer{ background:var(--warn-soft); color:var(--warn); }
+  .risks .hdu .consumer{ background:var(--act-soft); color:var(--act); }
+  .risks .hdu .comparison{ margin-top:16px; }
+  .risks .hdu .inputs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .risks .hdu .inputs > div{ padding:8px 4px; border-radius:var(--radius); text-align:center; font-size:14px; }
+  .risks .hdu .inputs b{ display:block; }
+  .risks .hdu .inputs code{ display:inline-block; margin:0 4px; }
+  .risks .hdu .wires{ width:100%; height:26px; color:var(--muted); }
+  .risks .hdu .decision{ margin:auto; width:50%; text-align:center; font-weight:600; padding:6px; border:1px solid var(--line-strong); border-radius:var(--radius); }
+  @container (width >= 640px){
+    .risks .hdu .comparison{ display:grid; grid-template-columns:1fr 6% 22% 6% 1fr; align-items:center; }
+    .risks .hdu .inputs{ display:contents; }
+    .risks .hdu .inputs .consumer{ grid-area:1 / 1; }
+    .risks .hdu .inputs .producer{ grid-area:1 / 5; }
+    .risks .hdu .wires, .risks .hdu .decision span{ display:none; }
+    .risks .hdu .decision{ grid-area:1 / 3; width:100%; height:100%; display:grid; align-content:center; }
+    .risks .hdu .comparison::before, .risks .hdu .comparison::after{
+      content:""; grid-area:1 / 2; height:10px; background:var(--muted);
+      clip-path:polygon(0 44%,calc(100% - 9px) 44%,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,calc(100% - 9px) 56%,0 56%);
+    }
+    .risks .hdu .comparison::after{ grid-column:4; transform:scaleX(-1); }
+  }
+  @media (max-width:600px){
+    .risks .hdu .ptab tr > th:first-child{ width:5.5rem; }
+    .risks .hdu .ptab th, .risks .hdu .ptab td{ padding:0; font-size:11px; }
+    .risks .hdu .ptab th span{ display:block; }
+    .risks .hdu .cmp :is(th,td){ padding:8px 4px; font-size:13px; }
+  }
+  /* Salto en ID: el mismo bit selecciona las dos entradas que se capturan al final de C2. */
+  .risks .branch-id{ --font-mono:'IBM Plex Mono',monospace; container-type:inline-size; }
+  .risks .branch-id .target-address{ white-space:nowrap; color:var(--warn); font-weight:600; }
+  .risks .branch-id p:last-child{ margin-bottom:0; }
+  .risks .branch-id .sim.framed{ padding:0; }
+  .risks .branch-id .sim-seg button{ font-family:var(--font-mono); }
+  .risks .branch-id .sim-seg button:focus-visible{ outline-offset:-3px; outline-color:currentColor; }
+  .risks .branch-id .outcome{ margin-left:auto; font-size:14px; font-weight:600; }
+  .risks .branch-id [data-taken="true"] .if-next,
+  .risks .branch-id [data-taken="false"] .if-taken{ display:none; }
+  .risks .branch-id .sim-stage figure{ margin:0; }
+  .risks .branch-id .stage-links{ display:none; }
+  .risks .branch-id .circuit{ width:100%; min-width:clamp(680px,195cqi,800px); max-width:1120px; margin:auto; }
+  .risks .branch-id .circuit text{ fill:currentColor; font-size:16px; text-anchor:middle; }
+  .risks .branch-id .circuit .label{ font:500 15px var(--font-mono); }
+  .risks .branch-id .circuit .stage{ text-anchor:start; font-weight:600; font-size:18px; }
+  .risks .branch-id .circuit .block-name{ font-size:21px; font-weight:600; }
+  .risks .branch-id .circuit .part{ stroke:currentColor; stroke-width:1.8; fill:var(--bg-panel); }
+  .risks .branch-id .circuit .decision{ color:var(--act); }
+  .risks .branch-id .circuit .target{ color:var(--warn); }
+  .risks .branch-id .circuit .part.decision{ fill:var(--act-soft); }
+  .risks .branch-id .circuit .part.target{ fill:var(--warn-soft); }
+  .risks .branch-id .circuit .bus{ fill:none; stroke:currentColor; stroke-width:2; marker-end:url(#bid-data); }
+  .risks .branch-id .circuit .bus.target{ stroke-width:2.6; marker-end:url(#bid-target); }
+  .risks .branch-id .circuit .bus.decision{ stroke-width:2.6; marker-end:url(#bid-signal); }
+  .risks .branch-id .circuit .pins{ fill:var(--act); stroke:var(--bg-panel); stroke-width:2; }
+  .risks .branch-id .circuit .pins text{ fill:var(--on-fill); font-weight:600; stroke:none; }
+  .risks .branch-id .circuit .unused{ color:var(--muted); }
+  .risks .branch-id [data-taken="true"] .seq-input,
+  .risks .branch-id [data-taken="false"] .jump-input{ stroke-dasharray:5 4; opacity:.48; }
+  .risks .branch-id .legend{ justify-content:center; margin:8px 0 0; }
+  .risks .branch-id .legend i{ width:20px; height:3px; vertical-align:middle; }
+  .risks .branch-id .k-data{ background:var(--text); }
+  .risks .branch-id .branch-schematic{ margin:20px 0; }
+  .risks .branch-id .branch-schematic svg{ display:block; width:100%; min-width:960px; }
+  .risks .branch-id .branch-schematic text{ font-family:var(--font-sans); }
+  .risks .branch-id .branch-schematic .mono-label{ font-family:var(--font-mono); }
+  .risks .branch-id .branch-schematic text[fill="var(--act)"]{ fill:var(--act); }
+  .risks .branch-id .branch-schematic text[fill="var(--warn)"]{ fill:var(--warn); }
+  .risks .branch-id .branch-schematic text[fill="var(--muted)"]{ fill:var(--muted); }
+  .risks .branch-id .branch-schematic text[fill="var(--on-fill)"]{ fill:var(--on-fill); }
+  .risks .branch-id .key{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; margin:18px 0 22px; padding:16px 0; border-block:1px solid var(--line); font-size:14px; list-style:none; }
+  .risks .branch-id .key li{ margin:0; padding-left:30px; position:relative; }
+  .risks .branch-id .key li::before{ content:counter(list-item); position:absolute; left:0; top:1px; width:21px; line-height:21px; text-align:center; font-weight:600; border-radius:50%; background:var(--act); color:var(--on-fill); }
+  .risks .branch-id .key li:first-child::before{ background:var(--warn); }
+  .risks .branch-id table.ptab{ width:100%; min-width:0; table-layout:fixed; }
+  .risks .branch-id .ptab th:first-child{ width:9rem; color:var(--text); text-align:left; }
+  .risks .branch-id .ptab .resolve{ background:var(--act-soft); color:var(--act); }
+  .risks .branch-id .ptab .discard{ background:var(--err-soft); color:var(--err); }
+  .risks .branch-id .ptab .useful{ background:var(--ok-soft); color:var(--ok); }
+  @container (width < 850px){
+    .risks .branch-id .stage-links{ display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:13px; color:var(--muted); }
+    .risks .branch-id .stage-links button{ flex:1; max-width:72px; padding:6px; min-height:36px; }
+  }
+  @container (width < 665px){
+    .risks .branch-id .key{ grid-template-columns:1fr; }
+    .risks .branch-id .sim-bar{ gap:8px 16px; }
+    .risks .branch-id .outcome{ margin-left:0; }
+  }
+  @container (width < 450px){
+    .risks .branch-id .table-scroll{ margin-inline:-16px; }
+    .risks .branch-id .sim-seg{ display:grid; grid-template-columns:1fr 1fr; }
+    .risks .branch-id .sim-seg button{ text-align:center; padding:0; }
+    .risks .branch-id .sim-seg button + button{ border-top:0; border-left:1px solid var(--line-strong); }
+    .risks .branch-id .ptab th:first-child{ width:4.5rem; }
+    .risks .branch-id .ptab :is(th,td){ font-size:11px; padding:0; }
+    .risks .branch-id .ptab th span{ display:block; font:11px var(--font-sans); }
+  }
   .pipe .fwd-figure{ margin:8px 0; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); padding:10px 0; }
   .pipe .fwd-figure svg{ width:100%; min-width:860px; }
   .pipe .fwd-figure .cycle{ fill:var(--muted); font-size:12px; font-weight:600; }
@@ -576,7 +703,11 @@
   .pipe .fwd-figure .stage-name{ fill:var(--on-fill); font-size:12px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
   .pipe .fwd-figure .ring{ fill:none; stroke-width:2.5; }
   .pipe .fwd-figure .ring.fwd{ stroke:var(--fwd); }
-  .pipe .fwd-figure .ring.bank{ stroke:var(--bank-path); }
+  .risks .fwd-diagram .half-write{ fill:var(--warn); clip-path:inset(0 50% 0 0) fill-box; }
+  .risks .fwd-diagram .half-read{ fill:var(--ok); clip-path:inset(0 0 0 50%) fill-box; }
+  .risks .fwd-diagram .half-cycle{ stroke:var(--line-strong); }
+  .risks .fwd-diagram .k-write{ background:var(--warn); }
+  .risks .fwd-diagram .k-read{ background:var(--ok); }
   .pipe .fwd-figure .wire{ fill:none; stroke-width:2.75; stroke-linecap:round; stroke-linejoin:round; }
   .pipe .fwd-figure .wire.fwd{ stroke:var(--fwd); }
   .pipe .fwd-figure .wire.bank{ stroke:var(--bank-path); }
@@ -597,7 +728,6 @@
   .pipe .fwd-figure .bubble-box{ stroke:var(--err); stroke-width:1.5; stroke-dasharray:4 3; }
   .pipe .fwd-figure .stage-name.dim{ fill:var(--muted); }
   .pipe .fwd-figure .stage.nop{ fill:var(--gray); }
-  .pipe .bubble{ color:var(--err); font-weight:700; }
   /* ==== PAGE:TOKENS ==== tomado / no tomado, acierto / fallo de predicción y simulador 1 bit vs. 2 bits */
   :root{
     --taken: #a3570c;
@@ -627,6 +757,12 @@
   }
 
   .pred .panel h3, .pred .panel h4{ font-size:.9rem; }
+  .pred details.card > .sim.framed{ margin:0; padding:0; border:0; }
+  #s-pred-contador summary, #s-pred-contador #s-pred-bits{ scroll-margin-top:48px; }
+  #s-pred-contador .sim-readout{ grid-template-columns:repeat(3,1fr); }
+  @media (max-width:480px){
+    #s-pred-contador .sim-readout > div{ padding:12px 8px; }
+  }
   .pred .fsm-row{ display:flex; gap:10px; margin:18px 0; flex-wrap:wrap; }
   .pred .fsm-state{
     flex:1 1 110px; min-width:100px;
@@ -730,7 +866,14 @@
   .bp .legend{ display:flex; gap:6px 16px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
   .bp .legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
   .bp .k-ok{ background:var(--hit); } .bp .k-bad{ background:var(--miss); }
-  .bp svg.fsm{ width:100%; min-width:31rem; height:auto; display:block; }
+  .bp svg.fsm{ width:100%; max-width:40rem; height:auto; display:block; margin-inline:auto; }
+  .bp .sim-stage, .bp .bp-grid .scroll{ container-type:inline-size; }
+  @container (width < 480px){
+    .bp .bp-line .lab{ flex-basis:52px; }
+    .bp .bp-c{ width:21px; }
+    .bp svg.fsm .node text{ font-size:26px; }
+    .bp svg.fsm .edge text, .bp svg.fsm .cap{ font-size:20px; }
+  }
   .bp .fsm text{ fill:var(--text); }
   .bp .fsm .node circle{ stroke-width:3; fill:var(--bg-panel); }
   .bp .fsm .node text{ font-weight:800; font-size:22px; }
@@ -897,6 +1040,9 @@
         <a href="#s-ciclos-calc">↳ Calculadora de tiempo total</a>
         <a href="#s-pipeline">2.2–2.3 Pipeline segmentado</a>
         <a href="#s-riesgos">2.4 Riesgos en la segmentación</a>
+        <a class="risk-link" href="#s-riesgos-estructurales">2.4.1 Riesgos estructurales</a>
+        <a class="risk-link" href="#s-riesgos-datos">2.4.2 Riesgos de datos</a>
+        <a class="risk-link" href="#s-riesgos-control">2.4.3 Riesgos de control</a>
       </li>
       <li class="grp"><p class="grp-title">Predicción de saltos</p>
         <a href="#s-pred-problema">3.7 Planteo y cuadro comparativo</a>
@@ -909,7 +1055,7 @@
         <a href="#s-pred-global">3.9 Historia global</a>
         <a href="#s-pred-comparacion">↳ Comparar local y global</a>
         <a href="#s-pred-hibrido">3.10 Híbrido: el juez</a>
-        <a href="#s-pred-fallos">3.10.1 Fallos de predicción</a>
+        <a href="#s-pred-fallos">3.10.1–3.10.4 Fallos de predicción</a>
       </li>
       <li class="grp"><p class="grp-title">Excepciones</p>
         <a href="#s-excepciones">2.5 Excepciones precisas en el pipeline</a>
@@ -976,7 +1122,6 @@
       <h2><span class="num">2.2–2.3</span> Pipeline segmentado</h2>
       <p class="sub">La segmentación permite que varias instrucciones avancen al mismo tiempo, cada una en una etapa distinta.</p>
       <p>Mientras una instrucción se ejecuta en EX, la siguiente puede decodificarse en ID y una tercera puede buscarse en IF. Los <strong>registros de segmentación</strong> (IF/ID, ID/EX, EX/MEM y MEM/WB) conservan los datos y las señales de control que cada etapa entrega a la siguiente.</p>
-      <p>Las etapas ocupan ciclos de igual duración aunque no usen todos sus recursos. Por ejemplo, una instrucción aritmética atraviesa MEM sin acceder a memoria. En el banco de registros, la escritura de WB y la lectura de ID se realizan en mitades distintas del ciclo.</p>
 
       <h3>Rendimiento del pipeline</h3>
       <p>La <strong>latencia</strong> mide cuánto tarda una instrucción desde IF hasta WB. El <strong>throughput</strong> mide cuántas instrucciones se completan por segundo. En un pipeline de cinco etapas sin detenciones, la primera instrucción termina al cabo de cinco ciclos; a partir de ahí termina una por ciclo.</p>
@@ -1025,100 +1170,119 @@
       <h2><span class="num">2.4</span> Riesgos en la segmentación</h2>
       <p class="sub">Qué impide iniciar una instrucción por ciclo: recursos compartidos, datos que no están listos y saltos.</p>
       <nav class="risk-index" aria-label="Recorrido por los riesgos">
-        <a href="#s-riesgos-estructurales"><b>01</b> Estructurales</a>
-        <a href="#s-riesgos-datos"><b>02</b> De datos</a>
-        <a href="#s-riesgos-control"><b>03</b> De control</a>
+        <a href="#s-riesgos-estructurales"><b>2.4.1</b> Estructurales</a>
+        <a href="#s-riesgos-datos"><b>2.4.2</b> De datos</a>
+        <a href="#s-riesgos-control"><b>2.4.3</b> De control</a>
       </nav>
 
-      <h3 class="risk-heading" id="s-riesgos-estructurales"><span>01</span> Riesgos estructurales</h3>
-      <p class="sub">El recurso no alcanza: dos etapas quieren usar el mismo hardware.</p>
+      <h3 class="risk-heading" id="s-riesgos-estructurales"><span class="num">2.4.1</span> Riesgos estructurales</h3>
+      <p class="sub">Hay riesgo estructural cuando dos etapas necesitan un mismo recurso en el mismo ciclo y el hardware no puede atender ambas solicitudes.</p>
+      <h4 class="topic" id="s-pipeline-recursos"><span class="num">2.4.1.1</span> Uso de recursos por etapa</h4>
+      <div class="table-scroll"><table class="cmp" aria-labelledby="s-pipeline-recursos">
+        <thead><tr><th scope="col">Etapa</th><th scope="col">Recurso</th><th scope="col">¿Para qué?</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">WB</th><td>Banco de registros</td><td>Escribir el resultado en el registro destino.</td></tr>
+          <tr><th scope="row">MEM</th><td>Memoria</td><td>Leer un dato en una carga o escribirlo en un almacenamiento.</td></tr>
+          <tr><th scope="row">EX</th><td>ALU</td><td>Realizar una operación o calcular una dirección de memoria.</td></tr>
+          <tr><th scope="row">ID</th><td>Banco de registros</td><td>Leer los operandos.</td></tr>
+          <tr><th scope="row">IF</th><td>Memoria y unidad de suma</td><td>Buscar la instrucción y calcular <code>PC + 4</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="topic" id="s-riesgos-ciclo"><span class="num">2.4.1.2</span> Conflicto entre IF y MEM</h4>
+      <figure class="memory-timing" id="riesgos-cronograma">
+        <div class="table-scroll"><table class="ptab" aria-labelledby="s-riesgos-ciclo">
+          <thead><tr><th scope="col">Ciclo →</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col" class="access">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">I1 (lw)</th><td class="st">IF</td><td class="st">ID</td><td class="st">EX</td><td class="access">MEM</td><td class="st">WB</td><td colspan="3"></td></tr>
+            <tr><th scope="row">I2</th><td></td><td class="st">IF</td><td class="st">ID</td><td class="st">EX</td><td class="st">MEM</td><td class="st">WB</td><td colspan="2"></td></tr>
+            <tr><th scope="row">I3</th><td colspan="2"></td><td class="st">IF</td><td class="st">ID</td><td class="st">EX</td><td class="st">MEM</td><td class="st">WB</td><td></td></tr>
+            <tr><th scope="row">I4</th><td colspan="3"></td><td class="access">IF</td><td class="st">ID</td><td class="st">EX</td><td class="st">MEM</td><td class="st">WB</td></tr>
+          </tbody>
+        </table></div>
+        <figcaption>En el <strong>ciclo 4</strong>, MEM lee el dato de I1 mientras IF busca la instrucción I4. El cronograma muestra ambas lecturas con memorias separadas. Si comparten un único puerto y MEM lo ocupa, IF debe esperar.</figcaption>
+      </figure>
       <div class="concept">
-        <h3>Solución a los riesgos estructurales</h3>
+        <h4 class="topic"><span class="num">2.4.1.3</span> Solución a los riesgos estructurales</h4>
         <div class="body">
-          <p>El conflicto aparece cuando dos etapas necesitan el mismo recurso al mismo tiempo. La ruta de datos lo evita por construcción, con medidas para cada recurso:</p>
-          <h4>Memoria: una para instrucciones y otra para datos</h4>
-          <p>Se utiliza <strong>una memoria de instrucciones</strong>, a la que accede IF, y <strong>otra memoria de datos</strong>, a la que accede MEM. Así se puede buscar una instrucción y leer o escribir un dato en el mismo ciclo, sin competir por un único puerto de memoria.</p>
-          <h4>Registros: dos lecturas y una escritura en el mismo ciclo</h4>
-          <ol>
-            <li><strong>Dos puertos de lectura en el banco de registros:</strong> ID obtiene <code>rs</code> y <code>rt</code> simultáneamente.</li>
-            <li><strong>Ciclo dividido en dos mitades:</strong> WB escribe en la primera mitad e ID lee en la segunda. Se puede escribir y leer un registro en el mismo ciclo, e ID recibe el valor que WB acaba de guardar.</li>
-          </ol>
-          <h4>ALU: sumador agregado</h4>
-          <p>Se incorpora un <strong>sumador dedicado para actualizar el PC</strong>, de modo que esa suma no compita con la ALU que EX usa para operar con los datos o calcular una dirección de memoria.</p>
-          <div class="note info"><strong>Orden dentro del ciclo:</strong> el banco de registros se escribe en la primera mitad del ciclo y se lee en la segunda (Hennessy y Patterson, ap. C). Así WB escribe primero e ID puede leer el valor nuevo en el mismo ciclo.</div>
-          <p class="src">Fuente: apuntes, sección 2.4.1, solución a los riesgos estructurales (p. 57).</p>
+          <ul>
+            <li><strong>Memoria.</strong> Con una memoria de instrucciones y otra de datos, IF puede buscar la próxima instrucción mientras MEM lee o escribe un dato.</li>
+            <li><strong>Registros.</strong> El banco de registros debe admitir dos tipos de acceso:
+              <ol>
+                <li><strong>Dos lecturas simultáneas:</strong> los dos puertos de lectura permiten que ID obtenga ambos operandos (<code>rs</code> y <code>rt</code>) a la vez.</li>
+                <li><strong>Escritura y lectura en el mismo ciclo:</strong> WB escribe en la primera mitad e ID lee en la segunda. Si ambas instrucciones acceden al mismo registro, ID obtiene el valor recién escrito.</li>
+              </ol>
+            </li>
+            <li><strong>ALU.</strong> Un sumador dedicado calcula <code>PC + 4</code> en IF. En ese mismo ciclo, la ALU queda libre para la instrucción en EX, por ejemplo para calcular la dirección de una carga.</li>
+          </ul>
+          <p class="src">Fuentes: apuntes, sección 2.4.1 (p. 57); Hennessy y Patterson, ap. C (orden de escritura y lectura).</p>
         </div>
       </div>
-      <h3 class="risk-heading" id="s-riesgos-datos"><span>02</span> Riesgos de datos</h3>
-      <p class="sub">El dato todavía no está listo: primero identificá la dependencia, después elegí cómo resolverla.</p>
+      <h3 class="risk-heading" id="s-riesgos-datos"><span class="num">2.4.2</span> Riesgos de datos</h3>
+      <p class="sub">Una instrucción necesita un dato que otra todavía no terminó de producir.</p>
       <div class="concept">
-        <h3>Dependencias: LDE, EDL y EDE</h3>
+        <h4 class="topic"><span class="num">2.4.2.1</span> Dependencias: LDE, EDL y EDE</h4>
         <div class="body"><p>Una instrucción usa un dato que todavía no está listo. En el pipeline entero de 5 etapas, <strong>LDE (RAW)</strong> es el único que aparece: EDL (WAR) y EDE (WAW) no pueden darse porque todas las instrucciones escriben en WB, que es la última etapa, y lo hacen en orden. Con unidades de punto flotante multiciclo de distinta latencia, en cambio, las instrucciones pueden terminar fuera de orden aunque se emitan en orden, y ahí sí aparece EDE (por ejemplo, un <code>LD F2</code> que escribe antes que un <code>ADDD F2</code> anterior). LDE entre tipo R se resuelve con <strong>cortocircuito (forwarding)</strong>; el caso <strong>load-use</strong> no, porque el dato sale de MEM y la siguiente lo necesita en EX: la unidad de detección de riesgos, en ID, inserta una burbuja.</p></div>
       </div>
 
       <div class="concept">
-        <h3>Identificar la dependencia: dominio y rango</h3>
+        <h4 class="topic" id="s-riesgos-teorema"><span class="num">2.4.2.2</span> Teorema de riesgos: dominio y rango</h4>
         <div class="body">
-          <h4 id="s-riesgos-teorema">Teorema de riesgos: dominio y rango</h4>
-          <p>Escribí dos instrucciones (i antes que j). El dominio D son los operandos que se leen y el rango R es el resultado.</p>
+          <p>Para dos instrucciones <var>i</var> y <var>j</var>, con <var>i</var> antes que <var>j</var>, el dominio D reúne los operandos que lee cada instrucción y el rango R, los resultados que escribe.</p>
           <div class="note info"><strong>Siglas:</strong> LDE = lectura después de escritura (RAW), EDL = escritura después de lectura (WAR) y EDE = escritura después de escritura (WAW). En el teorema, D(i) ∩ R(j) ≠ ∅ corresponde a EDL (WAR): j escribe algo que i lee.</div>
-          <div class="sim framed" role="group" aria-labelledby="hz-title">
-  <div class="sim-head">
-    <div>
-      <p class="sim-kicker">Simulador · 2.4</p>
-      <h4 id="hz-title">Dependencias entre dos instrucciones</h4>
-    </div>
-  </div>
-  <div class="sim-bar">
-  <div class="cfg">
-              <div><label for="hz-i">Instrucción i</label><input type="text" id="hz-i" value="ADD r1,r2,r3"></div>
-              <div><label for="hz-j">Instrucción j</label><input type="text" id="hz-j" value="SUB r4,r1,r5"></div>
+          <details class="card">
+            <summary id="hz-title">Simulador · 2.4.2.2 — Dependencias entre dos instrucciones</summary>
+            <div class="sim framed" id="s-riesgos-sim" role="group" aria-labelledby="hz-title">
+              <div class="sim-bar">
+                <div class="cfg">
+                  <div><label for="hz-i">Instrucción i</label><input type="text" id="hz-i" value="ADD r1,r2,r3"></div>
+                  <div><label for="hz-j">Instrucción j</label><input type="text" id="hz-j" value="SUB r4,r1,r5"></div>
+                </div>
+                <div class="actions ex-row"><span class="src">Ejemplos:</span>
+                  <button type="button" class="btn ghost hz-ex" data-i="ADD r1,r2,r3" data-j="ADD r4,r1,r2">LDE</button>
+                  <button type="button" class="btn ghost hz-ex" data-i="ADD r1,r4,r3" data-j="ADD r4,r1,r2">EDL</button>
+                  <button type="button" class="btn ghost hz-ex" data-i="ADD r4,r2,r3" data-j="ADD r4,r1,r2">EDE</button>
+                  <button type="button" class="btn ghost hz-ex" data-i="LW r1,0(r2)" data-j="SW r1,8(r2)">LW y SW</button>
+                </div>
+              </div>
+              <div class="sim-stage">
+                <div id="hz-out"></div>
+              </div>
             </div>
-  <div class="actions ex-row"><span class="src">Ejemplos:</span>
-              <button type="button" class="btn ghost hz-ex" data-i="ADD r1,r2,r3" data-j="ADD r4,r1,r2">LDE</button>
-              <button type="button" class="btn ghost hz-ex" data-i="ADD r1,r4,r3" data-j="ADD r4,r1,r2">EDL</button>
-              <button type="button" class="btn ghost hz-ex" data-i="ADD r4,r2,r3" data-j="ADD r4,r1,r2">EDE</button>
-              <button type="button" class="btn ghost hz-ex" data-i="LW r1,0(r2)" data-j="SW r1,8(r2)">LW y SW</button>
-            </div>
-  </div>
-  <div class="sim-stage">
-    <div id="hz-out"></div>
-  </div>
-</div>
+          </details>
         </div>
       </div>
 
       <div class="concept">
-        <h3>Cortocircuito: cómo leer la Figura 47</h3>
+        <h4 class="topic"><span class="num">2.4.2.3</span> Cortocircuito</h4>
         <div class="body">
           <p>La primera instrucción calcula el resultado al final de EX, pero no lo escribe en el banco hasta WB. El <strong>cortocircuito</strong> (<em>forwarding</em> o <em>bypassing</em>) lo lleva directamente a quien lo necesita apenas está disponible, sin esperar esa escritura.</p>
 
-          <div class="sim framed fwd-sim" id="fw-sim" data-mode="all" role="group" aria-labelledby="fw-sim-title">
-  <div class="sim-head">
-    <div>
-      <p class="sim-kicker">Simulador · 2.4.2</p>
-      <h4 id="fw-sim-title">Diagrama temporal: quién entrega el resultado</h4>
-    </div>
-  </div>
-  <div class="sim-bar">
-    <span class="lbl" id="fw-sim-seg-lbl">Camino de datos destacado</span>
-    <div class="sim-seg" role="group" aria-labelledby="fw-sim-seg-lbl">
+          <figure class="fwd-diagram fwd-sim" id="fw-sim" data-mode="all" aria-labelledby="fw-sim-title">
+            <p class="diagram-kicker">Diagrama temporal interactivo · 2.4.2.3</p>
+            <h5 id="fw-sim-title">Cómo funciona la unidad de cortocircuito (<em>forwarding unit</em>)</h5>
+            <div class="sim-bar">
+              <span class="lbl" id="fw-sim-seg-lbl">Camino de datos destacado</span>
+              <div class="sim-seg" role="group" aria-labelledby="fw-sim-seg-lbl">
                 <button type="button" class="fw-btn" data-m="all" aria-pressed="true">Todos</button>
                 <button type="button" class="fw-btn" data-m="exmem" aria-pressed="false">EX/MEM</button>
                 <button type="button" class="fw-btn" data-m="memwb" aria-pressed="false">MEM/WB</button>
                 <button type="button" class="fw-btn" data-m="bank" aria-pressed="false">Banco</button>
               </div>
-  </div>
-  <div class="sim-stage">
-    <div class="scroll fwd-figure" role="group" aria-label="Esquema temporal del cortocircuito entre cinco instrucciones">
-            <svg id="fw-svg" viewBox="0 0 1060 372" role="img" aria-label="Cortocircuito de un resultado hacia instrucciones dependientes" aria-describedby="fwd-desc"><desc id="fwd-desc">Cinco instrucciones atraviesan IF, ID, EX, MEM y WB, una por ciclo. Dos flechas rojas llevan el resultado desde EX/MEM y MEM/WB hasta la etapa EX de la segunda y de la tercera instrucción. Una flecha naranja une la escritura en WB de la primera con la lectura en ID de la cuarta, que ocurren en el mismo ciclo a través del banco de registros.</desc></svg>
             </div>
-    <div class="legend"><span><i class="k-act"></i>etapa del pipeline</span><span><i class="k-fwd"></i>cortocircuito (EX/MEM → 2ª, MEM/WB → 3ª)</span><span><i class="k-bank"></i>paso por el banco de registros (WB escribe en la 1ª mitad del ciclo, ID lee en la 2ª)</span></div>
-  </div>
-  <div class="sim-status">
-    <p class="msg fwd-msg" id="fw-msg" aria-live="polite">Las dos flechas rojas son cortocircuitos; la naranja es una escritura y lectura del banco en el mismo ciclo.</p>
-  </div>
-</div>
+            <div class="scroll fwd-figure" role="group" aria-label="Esquema temporal del cortocircuito entre cinco instrucciones">
+              <svg id="fw-svg" viewBox="0 0 1060 372" role="img" aria-label="Cortocircuito de un resultado hacia instrucciones dependientes" aria-describedby="fwd-desc"><desc id="fwd-desc">Cinco instrucciones atraviesan IF, ID, EX, MEM y WB, una etapa por ciclo. Dos flechas rojas conectan EX/MEM y MEM/WB con la etapa EX de la segunda y de la tercera instrucción. En C5, la mitad izquierda de WB indica la escritura en el banco de registros y la mitad derecha de ID indica la lectura. La flecha naranja une esas dos mitades.</desc></svg>
+            </div>
+            <figcaption>
+              <div class="legend">
+                <span><i class="k-act"></i>Etapa del pipeline</span>
+                <span><i class="k-fwd"></i>Cortocircuito</span>
+                <span><i class="k-bank"></i>Paso por el banco</span>
+                <span><i class="k-write"></i>C5, 1.ª mitad: WB escribe</span>
+                <span><i class="k-read"></i>C5, 2.ª mitad: ID lee</span>
+              </div>
+              <p class="fwd-msg" id="fw-msg" aria-live="polite">Las flechas rojas muestran los cortocircuitos. La naranja conecta la escritura de WB con la lectura de ID en el ciclo 5.</p>
+            </figcaption>
+          </figure>
 
           <div class="table-scroll">
             <table class="cmp">
@@ -1132,7 +1296,7 @@
             </table>
           </div>
 
-          <h4>Qué hardware lo implementa</h4>
+          <h5>Qué hardware lo implementa</h5>
           <p>Se agrega <strong>un multiplexor en cada entrada de la ALU</strong>. Cada uno puede elegir entre:</p>
           <ul>
             <li>el registro A (o B) que viene de ID, como siempre;</li>
@@ -1140,91 +1304,426 @@
             <li>el resultado de la anterior a esa, a la salida de la memoria (registro MEM/WB).</li>
           </ul>
           <p>La <strong>unidad de cortocircuito</strong> controla esos multiplexores. Compara el registro destino que viaja con las instrucciones anteriores (<code>rd</code> en tipo R o <code>rt</code> en tipo I) con los fuentes <code>rs</code> y <code>rt</code> de la instrucción que está en EX, y verifica <code>Write_Reg</code> para no reenviar desde una instrucción que no escribe.</p>
+          <figure class="data-schematic" id="s-riesgos-cortocircuito-hardware">
+            <h5>Esquema de hardware: cortocircuito e interbloqueo</h5>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Circuito de cortocircuito e interbloqueo">
+              <svg viewBox="33 112 1130 494" role="img" aria-label="Ruta de datos MIPS con cortocircuito y detección de riesgos" aria-describedby="data-schematic-desc">
+                <desc id="data-schematic-desc">La unidad de cortocircuito selecciona los operandos de la ALU a partir de ID/EX, EX/MEM o del dato de escritura de MEM/WB. Si la instrucción en ID necesita un dato que la carga en EX aún no leyó, la HDU retiene PC e IF/ID y hace que el multiplexor de control inserte una burbuja en ID/EX.</desc>
+                <!-- Geometría vectorial de Riesgos de datos: forwarding e interbloqueo, p. 1. -->
+                <g aria-hidden="true">
+                  <rect x="34.6" y="115.2" width="1121.3" height="488.6" fill="var(--bg-panel-2)"/>
+                  <rect x="34.6" y="115.2" width="187.2" height="21.6" fill="var(--act-soft)"/>
+                  <rect x="237" y="115.2" width="231.1" height="21.6" fill="var(--act-soft)"/>
+                  <rect x="484.3" y="115.2" width="316.6" height="21.6" fill="var(--act-soft)"/>
+                  <rect x="817.2" y="115.2" width="200.2" height="21.6" fill="var(--act-soft)"/>
+                  <rect x="1033.6" y="115.2" width="122.3" height="21.6" fill="var(--act-soft)"/>
+                  <rect x="221.9" y="251.6" width="15.2" height="273.2" fill="var(--bg-panel)" stroke="var(--muted)" stroke-width="1"/>
+                  <rect x="468.1" y="194.8" width="16.2" height="330" fill="var(--bg-panel)" stroke="var(--muted)" stroke-width="1"/>
+                  <rect x="468.1" y="194.8" width="16.2" height="24.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="0.8"/>
+                  <rect x="468.1" y="219.1" width="16.2" height="24.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="0.8"/>
+                  <rect x="468.1" y="243.5" width="16.2" height="32.5" fill="var(--err-soft)" stroke="var(--err)" stroke-width="0.8"/>
+                  <rect x="800.9" y="194.8" width="16.2" height="330" fill="var(--bg-panel)" stroke="var(--muted)" stroke-width="1"/>
+                  <rect x="800.9" y="194.8" width="16.2" height="24.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="0.8"/>
+                  <rect x="800.9" y="219.1" width="16.2" height="24.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="0.8"/>
+                  <rect x="1017.4" y="194.8" width="16.2" height="330" fill="var(--bg-panel)" stroke="var(--muted)" stroke-width="1"/>
+                  <rect x="1017.4" y="194.8" width="16.2" height="24.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="0.8"/>
+                  <path d="M41.1 349.5 L54.1 349.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M54.1 349.5 L49.5 347.4 L49.5 351.7 L54.1 349.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M86.6 349.5 L119.1 349.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M119.1 349.5 L114.5 347.4 L114.5 351.7 L119.1 349.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M202.9 354.4 L221.9 354.4" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M221.9 354.4 L217.3 352.2 L217.3 356.6 L221.9 354.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M237 354.4 L254.3 354.4" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M254.3 238.1 L254.3 481.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M254.3 238.1 L305.8 238.1" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M305.8 238.1 L301.2 235.9 L301.2 240.2 L305.8 238.1" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 343.6 L305.8 343.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M305.8 343.6 L301.2 341.4 L301.2 345.7 L305.8 343.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 370.6 L305.8 370.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M305.8 370.6 L301.2 368.5 L301.2 372.8 L305.8 370.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 436.6 L305.8 436.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M305.8 436.6 L301.2 434.5 L301.2 438.8 L305.8 436.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 454.5 L468.1 454.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 454.5 L463.5 452.3 L463.5 456.7 L468.1 454.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 468 L468.1 468" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 468 L463.5 465.9 L463.5 470.2 L468.1 468" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 481.5 L468.1 481.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 481.5 L463.5 479.4 L463.5 483.7 L468.1 481.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M435.6 338.2 L468.1 338.2" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 338.2 L463.5 336 L463.5 340.3 L468.1 338.2" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M435.6 373.3 L468.1 373.3" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 373.3 L463.5 371.2 L463.5 375.5 L468.1 373.3" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M419.4 436.6 L468.1 436.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 436.6 L463.5 434.5 L463.5 438.8 L468.1 436.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M403.2 240.8 L414 240.8 L414 238.1 L424.8 238.1" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M424.8 238.1 L420.2 235.9 L420.2 240.2 L424.8 238.1" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M408 263.5 L424.8 263.5" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M424.8 263.5 L420.2 261.3 L420.2 265.7 L424.8 263.5" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M446.5 248.9 L457.3 248.9" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M457.3 207.2 L457.3 259.7" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M457.3 207.2 L468.1 207.2" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 207.2 L463.5 205.1 L463.5 209.4 L468.1 207.2" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M457.3 231.6 L468.1 231.6" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 231.6 L463.5 229.4 L463.5 233.7 L468.1 231.6" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M457.3 259.7 L468.1 259.7" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M468.1 259.7 L463.5 257.5 L463.5 261.9 L468.1 259.7" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 207.2 L800.9 207.2" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M800.9 207.2 L796.3 205.1 L796.3 209.4 L800.9 207.2" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M817.2 207.2 L1017.4 207.2" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1017.4 207.2 L1012.8 205.1 L1012.8 209.4 L1017.4 207.2" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 231.6 L800.9 231.6" fill="none" stroke="var(--err)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M800.9 231.6 L796.3 229.4 L796.3 233.7 L800.9 231.6" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 338.2 L519.5 338.2 L519.5 317.6 L560.1 317.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M560.1 317.6 L555.5 315.4 L555.5 319.8 L560.1 317.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 373.3 L506 373.3 L506 390.6 L560.1 390.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M560.1 390.6 L555.5 388.5 L555.5 392.8 L560.1 390.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M591.5 335.5 L692.7 335.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M692.7 335.5 L688.1 333.3 L688.1 337.6 L692.7 335.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M591.5 408.5 L633.2 408.5" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M633.2 408.5 L628.6 406.3 L628.6 410.7 L633.2 408.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M655.9 419.3 L692.7 419.3" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M692.7 419.3 L688.1 417.2 L688.1 421.5 L692.7 419.3" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 436.6 L500.6 436.6 L500.6 442.6 L606.1 442.6 L606.1 433.9 L633.2 433.9" fill="none" stroke="var(--warn)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M633.2 433.9 L628.6 431.8 L628.6 436.1 L633.2 433.9" fill="var(--warn)" stroke="var(--warn)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M614.2 408.5 L614.2 446.4 L800.9 446.4" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M800.9 446.4 L796.3 444.2 L796.3 448.5 L800.9 446.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M757.6 370.6 L800.9 370.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M800.9 370.6 L796.3 368.5 L796.3 372.8 L800.9 370.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 468 L660.2 468 L660.2 465.3 L765.7 465.3" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M765.7 465.3 L761.1 463.1 L761.1 467.5 L765.7 465.3" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 481.5 L754.9 481.5 L754.9 482.6 L765.7 482.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M765.7 482.6 L761.1 480.5 L761.1 484.8 L765.7 482.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M795.5 473.4 L800.9 473.4" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M800.9 473.4 L796.3 471.3 L796.3 475.6 L800.9 473.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M817.2 370.6 L868.6 370.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M868.6 370.6 L864 368.5 L864 372.8 L868.6 370.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M846.9 370.6 L846.9 462.6 L1017.4 462.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1017.4 462.6 L1012.8 460.4 L1012.8 464.8 L1017.4 462.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M817.2 446.4 L857.7 446.4 L857.7 424.7 L868.6 424.7" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M868.6 424.7 L864 422.6 L864 426.9 L868.6 424.7" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M987.6 376 L1017.4 376" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1017.4 376 L1012.8 373.9 L1012.8 378.2 L1017.4 376" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M817.2 473.4 L1017.4 473.4" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1017.4 473.4 L1012.8 471.3 L1012.8 475.6 L1017.4 473.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1033.6 376 L1060.7 376 L1060.7 389.6 L1095.8 389.6" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1095.8 389.6 L1091.2 387.4 L1091.2 391.7 L1095.8 389.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1033.6 462.6 L1060.7 462.6 L1060.7 420.4 L1095.8 420.4" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1095.8 420.4 L1091.2 418.2 L1091.2 422.6 L1095.8 420.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1127.2 403.1 L1139.1 403.1 L1139.1 557.3 L280.3 557.3 L280.3 397.7 L305.8 397.7" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M305.8 397.7 L301.2 395.5 L301.2 399.8 L305.8 397.7" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1033.6 473.4 L1047.1 473.4 L1047.1 584.3 L292.2 584.3 L292.2 384.2 L305.8 384.2" fill="none" stroke="var(--text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M305.8 384.2 L301.2 382 L301.2 386.3 L305.8 384.2" fill="var(--text)" stroke="var(--text)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M836.1 370.6 L836.1 537.8 L527.6 537.8 L527.6 335.5 L560.1 335.5" fill="none" stroke="var(--act)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M560.1 335.5 L555.5 333.3 L555.5 337.6 L560.1 335.5" fill="var(--act)" stroke="var(--act)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M527.6 408.5 L560.1 408.5" fill="none" stroke="var(--act)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M560.1 408.5 L555.5 406.3 L555.5 410.7 L560.1 408.5" fill="var(--act)" stroke="var(--act)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M543.9 557.3 L543.9 353.3 L560.1 353.3" fill="none" stroke="var(--act)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M560.1 353.3 L555.5 351.1 L555.5 355.5 L560.1 353.3" fill="var(--act)" stroke="var(--act)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M543.9 426.4 L560.1 426.4" fill="none" stroke="var(--act)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M560.1 426.4 L555.5 424.2 L555.5 428.5 L560.1 426.4" fill="var(--act)" stroke="var(--act)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 454.5 L508.7 454.5 L508.7 500.5 L589.9 500.5" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M589.9 500.5 L585.3 498.3 L585.3 502.6 L589.9 500.5" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M514.1 468 L514.1 519.4 L589.9 519.4" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M589.9 519.4 L585.3 517.3 L585.3 521.6 L589.9 519.4" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M860.4 473.4 L860.4 497.8 L752.2 497.8" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M752.2 497.8 L756.8 499.9 L756.8 495.6 L752.2 497.8" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1047.1 473.4 L1047.1 509.1 L752.2 509.1" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M752.2 509.1 L756.8 511.3 L756.8 507 L752.2 509.1" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M817.2 202.9 L826.9 202.9 L826.9 521 L752.2 521" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M752.2 521 L756.8 523.2 L756.8 518.9 L752.2 521" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1033.6 202.9 L1071.5 202.9 L1071.5 532.9 L763 532.9 L763 527 L752.2 527" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M752.2 527 L756.8 529.2 L756.8 524.8 L752.2 527" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M627.7 490.2 L627.7 286.8 L575.8 286.8 L575.8 310.6" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M575.8 310.6 L578 306 L573.6 306 L575.8 310.6" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M611.5 490.2 L611.5 454.5 L575.8 454.5 L575.8 433.4" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M575.8 433.4 L573.6 438 L578 438 L575.8 433.4" fill="var(--ok)" stroke="var(--ok)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 254.3 L648.3 254.3 L648.3 397.1" fill="none" stroke="var(--err)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.2 2.2"/>
+                  <path d="M648.3 397.1 L650.5 392.5 L646.1 392.5 L648.3 397.1" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 263.5 L725.2 263.5 L725.2 314.9" fill="none" stroke="var(--err)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.2 2.2"/>
+                  <path d="M725.2 314.9 L727.3 310.3 L723 310.3 L725.2 314.9" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 273.2 L785.8 273.2 L785.8 441 L780.9 441 L780.9 456.7" fill="none" stroke="var(--err)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.2 2.2"/>
+                  <path d="M780.9 456.7 L783.1 452.1 L778.7 452.1 L780.9 456.7" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M817.2 231.6 L909.1 231.6 L909.1 330" fill="none" stroke="var(--err)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.2 2.2"/>
+                  <path d="M909.1 330 L911.3 325.4 L907 325.4 L909.1 330" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M1033.6 212.1 L1111.5 212.1 L1111.5 378.2" fill="none" stroke="var(--err)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.2 2.2"/>
+                  <path d="M1111.5 378.2 L1113.7 373.6 L1109.4 373.6 L1111.5 378.2" fill="var(--err)" stroke="var(--err)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M254.3 311.1 L267.9 311.1 L267.9 184 L286.8 184" fill="none" stroke="var(--t-multi)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M286.8 184 L282.2 181.8 L282.2 186.1 L286.8 184" fill="var(--t-multi)" stroke="var(--t-multi)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M484.3 231.6 L494.1 231.6 L494.1 197.5 L368 197.5 L368 192.1" fill="none" stroke="var(--t-multi)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M368 192.1 L365.8 196.7 L370.2 196.7 L368 192.1" fill="var(--t-multi)" stroke="var(--t-multi)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M497.9 468 L497.9 201.5 L397.8 201.5 L397.8 192.1" fill="none" stroke="var(--t-multi)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M397.8 192.1 L395.6 196.7 L399.9 196.7 L397.8 192.1" fill="var(--t-multi)" stroke="var(--t-multi)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M286.8 156.9 L70.4 156.9 L70.4 324.6" fill="none" stroke="var(--t-multi)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M70.4 324.6 L72.5 320 L68.2 320 L70.4 324.6" fill="var(--t-multi)" stroke="var(--t-multi)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M286.8 168.8 L229.5 168.8 L229.5 251.6" fill="none" stroke="var(--t-multi)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M229.5 251.6 L231.6 247 L227.3 247 L229.5 251.6" fill="var(--t-multi)" stroke="var(--t-multi)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M427.5 168.8 L435.6 168.8 L435.6 226.7" fill="none" stroke="var(--t-multi)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M435.6 226.7 L437.8 222.1 L433.5 222.1 L435.6 226.7" fill="var(--t-multi)" stroke="var(--t-multi)" stroke-width="0.2" stroke-linejoin="round"/>
+                  <path d="M256.3 311.1 C256.3 310 255.4 309.2 254.3 309.2 C253.3 309.2 252.4 310 252.4 311.1 C252.4 312.2 253.3 313.1 254.3 313.1 C255.4 313.1 256.3 312.2 256.3 311.1" fill="var(--text)"/>
+                  <path d="M256.3 343.6 C256.3 342.5 255.4 341.6 254.3 341.6 C253.3 341.6 252.4 342.5 252.4 343.6 C252.4 344.6 253.3 345.5 254.3 345.5 C255.4 345.5 256.3 344.6 256.3 343.6" fill="var(--text)"/>
+                  <path d="M256.3 354.4 C256.3 353.3 255.4 352.4 254.3 352.4 C253.3 352.4 252.4 353.3 252.4 354.4 C252.4 355.5 253.3 356.3 254.3 356.3 C255.4 356.3 256.3 355.5 256.3 354.4" fill="var(--text)"/>
+                  <path d="M256.3 370.6 C256.3 369.6 255.4 368.7 254.3 368.7 C253.3 368.7 252.4 369.6 252.4 370.6 C252.4 371.7 253.3 372.6 254.3 372.6 C255.4 372.6 256.3 371.7 256.3 370.6" fill="var(--text)"/>
+                  <path d="M256.3 436.6 C256.3 435.6 255.4 434.7 254.3 434.7 C253.3 434.7 252.4 435.6 252.4 436.6 C252.4 437.7 253.3 438.6 254.3 438.6 C255.4 438.6 256.3 437.7 256.3 436.6" fill="var(--text)"/>
+                  <path d="M256.3 454.5 C256.3 453.4 255.4 452.5 254.3 452.5 C253.3 452.5 252.4 453.4 252.4 454.5 C252.4 455.6 253.3 456.4 254.3 456.4 C255.4 456.4 256.3 455.6 256.3 454.5" fill="var(--text)"/>
+                  <path d="M256.3 468 C256.3 466.9 255.4 466.1 254.3 466.1 C253.3 466.1 252.4 466.9 252.4 468 C252.4 469.1 253.3 470 254.3 470 C255.4 470 256.3 469.1 256.3 468" fill="var(--text)"/>
+                  <path d="M616.2 408.5 C616.2 407.4 615.3 406.6 614.2 406.6 C613.1 406.6 612.3 407.4 612.3 408.5 C612.3 409.6 613.1 410.4 614.2 410.4 C615.3 410.4 616.2 409.6 616.2 408.5" fill="var(--text)"/>
+                  <path d="M848.9 370.6 C848.9 369.6 848 368.7 846.9 368.7 C845.8 368.7 845 369.6 845 370.6 C845 371.7 845.8 372.6 846.9 372.6 C848 372.6 848.9 371.7 848.9 370.6" fill="var(--text)"/>
+                  <path d="M459.2 248.9 C459.2 247.8 458.4 246.9 457.3 246.9 C456.2 246.9 455.3 247.8 455.3 248.9 C455.3 250 456.2 250.8 457.3 250.8 C458.4 250.8 459.2 250 459.2 248.9" fill="var(--err)"/>
+                  <path d="M459.2 231.6 C459.2 230.5 458.4 229.6 457.3 229.6 C456.2 229.6 455.3 230.5 455.3 231.6 C455.3 232.6 456.2 233.5 457.3 233.5 C458.4 233.5 459.2 232.6 459.2 231.6" fill="var(--err)"/>
+                  <path d="M516.1 468 C516.1 466.9 515.2 466.1 514.1 466.1 C513 466.1 512.2 466.9 512.2 468 C512.2 469.1 513 470 514.1 470 C515.2 470 516.1 469.1 516.1 468" fill="var(--ok)"/>
+                  <path d="M862.4 473.4 C862.4 472.4 861.5 471.5 860.4 471.5 C859.4 471.5 858.5 472.4 858.5 473.4 C858.5 474.5 859.4 475.4 860.4 475.4 C861.5 475.4 862.4 474.5 862.4 473.4" fill="var(--ok)"/>
+                  <path d="M1049.1 473.4 C1049.1 472.4 1048.2 471.5 1047.1 471.5 C1046.1 471.5 1045.2 472.4 1045.2 473.4 C1045.2 474.5 1046.1 475.4 1047.1 475.4 C1048.2 475.4 1049.1 474.5 1049.1 473.4" fill="var(--ok)"/>
+                  <path d="M838.3 370.6 C838.3 369.4 837.3 368.5 836.1 368.5 C834.9 368.5 833.9 369.4 833.9 370.6 C833.9 371.8 834.9 372.8 836.1 372.8 C837.3 372.8 838.3 371.8 838.3 370.6" fill="var(--act)"/>
+                  <path d="M529.8 408.5 C529.8 407.3 528.8 406.3 527.6 406.3 C526.4 406.3 525.5 407.3 525.5 408.5 C525.5 409.7 526.4 410.7 527.6 410.7 C528.8 410.7 529.8 409.7 529.8 408.5" fill="var(--act)"/>
+                  <path d="M546 557.3 C546 556.1 545.1 555.1 543.9 555.1 C542.7 555.1 541.7 556.1 541.7 557.3 C541.7 558.5 542.7 559.5 543.9 559.5 C545.1 559.5 546 558.5 546 557.3" fill="var(--act)"/>
+                  <path d="M546 426.4 C546 425.2 545.1 424.2 543.9 424.2 C542.7 424.2 541.7 425.2 541.7 426.4 C541.7 427.6 542.7 428.5 543.9 428.5 C545.1 428.5 546 427.6 546 426.4" fill="var(--act)"/>
+                  <path d="M499.8 468 C499.8 466.9 498.9 466.1 497.9 466.1 C496.8 466.1 495.9 466.9 495.9 468 C495.9 469.1 496.8 470 497.9 470 C498.9 470 499.8 469.1 499.8 468" fill="var(--t-multi)"/>
+                  <rect x="54.1" y="324.6" width="32.5" height="49.8" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.1"/>
+                  <rect x="119.1" y="311.1" width="83.9" height="92" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.1"/>
+                  <path d="M297.6 192.1 L416.7 192.1 C422.7 192.1 427.5 187.2 427.5 181.3 L427.5 156.9 C427.5 150.9 422.7 146.1 416.7 146.1 L297.6 146.1 C291.7 146.1 286.8 150.9 286.8 156.9 L286.8 181.3 C286.8 187.2 291.7 192.1 297.6 192.1" fill="color-mix(in srgb,var(--t-multi) 12%,var(--bg-panel))" stroke="var(--t-multi)" stroke-width="1.1"/>
+                  <path d="M314.4 261.3 L394.5 261.3 C399.3 261.3 403.2 257.5 403.2 252.7 L403.2 227.8 C403.2 223 399.3 219.1 394.5 219.1 L314.4 219.1 C309.6 219.1 305.8 223 305.8 227.8 L305.8 252.7 C305.8 257.5 309.6 261.3 314.4 261.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="1.1"/>
+                  <path d="M424.8 221.8 L446.5 231.6 L446.5 266.2 L424.8 275.9 L424.8 221.8" fill="var(--err-soft)" stroke="var(--err)" stroke-width="1.1" stroke-linejoin="round"/>
+                  <rect x="305.8" y="321.9" width="129.9" height="83.9" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.1"/>
+                  <path d="M308.5 451.8 L416.7 451.8 C418.2 451.8 419.4 450.6 419.4 449.1 L419.4 424.7 C419.4 423.2 418.2 422 416.7 422 L308.5 422 C307 422 305.8 423.2 305.8 424.7 L305.8 449.1 C305.8 450.6 307 451.8 308.5 451.8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/>
+                  <path d="M560.1 305.7 L591.5 315.4 L591.5 355.5 L560.1 365.2 L560.1 305.7" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.1" stroke-linejoin="round"/>
+                  <path d="M560.1 378.7 L591.5 388.5 L591.5 428.5 L560.1 438.3 L560.1 378.7" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.1" stroke-linejoin="round"/>
+                  <path d="M633.2 392.3 L655.9 402 L655.9 436.6 L633.2 446.4 L633.2 392.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="1.1" stroke-linejoin="round"/>
+                  <path d="M692.7 297.6 L757.6 332.8 L757.6 408.5 L692.7 443.7 L692.7 386.3 L703.5 370.6 L692.7 354.9 L692.7 297.6" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M765.7 451.8 L795.5 461.5 L795.5 485.3 L765.7 495.1 L765.7 451.8" fill="var(--err-soft)" stroke="var(--err)" stroke-width="1.1" stroke-linejoin="round"/>
+                  <path d="M599.6 530.8 L742.5 530.8 C747.9 530.8 752.2 526.4 752.2 521 L752.2 499.9 C752.2 494.6 747.9 490.2 742.5 490.2 L599.6 490.2 C594.2 490.2 589.9 494.6 589.9 499.9 L589.9 521 C589.9 526.4 594.2 530.8 599.6 530.8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.1"/>
+                  <rect x="868.6" y="330" width="119.1" height="119" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.1"/>
+                  <path d="M1095.8 373.3 L1127.2 383.1 L1127.2 423.1 L1095.8 432.8 L1095.8 373.3" fill="var(--err-soft)" stroke="var(--err)" stroke-width="1.1" stroke-linejoin="round"/>
+                  <circle cx="273.8" cy="146.2" r="8" fill="var(--t-multi)"/>
+                  <path d="M359.3 289.5 C359.3 284.4 355.2 280.3 350.1 280.3 C345 280.3 340.9 284.4 340.9 289.5 C340.9 294.5 345 298.7 350.1 298.7 C355.2 298.7 359.3 294.5 359.3 289.5" fill="var(--err)" stroke="var(--bg-panel-2)" stroke-width="1.1"/>
+                  <circle cx="570" cy="510" r="7.5" fill="var(--ok)"/>
+                  <circle cx="850.7" cy="545" r="8" fill="var(--act)"/>
+                  <text x="43.8" y="130.4" color="var(--act)" font-size="12.4" font-weight="700">IF</text>
+                  <text x="68.7" y="130.4" color="var(--text)" font-size="10.8">Búsqueda de instrucciones</text>
+                  <text x="246.2" y="130.4" color="var(--act)" font-size="12.4" font-weight="700">ID</text>
+                  <text x="271.1" y="130.4" color="var(--text)" font-size="10.8">Decodificación / lectura</text>
+                  <text x="493.5" y="130.4" color="var(--act)" font-size="12.4" font-weight="700">EX</text>
+                  <text x="518.4" y="130.4" color="var(--text)" font-size="10.8">Ejecución / dirección</text>
+                  <text x="826.4" y="130.4" color="var(--act)" font-size="12.4" font-weight="700">MEM</text>
+                  <text x="860.4" y="130.4" color="var(--text)" font-size="10.8">Acceso a memoria</text>
+                  <text x="1042.8" y="130.4" color="var(--act)" font-size="12.4" font-weight="700">WB</text>
+                  <text x="1067.7" y="130.4" color="var(--text)" font-size="10.8">Writeback</text>
+                  <text x="195" y="242.4" color="var(--act)" font-size="10.8" font-weight="700">IF/ID</text>
+                  <text x="460.7" y="185.6" color="var(--act)" font-size="10.8" font-weight="700">ID/EX</text>
+                  <text x="470" y="215.5" color="var(--err)" font-size="7.6" font-weight="700">WB</text>
+                  <text x="473.1" y="234" color="var(--err)" font-size="7.6" font-weight="700">M</text>
+                  <text x="471.4" y="262.4" color="var(--err)" font-size="7.6" font-weight="700">EX</text>
+                  <text x="787.5" y="185.6" color="var(--act)" font-size="10.8" font-weight="700">EX/MEM</text>
+                  <text x="802.8" y="209.7" color="var(--err)" font-size="7.6" font-weight="700">WB</text>
+                  <text x="805.9" y="234" color="var(--err)" font-size="7.6" font-weight="700">M</text>
+                  <text x="1002" y="185.6" color="var(--act)" font-size="10.8" font-weight="700">MEM/WB</text>
+                  <text x="1019.3" y="209.7" color="var(--err)" font-size="7.6" font-weight="700">WB</text>
+                  <text x="61.5" y="354.4" color="var(--text)" font-size="13.5" font-weight="700">PC</text>
+                  <text x="138.6" y="344.7" color="var(--text)" font-size="11.4">Memoria</text>
+                  <text x="154.6" y="359.3" color="var(--text)" font-size="11.4">de</text>
+                  <text x="126.8" y="373.9" color="var(--text)" font-size="11.4">instrucciones</text>
+                  <text x="300" y="163.4" color="var(--t-multi)" font-size="11.9" font-weight="700">Unidad de detección</text>
+                  <text x="310.7" y="180.2" color="var(--t-multi)" font-size="11.9" font-weight="700">de riesgos (HDU)</text>
+                  <text x="327.3" y="238.1" color="var(--err)" font-size="11.9">Unidad de</text>
+                  <text x="334.6" y="252.7" color="var(--err)" font-size="11.9" font-weight="700">control</text>
+                  <text x="427.9" y="238.1" color="var(--err)" font-size="7.6" class="mono-label">0</text>
+                  <text x="427.9" y="263.5" color="var(--err)" font-size="7.6" class="mono-label">1</text>
+                  <text x="437.3" y="256.8" color="var(--err)" font-size="6.5" transform="rotate(-90 437.3 256.8)">MUX</text>
+                  <text x="342.4" y="351.7" color="var(--text)" font-size="13.5">Banco de</text>
+                  <text x="344" y="368.5" color="var(--text)" font-size="13.5">registros</text>
+                  <text x="311.2" y="340.9" color="var(--muted)" font-size="7.6" class="mono-label">rs</text>
+                  <text x="311.2" y="367.9" color="var(--muted)" font-size="7.6" class="mono-label">rt</text>
+                  <text x="311.2" y="385.8" color="var(--muted)" font-size="7.6" class="mono-label">WriteReg</text>
+                  <text x="311.2" y="400.4" color="var(--muted)" font-size="7.6" class="mono-label">WBData</text>
+                  <text x="421.8" y="333.8" color="var(--text)" font-size="9.2" font-weight="700">A</text>
+                  <text x="421.9" y="384.2" color="var(--text)" font-size="9.2" font-weight="700">B</text>
+                  <text x="319.7" y="441" color="var(--warn)" font-size="11.9" class="mono-label">SignExt(imm)</text>
+                  <text x="561.7" y="319.2" color="var(--act)" font-size="8.1" class="mono-label">00</text>
+                  <text x="561.7" y="337.1" color="var(--act)" font-size="8.1" class="mono-label">10</text>
+                  <text x="561.7" y="354.9" color="var(--act)" font-size="8.1" class="mono-label">01</text>
+                  <text x="579" y="343.4" color="var(--act)" font-size="7.6" transform="rotate(-90 579 343.4)">MUX</text>
+                  <text x="561.7" y="392.3" color="var(--act)" font-size="8.1" class="mono-label">00</text>
+                  <text x="561.7" y="410.1" color="var(--act)" font-size="8.1" class="mono-label">10</text>
+                  <text x="561.7" y="428" color="var(--act)" font-size="8.1" class="mono-label">01</text>
+                  <text x="579" y="416.5" color="var(--act)" font-size="7.6" transform="rotate(-90 579 416.5)">MUX</text>
+                  <text x="636.3" y="408.5" color="var(--err)" font-size="7.6" class="mono-label">0</text>
+                  <text x="636.3" y="433.9" color="var(--err)" font-size="7.6" class="mono-label">1</text>
+                  <text x="646.1" y="427.2" color="var(--err)" font-size="6.5" transform="rotate(-90 646.1 427.2)">MUX</text>
+                  <text x="711.9" y="376.6" color="var(--text)" font-size="17.3" font-weight="700">ALU</text>
+                  <text x="768.9" y="468" color="var(--err)" font-size="7.6" class="mono-label">0</text>
+                  <text x="768.9" y="482.6" color="var(--err)" font-size="7.6" class="mono-label">1</text>
+                  <text x="782.2" y="481.3" color="var(--err)" font-size="6.5" transform="rotate(-90 782.2 481.3)">MUX</text>
+                  <text x="607.6" y="507.5" color="var(--ok)" font-size="12.4" font-weight="700">Unidad de forwarding</text>
+                  <text x="609.3" y="522.7" color="var(--ok)" font-size="10.8" class="mono-label">ForwardA / ForwardB</text>
+                  <text x="901.4" y="381.4" color="var(--text)" font-size="13.5">Memoria</text>
+                  <text x="901.9" y="398.2" color="var(--text)" font-size="13.5">de datos</text>
+                  <text x="875.1" y="364.1" color="var(--muted)" font-size="8.7" class="mono-label">Address</text>
+                  <text x="875.1" y="436.1" color="var(--muted)" font-size="8.7" class="mono-label">StoreData</text>
+                  <text x="939.6" y="369.5" color="var(--muted)" font-size="8.7" class="mono-label">ReadData</text>
+                  <text x="1099" y="389.6" color="var(--err)" font-size="7.6" class="mono-label">1</text>
+                  <text x="1099" y="420.4" color="var(--err)" font-size="7.6" class="mono-label">0</text>
+                  <text x="1113.2" y="411" color="var(--err)" font-size="6.5" transform="rotate(-90 1113.2 411)">MUX</text>
+                  <text x="38" y="317" color="var(--muted)" font-size="8.1" class="mono-label">PC+4</text>
+                  <text x="81.7" y="175.3" color="var(--t-multi)" font-size="10.3" class="mono-label">PCWrite</text>
+                  <text x="81.7" y="189.4" color="var(--t-multi)" font-size="8.7">0 = escritura inhibida</text>
+                  <text x="174.3" y="212.6" color="var(--t-multi)" font-size="9.2" class="mono-label">IF/IDWrite</text>
+                  <text x="441" y="160.2" color="var(--t-multi)" font-size="8.7" class="mono-label">stall</text>
+                  <text x="513" y="198.6" color="var(--t-multi)" font-size="9.2" class="mono-label">ID/EX.MemRead</text>
+                  <text x="363.4" y="215.9" color="var(--t-multi)" font-size="8.7" class="mono-label">ID/EX.rt</text>
+                  <text x="275.5" y="287.8" color="var(--t-multi)" font-size="8.7" class="mono-label">IF/ID.rs</text>
+                  <text x="275.5" y="300.3" color="var(--t-multi)" font-size="8.7" class="mono-label">IF/ID.rt</text>
+                  <text x="273" y="230.5" color="var(--muted)" font-size="6.8">instrucción</text>
+                  <text x="401" y="268" color="var(--err)" font-size="10.3" class="mono-label">0</text>
+                  <text x="373.7" y="293.3" color="var(--err)" font-size="9.7" font-weight="700">MUX de control</text>
+                  <text x="368.3" y="305.7" color="var(--err)" font-size="8.7">Inserción de burbuja</text>
+                  <text x="262" y="429.6" color="var(--warn)" font-size="8.7" class="mono-label">imm</text>
+                  <text x="436.7" y="450.2" color="var(--text)" font-size="9.2" class="mono-label">rs</text>
+                  <text x="436.7" y="463.7" color="var(--text)" font-size="9.2" class="mono-label">rt</text>
+                  <text x="436.7" y="477.2" color="var(--text)" font-size="9.2" class="mono-label">rd</text>
+                  <text x="583" y="299.7" color="var(--act)" font-size="9.7" font-weight="700">MUX A</text>
+                  <text x="560" y="375" color="var(--act)" font-size="9.7" font-weight="700">MUX B</text>
+                  <text x="582.3" y="281.4" color="var(--ok)" font-size="8.7" class="mono-label">ForwardA</text>
+                  <text x="580" y="452" color="var(--ok)" font-size="7.8" class="mono-label">ForwardB</text>
+                  <text x="654.3" y="305.2" color="var(--err)" font-size="9.7" class="mono-label">ALUSrc</text>
+                  <text x="733.8" y="292.2" color="var(--err)" font-size="9.2" class="mono-label">ALUControl</text>
+                  <text x="731" y="435" color="var(--err)" font-size="8.7" class="mono-label">RegDst</text>
+                  <text x="914" y="258.1" color="var(--err)" font-size="9.2" class="mono-label">MemRead / MemWrite</text>
+                  <text x="1094" y="205" color="var(--err)" font-size="8.7" class="mono-label">MemToReg</text>
+                  <text x="1103" y="450.7" text-anchor="middle" color="var(--err)" font-size="9.7" font-weight="700">MUX de</text>
+                  <text x="1103" y="462.7" text-anchor="middle" color="var(--err)" font-size="9.7" font-weight="700">writeback</text>
+                  <text x="918.2" y="460.4" color="var(--muted)" font-size="8.7" class="mono-label">ALUResult</text>
+                  <text x="920.8" y="486.4" color="var(--muted)" font-size="8.7" class="mono-label">WriteReg</text>
+                  <text x="665.6" y="550.3" color="var(--act)" font-size="9.7" class="mono-label">EX/MEM -&gt; EX: ALUResult</text>
+                  <text x="360.4" y="570.8" color="var(--text)" font-size="9.7" class="mono-label">WBData: dato de writeback</text>
+                  <text x="654.8" y="570.8" color="var(--act)" font-size="9.7" class="mono-label">MEM/WB -&gt; EX: WBData</text>
+                  <text x="756.5" y="596.8" color="var(--text)" font-size="9.2" class="mono-label">WriteReg[4:0]: registro destino</text>
+                  <text x="42.2" y="594.1" color="var(--act)" font-size="8.7" class="mono-label">ForwardA/B: 00 = ID/EX; 10 = EX/MEM; 01 = WBData.</text>
+                  <text x="273.8" y="149.1" text-anchor="middle" color="var(--on-fill)" font-size="8.7" font-weight="700">1</text>
+                  <text x="347.5" y="292.4" color="var(--on-fill)" font-size="8.7" font-weight="700">2</text>
+                  <text x="570" y="512.9" text-anchor="middle" color="var(--on-fill)" font-size="8.7" font-weight="700">3</text>
+                  <text x="850.7" y="547.9" text-anchor="middle" color="var(--on-fill)" font-size="8.7" font-weight="700">4</text>
+                </g>
+              </svg>
+            </div>
+            <div class="legend">
+              <span><i class="k-data"></i>Ruta de datos</span>
+              <span><i class="k-control"></i>Control de instrucción</span>
+              <span><i class="k-stall-control"></i>Control del bloqueo</span>
+              <span><i class="k-forward-control"></i>Control del cortocircuito</span>
+              <span><i class="k-act"></i>Datos reenviados</span>
+              <span>Un punto en un cruce indica conexión.</span>
+            </div>
+            <ol class="key">
+              <li><strong>Detección de <em>load-use</em>.</strong> Si <code>ID/EX.MemRead</code> está activo y el destino de la carga coincide con un operando que necesita ID, la HDU impide actualizar el PC e IF/ID.</li>
+              <li><strong>Inserción de la burbuja.</strong> El MUX de control carga ceros en los grupos EX, M y WB de ID/EX. La instrucción consumidora espera en ID mientras la carga avanza a MEM.</li>
+              <li><strong>Selección de operandos.</strong> La unidad compara los registros fuente en ID/EX con los destinos en EX/MEM y MEM/WB, verifica <code>RegWrite</code> y da prioridad a EX/MEM si su resultado ya está disponible.</li>
+              <li><strong>Rutas de cortocircuito.</strong> Los MUX A y B pueden recibir el resultado de la ALU desde EX/MEM o el dato que selecciona WB desde MEM/WB. Para un <code>lw</code>, el resultado de la ALU es la dirección, no el dato leído.</li>
+            </ol>
+            <figcaption>Fuente: <em>Riesgos de datos: forwarding e interbloqueo</em> (p. 1).</figcaption>
+          </figure>
           <p class="src">Fuente: apuntes, sección 2.4.2, Figura 47 e implementación del cortocircuito (p. 62–64).</p>
         </div>
       </div>
 
-      <div class="concept">
-        <h3>Riesgo de carga seguida de uso (load-use hazard)</h3>
+      <div class="concept hdu" id="s-riesgos-hdu">
+        <h4 class="topic"><span class="num">2.4.2.4</span> Riesgo de carga seguida de uso (load-use hazard)</h4>
         <div class="body">
-          <h4>El problema</h4>
-          <p>Una instrucción de ALU tiene su resultado listo al <strong>final de EX</strong>. Una carga (<code>lw</code>), en cambio, recién obtiene el dato al <strong>final de MEM</strong>, porque tiene que leerlo de memoria.</p>
-          <p>Si la instrucción siguiente usa ese dato, lo necesita al <strong>comienzo de su EX</strong>. Pero su EX ocurre en el mismo ciclo que el MEM de la carga:</p>
-          <div class="table-scroll"><table class="cmp"><thead><tr><th>Ciclo</th><th><code>lw r1, 0(r2)</code></th><th>Instrucción que usa <code>r1</code></th></tr></thead><tbody>
-            <tr><td>3</td><td>EX: calcula la dirección</td><td>ID</td></tr>
-            <tr><td>4</td><td>MEM: lee el dato de memoria, que recién está listo al final del ciclo</td><td class="bubble">EX: necesita <code>r1</code> al comienzo del ciclo</td></tr>
-          </tbody></table></div>
-          <p>El dato se necesita antes de que exista. A esto se refiere el apunte con una “dependencia hacia atrás en el tiempo”: <strong>ningún cortocircuito puede enviar un dato al pasado</strong>.</p>
+          <p>Una operación de ALU produce su resultado al final de EX. Una carga, en cambio, usa EX para calcular la dirección y recién obtiene el dato al <strong>final de MEM</strong>.</p>
+          <p>En el ejemplo, <code>LW R1, 0(R2)</code> carga un dato en R1 y la instrucción siguiente, <code>ADD R3, R1, R4</code>, lo usa en la suma. Sin bloqueo, ADD necesitaría el dato al <strong>comienzo del ciclo 4</strong> y LW lo obtendría al <strong>final de ese mismo ciclo</strong>. El cortocircuito por sí solo no alcanza: no puede enviar el dato hacia atrás en el tiempo.</p>
 
-          <h4>La solución</h4>
-          <p>El hardware detecta la situación y hace que la instrucción dependiente <strong>espere un ciclo</strong>:</p>
-          <div class="table-scroll"><table class="cmp"><thead><tr><th>Ciclo</th><th><code>lw r1, 0(r2)</code></th><th>Instrucción que usa <code>r1</code></th></tr></thead><tbody>
-            <tr><td>3</td><td>EX</td><td>ID</td></tr>
-            <tr><td>4</td><td>MEM: obtiene el dato</td><td class="bubble">Sigue en ID (se detiene); a EX pasa una burbuja</td></tr>
-            <tr><td>5</td><td>WB</td><td class="hi">EX: recibe <code>r1</code> por cortocircuito desde MEM/WB</td></tr>
-          </tbody></table></div>
-          <p>Después de la espera, el dato llega a la ALU por cortocircuito desde MEM/WB.</p>
-          <div class="note info"><strong>Costo:</strong> 1 ciclo. Es el único caso de LDE que el cortocircuito no resuelve por sí solo.</div>
-
-          <div class="sim framed fwd-sim lu-sim" id="lu-sim" role="group" aria-labelledby="lu-sim-title">
-  <div class="sim-head">
-    <div>
-      <p class="sim-kicker">Simulador · 2.4.2</p>
-      <h4 id="lu-sim-title">Diagrama temporal: lw seguida de su uso</h4>
-    </div>
-  </div>
-  <div class="sim-bar">
-    <span class="lbl" id="lu-sim-seg-lbl">Caso a mostrar</span>
-    <div class="sim-seg" role="group" aria-labelledby="lu-sim-seg-lbl">
-                <button type="button" class="lu-btn" data-m="no" aria-pressed="true">Sin detener</button>
-                <button type="button" class="lu-btn" data-m="stall" aria-pressed="false">Con burbuja</button>
+          <h5 id="hdu-deteccion">A. Ciclo 3: cómo detecta el riesgo la HDU</h5>
+          <p>La <strong>unidad de detección de riesgos</strong> (HDU, <em>Hazard Detection Unit</em>) anticipa el problema mientras LW está en EX y ADD todavía está en ID. Compara el destino de la carga con los registros fuente de la suma para decidir si debe retrasarla un ciclo.</p>
+          <figure>
+            <table class="ptab" aria-labelledby="hdu-deteccion">
+              <thead><tr><th scope="col">Instrucción</th><th scope="col">C1</th><th scope="col">C2</th><th scope="col">C3</th><th scope="col">C4</th><th scope="col">C5</th><th scope="col">C6</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">LW <span>R1, 0(R2)</span></th><td class="st">IF</td><td class="st">ID</td><td class="producer">EX</td><td class="future">MEM</td><td class="future">WB</td><td></td></tr>
+                <tr><th scope="row">ADD <span>R3, R1, R4</span></th><td></td><td class="st">IF</td><td class="consumer">ID</td><td class="future">EX</td><td class="future">MEM</td><td class="future">WB</td></tr>
+              </tbody>
+            </table>
+            <div class="comparison">
+              <div class="inputs">
+                <div class="consumer"><b>IF/ID · ADD</b><code>rs = R1</code> <code>rt = R4</code></div>
+                <div class="producer"><b>ID/EX · LW</b><code>rt = R1</code> <code>MemRead = 1</code></div>
               </div>
-  </div>
-  <div class="sim-stage">
-    <div class="scroll fwd-figure" role="group" aria-label="Esquema temporal del riesgo load-use">
-              <svg id="lu-svg" viewBox="0 0 860 240" role="img" aria-label="Diagrama temporal de una carga seguida de una instrucción que usa su dato"></svg>
+              <svg class="wires" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M100 0 V11 H150 V24 M250 24 V11 H300 V0" fill="none" stroke="currentColor"/>
+                <path d="M146 19 H154 L150 26 Z M246 19 H254 L250 26 Z" fill="currentColor"/>
+              </svg>
+              <div class="decision">HDU <span>→</span> <code>stall = 1</code></div>
             </div>
-    <div class="legend"><span><i class="k-act"></i>etapa del pipeline</span><span><i class="k-fwd"></i>cortocircuito</span><span><i class="k-stall"></i>espera o burbuja</span></div>
-  </div>
-  <div class="sim-status">
-    <p class="msg fwd-msg" id="lu-msg" aria-live="polite"></p>
-  </div>
-</div>
+            <figcaption>Las etapas con borde discontinuo muestran el avance previsto sin bloqueo. En C3 la HDU compara los números de registro, aunque el dato de R1 todavía no está disponible.</figcaption>
+          </figure>
 
-          <p class="src">Fuente: apuntes, sección 2.4.2, caso load-use (p. 64–66).</p>
-        </div>
-      </div>
+          <div class="table-scroll"><table class="cmp" aria-label="Entradas de la HDU en el ciclo 3">
+            <thead><tr><th scope="col">Registro</th><th scope="col">Señal</th><th scope="col">Significado en C3</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">IF/ID</th><td><code>rs_ID</code></td><td>R1, primer registro fuente de ADD.</td></tr>
+              <tr><th scope="row">IF/ID</th><td><code>rt_ID</code></td><td>R4, segundo registro fuente de ADD.</td></tr>
+              <tr><th scope="row">ID/EX</th><td><code>rt_EX</code></td><td>R1, destino de LW.</td></tr>
+              <tr><th scope="row">ID/EX</th><td><code>MemRead_EX</code></td><td>Vale 1 porque LW debe leer la memoria de datos.</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>¿De dónde sale <code>MemRead_EX</code>?</strong> Al decodificar <code>LW</code> en C2, la unidad de control genera el bit <code>MemRead</code> y lo guarda en ID/EX. En C3, la HDU reutiliza ese bit sin volver a decodificar la carga. El sufijo <code>_EX</code> indica dónde está ahora la instrucción; la señal se generó en ID y la lectura de memoria ocurrirá en MEM.</p>
 
-      <div class="concept">
-        <h3>Unidad de detección: cuándo detener y qué bloquear</h3>
-        <div class="body">
-          <p>El cortocircuito no alcanza por sí solo: además de la unidad de anticipación de datos hace falta una <strong>unidad de detección de riesgos</strong> (<em>Hazard Detection Unit</em>) que evite conflictos en el pipeline. Opera durante la etapa <strong>ID</strong>, para poder insertar un bloqueo entre una instrucción de tipo <code>load</code> y la que depende de su resultado.</p>
-          <p>Para detectar el caso del <code>load</code> evalúa tres cosas:</p>
-          <ol>
-            <li>La señal de control <code>memRead</code> de la instrucción anterior (la que está en EX).</li>
-            <li>El registro <code>rt</code> de la instrucción anterior, que indica dónde se almacena el resultado del <code>load</code>.</li>
-            <li>Los registros <code>rs</code> y <code>rt</code> de la instrucción actual (la que está en ID).</li>
-          </ol>
-          <h4>¿Bloquear el pipeline por un ciclo?</h4>
-          <p>Se bloquea un ciclo si se cumple:</p>
-          <div class="formula code"><span class="eq">Mem_Read_EX &amp;&amp; (rt_EX == rs_ID || rt_EX == rt_ID)</span></div>
-          <div class="table-scroll"><table class="cmp"><thead><tr><th>Parte de la condición</th><th>Qué comprueba</th></tr></thead><tbody>
-            <tr><td class="mono">Mem_Read_EX</td><td>La instrucción anterior es un load, la única que lee memoria.</td></tr>
-            <tr><td class="mono">rt_EX == rs_ID</td><td>El destino del load coincide con el primer fuente de la instrucción en ID.</td></tr>
-            <tr><td class="mono">rt_EX == rt_ID</td><td>El destino del load coincide con el segundo fuente de la instrucción en ID.</td></tr>
-          </tbody></table></div>
-          <p>Si se cumple, la instrucción actual se bloquea un ciclo. Y como no se puede perder la instrucción que IF está trayendo, <strong>también se bloquea IF</strong>:</p>
-          <ul>
-            <li>no cambian el PC ni el registro IF/ID, así que IF vuelve a leer con el mismo PC e ID vuelve a decodificar los mismos campos;</li>
-            <li>en la mitad posterior del pipeline (desde EX) se ejecuta algo sin efecto: se ponen en cero los campos de control de EX, MEM y WB en ID/EX, y al propagarse esos ceros no se escribe ni memoria ni registros.</li>
-          </ul>
-          <p>El compilador también puede evitar el costo si coloca una instrucción independiente entre el <code>lw</code> y su uso.</p>
-          <p class="src">Fuente: apuntes, sección 2.4.2, solución para riesgos de datos y manejo del bloqueo (p. 65).</p>
+          <h5>B. Lógica de detección</h5>
+          <p>Dos comparadores verifican en paralelo si el destino de la carga coincide con <code>rs_ID</code> o con <code>rt_ID</code>. Una compuerta OR reúne las coincidencias y una AND exige además que la instrucción en EX sea una carga. El pseudocódigo describe ese <strong>circuito combinacional</strong>:</p>
+          <pre class="log"><code>bool isLoad = MemRead_EX;
+bool hasDependency = (rt_EX == rs_ID) ||
+                     (rt_EX == rt_ID);
+bool stall = isLoad &amp;&amp; hasDependency;</code></pre>
+          <p>En el ejemplo, la HDU activa el bloqueo porque <code>LW</code> escribe en R1 y <code>ADD</code> lo usa como primer operando.</p>
+          <div class="note info"><strong>Modelo MIPS simplificado.</strong> Para evitar bloqueos innecesarios, la HDU puede comprobar qué campos son realmente fuentes. Por ejemplo, si después de la carga viniera <code>ADDI R1, R4, 1</code>, su campo <code>rt</code> también sería R1, pero como destino. Esa instrucción solo lee R4.</div>
+
+          <h5>C. Ciclos 4 y 5: bloqueo y cortocircuito</h5>
+          <p>Con <code>stall = 1</code>, la HDU mantiene las instrucciones de IF e ID durante un ciclo y deja que la carga avance a MEM.</p>
+          <div class="table-scroll"><table class="cmp">
+            <thead><tr><th scope="col">Componente</th><th scope="col">Acción al terminar C3</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">PC</th><td>Se deshabilita su actualización (<code>PCWrite = 0</code>). IF vuelve a buscar la misma instrucción.</td></tr>
+              <tr><th scope="row">IF/ID</th><td>Se deshabilita la escritura. El registro conserva <code>ADD</code> para que permanezca en ID.</td></tr>
+              <tr><th scope="row">ID/EX</th><td>Se ponen a cero las señales de control de EX, MEM y WB que ingresan al registro. Así entra una <a href="#s-riesgos-burbuja">burbuja</a> en EX que no escribe en memoria ni en registros.</td></tr>
+            </tbody>
+          </table></div>
+          <figure>
+            <table class="ptab" aria-label="Ejecución con un ciclo de bloqueo y cortocircuito">
+              <thead><tr><th scope="col">Instrucción</th><th scope="col">C1</th><th scope="col">C2</th><th scope="col">C3</th><th scope="col">C4</th><th scope="col">C5</th><th scope="col">C6</th><th scope="col">C7</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">LW <span>R1, 0(R2)</span></th><td class="st">IF</td><td class="st">ID</td><td class="st">EX</td><td class="producer">MEM</td><td class="st">WB</td><td colspan="2"></td></tr>
+                <tr><th scope="row">ADD <span>R3, R1, R4</span></th><td></td><td class="st">IF</td><td class="st">ID</td><td class="stall">ID</td><td class="consumer">EX</td><td class="st">MEM</td><td class="st">WB</td></tr>
+                <tr><th scope="row">Burbuja</th><td colspan="3"></td><td class="stall">EX</td><td class="stall">MEM</td><td class="stall">WB</td><td></td></tr>
+              </tbody>
+            </table>
+            <figcaption>En C4, ADD repite ID y la burbuja ocupa EX. Al final de ese ciclo, LW deja el dato en MEM/WB. En C5, el cortocircuito (<em>forwarding</em>) lo lleva desde MEM/WB a la entrada de la ALU de ADD.</figcaption>
+          </figure>
+          <p><strong>Costo: un ciclo.</strong> ADD termina en C7 en lugar de C6. El compilador puede evitar la espera si coloca una instrucción independiente entre la carga y su uso.</p>
+
+          <details class="card">
+            <summary id="lu-sim-title">Simulador · 2.4.2.4 — Diagrama temporal: LW seguida de ADD</summary>
+            <div class="sim framed fwd-sim lu-sim" id="lu-sim" role="group" aria-labelledby="lu-sim-title">
+              <div class="sim-bar">
+                <span class="lbl" id="lu-sim-seg-lbl">Caso a mostrar</span>
+                <div class="sim-seg" role="group" aria-labelledby="lu-sim-seg-lbl">
+                  <button type="button" class="lu-btn" data-m="no" aria-pressed="true">Sin detener</button>
+                  <button type="button" class="lu-btn" data-m="stall" aria-pressed="false">Con burbuja</button>
+                </div>
+              </div>
+              <div class="sim-stage">
+                <div class="scroll fwd-figure" role="group" aria-label="Esquema temporal del riesgo load-use">
+                  <svg id="lu-svg" viewBox="0 0 860 240" role="img" aria-label="Diagrama temporal de LW R1, 0(R2) y ADD R3, R1, R4"></svg>
+                </div>
+                <div class="legend"><span><i class="k-act"></i>etapa del pipeline</span><span><i class="k-fwd"></i>cortocircuito</span><span><i class="k-stall"></i>espera o burbuja</span></div>
+              </div>
+              <div class="sim-status">
+                <p class="msg fwd-msg" id="lu-msg" aria-live="polite"></p>
+              </div>
+            </div>
+          </details>
+          <p class="src">Fuentes: apuntes, sección 2.4.2 (pp. 64–66) y <em>Unidad de Detección de Riesgos (HDU)</em> (pp. 1–3).</p>
         </div>
       </div>
 
       <div class="concept" id="s-riesgos-burbuja">
-        <h3>Burbuja y NOP: mismo retraso, distinto origen</h3>
+        <h4 class="topic"><span class="num">2.4.2.5</span> Burbuja y NOP: mismo retraso, distinto origen</h4>
         <div class="body">
           <p>Las dos dejan una etapa sin hacer nada, pero no son lo mismo. La diferencia está en <strong>qué es</strong> cada una y en <strong>por dónde pasa</strong>:</p>
           <ul>
@@ -1232,13 +1731,9 @@
             <li><strong>Burbuja:</strong> no es una instrucción del programa. La inserta el hardware durante la ejecución, cuando detecta el riesgo: una etapa queda <strong>sin trabajo durante un ciclo</strong> para que las demás terminen a tiempo lo que necesita la instrucción siguiente.</li>
           </ul>
 
-          <div class="sim framed fwd-sim nb-sim" id="nb-sim" role="group" aria-labelledby="nb-sim-title">
-  <div class="sim-head">
-    <div>
-      <p class="sim-kicker">Simulador · 2.4.2</p>
-      <h4 id="nb-sim-title">Mismo retraso de un ciclo, dos orígenes distintos</h4>
-    </div>
-  </div>
+          <details class="card">
+            <summary id="nb-sim-title">Simulador · 2.4.2.5 — Mismo retraso de un ciclo, dos orígenes distintos</summary>
+            <div class="sim framed fwd-sim nb-sim" id="nb-sim" role="group" aria-labelledby="nb-sim-title">
   <div class="sim-bar">
     <span class="lbl" id="nb-sim-seg-lbl">Qué mostrar</span>
     <div class="sim-seg" role="group" aria-labelledby="nb-sim-seg-lbl">
@@ -1255,23 +1750,24 @@
   <div class="sim-status">
     <p class="msg fwd-msg" id="nb-msg" aria-live="polite"></p>
   </div>
-</div>
+            </div>
+          </details>
 
           <div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>NOP</th><th>Burbuja</th></tr></thead><tbody>
             <tr><td>Qué es</td><td>Una instrucción del programa</td><td>Un ciclo sin trabajo en una etapa</td></tr>
             <tr><td>Quién la pone</td><td>El programador o el compilador, al escribir el código</td><td>El hardware, al detectar el riesgo</td></tr>
             <tr><td>Dónde existe</td><td>En la memoria de programa</td><td>Solo dentro del pipeline, mientras se ejecuta</td></tr>
-            <tr><td>Qué etapas recorre</td><td>Todas: IF, ID, EX, MEM y WB</td><td>No se busca ni se decodifica; el hueco avanza por EX, MEM y WB con las señales de control en cero</td></tr>
+            <tr><td>Qué etapas recorre</td><td>Todas: IF, ID, EX, MEM y WB</td><td>Depende de dónde se inserte. En el bloqueo por carga, el hueco avanza por EX, MEM y WB.</td></tr>
             <tr><td>Cuándo aparece</td><td>Siempre que el programa la ejecuta</td><td>Solo cuando se cumple la condición del riesgo</td></tr>
           </tbody></table></div>
-          <div class="note info"><strong>En el hardware:</strong> para insertar la burbuja se mantienen el PC y IF/ID (IF y ID repiten su trabajo) y se ponen en cero los controles de EX, MEM y WB en ID/EX. Lo que viaja hacia adelante no escribe memoria ni registros, pero nunca salió de la memoria de programa.</div>
+          <div class="note info"><strong>En el bloqueo por carga:</strong> para insertar la burbuja se mantienen el PC y IF/ID (IF y ID repiten su trabajo) y se ponen en cero los controles de EX, MEM y WB en ID/EX. Lo que viaja hacia adelante no escribe memoria ni registros, pero nunca salió de la memoria de programa.</div>
           <p class="src">Fuente: apuntes, sección 2.4.2, nota sobre burbuja y NOP y manejo del bloqueo (p. 64–65).</p>
         </div>
       </div>
-      <h3 class="risk-heading" id="s-riesgos-control"><span>03</span> Riesgos de control</h3>
+      <h3 class="risk-heading" id="s-riesgos-control"><span class="num">2.4.3</span> Riesgos de control</h3>
       <p class="sub">No se sabe qué instrucción sigue: el salto todavía no está resuelto.</p>
       <div class="concept">
-        <h3>El problema y el costo de resolver un salto</h3>
+        <h4 class="topic"><span class="num">2.4.3.1</span> El problema y el costo de resolver un salto</h4>
         <div class="body">
           <p>Al buscar la instrucción siguiente a un salto, todavía no se sabe cuál corresponde, porque el salto no está resuelto. Para resolverlo hacen falta dos datos:</p>
           <ul>
@@ -1282,10 +1778,10 @@
           <div class="table-scroll"><table class="cmp">
             <thead><tr><th>Estrategia</th><th>Ciclos perdidos por salto</th></tr></thead>
             <tbody>
-              <tr><td>1. Bloqueo de la búsqueda hasta resolver el salto</td><td>3</td></tr>
-              <tr><td>2. Resolución anticipada del salto en ID</td><td>1</td></tr>
-              <tr><td>3. Predicción de saltos</td><td>Puede ser 0 si se acierta y la próxima dirección está disponible a tiempo</td></tr>
-              <tr><td>Salto retardado</td><td>0 si se encuentra una instrucción útil; 1 si se coloca un NOP</td></tr>
+              <tr><td><a href="#s-riesgos-bloqueo">2.4.3.2 Bloqueo de la búsqueda</a></td><td>3</td></tr>
+              <tr><td><a href="#s-riesgos-salto-id">2.4.3.3 Resolución anticipada del salto en ID</a></td><td>Con búsqueda secuencial, 1 si se toma y 0 si no se toma</td></tr>
+              <tr><td><a href="#s-riesgos-prediccion">2.4.3.4 Predicción de saltos</a></td><td>Puede ser 0 si se acierta y la próxima dirección está disponible a tiempo</td></tr>
+              <tr><td><a href="#s-riesgos-delay">2.4.3.6 Salto retardado</a></td><td>0 si se encuentra una instrucción útil; 1 si se coloca un NOP</td></tr>
             </tbody>
           </table></div>
           <p class="src">Los costos suponen el pipeline del ejemplo, con operandos disponibles. Acertar la decisión del salto no elimina por sí solo la espera por su dirección destino.</p>
@@ -1293,29 +1789,473 @@
       </div>
 
       <div class="concept">
-        <h3>Estrategias para manejar los riesgos de control</h3>
+        <h4 class="topic" id="s-riesgos-bloqueo"><span class="num">2.4.3.2</span> Bloqueo de la búsqueda hasta resolver el salto</h4>
         <div class="body">
-          <h4>1. Bloqueo de la búsqueda hasta resolver el salto</h4>
           <p>Tras leer un salto condicional, se bloquea la búsqueda de instrucciones en <strong>IF</strong> (<em>stall</em>). El salto sigue avanzando: en EX se evalúa la condición y se calcula la dirección destino. En el pipeline básico, recién al final de <strong>MEM</strong> queda disponible para IF la dirección que corresponde: el destino si se toma el salto, o la dirección secuencial (PC del salto + 4) si no se toma.</p>
           <p>Si IF lee el salto en el ciclo 1, no busca otra instrucción en los ciclos 2, 3 y 4, mientras el salto pasa por ID, EX y MEM. La búsqueda se reanuda en el ciclo 5. Por eso se pierden <strong>tres ciclos por salto</strong>, tanto si se toma como si no.</p>
           <p class="src">Fuente: apuntes, sección 2.4.3, figura 52 (p. 67).</p>
-          <h4>2. Resolución anticipada del salto en ID</h4>
-          <p>Se agregan en ID un <strong>comparador</strong>, para evaluar la condición, y un <strong>sumador</strong>, para calcular el destino. Los registros se leen del banco en ID, y el PC y el desplazamiento están disponibles a través de IF/ID. La penalización baja a <strong>1 ciclo</strong>.</p>
-          <div class="note info"><strong>¿Y si el salto necesita un resultado anterior?</strong> El comparador necesita los operandos en ID, antes que una operación de ALU que los consume en EX. Si una instrucción anterior todavía está produciendo uno de esos registros, puede hacer falta un camino de cortocircuito hacia ID o una espera adicional. Por eso la penalización de un ciclo supone que los operandos ya están disponibles.</div>
-          <p class="src">Fuente: apuntes, sección 2.4.3, Figura 54 (p. 68), que señala la necesidad de forwarding al adelantar la comparación.</p>
-          <div class="note info"><strong>Dos técnicas distintas:</strong> mover la resolución del salto a ID baja la penalización a 1 ciclo; el <a href="#s-riesgos-delay">salto retardado</a> aprovecha ese ciclo con una instrucción útil.</div>
-          <h4>3. Predicción de saltos</h4>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h4 class="topic" id="s-riesgos-salto-id"><span class="num">2.4.3.3</span> Resolución anticipada del salto en ID</h4>
+        <div class="body branch-id">
+            <p>Mientras ID decodifica <code>beq</code>, IF ya busca la instrucción siguiente. Si el salto se resuelve en ese mismo ciclo, <strong>solo hay una instrucción que podría descartarse</strong>. Para lograrlo, en ID trabajan en paralelo un <strong>sumador</strong> que calcula el destino y un <strong>comparador</strong> que evalúa la condición, sin esperar a la ALU de EX.</p>
+            <p>En el ciclo 1, IF busca <code>beq $t0, $t1, destino</code> en <code>0x1000</code>. El salto se toma si ambos registros contienen el mismo valor.</p>
+            <p><strong>Destino del salto.</strong> Desde la dirección siguiente (<code>PC + 4</code>) se cuentan 3 palabras de 4 bytes: <code class="target-address">0x1004 + 3 × 4 = 0x1010</code>.</p>
+            <p>En el ciclo 2, IF busca <code>add</code> mientras ID resuelve <code>beq</code>. Si el salto se toma, se descarta <code>add</code> y en el ciclo 3 se busca <code>sub</code>: <strong>se pierde un ciclo</strong>. Si no se toma, <code>add</code> avanza a ID sin demora. El ejemplo supone operandos disponibles y un pipeline sin <a href="#s-riesgos-delay">delay slot</a>.</p>
+
+            <figure class="branch-schematic" id="s-riesgos-salto-id-esquema">
+              <h5>Esquema de la resolución del salto en ID</h5>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Esquema del salto condicional en ID">
+                <svg viewBox="41 124 1109 434" role="img" aria-label="Circuito del salto condicional resuelto en ID" aria-describedby="branch-schematic-desc">
+                  <desc id="branch-schematic-desc">El multiplexor del PC elige la dirección secuencial o el destino que se calcula en ID. El comparador y la señal Branch generan PCSrc, que también controla el multiplexor que inserta un NOP al descartar la instrucción secuencial.</desc>
+                  <!-- Geometría vectorial de Salto condicional resuelto en ID, p. 1. -->
+                  <g aria-hidden="true">
+                    <rect x="42.3" y="125.7" width="367.7" height="429.9" fill="var(--bg-panel-2)"/>
+                    <rect x="42.3" y="125.7" width="367.7" height="25.1" fill="var(--act-soft)"/>
+                    <rect x="427.3" y="125.7" width="451.1" height="429.9" fill="var(--bg-panel-2)"/>
+                    <rect x="427.3" y="125.7" width="451.1" height="25.1" fill="var(--act-soft)"/>
+                    <rect x="895.6" y="125.7" width="252.7" height="429.9" fill="var(--bg-panel-2)"/>
+                    <rect x="895.6" y="125.7" width="252.7" height="25.1" fill="var(--act-soft)"/>
+                    <rect x="410.1" y="248" width="17.2" height="285.7" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.2"/>
+                    <rect x="878.4" y="198.4" width="17.2" height="335.3" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.2"/>
+                    <path d="M410.1 324.7 L427.3 324.7" fill="none" stroke="var(--act)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M878.4 322.7 L895.6 322.7" fill="none" stroke="var(--act)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M168.7 209.6 L59.5 209.6 L59.5 361.1 L72.8 361.1" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M168.7 209.6 L59.5 209.6 L59.5 361.1 L72.8 361.1" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M72.8 361.1 L67.1 358.4 L67.1 363.7 L72.8 361.1" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M109.1 361.1 L178.6 361.1" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M109.1 361.1 L178.6 361.1" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M178.6 361.1 L173 358.4 L173 363.7 L178.6 361.1" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M135.6 361.1 L135.6 274.5 L178.6 274.5" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M135.6 361.1 L135.6 274.5 L178.6 274.5" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M178.6 274.5 L173 271.8 L173 277.1 L178.6 274.5" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M150.8 300.9 L178.6 300.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M150.8 300.9 L178.6 300.9" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M178.6 300.9 L173 298.3 L173 303.6 L178.6 300.9" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M228.2 286.4 L410.1 286.4" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M228.2 286.4 L410.1 286.4" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M410.1 286.4 L404.5 283.7 L404.5 289 L410.1 286.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M258 286.4 L258 196.4 L200.4 196.4" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M258 286.4 L258 196.4 L200.4 196.4" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M200.4 196.4 L206 199.1 L206 193.8 L200.4 196.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M294.3 373.7 L360.5 373.7" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M294.3 373.7 L360.5 373.7" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M360.5 373.7 L354.9 371 L354.9 376.3 L360.5 373.7" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M333.4 462.3 L343.9 462.3 L343.9 404.7 L360.5 404.7" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M333.4 462.3 L343.9 462.3 L343.9 404.7 L360.5 404.7" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M360.5 404.7 L354.9 402.1 L354.9 407.4 L360.5 404.7" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M388.3 386.9 L410.1 386.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M388.3 386.9 L410.1 386.9" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M410.1 386.9 L404.5 384.2 L404.5 389.5 L410.1 386.9" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M427.3 386.9 L453.1 386.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M427.3 386.9 L453.1 386.9" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 218.2 L453.1 509.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 218.2 L453.1 509.9" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 218.2 L525.8 218.2" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 218.2 L525.8 218.2" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M525.8 218.2 L520.2 215.6 L520.2 220.9 L525.8 218.2" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M453.1 377 L525.8 377" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 377 L525.8 377" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M525.8 377 L520.2 374.3 L520.2 379.6 L525.8 377" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M453.1 410 L525.8 410" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 410 L525.8 410" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M525.8 410 L520.2 407.4 L520.2 412.7 L525.8 410" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M453.1 509.9 L525.8 509.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M453.1 509.9 L525.8 509.9" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M525.8 509.9 L520.2 507.3 L520.2 512.5 L525.8 509.9" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M427.3 286.4 L727.6 286.4 L727.6 272.5 L767.2 272.5" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M427.3 286.4 L727.6 286.4 L727.6 272.5 L767.2 272.5" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M767.2 272.5 L761.6 269.8 L761.6 275.1 L767.2 272.5" fill="var(--warn)" stroke="var(--warn)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M658.1 377 L878.4 377" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M658.1 377 L878.4 377" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M878.4 377 L872.7 374.3 L872.7 379.6 L878.4 377" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M658.1 410 L878.4 410" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M658.1 410 L878.4 410" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M878.4 410 L872.7 407.4 L872.7 412.7 L878.4 410" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M895.6 377 L1038.4 377" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M895.6 377 L1038.4 377" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1038.4 377 L1032.8 374.3 L1032.8 379.6 L1038.4 377" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M895.6 410 L949.1 410" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M895.6 410 L949.1 410" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M949.1 410 L943.5 407.4 L943.5 412.7 L949.1 410" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M976.9 425.9 L998.7 425.9 L998.7 439.8 L1038.4 439.8" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M976.9 425.9 L998.7 425.9 L998.7 439.8 L1038.4 439.8" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1038.4 439.8 L1032.8 437.1 L1032.8 442.4 L1038.4 439.8" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M919.4 410 L919.4 487.4 L1127.7 487.4" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M919.4 410 L919.4 487.4 L1127.7 487.4" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1127.7 487.4 L1122.1 484.8 L1122.1 490.1 L1127.7 487.4" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M1101.3 408.7 L1127.7 408.7" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1101.3 408.7 L1127.7 408.7" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1127.7 408.7 L1122.1 406.1 L1122.1 411.4 L1127.7 408.7" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M625 509.9 L878.4 509.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M625 509.9 L878.4 509.9" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M878.4 509.9 L872.7 507.3 L872.7 512.5 L878.4 509.9" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M895.6 509.9 L932.6 509.9 L932.6 439.8 L949.1 439.8" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M895.6 509.9 L932.6 509.9 L932.6 439.8 L949.1 439.8" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M949.1 439.8 L943.5 437.1 L943.5 442.4 L949.1 439.8" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M674.6 509.9 L674.6 321.4 L697.8 321.4" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M674.6 509.9 L674.6 321.4 L697.8 321.4" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M697.8 321.4 L692.2 318.8 L692.2 324.1 L697.8 321.4" fill="var(--warn)" stroke="var(--warn)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M747.4 321.4 L754 321.4 L754 301.6 L767.2 301.6" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M747.4 321.4 L754 321.4 L754 301.6 L767.2 301.6" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M767.2 301.6 L761.6 298.9 L761.6 304.2 L767.2 301.6" fill="var(--warn)" stroke="var(--warn)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M816.8 286.4 L833.4 286.4 L833.4 166.7 L277.8 166.7 L277.8 222.9 L200.4 222.9" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M816.8 286.4 L833.4 286.4 L833.4 166.7 L277.8 166.7 L277.8 222.9 L200.4 222.9" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M200.4 222.9 L206 225.5 L206 220.2 L200.4 222.9" fill="var(--warn)" stroke="var(--warn)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M711 377 L711 439.8 L732.9 439.8" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M711 377 L711 439.8 L732.9 439.8" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M732.9 439.8 L727.2 437.1 L727.2 442.4 L732.9 439.8" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M722.3 410 L722.3 459.6 L732.9 459.6" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M722.3 410 L722.3 459.6 L732.9 459.6" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M732.9 459.6 L727.2 457 L727.2 462.3 L732.9 459.6" fill="var(--text)" stroke="var(--text)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M775.8 449.7 L806.9 449.7" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M775.8 449.7 L806.9 449.7" fill="none" stroke="var(--act)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M806.9 449.7 L801.3 447.1 L801.3 452.4 L806.9 449.7" fill="var(--act)" stroke="var(--act)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M644.9 210.3 L878.4 210.3" fill="none" stroke="var(--bg-panel-2)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M644.9 210.3 L878.4 210.3" fill="none" stroke="var(--act)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 2.6"/>
+                    <path d="M878.4 210.3 L872.7 207.7 L872.7 213 L878.4 210.3" fill="var(--act)" stroke="var(--act)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M895.6 210.3 L963 210.3 L963 399.5" fill="none" stroke="var(--bg-panel-2)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M895.6 210.3 L963 210.3 L963 399.5" fill="none" stroke="var(--act)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 2.6"/>
+                    <path d="M963 399.5 L965.7 393.8 L960.4 393.8 L963 399.5" fill="var(--act)" stroke="var(--act)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M644.9 231.5 L691.2 231.5 L691.2 489.4 L800.3 489.4 L800.3 469.6 L806.9 469.6" fill="none" stroke="var(--bg-panel-2)" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M644.9 231.5 L691.2 231.5 L691.2 489.4 L800.3 489.4 L800.3 469.6 L806.9 469.6" fill="none" stroke="var(--act)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 2.6"/>
+                    <path d="M806.9 469.6 L801.3 466.9 L801.3 472.2 L806.9 469.6" fill="var(--act)" stroke="var(--act)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M853.2 459.6 L866.5 459.6 L866.5 154.8 L184.5 154.8 L184.5 189.1" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M853.2 459.6 L866.5 459.6 L866.5 154.8 L184.5 154.8 L184.5 189.1" fill="none" stroke="var(--act)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M184.5 189.1 L187.2 183.5 L181.9 183.5 L184.5 189.1" fill="var(--act)" stroke="var(--act)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M374.4 154.8 L374.4 359.8" fill="none" stroke="var(--bg-panel-2)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M374.4 154.8 L374.4 359.8" fill="none" stroke="var(--act)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M374.4 359.8 L377 354.1 L371.7 354.1 L374.4 359.8" fill="var(--act)" stroke="var(--act)" stroke-width="0.3" stroke-linejoin="round"/>
+                    <path d="M138 361.1 C138 359.8 136.9 358.7 135.6 358.7 C134.3 358.7 133.2 359.8 133.2 361.1 C133.2 362.4 134.3 363.5 135.6 363.5 C136.9 363.5 138 362.4 138 361.1" fill="var(--text)"/>
+                    <path d="M260.3 286.4 C260.3 285 259.3 284 258 284 C256.6 284 255.6 285 255.6 286.4 C255.6 287.7 256.6 288.7 258 288.7 C259.3 288.7 260.3 287.7 260.3 286.4" fill="var(--text)"/>
+                    <path d="M455.5 386.9 C455.5 385.6 454.4 384.5 453.1 384.5 C451.8 384.5 450.7 385.6 450.7 386.9 C450.7 388.2 451.8 389.3 453.1 389.3 C454.4 389.3 455.5 388.2 455.5 386.9" fill="var(--text)"/>
+                    <path d="M455.5 377 C455.5 375.7 454.4 374.6 453.1 374.6 C451.8 374.6 450.7 375.7 450.7 377 C450.7 378.3 451.8 379.3 453.1 379.3 C454.4 379.3 455.5 378.3 455.5 377" fill="var(--text)"/>
+                    <path d="M455.5 410 C455.5 408.7 454.4 407.7 453.1 407.7 C451.8 407.7 450.7 408.7 450.7 410 C450.7 411.3 451.8 412.4 453.1 412.4 C454.4 412.4 455.5 411.3 455.5 410" fill="var(--text)"/>
+                    <path d="M713.4 377 C713.4 375.7 712.3 374.6 711 374.6 C709.7 374.6 708.6 375.7 708.6 377 C708.6 378.3 709.7 379.3 711 379.3 C712.3 379.3 713.4 378.3 713.4 377" fill="var(--text)"/>
+                    <path d="M724.6 410 C724.6 408.7 723.6 407.7 722.3 407.7 C721 407.7 719.9 408.7 719.9 410 C719.9 411.3 721 412.4 722.3 412.4 C723.6 412.4 724.6 411.3 724.6 410" fill="var(--text)"/>
+                    <path d="M921.8 410 C921.8 408.7 920.7 407.7 919.4 407.7 C918.1 407.7 917 408.7 917 410 C917 411.3 918.1 412.4 919.4 412.4 C920.7 412.4 921.8 411.3 921.8 410" fill="var(--text)"/>
+                    <path d="M677 509.9 C677 508.6 676 507.5 674.6 507.5 C673.3 507.5 672.3 508.6 672.3 509.9 C672.3 511.2 673.3 512.3 674.6 512.3 C676 512.3 677 511.2 677 509.9" fill="var(--warn)"/>
+                    <path d="M377 154.8 C377 153.3 375.8 152.1 374.4 152.1 C372.9 152.1 371.7 153.3 371.7 154.8 C371.7 156.2 372.9 157.4 374.4 157.4 C375.8 157.4 377 156.2 377 154.8" fill="var(--act)"/>
+                    <rect x="72.8" y="337.3" width="36.4" height="47.6" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3"/>
+                    <path d="M200.4 183.2 L200.4 236.1 L168.7 224.2 L168.7 195.1 L200.4 183.2" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M178.6 256.6 L228.2 274.5 L228.2 298.3 L178.6 316.1 L178.6 294.7 L186.5 286.4 L178.6 278 L178.6 256.6" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3" stroke-linejoin="round"/>
+                    <rect x="178.6" y="337.3" width="115.7" height="82.7" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3"/>
+                    <path d="M360.5 353.8 L388.3 365.7 L388.3 408 L360.5 420 L360.5 353.8" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M288.4 474.8 L330.7 474.8 C332.2 474.8 333.4 473.7 333.4 472.2 L333.4 452.4 C333.4 450.9 332.2 449.7 330.7 449.7 L288.4 449.7 C286.9 449.7 285.7 450.9 285.7 452.4 L285.7 472.2 C285.7 473.7 286.9 474.8 288.4 474.8" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.1"/>
+                    <path d="M529.1 244.7 L641.6 244.7 C643.4 244.7 644.9 243.2 644.9 241.4 L644.9 201.7 C644.9 199.9 643.4 198.4 641.6 198.4 L529.1 198.4 C527.3 198.4 525.8 199.9 525.8 201.7 L525.8 241.4 C525.8 243.2 527.3 244.7 529.1 244.7" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.2"/>
+                    <rect x="525.8" y="353.8" width="132.3" height="99.2" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3"/>
+                    <path d="M528.5 531.7 L622.4 531.7 C623.9 531.7 625 530.5 625 529.1 L625 491.4 C625 489.9 623.9 488.7 622.4 488.7 L528.5 488.7 C527 488.7 525.8 489.9 525.8 491.4 L525.8 529.1 C525.8 530.5 527 531.7 528.5 531.7" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3"/>
+                    <path d="M700.4 336 L744.8 336 C746.2 336 747.4 334.8 747.4 333.3 L747.4 310.2 C747.4 308.7 746.2 307.5 744.8 307.5 L700.4 307.5 C699 307.5 697.8 308.7 697.8 310.2 L697.8 333.3 C697.8 334.8 699 336 700.4 336" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.2"/>
+                    <path d="M767.2 256.6 L816.8 274.5 L816.8 298.3 L767.2 316.1 L767.2 294.7 L775.2 286.4 L767.2 278 L767.2 256.6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M735.5 469.6 L773.2 469.6 C774.7 469.6 775.8 468.4 775.8 466.9 L775.8 432.5 C775.8 431.1 774.7 429.9 773.2 429.9 L735.5 429.9 C734 429.9 732.9 431.1 732.9 432.5 L732.9 466.9 C732.9 468.4 734 469.6 735.5 469.6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.2"/>
+                    <path d="M806.9 436.5 L830.1 436.5 C843 436.5 853.2 446.7 853.2 459.6 C853.2 472.6 843 482.8 830.1 482.8 L806.9 482.8 L806.9 436.5" fill="var(--act-soft)" stroke="var(--act)" stroke-width="1.3"/>
+                    <path d="M949.1 393.5 L976.9 405.4 L976.9 446.4 L949.1 458.3 L949.1 393.5" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M1038.4 350.5 L1101.3 382.9 L1101.3 434.5 L1038.4 466.9 L1038.4 423.9 L1049 408.7 L1038.4 393.5 L1038.4 350.5" fill="var(--bg-panel)" stroke="var(--text)" stroke-width="1.3" stroke-linejoin="round"/>
+                    <rect x="265.2" y="264.5" width="61.9" height="17.9" fill="var(--bg-panel-2)"/>
+                    <rect x="470.9" y="264.5" width="75.4" height="17.9" fill="var(--bg-panel-2)"/>
+                    <rect x="463" y="168" width="88.9" height="17.9" fill="var(--bg-panel-2)"/>
+                    <rect x="733.5" y="191.8" width="41.3" height="15.9" fill="var(--bg-panel-2)"/>
+                    <rect x="969.6" y="222.9" width="43.7" height="16.5" fill="var(--bg-panel-2)"/>
+                    <rect x="724.9" y="490.7" width="43.7" height="16.5" fill="var(--bg-panel-2)"/>
+                    <rect x="637.6" y="530.4" width="169.9" height="17.9" fill="var(--bg-panel-2)"/>
+                    <path d="M140.9 246.7 C140.9 240.8 136.1 236.1 130.3 236.1 C124.5 236.1 119.7 240.8 119.7 246.7 C119.7 252.5 124.5 257.3 130.3 257.3 C136.1 257.3 140.9 252.5 140.9 246.7" fill="var(--act)" stroke="var(--bg-panel-2)" stroke-width="1.3"/>
+                    <circle cx="320.8" cy="487.2" r="10.6" fill="var(--act)" stroke="var(--bg-panel-2)" stroke-width="1.3"/>
+                    <circle cx="712.3" cy="246" r="10.6" fill="var(--warn)" stroke="var(--bg-panel-2)" stroke-width="1.3"/>
+                    <path d="M801.6 420 C801.6 414.1 796.9 409.4 791.1 409.4 C785.2 409.4 780.5 414.1 780.5 420 C780.5 425.8 785.2 430.5 791.1 430.5 C796.9 430.5 801.6 425.8 801.6 420" fill="var(--warn)" stroke="var(--bg-panel-2)" stroke-width="1.3"/>
+                    <text x="54.2" y="142.9" fill="var(--act)" font-size="13.2" font-weight="700">IF</text>
+                    <text x="84" y="142.9" fill="var(--text)" font-size="11.2">Búsqueda de instrucción</text>
+                    <text x="439.2" y="142.9" fill="var(--act)" font-size="13.2" font-weight="700">ID</text>
+                    <text x="468.9" y="142.9" fill="var(--text)" font-size="11.2">Decodificación y lectura de registros</text>
+                    <text x="907.5" y="142.9" fill="var(--act)" font-size="13.2" font-weight="700">EX</text>
+                    <text x="937.2" y="142.9" fill="var(--text)" font-size="11.2">Ejecución</text>
+                    <text x="403.2" y="237.4" fill="var(--act)" font-size="11.9" font-weight="700">IF/ID</text>
+                    <text x="869.9" y="187.8" fill="var(--act)" font-size="11.9" font-weight="700">ID/EX</text>
+                    <text x="80.6" y="366.4" fill="var(--text)" font-size="15.9" font-weight="700">PC</text>
+                    <text x="191" y="199.7" fill="var(--act)" font-size="9.3" class="mono-label">0</text>
+                    <text x="191" y="224.2" fill="var(--act)" font-size="9.3" class="mono-label">1</text>
+                    <text x="186.5" y="219.3" fill="var(--act)" font-size="7.9" transform="rotate(-90 186.5 219.3)">MUX</text>
+                    <text x="199" y="289.3" fill="var(--text)" font-size="21.2">+</text>
+                    <text x="199.6" y="369.7" fill="var(--text)" font-size="13.9">Memoria de</text>
+                    <text x="194.7" y="387.5" fill="var(--text)" font-size="13.9">instrucciones</text>
+                    <text x="364.3" y="373.7" fill="var(--act)" font-size="9.3" class="mono-label">0</text>
+                    <text x="364.3" y="404.7" fill="var(--act)" font-size="9.3" class="mono-label">1</text>
+                    <text x="376.3" y="396.6" fill="var(--act)" font-size="7.9" transform="rotate(-90 376.3 396.6)">MUX</text>
+                    <text x="297.6" y="466.9" fill="var(--text)" font-size="13.2" class="mono-label">NOP</text>
+                    <text x="555.2" y="218.2" fill="var(--text)" font-size="13.2">Unidad de</text>
+                    <text x="564.3" y="234.8" fill="var(--text)" font-size="13.2">control</text>
+                    <text x="560.2" y="391.5" fill="var(--text)" font-size="15.2">Banco de</text>
+                    <text x="562" y="411.4" fill="var(--text)" font-size="15.2">registros</text>
+                    <text x="532.4" y="373" fill="var(--muted)" font-size="9.3" class="mono-label">rs</text>
+                    <text x="532.4" y="423.9" fill="var(--muted)" font-size="9.3" class="mono-label">rt</text>
+                    <text x="642.9" y="371" fill="var(--text)" font-size="10.6" font-weight="700">A</text>
+                    <text x="643.1" y="423.9" fill="var(--text)" font-size="10.6" font-weight="700">B</text>
+                    <text x="547.6" y="505.9" fill="var(--text)" font-size="12.6">Extensión</text>
+                    <text x="551.8" y="521.8" fill="var(--text)" font-size="12.6">de signo</text>
+                    <text x="706.7" y="326" fill="var(--warn)" font-size="13.2" class="mono-label">&lt;&lt; 2</text>
+                    <text x="787.7" y="289.3" fill="var(--warn)" font-size="21.2">+</text>
+                    <text x="747.8" y="457" fill="var(--warn)" font-size="21.8">=</text>
+                    <text x="816.4" y="463.6" fill="var(--act)" font-size="9.3" font-weight="700">AND</text>
+                    <text x="953" y="413.3" fill="var(--text)" font-size="9.3" class="mono-label">0</text>
+                    <text x="953" y="443.1" fill="var(--text)" font-size="9.3" class="mono-label">1</text>
+                    <text x="965" y="435.6" fill="var(--text)" font-size="7.9" transform="rotate(-90 965 435.6)">MUX</text>
+                    <text x="1057.7" y="414" fill="var(--text)" font-size="15.9" font-weight="700">ALU</text>
+                    <text x="87" y="199.7" fill="var(--act)" font-size="10.6">Próximo PC</text>
+                    <text x="154" y="252.6" fill="var(--act)" font-size="11.2" font-weight="700">MUX del PC</text>
+                    <text x="269.2" y="277.8" fill="var(--text)" font-size="11.2" class="mono-label">PC_F + 4</text>
+                    <text x="138.8" y="304.2" fill="var(--text)" font-size="14.6" class="mono-label">4</text>
+                    <text x="128.3" y="378.3" fill="var(--text)" font-size="10.6" class="mono-label">PC_F</text>
+                    <text x="302.4" y="364.4" fill="var(--muted)" font-size="9.3">instrucción</text>
+                    <text x="338" y="491.2" fill="var(--act)" font-size="11.2" font-weight="700">MUX de NOP</text>
+                    <text x="472.3" y="208.3" fill="var(--muted)" font-size="9.9" class="mono-label">opcode</text>
+                    <text x="461" y="367" fill="var(--muted)" font-size="9.3" class="mono-label">rs [25:21]</text>
+                    <text x="461" y="425.9" fill="var(--muted)" font-size="9.3" class="mono-label">rt [20:16]</text>
+                    <text x="461" y="498.7" fill="var(--muted)" font-size="9.3" class="mono-label">imm [15:0]</text>
+                    <text x="474.9" y="277.8" fill="var(--warn)" font-size="11.2" class="mono-label">IF/ID.PC+4</text>
+                    <text x="727" y="250" fill="var(--warn)" font-size="11.9" font-weight="700">Sumador de destino</text>
+                    <text x="467" y="181.2" fill="var(--warn)" font-size="11.2" class="mono-label">BranchTarget</text>
+                    <text x="737.5" y="203" fill="var(--act)" font-size="9.3" class="mono-label">ALUSrc</text>
+                    <text x="973.6" y="234.8" fill="var(--act)" font-size="9.9" class="mono-label">ALUSrc</text>
+                    <text x="777.8" y="441.8" fill="var(--act)" font-size="9.3" class="mono-label">Equal</text>
+                    <text x="728.9" y="502.6" fill="var(--act)" font-size="9.9" class="mono-label">Branch</text>
+                    <text x="641.6" y="543.6" fill="var(--act)" font-size="11.2" class="mono-label">PCSrc = Branch AND Equal</text>
+                    <text x="826.1" y="347.9" fill="var(--act)" font-size="10.6" class="mono-label">PCSrc</text>
+                    <text x="710.7" y="526.4" fill="var(--muted)" font-size="9.9">Inmediato extendido</text>
+                    <text x="979.3" y="503.9" fill="var(--muted)" font-size="10.6">Dato para store</text>
+                    <text x="52.3" y="527.8" fill="var(--muted)" font-size="9.9">PC_F: dirección que se está buscando en IF.</text>
+                    <text x="127.1" y="250.3" fill="var(--on-fill)" font-size="10.6" font-weight="700">1</text>
+                    <text x="317.6" y="490.8" fill="var(--on-fill)" font-size="10.6" font-weight="700">2</text>
+                    <text x="709.1" y="249.7" fill="var(--on-fill)" font-size="10.6" font-weight="700">3</text>
+                    <text x="787.9" y="423.6" fill="var(--on-fill)" font-size="10.6" font-weight="700">4</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption>
+                <div class="legend">
+                  <span><i class="k-data"></i>Datos</span>
+                  <span><i class="k-warn"></i>Dirección de salto</span>
+                  <span><i class="k-act"></i>Señales de control</span>
+                  <span>Un punto en un cruce indica conexión.</span>
+                </div>
+                Fuente: <em>Salto condicional resuelto en ID</em> (p. 1). Modelo sin <em>delay slot</em>.
+              </figcaption>
+            </figure>
+
+            <details class="card sim framed" id="bid-sim" data-taken="true">
+              <summary id="bid-title">Simulador · 2.4.3.3 — Resolución de beq en ID, ciclo por ciclo</summary>
+              <div class="sim-bar">
+                <span class="lbl" id="bid-operands">Operandos de beq</span>
+                <div class="sim-seg" role="group" aria-labelledby="bid-operands">
+                  <button type="button" data-taken="true" aria-pressed="true">$t0 = $t1</button>
+                  <button type="button" data-taken="false" aria-pressed="false">$t0 ≠ $t1</button>
+                </div>
+                <span class="outcome">
+                  <span class="if-taken">Se toma · 1 ciclo perdido</span>
+                  <span class="if-next">No se toma · 0 ciclos perdidos</span>
+                </span>
+              </div>
+              <div class="sim-stage">
+                <figure>
+                  <div class="stage-links" role="group" aria-labelledby="bid-center">
+                    <span id="bid-center">Centrar en</span>
+                    <button type="button" class="btn ghost" aria-controls="bid-map" data-stage="if">IF</button>
+                    <button type="button" class="btn ghost" aria-controls="bid-map" data-stage="id">ID</button>
+                    <button type="button" class="btn ghost" aria-controls="bid-map" data-stage="ex">EX</button>
+                  </div>
+                  <div class="table-scroll" id="bid-map" tabindex="0" role="region" aria-label="Circuito del salto en ID">
+                    <svg class="circuit" viewBox="0 0 1000 484" role="img" aria-label="Ruta de datos de beq en el ciclo 2" aria-describedby="bid-map-desc">
+                      <desc id="bid-map-desc">El sumador de ID devuelve el destino al multiplexor del PC. La señal PCSrc del comparador y la compuerta AND controla ese multiplexor y el que alimenta IF/ID. Los números se explican debajo del circuito.</desc>
+                      <defs>
+                        <marker id="bid-data" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="9" refY="4.5" orient="auto"><path fill="var(--text)" d="M0 0 9 4.5 0 9Z"/></marker>
+                        <marker id="bid-target" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="9" refY="4.5" orient="auto"><path fill="var(--warn)" d="M0 0 9 4.5 0 9Z"/></marker>
+                        <marker id="bid-signal" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="9" refY="4.5" orient="auto"><path fill="var(--act)" d="M0 0 9 4.5 0 9Z"/></marker>
+                      </defs>
+                      <path d="M0 34H1000 M340 0V484 M805 0V484" stroke="var(--line)"/>
+                      <text class="stage" x="12" y="22">IF · Búsqueda</text>
+                      <text class="stage" x="362" y="22">ID · Decodificación y lectura de registros</text>
+                      <text class="stage" x="827" y="22">EX · Ejecución</text>
+
+                      <!-- Retorno a IF. En cada cruce sin conexión queda un corte en uno de los cables. -->
+                      <path class="bus decision" d="M760 410H771V64H119V116"/>
+                      <path class="bus decision" d="M291 64V304"/>
+                      <circle cx="291" cy="64" r="4.5" fill="var(--act)"/>
+                      <text class="label decision" x="523" y="57">PCSrc = <tspan class="if-taken">1</tspan><tspan class="if-next">0</tspan></text>
+                      <path class="bus target jump-input" d="M724 173H748V96H296 M286 96H211V131H139"/>
+                      <text class="label target" x="523" y="89">BranchTarget = 0x1010</text>
+
+                      <!-- IF: la dirección de búsqueda actual alimenta la memoria y el sumador secuencial. -->
+                      <path class="part decision" d="M99 123L139 108V186L99 171Z"/>
+                      <text class="label decision" transform="translate(117 147) rotate(-90)">MUX</text>
+                      <text class="label decision" x="130" y="136">1</text>
+                      <text class="label decision" x="130" y="168">0</text>
+                      <path class="bus" d="M99 147H16V327H36"/>
+                      <text class="label" x="54" y="136"><tspan class="if-taken">0x1010</tspan><tspan class="if-next">0x1008</tspan></text>
+                      <rect class="part" x="36" y="296" width="80" height="62" rx="4"/>
+                      <text class="block-name" x="76" y="322">PC</text>
+                      <text class="label" x="76" y="344">0x1004</text>
+                      <path class="bus" d="M116 327H146"/>
+                      <path class="bus" d="M130 327V258H158"/>
+                      <circle cx="130" cy="327" r="4" fill="currentColor"/>
+                      <text class="label" x="126" y="227">4</text>
+                      <path class="bus" d="M136 222H158"/>
+                      <path class="part" d="M158 203L209 221V259L158 277V252L168 240L158 228Z"/>
+                      <text class="block-name" x="185" y="247">+</text>
+                      <path class="bus" d="M209 240H286 M296 240H326"/>
+                      <path class="bus seq-input" d="M224 240V163H139"/>
+                      <circle cx="224" cy="240" r="4" fill="currentColor"/>
+                      <text class="label" x="257" y="210">PC_F+4</text>
+                      <text class="label" x="255" y="230">0x1008</text>
+                      <rect class="part" x="146" y="290" width="94" height="74" rx="4"/>
+                      <text x="193" y="312">Memoria</text>
+                      <text x="193" y="332">de instr.</text>
+                      <text class="label" x="193" y="353">add</text>
+                      <path class="bus seq-input" d="M240 325H272"/>
+                      <rect class="part" x="170" y="396" width="60" height="36" rx="4"/>
+                      <text class="label" x="200" y="419">NOP</text>
+                      <path class="bus jump-input" d="M230 414H252V365H272"/>
+                      <path class="part decision" d="M272 296L310 312V378L272 394Z"/>
+                      <text class="label decision" transform="translate(301 345) rotate(-90)">MUX</text>
+                      <text class="label decision" x="281" y="330">0</text>
+                      <text class="label decision" x="281" y="370">1</text>
+                      <path class="bus" d="M310 345H326"/>
+                      <text class="label" x="340" y="168">IF/ID</text>
+                      <rect class="part" x="326" y="182" width="28" height="270" rx="3"/>
+                      <path d="M326 272H354" stroke="currentColor"/>
+                      <text class="label" transform="translate(345 358) rotate(-90)">beq</text>
+
+                      <!-- ID: la base del salto y el inmediato se combinan en un sumador dedicado. -->
+                      <path class="bus target" d="M354 240H374V145H671"/>
+                      <text class="label target" x="519" y="136">IF/ID.PC+4 = 0x1004</text>
+                      <path class="bus" d="M354 345H394V200H472"/>
+                      <text class="label" x="430" y="190">imm = 3</text>
+                      <rect class="part" x="472" y="178" width="80" height="44" rx="4"/>
+                      <text class="label" x="512" y="205">SignExt</text>
+                      <path class="bus target" d="M552 200H583"/>
+                      <rect class="part target" x="583" y="178" width="56" height="44" rx="4"/>
+                      <text class="label target" x="611" y="205">&lt;&lt; 2</text>
+                      <path class="bus target" d="M639 200H671"/>
+                      <path class="part target" d="M671 124L724 142V204L671 223V185L682 173L671 161Z"/>
+                      <text class="block-name target" x="699" y="180">+</text>
+
+                      <!-- ID: el comparador recibe A y B en paralelo con la ruta normal a EX. -->
+                      <path class="bus" d="M394 289H472"/>
+                      <path class="bus" d="M394 345H472"/>
+                      <path class="bus" d="M394 345V425H472"/>
+                      <g fill="currentColor">
+                        <circle cx="394" cy="289" r="4"/><circle cx="394" cy="345" r="4"/>
+                      </g>
+                      <text class="label" x="432" y="280">rs: $t0</text>
+                      <text class="label" x="432" y="336">rt: $t1</text>
+                      <text class="label" x="432" y="415">opcode</text>
+                      <rect class="part" x="472" y="257" width="120" height="110" rx="4"/>
+                      <text x="524" y="308">Banco de</text>
+                      <text x="524" y="329">registros</text>
+                      <text class="label" x="579" y="294">A</text>
+                      <text class="label" x="579" y="340">B</text>
+                      <path class="bus" d="M592 289H766 M776 289H791"/>
+                      <path class="bus" d="M592 335H607 M617 335H766 M776 335H791"/>
+                      <path class="bus" d="M612 289V366H644"/>
+                      <path class="bus" d="M630 335V390H644"/>
+                      <circle cx="612" cy="289" r="4" fill="currentColor"/>
+                      <circle cx="630" cy="335" r="4" fill="currentColor"/>
+                      <rect class="part decision" x="644" y="351" width="46" height="54" rx="4"/>
+                      <text class="block-name decision" x="667" y="385">=</text>
+                      <path class="bus decision" d="M690 378H700V392H710"/>
+                      <text class="label decision" x="730" y="362">Equal=<tspan class="if-taken">1</tspan><tspan class="if-next">0</tspan></text>
+                      <rect class="part decision" x="472" y="401" width="120" height="48" rx="4"/>
+                      <text class="decision" x="532" y="421">Unidad de</text>
+                      <text class="decision" x="532" y="440">control</text>
+                      <path class="bus decision" d="M592 425H710"/>
+                      <text class="label decision" x="650" y="418">Branch=1</text>
+                      <path class="part decision" d="M710 376H727A33 34 0 0 1 727 444H710Z"/>
+                      <text class="label decision" x="733" y="415">AND</text>
+
+                      <!-- EX queda fuera de la decisión. Se muestra su ruta de datos como referencia. -->
+                      <g class="unused">
+                        <path class="bus" d="M563 200V241H766 M776 241H791"/>
+                        <circle cx="563" cy="200" r="4" fill="var(--warn)"/>
+                        <path class="bus" stroke-dasharray="5 4" d="M532 449V467H791"/>
+                        <text class="label" x="689" y="460">ALUSrc</text>
+                        <text class="label" x="805" y="168">ID/EX</text>
+                        <rect class="part" x="791" y="182" width="28" height="296" rx="3"/>
+                        <path class="bus" d="M819 241H831V386H852"/>
+                        <path class="bus" d="M819 289H826 M836 289H918"/>
+                        <path class="bus" d="M819 335H826 M836 335H852"/>
+                        <path class="bus" stroke-dasharray="5 4" d="M819 467H871V402"/>
+                        <path class="part" d="M852 314L890 330V394L852 410Z"/>
+                        <text class="label" transform="translate(881 362) rotate(-90)">MUX</text>
+                        <text class="label" x="861" y="340">0</text>
+                        <text class="label" x="861" y="391">1</text>
+                        <path class="bus" d="M890 362H918"/>
+                        <path class="part" d="M918 240L976 270V380L918 410V342L931 325L918 308Z"/>
+                        <text class="block-name" x="952" y="332">ALU</text>
+                        <path class="bus" d="M976 325H999"/>
+                      </g>
+                      <g class="pins">
+                        <circle cx="715" cy="137" r="14" fill="var(--warn)"/><text x="715" y="143">1</text>
+                        <circle cx="678" cy="352" r="14"/><text x="678" y="358">2</text>
+                        <circle cx="99" cy="113" r="14"/><text x="99" y="119">3</text>
+                        <circle cx="271" cy="296" r="14"/><text x="271" y="302">4</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="legend">
+                    <span><i class="k-data"></i>Datos</span>
+                    <span><i class="k-warn"></i>Destino</span>
+                    <span><i class="k-act"></i>Control del salto</span>
+                    <span>Un punto en un cruce indica conexión.</span>
+                  </figcaption>
+                </figure>
+
+                <ol class="key">
+                  <li><strong>Sumador de destino.</strong> ID usa la base guardada con <code>beq</code> en IF/ID (<code>0x1004</code>). El inmediato se extiende con signo y se desplaza dos bits a la izquierda: 3 palabras equivalen a 12 bytes. En paralelo, IF ya calcula <code>0x1008</code> para <code>add</code>.</li>
+                  <li><strong>Comparador.</strong> La unidad de control identifica <code>beq</code> y activa <code>Branch</code>. El comparador activa <code>Equal</code> si A = B. La compuerta AND combina ambos: <code>PCSrc = Branch AND Equal</code>.</li>
+                  <li><strong>Multiplexor (MUX) del PC.</strong> <span class="if-taken">Con <code>PCSrc = 1</code> selecciona el destino del salto, <code>0x1010</code>.</span><span class="if-next">Con <code>PCSrc = 0</code> selecciona la dirección secuencial que calculó IF, <code>0x1008</code>.</span></li>
+                  <li><strong>MUX de IF/ID.</strong> <span class="if-taken">La misma señal reemplaza <code>add</code> por un NOP. Lo genera el hardware: es una <a href="#s-riesgos-burbuja">burbuja</a>, no una instrucción leída de memoria.</span><span class="if-next">La misma señal deja pasar <code>add</code>. La instrucción que IF ya leyó pertenece al camino correcto.</span></li>
+                </ol>
+                <figure>
+                  <h5 id="bid-timing">Las tres primeras búsquedas, ciclo por ciclo</h5>
+                  <table class="ptab" aria-labelledby="bid-timing">
+                    <thead><tr><th scope="col">Ciclo →</th><th scope="col">C1</th><th scope="col">C2</th><th scope="col">C3</th><th scope="col">C4</th><th scope="col">C5</th><th scope="col">C6</th><th scope="col">C7</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">beq</th><td class="st">IF</td><td class="resolve">ID</td><td class="st">EX</td><td class="st">MEM</td><td class="st">WB</td><td colspan="2"></td></tr>
+                      <tr class="if-taken"><th scope="row">add <span>descartada</span></th><td></td><td class="discard">IF</td><td colspan="5"></td></tr>
+                      <tr class="if-taken"><th scope="row">Burbuja</th><td colspan="2"></td><td class="fl">ID</td><td class="fl">EX</td><td class="fl">MEM</td><td class="fl">WB</td><td></td></tr>
+                      <tr class="if-next"><th scope="row">add</th><td></td><td class="useful">IF</td><td class="useful">ID</td><td class="useful">EX</td><td class="useful">MEM</td><td class="useful">WB</td><td></td></tr>
+                      <tr><th scope="row"><span class="if-taken">sub · destino</span><span class="if-next">and</span></th><td colspan="2"></td><td class="useful">IF</td><td class="useful">ID</td><td class="useful">EX</td><td class="useful">MEM</td><td class="useful">WB</td></tr>
+                    </tbody>
+                  </table>
+                  <figcaption>Una vez resuelto en ID, <code>beq</code> pasa por EX, MEM y WB sin escribir en registros ni en memoria.</figcaption>
+                </figure>
+              </div>
+              <div class="sim-status" role="status" aria-live="polite" aria-atomic="true">
+                <span class="sim-badge info">C2 → C3</span>
+                <p>Los MUX solo seleccionan. <strong>En el flanco final de C2</strong>,
+                  <span class="if-taken">el PC recibe <code>0x1010</code> e IF/ID recibe el NOP. En C3, IF busca <code>sub</code> mientras la burbuja ocupa ID. Se pierde un ciclo porque se descartó <code>add</code>.</span>
+                  <span class="if-next">el PC recibe <code>0x1008</code> e IF/ID recibe <code>add</code>. En C3, IF busca <code>and</code> mientras ID decodifica <code>add</code>. No se pierde ningún ciclo.</span>
+                </p>
+              </div>
+            </details>
+            <div class="note info"><strong>Un flush descarta; un stall espera.</strong> El descarte de <code>add</code> es un <em>flush</em>. Si al comparador le falta un operando, <code>beq</code> debe esperar, salvo que un cortocircuito (<em>forwarding</em>) lleve el dato a ID a tiempo. Esa espera se suma a la penalización del salto.</div>
+            <p>Con <a href="#s-riesgos-delay">salto retardado</a>, en cambio, <code>add</code> se ejecutaría incluso si se tomara el salto.</p>
+            <p class="src">Fuentes: apuntes, sección 2.4.3, figuras 53 y 54 (p. 68), y <em>Salto condicional resuelto en ID</em> (pp. 1–2).</p>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h4 class="topic" id="s-riesgos-prediccion"><span class="num">2.4.3.4</span> Predicción de saltos</h4>
+        <div class="body">
           <p>El hardware apuesta por un resultado del salto y sigue buscando instrucciones según esa apuesta, sin esperar a resolverlo. Si acierta y la próxima dirección está disponible a tiempo, puede evitar la penalización; si falla, descarta las instrucciones del camino incorrecto (<strong>flush</strong>) y retoma por el correcto. El apunte describe el vaciado anulando las señales de control de IF, ID y EX; qué etapas se anulan depende de dónde se detecte el fallo.</p>
           <p>La apuesta puede ser <strong>estática</strong> (una regla fija) o <strong>dinámica</strong> (aprendida durante la ejecución). Ambas se desarrollan en el <a href="#s-pred-problema">recorrido de predicción de saltos</a>.</p>
         </div>
       </div>
 
       <div class="concept">
-        <h3>Tipos de saltos: dos clasificaciones independientes</h3>
+        <h4 class="topic" id="s-riesgos-tipos-saltos"><span class="num">2.4.3.5</span> Tipos de saltos: dos clasificaciones independientes</h4>
         <div class="body">
-          <h4 id="s-riesgos-tipos-saltos">Tipos de saltos</h4>
           <p>Un salto es <strong>condicional</strong> cuando se toma solo si se cumple una condición: puede tomarse o no. Es <strong>incondicional</strong> cuando, al ejecutar esa instrucción, se salta siempre. Además, puede ser <strong>directo o indirecto</strong> según de dónde sale la dirección destino.</p>
-          <h4>1. Condicional o incondicional</h4>
+          <h5>A. Condicional o incondicional</h5>
           <div class="table-scroll">
             <table class="cmp">
               <thead><tr><th>Tipo</th><th>¿Siempre se toma?</th><th>Qué hay que predecir</th><th>Ejemplos en MIPS</th></tr></thead>
@@ -1325,17 +2265,9 @@
               </tbody>
             </table>
           </div>
-          <p><strong>Con instrucciones:</strong> el desplazamiento de <code>beq</code> se cuenta en palabras de 4 bytes desde PC + 4.</p>
-          <pre class="log"><code>0x100  beq r4, r5, 3   # si r4 = r5, destino 0x110
-                      # si no, continúa por 0x104
-0x104  add r6, r7, r8
-...
-0x200  j   0x300       # destino 0x300, sin condición</code></pre>
-          <div class="formula"><span class="eq">Destino del beq = PC + 4 + desplazamiento × 4</span><span class="eq">0x100 + 4 + 3 × 4 = 0x110</span></div>
-          <p class="src">Ejemplo didáctico sin delay slot para mostrar la elección del camino. En MIPS clásico con <a href="#s-riesgos-delay">salto retardado</a>, la instrucción de 0x104 se ejecuta incluso si el beq se toma, antes de continuar en 0x110.</p>
           <p>En un lenguaje de alto nivel, <code>if</code>, <code>while</code> y <code>for</code> suelen traducirse a saltos condicionales. Las llamadas a funciones, los <code>return</code> y los <code>goto</code> suelen usar saltos incondicionales. El código concreto depende del compilador y sus optimizaciones.</p>
 
-          <h4>2. Directo o indirecto</h4>
+          <h5>B. Directo o indirecto</h5>
           <div class="table-scroll"><table class="cmp">
             <thead><tr><th>Tipo</th><th>De dónde sale la dirección destino</th><th>Cuándo se conoce en el modelo del apunte</th><th>Ejemplos</th></tr></thead>
             <tbody>
@@ -1345,7 +2277,7 @@
           </table></div>
           <p class="src">Directo/indirecto describe cómo se obtiene el destino. La etapa concreta en que está disponible depende de la implementación; aquí se indica la clasificación temporal del apunte (p. 68–69).</p>
 
-          <h4>3. Combinación de ambas clasificaciones</h4>
+          <h5>C. Combinación de ambas clasificaciones</h5>
           <div class="table-scroll"><table class="cmp">
             <thead><tr><th></th><th>Directo</th><th>Indirecto</th></tr></thead>
             <tbody>
@@ -1353,20 +2285,16 @@
               <tr><th scope="row">Incondicional</th><td><code>j</code>, <code>jal</code></td><td><code>jr r31</code></td></tr>
             </tbody>
           </table></div>
-          <div class="concept">
-            <h3>Penalización según el tipo de salto</h3>
-            <div class="body">
-              <p>Un fallo en un salto condicional directo tiene una <strong>penalización alta</strong>. En los incondicionales, los directos requieren un vaciado parcial y los indirectos (retornos y algunas llamadas), uno completo.</p>
-              <p>El tamaño del vaciado no se deduce solo de esta clasificación: también depende de la etapa en la que se resuelve el salto.</p>
-              <p><code>bne $t0, $t1, label</code> es un condicional <strong>directo</strong>: los registros se comparan para decidir, pero no contienen el destino. En <code>jr $ra</code> (r31), en cambio, el registro sí contiene el destino: es un salto indirecto.</p>
-            </div>
-          </div>
-          <p class="src">Fuente: apuntes, sección 2.4.3 (p. 68–70). Los ejemplos numéricos y la explicación del desplazamiento MIPS complementan la clasificación.</p>
+          <h5>D. Penalización según el tipo de salto</h5>
+          <p>Un fallo en un salto condicional directo tiene una <strong>penalización alta</strong>. En los incondicionales, los directos requieren un vaciado parcial y los indirectos (retornos y algunas llamadas), uno completo.</p>
+          <p>El tamaño del vaciado no se deduce solo de esta clasificación: también depende de la etapa en la que se resuelve el salto.</p>
+          <p><code>bne $t0, $t1, label</code> es un condicional <strong>directo</strong>: los registros se comparan para decidir, pero no contienen el destino. En <code>jr $ra</code> (r31), en cambio, el registro sí contiene el destino: es un salto indirecto.</p>
+          <p class="src">Fuente: apuntes, sección 2.4.3 (pp. 68–70).</p>
         </div>
       </div>
 
       <div class="concept" id="s-riesgos-delay">
-        <h3>Salto retardado: aprovechar el delay slot</h3>
+        <h4 class="topic"><span class="num">2.4.3.6</span> Salto retardado: aprovechar el delay slot</h4>
         <div class="body">
           <p>La instrucción que sigue al salto se ejecuta <strong>siempre</strong>, se tome o no. Por eso debe ser independiente del salto. El compilador elige una instrucción útil para ocupar ese lugar:</p>
           <ol>
@@ -1379,8 +2307,8 @@
         </div>
       </div>
 
-      <div class="concept" id="s-riesgos-cpi">
-        <h3>Costo de los saltos en el CPI</h3>
+      <details class="card" id="s-riesgos-cpi">
+        <summary><span class="num">2.4.3.7</span> Costo de los saltos en el CPI</summary>
         <div class="body">
           <div class="formula"><span class="eq">CPI<sub>real</sub> = 1 + frecuencia de saltos × penalización</span><span class="eq">Speedup = <span class="frac"><span>etapas</span><span>CPI<sub>real</sub></span></span></span></div>
           <div class="sim">
@@ -1392,7 +2320,7 @@
             <p class="src">Ejemplo de los apuntes: 30 % de saltos con 1 ciclo de penalización da CPI 1,3 y speedup 3,84, un 24 % menos que el ideal.</p>
           </div>
         </div>
-      </div>
+      </details>
 
       <p class="src">Fuente: apuntes, secciones 2.3.1 a 2.4.4.</p>
     </section>
@@ -1530,63 +2458,58 @@
         <p class="src">La dirección del salto elige su único contador; el bit alto del contador da la predicción. Al resolverse el salto, ese contador sube (tomado) o baja (no tomado).</p>
       </div>
 
-      <div class="sim framed" role="group" aria-labelledby="fsm-title">
-        <div class="sim-head">
-          <div>
-            <p class="sim-kicker">Simulador · 3.8.4</p>
-            <h4 id="fsm-title">Contador saturado de 2 bits</h4>
+      <details class="card">
+        <summary id="fsm-title">Simulador · 3.8.4 — Contador saturado de 2 bits</summary>
+        <div class="sim framed" role="group" aria-labelledby="fsm-title">
+          <div class="sim-head">
+            <span>Cada resultado del salto actualiza el contador y la próxima predicción.</span>
+            <div class="actions"><button type="button" class="btn ghost reset" data-pred-action="pred-action-2">Reiniciar</button></div>
           </div>
-          <div class="actions"><button type="button" class="btn ghost reset" data-pred-action="pred-action-2">Reiniciar</button></div>
+          <div class="sim-stage">
+            <div class="fsm-row" id="fsmRow"></div>
+            <p class="small fsm-note">Desde <code>00</code>, el primer salto tomado lleva el contador a <code>01</code>, pero la predicción sigue siendo «no tomado». El segundo salto tomado lo lleva a <code>10</code> y cambia la predicción a «tomado».</p>
+            <div class="note info">El contador de 2 bits resume la tendencia del salto; no recuerda sus dos últimos resultados. Por ejemplo, T, N, T, N desde <code>00</code> lo deja en <code>00</code>, no en «N, T».</div>
+          </div>
+          <dl class="sim-readout">
+            <div><dt>Predicción</dt><dd id="fsmPred">–</dd></div>
+            <div class="ok"><dt>Aciertos</dt><dd id="fsmHits">0</dd></div>
+            <div class="err"><dt>Fallos</dt><dd id="fsmMiss">0</dd></div>
+          </dl>
+          <div class="sim-foot">
+            <span class="step">Resultado real del salto</span>
+            <div class="actions">
+              <button type="button" class="btn ghost taken" data-pred-action="pred-action-0">Salto → Tomado</button>
+              <button type="button" class="btn ghost nottaken" data-pred-action="pred-action-1">Salto → No Tomado</button>
+            </div>
+          </div>
         </div>
-        <div class="sim-bar">
-        <p class="small lab-intro">Hacé clic en <b>Tomado</b> o <b>No Tomado</b> para simular resultados reales de un salto y observá cómo se mueve el contador entre sus 4 estados.</p>
-        </div>
-        <div class="sim-stage">
-        <div class="fsm-row" id="fsmRow"></div>
-        <p class="small fsm-note">Notá que desde un estado fuerte hace falta <b>fallar dos veces seguidas</b> para que la predicción cambie de bando (de "Fuertemente Tomado" a "Débilmente No Tomado" hacen falta dos No Tomado consecutivos). Desde un estado débil, en cambio, un solo fallo la da vuelta: probá arrancar en <code>00</code> y apretar Tomado dos veces.</p>
-        <div class="note info">El contador de 2 bits resume la tendencia del salto; no recuerda sus dos últimos resultados. Por ejemplo, T, N, T, N desde <code>00</code> lo deja en <code>00</code>, no en «N, T».</div>
-        </div>
-        <dl class="sim-readout">
-          <div><dt>Predicción actual</dt><dd id="fsmPred">–</dd></div>
-          <div class="ok"><dt>Aciertos</dt><dd id="fsmHits">0</dd></div>
-          <div class="err"><dt>Fallos</dt><dd id="fsmMiss">0</dd></div>
-        </dl>
-        <div class="sim-foot">
-          <span class="step">Resultado real del salto</span>
-          <div class="actions"><button type="button" class="btn ghost taken" data-pred-action="pred-action-0">Salto → Tomado</button><button type="button" class="btn ghost nottaken" data-pred-action="pred-action-1">Salto → No Tomado</button></div>
-        </div>
-      </div>
+      </details>
 
       <h3 id="s-pred-bits">1 bit vs. 2 bits en bucles</h3>
       <div class="note info"><strong>Resultado:</strong> para el bucle simple de 10 iteraciones del simulador, 1 bit falla 2 veces y 2 bits falla 3 (arrancando en 0 y 00). En bucles internos largos y repetidos, el de 2 bits evita el fallo de reentrada una vez entrenado: los fallos se acercan a la mitad. El resultado exacto depende de la longitud del bucle y del estado inicial.</div>
-      <div class="bp">
-      <div class="sim framed" role="group" aria-labelledby="bp-title">
-  <div class="sim-head">
-    <div>
-      <p class="sim-kicker">Simulador · 3.8.4</p>
-      <h4 id="bp-title">Contadores de 1 y 2 bits frente a distintos patrones</h4>
-    </div>
-  </div>
-  <div class="sim-bar">
-    <span class="lbl" id="bp-pat-lbl">Patrón</span>
-    <div class="sim-seg" role="group" aria-labelledby="bp-pat-lbl">
-          <button type="button" class="btn ghost bp-p" data-k="loop" aria-pressed="true">Bucle simple</button>
-          <button type="button" class="btn ghost bp-p" data-k="nest" aria-pressed="false">Bucles anidados</button>
-          <button type="button" class="btn ghost bp-p" data-k="alt" aria-pressed="false">Alternado</button>
-          <button type="button" class="btn ghost bp-p" data-k="custom" aria-pressed="false">Patrón propio</button>
+      <details class="card bp">
+        <summary id="bp-title">Simulador · 3.8.4 — Contadores de 1 y 2 bits frente a distintos patrones</summary>
+        <div class="sim framed" role="group" aria-labelledby="bp-title">
+          <div class="sim-bar">
+            <span class="lbl" id="bp-pat-lbl">Patrón</span>
+            <div class="sim-seg" role="group" aria-labelledby="bp-pat-lbl">
+              <button type="button" class="btn ghost bp-p" data-k="loop" aria-pressed="true">Bucle simple</button>
+              <button type="button" class="btn ghost bp-p" data-k="nest" aria-pressed="false">Bucles anidados</button>
+              <button type="button" class="btn ghost bp-p" data-k="alt" aria-pressed="false">Alternado</button>
+              <button type="button" class="btn ghost bp-p" data-k="custom" aria-pressed="false">Patrón propio</button>
+            </div>
+            <div class="cfg" id="bp-fields"></div>
+          </div>
+          <div class="sim-stage">
+            <div class="scroll"><div id="bp-strip"></div></div>
+            <div class="bp-grid">
+              <div id="bp-out"></div>
+              <div class="scroll"><svg id="bp-fsm" class="fsm" viewBox="-30 0 600 230" role="img" aria-label="Contador saturado de 2 bits"></svg></div>
+            </div>
+            <div class="legend"><span><i class="k-ok"></i>acierto</span><span><i class="k-bad"></i>fallo</span><span>T = tomado, N = no tomado</span></div>
+          </div>
         </div>
-    <div class="cfg" id="bp-fields"></div>
-  </div>
-  <div class="sim-stage">
-        <div class="scroll"><div id="bp-strip"></div></div>
-        <div class="bp-grid">
-          <div id="bp-out"></div>
-          <div class="scroll"><svg id="bp-fsm" class="fsm" viewBox="-30 0 600 230" role="img" aria-label="Contador saturado de 2 bits"></svg></div>
-        </div>
-        <div class="legend"><span><i class="k-ok"></i>acierto</span><span><i class="k-bad"></i>fallo</span><span>T = tomado, N = no tomado</span></div>
-  </div>
-      </div>
-      </div>
+      </details>
       <p class="src">Fuente: apuntes, secciones 2.4.4, 3.7, 3.8 y 3.8.4.</p>
     </section>
 
@@ -2290,6 +3213,7 @@ var TW_ICONS = {
   var S = function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   var NAMES = ["IF", "ID", "EX", "MEM", "WB"], LANES = ["1ª productora", "2ª dependiente", "3ª dependiente", "4ª dependiente", "5ª dependiente"];
   var X0 = 122, PITCH = 108, BW = 60, BH = 36, Y0 = 40, ROW = 64, HEAD = 9, GAP = PITCH - BW;
+  var bankCol = 4, writeRow = 0, readRow = 3;
   var colX = function (c) { return X0 + c * PITCH; };
   var rowY = function (r) { return Y0 + r * ROW; };
   var midY = function (r) { return rowY(r) + BH / 2; };
@@ -2300,22 +3224,35 @@ var TW_ICONS = {
     S("line", { x1: colX(c) - GAP / 2, x2: colX(c) - GAP / 2, y1: 30, y2: rowY(4) + BH + 10, "stroke": "var(--line)", "stroke-dasharray": "3 5" }, grid);
     if (c < 9) { var t = S("text", { x: colX(c) + BW / 2, y: 20, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "var(--muted)" }, grid); t.textContent = "C" + (c + 1); }
   }
+  var halfCycleX = colX(bankCol) + BW / 2;
+  S("line", { x1: halfCycleX, x2: halfCycleX, y1: 30, y2: rowY(4) + BH + 10, "class": "grid-line half-cycle" }, grid);
   LANES.forEach(function (n, r) {
     var t = S("text", { x: 8, y: midY(r) + 4, "font-size": "12", "font-weight": "600", "class": "mono" }, grid); t.textContent = n;
   });
 
   var boxes = S("g", { "aria-hidden": "true" }, svg);
-  for (var r = 0; r < 5; r++) for (var k = 0; k < 5; k++) S("rect", { "class": "stage", x: colX(r + k), y: rowY(r), width: BW, height: BH, rx: 6 }, boxes);
+  LANES.forEach(function (_, r) {
+    NAMES.forEach(function (name, k) {
+      var col = r + k;
+      var x = colX(col);
+      var rect = { x: x, y: rowY(r), width: BW, height: BH, rx: 6 };
+      var labelX = x + BW / 2;
+      S("rect", { ...rect, "class": "stage" }, boxes);
+      if (col === bankCol && r === writeRow) {
+        S("rect", { ...rect, "class": "half-write" }, boxes);
+        labelX -= BW / 4;
+      }
+      if (col === bankCol && r === readRow) {
+        S("rect", { ...rect, "class": "half-read" }, boxes);
+        labelX += BW / 4;
+      }
+      S("text", { "class": "stage-name", x: labelX, y: midY(r) + 1 }, boxes).textContent = name;
+    });
+  });
 
   var ring = function (r, k, cls, route) { S("rect", { "class": "ring " + cls, x: colX(r + k), y: rowY(r), width: BW, height: BH, rx: 6, "data-route": route }, svg); };
   ring(0, 2, "fwd", "exmem"); ring(1, 2, "fwd", "exmem");
   ring(0, 3, "fwd", "memwb"); ring(2, 2, "fwd", "memwb");
-  ring(0, 4, "bank", "bank"); ring(3, 1, "bank", "bank");
-
-  var labels = S("g", { "aria-hidden": "true" }, svg);
-  for (var r2 = 0; r2 < 5; r2++) for (var k2 = 0; k2 < 5; k2++) {
-    var tx = S("text", { "class": "stage-name", x: colX(r2 + k2) + BW / 2, y: rowY(r2) + BH / 2 + 1 }, labels); tx.textContent = NAMES[k2];
-  }
 
   var f = function (n) { return Math.round(n * 10) / 10; };
   var head = function (g, cls, tx, ty, dir) {
@@ -2328,19 +3265,21 @@ var TW_ICONS = {
     S("path", { "class": "wire " + cls, d: "M" + sx + " " + sy + " C" + f(sx + k) + " " + sy + " " + f(ex - k) + " " + ey + " " + ex + " " + ey }, g);
     head(g, cls, colX(dstCol), ey, 1);
   };
-  /* la lectura de ID ocurre en el mismo ciclo que el WB: la curva sale por la derecha de WB y vuelve a entrar por la derecha de ID */
-  var loop = function (route, cls, col, dstRow) {
-    var g = S("g", { "data-route": route }, svg);
-    var sx = rightX(col), sy = midY(0), ex = sx + HEAD, ey = midY(dstRow), d = 30;
-    S("path", { "class": "wire " + cls, d: "M" + sx + " " + sy + " C" + (sx + d) + " " + sy + " " + (ex + d) + " " + ey + " " + ex + " " + ey }, g);
-    head(g, cls, sx, ey, -1);
-  };
   curve("exmem", "fwd", 2, 1, 3);
   curve("memwb", "fwd", 3, 2, 4);
-  loop("bank", "bank", 4, 3);
+  /* Sale de la mitad de escritura de WB y pasa por el hueco al costado de C5 hasta la mitad de lectura de ID. */
+  var bank = S("g", { "data-route": "bank" }, svg);
+  var writeX = colX(bankCol) + BW / 4, writeY = rowY(writeRow) + BH;
+  var readX = rightX(bankCol), readY = midY(readRow);
+  var turnX = readX + HEAD;
+  S("path", {
+    "class": "wire bank",
+    d: `M${writeX} ${writeY} q0 12 12 12 H${turnX} q10 0 10 10 V${readY - 10} q0 10 -10 10`
+  }, bank);
+  head(bank, "bank", readX, readY, -1);
 
   var texts = {
-    all: "Las dos líneas rojas son cortocircuitos; la naranja no reenvía nada: WB escribe el banco y la 4ª instrucción lo lee en el mismo ciclo.",
+    all: "Las flechas rojas muestran los cortocircuitos. La naranja conecta la escritura de WB con la lectura de ID en el ciclo 5.",
     exmem: "2ª instrucción: en su EX necesita el resultado que la productora acaba de calcular, y lo toma del registro EX/MEM.",
     memwb: "3ª instrucción: cuando llega a EX, el resultado ya avanzó a MEM/WB, y desde ahí se reenvía a la entrada de la ALU.",
     bank: "4ª instrucción: no hay cortocircuito. WB escribe el banco en la primera mitad del ciclo e ID lo lee en la segunda, así que el dato ya está."
@@ -2364,15 +3303,15 @@ var TW_ICONS = {
   if (!sim || !svg || !msg) return;
   var S = function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   var NAMES = ["IF", "ID", "EX", "MEM", "WB"];
-  var X0 = 122, PITCH = 108, BW = 60, BH = 36, Y0 = 40, ROW = 64, HEAD = 9, NCOL = 7;
+  var X0 = 154, PITCH = 100, BW = 60, BH = 36, Y0 = 40, ROW = 64, HEAD = 9, NCOL = 7;
   var colX = function (c) { return X0 + c * PITCH; };
   var rowY = function (r) { return Y0 + r * ROW; };
   var midY = function (r) { return rowY(r) + BH / 2; };
   var rightX = function (c) { return colX(c) + BW; };
   var GAP = PITCH - BW;
   var TEXT = {
-    no: "Sin detener: el dato del lw recién existe al final de MEM (ciclo 4), pero la instrucción dependiente lo necesita al comienzo de su EX, en ese mismo ciclo. Se necesita antes de que exista.",
-    stall: "Con burbuja: la dependiente se queda un ciclo más en ID y a EX pasa una burbuja. En el ciclo 5 el dato ya está en MEM/WB y se cortocircuita hasta la ALU. Costo: 1 ciclo."
+    no: "Sin detener: ADD necesita R1 al comienzo de C4, pero LW recién obtiene el dato al final de C4.",
+    stall: "Con burbuja: la HDU retiene ADD en ID durante C4. En C5, ADD recibe el dato de LW desde MEM/WB por cortocircuito."
   };
 
   function draw(mode) {
@@ -2389,7 +3328,7 @@ var TW_ICONS = {
       S("line", { x1: colX(c) - GAP / 2, x2: colX(c) - GAP / 2, y1: 30, y2: rowY(rows - 1) + BH + 12 + (mode === "no" ? 18 : 0), stroke: "var(--line)", "stroke-dasharray": "3 5" }, grid);
       if (c < NCOL) { var t = S("text", { x: colX(c) + BW / 2, y: 20, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "var(--muted)" }, grid); t.textContent = "C" + (c + 1); }
     }
-    var labels = ["lw r1,0(r2)", "usa r1"]; if (mode === "stall") labels.push("burbuja");
+    var labels = ["LW R1, 0(R2)", "ADD R3, R1, R4"]; if (mode === "stall") labels.push("burbuja");
     labels.forEach(function (n, r) { var t = S("text", { x: 8, y: midY(r) + 4, "font-size": "12", "font-weight": "600", "class": "mono" }, grid); t.textContent = n; });
 
     var box = function (r, c, name, kind) {
@@ -2500,6 +3439,30 @@ var TW_ICONS = {
     });
   });
   draw("nop");
+})();
+
+/* ---------- 2.4.3 beq resuelto en ID ---------- */
+(function () {
+  var sim = document.getElementById("bid-sim");
+  var buttons = sim.querySelectorAll(".sim-seg button");
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      sim.dataset.taken = button.dataset.taken;
+      buttons.forEach(function (item) { item.setAttribute("aria-pressed", String(item === button)); });
+    });
+  });
+  var map = document.getElementById("bid-map");
+  function centerStage(stage) {
+    // ID ocupa el tramo entre IF/ID (x = 340) e ID/EX (x = 805) del viewBox.
+    var center = { if: 0, id: (340 + 805) / 2, ex: 1000 }[stage];
+    map.scrollLeft = center / 1000 * map.scrollWidth - map.clientWidth / 2;
+  }
+  sim.querySelectorAll("[data-stage]").forEach(function (button) {
+    button.addEventListener("click", function () { centerStage(button.dataset.stage); });
+  });
+  sim.addEventListener("toggle", function () {
+    if (sim.open) centerStage("id");
+  });
 })();
 
 /* ---------- 2.1 calculadora de tiempo total ---------- */

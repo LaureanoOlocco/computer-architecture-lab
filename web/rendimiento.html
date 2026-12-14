@@ -1133,7 +1133,7 @@
       <div class="concept">
         <h3>1. Descomposición del tiempo de ejecución</h3>
         <div class="body">
-<p>La ley de Amdahl relaciona la aceleración de un sistema con la fracción del tiempo de ejecución afectada por la mejora. En el caso del paralelismo, el trabajo se divide en dos partes:</p>
+<p>La ley de Amdahl establece que la aceleración máxima de un sistema está limitada por la parte de la ejecución que no se beneficia de la mejora. En el caso del paralelismo, el tiempo de ejecución se descompone en dos partes:</p>
 <ul><li><strong>Parte secuencial:</strong> trabajo que no puede ejecutarse en paralelo.</li><li><strong>Parte paralelizable:</strong> trabajo que puede distribuirse entre procesadores para ejecutarse simultáneamente.</li></ul>
 <div class="formula"><span class="eq" id="amd-original">T<sub>antiguo</sub> = T<sub>secuencial</sub> + T<sub>paralelizable</sub></span></div>
 <figure class="panel amd-example">
